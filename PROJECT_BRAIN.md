@@ -1,3 +1,7 @@
+## Unpublished encounter completion checkpoint
+
+Source commit dc0ed771c98469267746d2cd88e11aa3e7571255 adds trusted encounter_complete and encounter_completed_read in gameplay_session.gd. Completion uses existing request settlement and encounter payload guard, retains participants and resources, records reason and final round, clears active actor and sets completed status. Caller must establish hostilities ended; no automatic defeat, surrender, retreat, loot entitlement or provider exposure. Controller integration and runtime tests outstanding. No publication.
+
 ## Unpublished combat turn resource checkpoint
 
 Source commit 8451e327c7877c1a2ea3eb732d19ca1130cf2c0b adds encounter resource budgets in game/persistence/gameplay_session.gd: action, bonus action, reaction and movement spent, initialized at encounter creation and reset for the incoming combatant at turn start. Trusted in-memory spending helper requires mechanical legality and atomic settlement by future handlers. Existing resource-less active encounter records fail closed; migration, effective movement calculation, special features, controller integration and runtime tests remain outstanding. No publication.
