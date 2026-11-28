@@ -475,3 +475,41 @@ func encounter_spend_resource(e: Dictionary,actor_id: String,kind: String,cost: 
 		return false
 	r[kind]=false
 	return true
+
+# Trusted local lifecycle operation. The caller must establish that hostilities
+# have ended; this does not itself kill, move, surrender or loot any actor.
+# Keep the final encounter record for recovery and later loot presentation.
+func encounter_complete(id: String, request: Dictionary) -> Dictionary:
+	var ctx = begin(id,request,"encounter_complete",["encounter_id","active_actor_id","reason"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	var current = _encounter_read(ctx["state"])
+	if not current.get("ok",false):
+		return current
+	var e: Dictionary = current["encounter"]
+	var args: Dictionary = request["args"]
+	if e.get("status")!="active" or e.get("id")!=args["encounter_id"] or e.get("active_actor_id")!=args["active_actor_id"]:
+		return fail("Encounter or active combatant changed.")
+	if not args["reason"] in ["defeat","surrender","retreat","hostilities_ended"]:
+		return fail("Invalid encounter completion reason.")
+	e["status"]="completed"
+	e["completion"]={"reason":args["reason"],"round":e["round"],"last_active_actor_id":e["active_actor_id"]}
+	e["active_actor_id"]=null
+	return _encounter_save(ctx,current,e,"Encounter completed.")
+
+# Read a specific completed encounter without reopening it or changing state.
+func encounter_completed_read(id: String, encounter_id: String) -> Dictionary:
+	if not DTO.id_valid(encounter_id):
+		return fail("Invalid encounter identity.")
+	var state = token(id)
+	if not state.get("ok",false):
+		return state
+	var q = read(state,[SQL.stmt("SELECT payload FROM encounters WHERE id=? AND status='completed'",[encounter_id])])
+	if not q.get("ok",false):
+		return q
+	if q["sets"][0].size()!=1:
+		return fail("Completed encounter not found.")
+	var e = JSON.parse_string(q["sets"][0][0]["payload"])
+	if not e is Dictionary or e.get("version")!="combat-1" or e.get("id")!=encounter_id or e.get("status")!="completed" or not e.get("completion") is Dictionary or not e.get("entries") is Array or not _encounter_resources_valid(e):
+		return fail("Invalid completed encounter record.")
+	return {"ok":true,"encounter":e}
