@@ -1,3 +1,7 @@
+## Unpublished combat turn resource checkpoint
+
+Source commit 8451e327c7877c1a2ea3eb732d19ca1130cf2c0b adds encounter resource budgets in game/persistence/gameplay_session.gd: action, bonus action, reaction and movement spent, initialized at encounter creation and reset for the incoming combatant at turn start. Trusted in-memory spending helper requires mechanical legality and atomic settlement by future handlers. Existing resource-less active encounter records fail closed; migration, effective movement calculation, special features, controller integration and runtime tests remain outstanding. No publication.
+
 ## Unpublished combat development checkpoint
 
 Branch: feature/combat-workspace, based on v0.0.37. Initiative helper game/turns/combat_initiative.gd added in fa421a95b1ff68969a12604d26fd40393ab10583. Reuses dice receipts and validates tie ordering. Not connected to persistent encounter state or gameplay; native tests not run. Unsupported-operation guards remain. No release change. Original project history restored from the godot Git blob.
