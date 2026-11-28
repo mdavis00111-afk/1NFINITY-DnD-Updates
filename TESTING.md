@@ -1,3 +1,7 @@
+## v0.0.37 — campaign novel verification
+
+Godot 4.7.2 Linux with disposable SQLite test transport passed `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map sqlite campaign gameplay semantic_integration`. The campaign fixture exercised empty legacy storage, mocked novelist output, rejection of a malformed passage, idempotent re-confirmation, chronological continuation, sibling and gameplay-state isolation, named excerpt lookup, the actual reader button, and Markdown export to disposable user data. Live Gemini, Windows installation and visual acceptance were outside this run.
+
 ## v0.0.36 candidate validation
 
 Godot 4.7.2 Linux with the isolated SQLite worker substitute passed SQLite, gameplay, campaign and focused DM-first integration. The earlier native performance checkpoint passed 13/14 suites on Windows; the legacy full semantic fixture also failed on the baseline. This does not certify installation or actual laptop performance.

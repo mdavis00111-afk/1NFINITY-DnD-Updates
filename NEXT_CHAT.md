@@ -1,3 +1,7 @@
+## v0.0.37 — campaign novel owner acceptance
+
+Update using the live channel. Open an existing campaign, check Where You Left Off, play a turn, and open Read the Novel from the campaign list. Check that chapters persist after restart and export to Markdown. Windows and live Gemini remain owner acceptance. Dedicated revisit briefs remain open.
+
 ## v0.0.36 — owner acceptance
 
 Use the live channel as version authority. Owner tests the existing Update flow, campaign resume, narration, committed actor changes and Copy log. Remaining work includes domain-specific projection updates, resident scene data, and the separate OUT architecture.

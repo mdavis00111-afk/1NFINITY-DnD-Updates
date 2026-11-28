@@ -120,6 +120,8 @@ static func narration_prompt(payload: Dictionary,identity: Dictionary) -> String
 	var scene=payload.get("scene",{})
 	var context={"PACKET BINDING":payload["binding"],"SCENE":scene,"ACTION THIS TURN":{"original":payload.get("player_text",""),"interpreted":payload.get("interpreted",{})},"OUTCOME":payload.get("receipt",payload.get("settlement",{})),"MEMORY":{"overview":payload.get("overview",{}),"persistent_factors":payload.get("story",[]),"narrative_recap":payload.get("narrative_recap",{})},"CAMPAIGN LOG":payload.get("recent_moves",[]),"PLOT HOOKS":payload.get("public_quests",[]),"CAMPAIGN":payload.get("campaign_context",{}),"SITUATIONAL CONTEXT":payload.get("situational_context",{}),"LOCAL LOOT":payload.get("local_loot",[]),"COMBAT":{"supported":false},"RECENT OUTCOMES":payload.get("recent_outcomes",[]),"CHARACTER":payload.get("character",{}),"NPCS":payload.get("public_actors",[]),"RULES":payload.get("rules",[]),"LOOKUP RESULTS":payload.get("selected_context",[]),"CORRECTION":payload.get("correction",""),"PRIOR OUTCOME":payload.get("prior_outcome",{}),"PENDING CONSEQUENCE":payload.get("pending_for_narrator",{})}
 	var stage_requirements = ""
+	if not payload.get("chronicle",[]).is_empty():
+		context["NOVEL EXCERPTS (literary retelling; established game facts take precedence)"]=payload["chronicle"]
 	if not payload.get("lookup_facts",[]).is_empty():
 		context["VERIFIED LOOKUP FACTS"]=payload["lookup_facts"]
 	if payload.get("unresolved_intent",false):

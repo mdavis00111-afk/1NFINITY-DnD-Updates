@@ -1,6 +1,12 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.37 Windows playtest
+
+- Read a campaign novel that Gemini writes from the committed adventure in the background.
+- Pick up from Where You Left Off, browse the novel by chapter, and export it as Markdown.
+- Provide bounded novel excerpts on matching world-subject lookups.
+
 ## 0.0.36 Windows playtest
 
 - Persistent SQLite worker, pinned rules and shared settings caches, retained screens and gameplay tabs, and bounded Copy log performance timings.

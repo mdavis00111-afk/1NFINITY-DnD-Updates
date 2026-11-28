@@ -1,4 +1,6 @@
 extends Control
+const NOVEL = preload("res://campaigns/novel_store.gd")
+const NOVEL_WRITER = preload("res://campaigns/novel_writer.gd")
 const SETTINGS_CACHE = preload("res://systems/settings_cache.gd")
 ## Campaign creation, library and saved opening workspace. No turn adjudication yet.
 const BACKGROUND_JOB = preload("res://systems/background_job.gd")
@@ -47,6 +49,14 @@ var resume_id = ""
 var return_error = ""
 var resume_in_progress = false
 var synopsis_cache: Dictionary = {}
+var novel_writer: Node
+var novel_dialog: AcceptDialog
+var novel_selector: OptionButton
+var novel_text: TextEdit
+var novel_status: Label
+var novel_campaign_id = ""
+var novel_title = ""
+var novel_chapters: Array = []
 
 func configure(initial_mode: String, on_exit: Callable, on_settings: Callable, on_workspace_settings: Callable = Callable(), campaign_id: String = "") -> void:
 	mode = initial_mode
@@ -231,6 +241,8 @@ func render() -> void:
 	if mode=="library":
 		resume_button = action(nav,"Resume",resume)
 		delete_button = action(nav,"Delete",confirm_delete)
+		var read_novel = action(nav,"Read the Novel",open_novel)
+		read_novel.disabled = rows.is_empty()
 		resume_button.disabled = active.is_empty()
 		delete_button.disabled = active.is_empty()
 		if not return_error.is_empty():
@@ -324,14 +336,14 @@ func update_library() -> void:
 		roster_buttons[i].set_pressed_no_signal(rows[i]["id"]==active["id"])
 	var profile = MATURITY.resolve(str(active.get("maturity_id","")))
 	var maturity_name = str(profile.get("name","Standard (fallback: unknown or missing profile)"))
-	var heading = str(active["title"]) + "\n\nCharacter: " + str(active.get("player_name", "")) + "\nOpening: " + str(active.get("start_name", "")) + "\nMaturity: " + maturity_name + "\nTurn: " + str(active.get("turn", 0)) + "\n\nAdventure Synopsis\n────────────────\n\n"
+	var heading = str(active["title"]) + "\n\nCharacter: " + str(active.get("player_name", "")) + "\nOpening: " + str(active.get("start_name", "")) + "\nMaturity: " + maturity_name + "\nTurn: " + str(active.get("turn", 0)) + "\n\nWhere You Left Off\n────────────────\n\n"
 	var id = str(active["id"])
 	if synopsis_cache.has(id):
 		synopsis.text = heading + synopsis_cache[id]
 	else:
 		synopsis.text = heading + "Loading recent adventure history…"
-		var read_store = STORE.new()
-		BACKGROUND_JOB.start(get_tree(), read_store.synopsis.bind(id), read_store, synopsis_loaded.bind(id, heading, weakref(synopsis), Time.get_ticks_usec()))
+		var novel_store = NOVEL.new()
+		BACKGROUND_JOB.start(get_tree(), novel_store.resume_brief.bind(id), novel_store, synopsis_loaded.bind(id, heading, weakref(synopsis), Time.get_ticks_usec()))
 	synopsis.scroll_vertical=0
 	if is_instance_valid(resume_button): resume_button.disabled=false
 	if is_instance_valid(delete_button): delete_button.disabled=false
@@ -346,6 +358,109 @@ func synopsis_loaded(text: String, id: String, heading: String, target: WeakRef,
 		synopsis.text = heading + text
 		synopsis.scroll_vertical = 0
 
+
+func ensure_novel_writer(record: Dictionary) -> Node:
+	if is_instance_valid(novel_writer) and novel_writer.campaign_id == record["id"]:
+		return novel_writer
+	if is_instance_valid(novel_writer):
+		novel_writer.queue_free()
+	novel_writer = NOVEL_WRITER.new()
+	novel_writer.configure(record["id"], str(record.get("maturity_id","standard")))
+	novel_writer.changed.connect(novel_changed)
+	add_child(novel_writer)
+	return novel_writer
+
+func novel_changed(id: String) -> void:
+	if is_queued_for_deletion():
+		return
+	synopsis_cache.erase(id)
+	if is_instance_valid(novel_dialog) and novel_dialog.visible and novel_campaign_id == id:
+		update_novel()
+	if mode == "library" and active.get("id") == id and is_instance_valid(synopsis):
+		update_library()
+
+func open_novel() -> void:
+	if active.is_empty() or mode != "library":
+		return
+	if is_instance_valid(novel_dialog):
+		novel_dialog.queue_free()
+	novel_campaign_id = active["id"]
+	novel_title = str(active["title"])
+	var writer = ensure_novel_writer(active)
+	novel_dialog = AcceptDialog.new()
+	novel_dialog.title = novel_title + " — Campaign Novel"
+	novel_dialog.get_ok_button().text = "Close"
+	add_child(novel_dialog)
+	var content = VBoxContainer.new()
+	content.custom_minimum_size = Vector2(660,440)
+	novel_dialog.add_child(content)
+	var controls = row(content,8)
+	novel_selector = OptionButton.new()
+	novel_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_child(novel_selector)
+	novel_selector.item_selected.connect(show_novel_chapter)
+	action(controls,"Export Markdown",export_novel)
+	action(controls,"Retry Writing",writer.retry)
+	novel_status = text_label("",16)
+	content.add_child(novel_status)
+	novel_text = read_only_text(content,"")
+	novel_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	novel_dialog.popup_centered(Vector2i(710,500))
+	update_novel()
+	writer.wake()
+
+func update_novel() -> void:
+	var result = NOVEL.new().chapters(novel_campaign_id)
+	var selected = maxi(0,novel_selector.selected)
+	novel_chapters = result.get("chapters",[])
+	novel_selector.clear()
+	for index in range(novel_chapters.size()):
+		novel_selector.add_item(str(index+1)+". "+novel_chapters[index]["title"])
+	novel_status.text = novel_writer.status if result.get("ok",false) else "The manuscript could not be read."
+	if novel_chapters.is_empty():
+		novel_text.text = "The first passage will appear here when it is saved."
+	else:
+		selected = mini(selected,novel_chapters.size()-1)
+		novel_selector.select(selected)
+		show_novel_chapter(selected)
+
+func show_novel_chapter(index: int) -> void:
+	if index >= 0 and index < novel_chapters.size():
+		var chapter: Dictionary = novel_chapters[index]
+		novel_text.text = chapter["title"] + "\n\n" + NOVEL.new().chapter_text(novel_campaign_id,chapter["event_id"])
+		novel_text.scroll_vertical = 0
+
+func export_novel() -> void:
+	if novel_chapters.is_empty():
+		novel_status.text = "There are no saved passages to export yet."
+		return
+	var result = NOVEL.new().chapters(novel_campaign_id,true)
+	if not result.get("ok",false):
+		novel_status.text = "Could not read the manuscript for export."
+		return
+	var manuscript: PackedStringArray = ["# "+novel_title]
+	for chapter in result["chapters"]:
+		manuscript.append("## "+chapter["title"]+"\n\n"+chapter["prose"])
+	var picker = FileDialog.new()
+	picker.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+	picker.access = FileDialog.ACCESS_FILESYSTEM
+	picker.filters = PackedStringArray(["*.md ; Markdown manuscript"])
+	picker.current_file = "campaign-novel.md"
+	novel_dialog.add_child(picker)
+	picker.file_selected.connect(save_manuscript.bind("\n\n".join(manuscript)+"\n",picker))
+	picker.canceled.connect(picker.queue_free)
+	picker.popup_centered_ratio(0.7)
+
+func save_manuscript(path: String, manuscript: String, picker: FileDialog) -> void:
+	var file = FileAccess.open(path,FileAccess.WRITE)
+	var saved = false
+	if file != null:
+		file.store_string(manuscript)
+		file.flush()
+		saved = file.get_error() == OK
+		file.close()
+	novel_status.text = "Manuscript exported." if saved else "Could not export the manuscript."
+	picker.queue_free()
 
 func build_new(parent: Container) -> void:
 	var left = panel(parent,250,false)
@@ -547,6 +662,9 @@ func mount_campaign_workspace(parent: Container) -> void:
 			var mounted: Dictionary=gameplay_controller.mount_workspace(workspace,leave,open_workspace_settings)
 			if mounted.get("ok",false):
 				parent.add_child(workspace)
+				var writer = ensure_novel_writer(active)
+				gameplay_controller.view_changed.connect(writer.wake, CONNECT_DEFERRED)
+				writer.wake()
 				return
 			workspace.free()
 			error=str(mounted.get("error","Gameplay mount failed."))

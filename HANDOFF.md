@@ -1,3 +1,7 @@
+## v0.0.37 — owner-authorized campaign novel update
+
+Candidate based on published v0.0.36 at 73c8890. Changed the campaign manager, novel store and background writer, semantic prompt and lookup integration, and campaign fixture. Isolated Linux verification is in TESTING.md. Package via the existing alpha workflow. Novel data lives in the same campaign database as its source events.
+
 ## v0.0.36 — owner-authorized update
 
 Package the tested performance branch with shared committed data for DM export. Tests and limitations are in TESTING.md. Windows installation and real-machine performance are owner acceptance. Existing turn flow and recovery remain in use.

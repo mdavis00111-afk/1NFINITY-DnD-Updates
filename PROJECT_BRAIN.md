@@ -1,3 +1,9 @@
+## v0.0.37 — campaign novel and return brief
+
+The campaign manager owns a separate background Gemini novelist. It writes a passage after each public committed narration, including existing unwritten history on resume. It starts from the first campaign scene and appends in event order, using a short excerpt of the preceding passage as style and continuity context. The append-only campaign_novel table is created lazily inside each campaign database. Event IDs and the previous-passage cursor guard retries. Prose is literary data. It grants no mechanical authority. Scoped world-subject lookups can pass bounded matching excerpts to the DM as a literary retelling.
+
+The existing campaign library offers Where You Left Off and Read the Novel, with chapter navigation, retry and Markdown export. The return brief uses the current saved location and the latest synopsis when current, with a recent-event fallback. Novel generation does not hold the narration or next turn. Dedicated arrival briefs and the independent structured OUT archival pipeline remain separate work.
+
 ## v0.0.36 — shared committed data for the DM export
 
 The player composer supplies the exact player command. The GUI and DM export read the same confirmed campaign projection for character, inventory, equipment and recent memory. The history read now travels inside the existing projection transaction. Packet export selects from those results without an independent memory read. Pinned rules are supplied from the performance branch cache. Receipt checks and scoped scene reads remain. Revision changes can still refresh the full campaign projection. SQLite remains the durable authority and no save migration was introduced.

@@ -1,5 +1,6 @@
 extends "res://gameplay/complete_controller.gd"
 const BACKGROUND_JOB = preload("res://systems/background_job.gd")
+const NOVEL = preload("res://campaigns/novel_store.gd")
 const PERF = preload("res://systems/performance_log.gd")
 ## C5 development integration. Production campaign manager remains unbound.
 const ADAPTER=preload("res://gameplay/semantic_adapter.gd")
@@ -161,6 +162,8 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 	expanded["story"]=expanded["story"].filter(func(row): return not row["kind"] in ["overview","situation"])
 	expanded["selected_context"]=job.get("selected_context",[])
 	expanded["lookup_facts"]=job.get("lookup_facts",[])
+	if not job.get("chronicle",[]).is_empty():
+		expanded["chronicle"]=job["chronicle"]
 	expanded["interpreted"]=job.get("tool",{})
 	expanded["remaining_intents"]=job.get("remaining",[])
 	expanded["player_text"]=job["intent"]["args"].get("text",payload.get("player_text",""))
@@ -210,6 +213,7 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 			stop("retry",lookup.get("error","Translation lookups unavailable."))
 		return failure(status)
 	job["lookup_facts"]=lookup["facts"]
+	job["chronicle"]=NOVEL.new().relevant_passages(campaign_id,envelope.get("world",[]))
 	job["lookup_revision"]=state["revision"]
 	job["turn_id"]=job["intent"]["request_id"]
 	job["stage"]="narrate"
@@ -1198,6 +1202,7 @@ func retry() -> Dictionary:
 		elif data["state"]["pending_turn_id"]==null and idle_database():
 			job.erase("lookup_revision")
 			job.erase("lookup_facts")
+			job.erase("chronicle")
 			job.erase("turn_id")
 			job["stage"]="new"
 		else:

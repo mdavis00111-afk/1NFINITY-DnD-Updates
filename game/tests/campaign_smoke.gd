@@ -12,6 +12,9 @@ const MANAGER = preload("res://campaigns/campaign_manager.gd")
 const MAIN_SCENE = preload("res://main.tscn")
 var failures: Array[String] = []
 
+const NOVEL = preload("res://campaigns/novel_store.gd")
+const WRITER = preload("res://campaigns/novel_writer.gd")
+
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -133,6 +136,7 @@ func run() -> void:
 	expect(campaigns.load_campaign(a["id"]).get("thumbnail_id")=="woods","Thumbnail was not persisted")
 	profile[0]["instructions"]="Updated test policy."
 	expect(MATURITY.save_profiles(profile).is_empty() and MATURITY.resolve("standard").get("instructions")=="Updated test policy.","Live profile update not resolved")
+	await exercise_novel(campaigns, a["id"], b["id"])
 	var stale = campaigns.load_campaign(a["id"])
 	var stale_raw = campaigns.loaded_metadata
 	var before_delete = SQL.run(campaigns.path_for(a["id"]),[SQL.stmt("SELECT count(*) AS n FROM events WHERE kind='campaign_deleted'")],true)
@@ -172,6 +176,59 @@ func run() -> void:
 	await exercise_ui(campaigns)
 	expect(master.load_record(id)==saved_master,"Campaign operation modified master character")
 	finish()
+
+func exercise_novel(campaigns, id: String, sibling: String) -> void:
+	var novel = NOVEL.new()
+	var original = campaigns.gameplay_view(id)
+	expect(novel.chapters(id).get("chapters", []).is_empty(), "Old campaign can open an empty novel")
+	var prepared = bool(novel.prepare(id).get("ok", false))
+	expect(prepared, "Create novel storage lazily")
+	if not prepared:
+		return
+	var writer = WRITER.new()
+	writer.configure(id,"standard")
+	root.add_child(writer)
+	var source = novel.next_passage(id)
+	expect(source.has("event_id"), "Committed opening queued for novel")
+	if not source.has("event_id"):
+		writer.queue_free()
+		return
+	writer.pending = source
+	writer.received(true, JSON.stringify({"title":"Incomplete"}))
+	expect(writer.paused and novel.chapters(id)["chapters"].is_empty(), "Malformed reply saves no passage")
+	var passage = {"title":"The Lantern","prose":"The lantern burned by the door.","synopsis":"You are at the opening scene."}
+	writer.pending = source
+	writer.received(true, JSON.stringify(passage))
+	expect(novel.append_passage(id, source, passage), "Repeated confirmation is idempotent")
+	var saved: Array = novel.chapters(id,true)["chapters"]
+	expect(saved.size()==1 and saved[0]["prose"]==passage["prose"], "Accepted prose persists")
+	expect(novel.chapters(sibling)["chapters"].is_empty(), "Sibling novel stays separate")
+	var next = NOVEL.new().next_passage(id)
+	expect(next.get("previous_id")==source["event_id"] and next.get("previous_prose")==passage["prose"], "Reopen resumes in order with previous prose")
+	expect(campaigns.gameplay_view(id)==original, "Novel writing leaves gameplay state intact")
+	expect(novel.relevant_passages(id,["lantern"]).size()==1 and novel.relevant_passages(sibling,["lantern"]).is_empty(), "Novel excerpts match named subjects within one campaign")
+	var manager = MANAGER.new()
+	manager.configure("library",Callable(),Callable())
+	root.add_child(manager)
+	await settle()
+	for index in range(manager.rows.size()):
+		if manager.rows[index]["id"] == id:
+			manager.select_campaign(index)
+	var read_button = find_button(manager,"Read the Novel")
+	expect(is_instance_valid(read_button), "Campaign library opens the novel")
+	if is_instance_valid(read_button):
+		read_button.pressed.emit()
+		expect(is_instance_valid(manager.novel_text) and manager.novel_text.text.contains(passage["prose"]), "Reader displays persisted prose")
+		manager.export_novel()
+		var picker = manager.novel_dialog.find_children("*","FileDialog",true,false)
+		expect(not picker.is_empty(), "Export opens destination picker")
+		if not picker.is_empty():
+			var destination = ProjectSettings.globalize_path("user://fixture-novel.md")
+			picker[0].file_selected.emit(destination)
+			expect(FileAccess.get_file_as_string(destination).contains(passage["prose"]), "Export writes stored prose")
+	manager.queue_free()
+	writer.queue_free()
+	await settle()
 
 func settle() -> void:
 	for frame in range(5):
