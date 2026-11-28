@@ -3,6 +3,7 @@ extends VBoxContainer
 ## and an explicit trusted callback. Legacy signal retained but never emitted.
 signal action_requested(campaign_id: String, actor_id: String, text: String)
 
+const BACKGROUND_JOB = preload("res://systems/background_job.gd")
 const PERF = preload("res://systems/performance_log.gd")
 const CAT = preload("res://rules/catalog.gd")
 const STARTS = preload("res://campaigns/campaign_starts.gd")
@@ -81,10 +82,18 @@ var nav_bar: HBoxContainer
 var menu_button: MenuButton
 var location_label: Label
 var left_body: VBoxContainer
+var hp_value: Label
+var hp_bar: ProgressBar
+var gold_value: Label
+var party_hp_value: Label
+var character_sheet_dialog: AcceptDialog
+var character_sheet_actor: Dictionary = {}
 var party_body: VBoxContainer
 var tab_scroll: ScrollContainer
 var map_cache: Dictionary = {}
 var map_load_serial = 0
+var map_page_pending = false
+var deferred_map_load: Callable
 var icon_rects: Dictionary = {}
 var portrait_path = ""
 var portrait_texture: Texture2D
@@ -174,16 +183,53 @@ func _input(event: InputEvent) -> void:
 	else:
 		submit_chat()
 
+func same_actor_except_vitals(previous: Dictionary, next: Dictionary) -> bool:
+	if previous.keys().size() != next.keys().size():
+		return false
+	for key in previous:
+		if not next.has(key):
+			return false
+		if previous[key] == next[key]:
+			continue
+		var ignored: Array
+		match key:
+			"combat": ignored = ["hp_current", "hp_max"]
+			"coins": ignored = ["gp"]
+			_: return false
+		if not previous[key] is Dictionary or not next[key] is Dictionary:
+			return false
+		var old: Dictionary = previous[key].duplicate()
+		var fresh: Dictionary = next[key].duplicate()
+		for field in ignored:
+			old.erase(field)
+			fresh.erase(field)
+		if old != fresh:
+			return false
+	return true
+
+func refresh_vitals() -> void:
+	var combat = actor.get("combat", {})
+	var current = combat.get("hp_current")
+	var maximum = combat.get("hp_max")
+	var health = number(current) + " / " + number(maximum)
+	hp_bar.max_value = maxf(1.0, float(maximum)) if maximum != null else 1.0
+	hp_bar.value = float(current) if current != null else 0.0
+	hp_value.text = health
+	party_hp_value.text = health
+	gold_value.text = "Gold: " + number(actor.get("coins", {}).get("gp")) + " gp"
+
 func can_refresh_transcript(previous: Dictionary,next: Dictionary) -> bool:
 	if previous.is_empty() or previous.keys().size()!=next.keys().size():
 		return false
 	for child in get_children():
-		if child is Window:
+		if child is Window and child.visible:
 			return false
 	for key in previous:
 		if not next.has(key):
 			return false
 		if key=="events":
+			continue
+		if key == "actor" and same_actor_except_vitals(previous[key], next[key]):
 			continue
 		if key in ["campaign","interaction","interaction_extension"]:
 			var old=previous[key]
@@ -234,6 +280,7 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 	data_error = ""
 	if lightweight:
 		status_refreshes+=1
+		refresh_vitals()
 		if transcript_changed:
 			refresh_transcript()
 		if map_revision_changed:
@@ -249,8 +296,11 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 	# Close revision-bound dialogs just as the previous full redraw did.
 	for child in get_children():
 		if child is Window:
-			remove_child(child)
-			child.queue_free()
+			if child == character_sheet_dialog and character_sheet_actor == actor:
+				child.hide()
+			else:
+				remove_child(child)
+				child.queue_free()
 	popup_status_labels.clear()
 	clear_children(left_body)
 	build_left(left_body)
@@ -497,6 +547,7 @@ func stat(parent: Node, caption: String, value: String, icon_id: String = "", he
 		var max_hp = actor.get("combat",{}).get("hp_max")
 		var current_hp = actor.get("combat",{}).get("hp_current")
 		var bar = ProgressBar.new()
+		hp_bar = bar
 		bar.show_percentage = false
 		bar.custom_minimum_size.y = 27
 		bar.max_value = maxf(1.0,float(max_hp)) if max_hp!=null else 1.0
@@ -521,6 +572,8 @@ func stat(parent: Node, caption: String, value: String, icon_id: String = "", he
 		symbol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	one_line(row,caption,15,GOLD)
 	var val = one_line(row,value,16,IVORY)
+	if health:
+		hp_value = val
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	# Values must retain their natural width; the caption receives remaining space.
 	# Equal expanding labels clipped Passive Perception and long HP totals.
@@ -555,7 +608,7 @@ func build_left(parent: VBoxContainer) -> void:
 	for denomination in ["pp","ep","sp","cp"]:
 		if actor.get("coins",{}).has(denomination) and actor["coins"][denomination]!=0:
 			coins.append(number(actor["coins"][denomination])+" "+denomination)
-	one_line(info,"Gold: "+number(actor.get("coins",{}).get("gp"))+" gp",16,GOLD)
+	gold_value = one_line(info,"Gold: "+number(actor.get("coins",{}).get("gp"))+" gp",16,GOLD)
 	if not coins.is_empty():
 		one_line(info,"Other: "+" · ".join(coins),13,IVORY)
 	var sp = actor.get("spellcasting",{})
@@ -1143,7 +1196,7 @@ func build_party(party: VBoxContainer) -> void:
 	red.set_corner_radius_all(3)
 	hp_strip.add_theme_stylebox_override("panel",red)
 	card.add_child(hp_strip)
-	one_line(hp_strip,number(c.get("hp_current"))+" / "+number(c.get("hp_max")),14,IVORY,true)
+	party_hp_value = one_line(hp_strip,number(c.get("hp_current"))+" / "+number(c.get("hp_max")),14,IVORY,true)
 	var members: Array = intents.interaction.get("party_members",[])
 	for i in range(3):
 		var slot = frame(cards,1.0,false,false,3)
@@ -1193,6 +1246,7 @@ func show_tab(tab: String) -> void:
 		return
 	var started = Time.get_ticks_usec()
 	map_load_serial += 1
+	deferred_map_load = Callable()
 	if is_instance_valid(right_content):
 		if current_tab == "Map":
 			tab_scroll.remove_child(right_content)
@@ -1287,20 +1341,38 @@ func load_map_preview(canvas: Control, caption: Label, serial: int) -> void:
 		canvas.set_snapshot(map_cache,true)
 		caption.text = "Committed player-visible map · drag to pan"
 		return
-	var model = MAP_MODEL.new()
-	model.start(str(campaign.get("id","")))
-	while serial==map_load_serial and is_instance_valid(canvas) and is_instance_valid(caption) and is_inside_tree():
-		var result = model.fetch_next()
-		if result=="more":
-			await get_tree().process_frame
-			continue
-		if result=="done":
-			map_cache = model.data
-			canvas.set_snapshot(map_cache,true)
-			caption.text = "Committed player-visible map · drag to pan"
-		else:
-			caption.text = model.error
+	if map_page_pending:
+		deferred_map_load = load_map_preview.bind(canvas, caption, serial)
 		return
+	var model = MAP_MODEL.new()
+	model.start(str(campaign.get("id", "")))
+	load_map_page(model, canvas, caption, serial, Time.get_ticks_usec())
+
+func load_map_page(model: RefCounted, canvas: Control, caption: Label, serial: int, started: int) -> void:
+	map_page_pending = true
+	BACKGROUND_JOB.start(get_tree(), model.fetch_next, map_page_loaded.bind(model, weakref(canvas), weakref(caption), serial, started))
+
+func map_page_loaded(result: String, model: RefCounted, canvas_ref: WeakRef, caption_ref: WeakRef, serial: int, started: int) -> void:
+	map_page_pending = false
+	var canvas = canvas_ref.get_ref()
+	var caption = caption_ref.get_ref()
+	if serial != map_load_serial or not is_inside_tree() or not is_instance_valid(canvas) or not is_instance_valid(caption):
+		var next_load = deferred_map_load
+		deferred_map_load = Callable()
+		if next_load.is_valid():
+			next_load.call_deferred()
+		return
+	deferred_map_load = Callable()
+	if result == "more":
+		load_map_page(model, canvas, caption, serial, started)
+		return
+	if result == "done":
+		map_cache = model.data
+		canvas.set_snapshot(map_cache, true)
+		caption.text = "Committed player-visible map · drag to pan"
+	else:
+		caption.text = model.error
+	PERF.record("map_preview_load", started)
 
 func equipped(id: String) -> bool:
 	if is_instance_valid(development_controller) and intents.interaction.is_empty():
@@ -1335,7 +1407,15 @@ func build_inventory() -> void:
 	filter.add_item("Equipped")
 	filter.select(1 if equipped_only else 0)
 	header.add_child(filter)
-	filter.item_selected.connect(func(i: int): equipped_only=i==1; show_tab("Inventory"))
+	filter.item_selected.connect(func(i: int):
+		equipped_only = i == 1
+		var old_panel: Control = retained_tabs["Inventory"]
+		retained_tabs.erase("Inventory")
+		tab_scroll.remove_child(old_panel)
+		old_panel.queue_free()
+		right_content = null
+		show_tab("Inventory")
+	)
 	var sc = scroll(right_content,145)
 	var grid = GridContainer.new()
 	grid.columns = 6
@@ -1811,7 +1891,20 @@ func show_character() -> void:
 	if actor.is_empty():
 		popup_text("Character","Campaign character unavailable.")
 		return
-	var popup = popup_base("Campaign Character")
+	if is_instance_valid(character_sheet_dialog) and not character_sheet_dialog.is_queued_for_deletion():
+		if character_sheet_actor == actor:
+			character_sheet_dialog.popup_centered(Vector2i(1040,610))
+			return
+		remove_child(character_sheet_dialog)
+		character_sheet_dialog.queue_free()
+	var popup = AcceptDialog.new()
+	popup.title = "Campaign Character"
+	popup.get_ok_button().text = "Close"
+	popup.confirmed.connect(popup.hide)
+	popup.canceled.connect(popup.hide)
+	add_child(popup)
+	character_sheet_dialog = popup
+	character_sheet_actor = actor.duplicate(true)
 	var col = vbox(popup,3)
 	var sc = ScrollContainer.new()
 	sc.custom_minimum_size = Vector2(1000,495)
@@ -1821,7 +1914,7 @@ func show_character() -> void:
 	sheet.configure(actor,func(caption: String,detail: String): popup_text(caption,detail),true)
 	sheet.custom_minimum_size.x = 960
 	sc.add_child(sheet)
-	button(col,"Rest & advancement",func(): popup.queue_free(); show_character_actions())
+	button(col,"Rest & advancement",func(): popup.hide(); show_character_actions())
 	popup.popup_centered(Vector2i(1040,610))
 
 func show_quests() -> void:

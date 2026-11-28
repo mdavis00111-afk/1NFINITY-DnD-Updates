@@ -1,4 +1,5 @@
 extends Control
+const SETTINGS_CACHE = preload("res://systems/settings_cache.gd")
 
 const CHANNEL = "https://raw.githubusercontent.com/mdavis00111-afk/1NFINITY-DnD-Updates/godot/channel.json"
 const GOLD = Color("#f4ce7b")
@@ -117,10 +118,10 @@ func _ready() -> void:
 	add_child(backdrop)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	show_screen("Main")
-	PERF.record("startup_ready", 0)
 	add_log_button()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	PERF.record("startup_ready", 0)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("ready="):
 			var token = arg.trim_prefix("ready=")
@@ -506,9 +507,13 @@ func api_screen(menu: VBoxContainer) -> void:
 		if key.text.strip_edges().is_empty() or model.text.strip_edges().is_empty():
 			note.text = "Enter a key and select a model first."
 			return
+		var loaded = config.load(CONFIG_PATH)
+		if loaded != OK and loaded != ERR_FILE_NOT_FOUND:
+			note.text = "Cannot read settings; existing file preserved."
+			return
 		config.set_value("gemini", "api_key", key.text.strip_edges())
 		config.set_value("gemini", "model", model.text.strip_edges().trim_prefix("models/"))
-		note.text = "Saved locally." if config.save(CONFIG_PATH) == OK else "Save failed."))
+		note.text = "Saved locally." if SETTINGS_CACHE.save(config) == OK else "Save failed."))
 	menu.add_child(note)
 	menu.add_child(menu_button("Return to Settings", func(): show_screen("Settings")))
 
@@ -550,7 +555,7 @@ func prompt_screen(menu: VBoxContainer) -> void:
 				note.text = "Cannot read settings; not overwritten."
 				return
 			config.set_value("prompts",key,editor.text)
-			note.text = "Saved locally." if config.save(CONFIG_PATH) == OK else "Save failed."))
+			note.text = "Saved locally." if SETTINGS_CACHE.save(config) == OK else "Save failed."))
 	menu.add_child(reset)
 	menu.add_child(menu_button("Narrator Prompt Handover",func():
 		preload("res://campaigns/prompt_sharing_dialog.gd").open(menu,func():
@@ -713,8 +718,10 @@ func set_gameplay_menu_active(enabled: bool) -> void:
 func toggle_game_fullscreen() -> void:
 	fullscreen = not fullscreen
 	get_window().mode = Window.MODE_FULLSCREEN if fullscreen else Window.MODE_WINDOWED
-	config.set_value("display", "fullscreen", fullscreen)
-	config.save(CONFIG_PATH)
+	var loaded = config.load(CONFIG_PATH)
+	if loaded == OK or loaded == ERR_FILE_NOT_FOUND:
+		config.set_value("display", "fullscreen", fullscreen)
+		SETTINGS_CACHE.save(config)
 
 func gameplay_menu_action(destination: String, workspace: Control) -> void:
 	match destination:

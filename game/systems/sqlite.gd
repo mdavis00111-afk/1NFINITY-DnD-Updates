@@ -72,6 +72,8 @@ static func exchange(database: String, statements: Array, readonly: bool) -> Dic
 		if response is Dictionary and response.get("ok") is bool:
 			connection_count = int(response.get("connections", 0))
 			database_elapsed_ms += float(response.get("database_elapsed_ms", 0.0))
+			response.erase("connections")
+			response.erase("database_elapsed_ms")
 			return response
 	pipe.close()
 	worker.clear()

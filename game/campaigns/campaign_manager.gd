@@ -1,5 +1,7 @@
 extends Control
+const SETTINGS_CACHE = preload("res://systems/settings_cache.gd")
 ## Campaign creation, library and saved opening workspace. No turn adjudication yet.
+const BACKGROUND_JOB = preload("res://systems/background_job.gd")
 const PERF = preload("res://systems/performance_log.gd")
 const STORE = preload("res://campaigns/campaign_store.gd")
 const CONTROLLER = preload("res://gameplay/semantic_controller.gd")
@@ -43,6 +45,8 @@ var gameplay_controller: Node
 var workspace_settings_action: Callable
 var resume_id = ""
 var return_error = ""
+var resume_in_progress = false
+var synopsis_cache: Dictionary = {}
 
 func configure(initial_mode: String, on_exit: Callable, on_settings: Callable, on_workspace_settings: Callable = Callable(), campaign_id: String = "") -> void:
 	mode = initial_mode
@@ -284,6 +288,7 @@ func read_only_text(parent: Container, value: String) -> TextEdit:
 	return edit
 
 func build_library(parent: Container) -> void:
+	synopsis_cache.clear()
 	var left = panel(parent,250,false)
 	left.add_child(text_label("Saved Campaigns",24,true))
 	var roster = scrolled(left)
@@ -319,10 +324,28 @@ func update_library() -> void:
 		roster_buttons[i].set_pressed_no_signal(rows[i]["id"]==active["id"])
 	var profile = MATURITY.resolve(str(active.get("maturity_id","")))
 	var maturity_name = str(profile.get("name","Standard (fallback: unknown or missing profile)"))
-	synopsis.text = str(active["title"])+"\n\nCharacter: "+str(active.get("player_name",""))+"\nOpening: "+str(active.get("start_name",""))+"\nMaturity: "+maturity_name+"\nTurn: "+str(active.get("turn",0))+"\n\nAdventure Synopsis\n────────────────\n\n"+store.synopsis(str(active["id"]))
+	var heading = str(active["title"]) + "\n\nCharacter: " + str(active.get("player_name", "")) + "\nOpening: " + str(active.get("start_name", "")) + "\nMaturity: " + maturity_name + "\nTurn: " + str(active.get("turn", 0)) + "\n\nAdventure Synopsis\n────────────────\n\n"
+	var id = str(active["id"])
+	if synopsis_cache.has(id):
+		synopsis.text = heading + synopsis_cache[id]
+	else:
+		synopsis.text = heading + "Loading recent adventure history…"
+		var read_store = STORE.new()
+		BACKGROUND_JOB.start(get_tree(), read_store.synopsis.bind(id), synopsis_loaded.bind(id, heading, weakref(synopsis), Time.get_ticks_usec()))
 	synopsis.scroll_vertical=0
 	if is_instance_valid(resume_button): resume_button.disabled=false
 	if is_instance_valid(delete_button): delete_button.disabled=false
+
+func synopsis_loaded(text: String, id: String, heading: String, target: WeakRef, started: int) -> void:
+	PERF.record("campaign_history_load", started)
+	if is_queued_for_deletion() or not is_inside_tree() or mode != "library" or target.get_ref() != synopsis:
+		return
+	if not text.is_empty() and synopsis_cache.size() < 16:
+		synopsis_cache[id] = text
+	if active.get("id") == id:
+		synopsis.text = heading + text
+		synopsis.scroll_vertical = 0
+
 
 func build_new(parent: Container) -> void:
 	var left = panel(parent,250,false)
@@ -411,10 +434,8 @@ func create() -> void:
 	active=record
 	open_workspace()
 	# Save first; provider failure leaves the original opening intact.
-	var config = ConfigFile.new()
-	config.load("user://settings.cfg")
 	ensure_gemini()
-	if gemini.key_valid(str(config.get_value("gemini","api_key","")).strip_edges()):
+	if gemini.key_valid(str(SETTINGS_CACHE.get_value("gemini","api_key","")).strip_edges()):
 		request_opening()
 
 func request_opening() -> void:
@@ -474,16 +495,28 @@ func opening_received(ok: bool, message: String, source: Node) -> void:
 		show_note(error)
 
 func resume() -> void:
-	if mode!="library" or active.is_empty():
+	if mode != "library" or active.is_empty() or resume_in_progress:
 		return
-	var started = Time.get_ticks_usec()
-	var record = store.load_campaign(str(active["id"]))
+	var id = str(active["id"])
+	resume_in_progress = true
+	if is_instance_valid(resume_button):
+		resume_button.disabled = true
+	show_note("Loading campaign…")
+	var read_store = STORE.new()
+	BACKGROUND_JOB.start(get_tree(), read_store.load_campaign.bind(id), resume_loaded.bind(id, read_store, Time.get_ticks_usec()))
+
+func resume_loaded(record: Dictionary, id: String, read_store: RefCounted, started: int) -> void:
+	resume_in_progress = false
 	PERF.record("campaign_metadata_load", started)
+	if is_queued_for_deletion() or not is_inside_tree() or mode != "library" or active.get("id") != id:
+		if is_instance_valid(resume_button):
+			resume_button.disabled = active.is_empty()
+		return
 	if record.is_empty():
-		return_error = store.last_error if not store.last_error.is_empty() else "Requested campaign is no longer available."
+		return_error = read_store.last_error if not read_store.last_error.is_empty() else "Requested campaign is no longer available."
 		render()
 		return
-	active=record
+	active = record
 	open_workspace()
 
 func open_workspace() -> void:

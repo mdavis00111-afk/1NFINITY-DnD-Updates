@@ -12,6 +12,7 @@ const ROOT = "user://campaigns/v1"
 const SCHEMA = "1"
 var last_error = ""
 var loaded_metadata = ""
+var loaded_schema_markers: Dictionary = {}
 
 func valid_id(id: String) -> bool:
 	return PLAYER.new().valid_id(id)
@@ -87,18 +88,26 @@ func create_campaign(title: String, player_id: String, start_id: String, maturit
 func load_campaign(id: String, include_deleted: bool = false) -> Dictionary:
 	last_error = ""
 	loaded_metadata = ""
+	loaded_schema_markers.clear()
 	if not db_exists(id):
 		last_error = "Campaign not found."
 		return {}
-	var result = SQL.run(path_for(id),[SQL.stmt("SELECT value FROM meta WHERE key='schema'"),SQL.stmt("SELECT value FROM meta WHERE key='campaign'")],true)
-	if not result.get("ok",false):
-		last_error = result_error(result,"Cannot open campaign.")
+	var result = SQL.run(path_for(id), [SQL.stmt("SELECT key,value FROM meta WHERE key IN ('schema','campaign','world_schema','gameplay_schema')")], true)
+	if not result.get("ok", false):
+		last_error = result_error(result, "Cannot open campaign.")
 		return {}
 	var rows = result["results"]
-	if rows.size()!=2 or rows[0].is_empty() or rows[1].is_empty() or str(rows[0][0]["value"])!=SCHEMA:
+	var metadata: Dictionary = {}
+	if rows.size() == 1:
+		for row in rows[0]:
+			if metadata.has(row["key"]):
+				last_error = "Duplicate campaign metadata key."
+				return {}
+			metadata[row["key"]] = row["value"]
+	if metadata.get("schema") != SCHEMA or not metadata.get("campaign") is String:
 		last_error = "Unsupported or incomplete campaign schema."
 		return {}
-	var raw_metadata = str(rows[1][0]["value"])
+	var raw_metadata: String = metadata["campaign"]
 	var record = JSON.parse_string(raw_metadata)
 	if not record is Dictionary or record.get("id")!=id or record.get("status") not in ["active","deleted"]:
 		last_error = "Invalid campaign metadata."
@@ -106,6 +115,7 @@ func load_campaign(id: String, include_deleted: bool = false) -> Dictionary:
 	if record["status"]=="deleted" and not include_deleted:
 		return {}
 	loaded_metadata = raw_metadata
+	loaded_schema_markers = {"world": metadata.get("world_schema"), "gameplay": metadata.get("gameplay_schema")}
 	return record
 
 func list_campaigns() -> Array:
@@ -294,12 +304,8 @@ func gameplay_view(id: String) -> Dictionary:
 	var expected_metadata = loaded_metadata
 	# Legacy saves work without migrating. Once the extension exists, the old
 	# location-list popup must not bypass player discovery or precision.
-	var marker = SQL.run(path_for(id),[SQL.stmt("SELECT value FROM meta WHERE key='world_schema'"),SQL.stmt("SELECT value FROM meta WHERE key='gameplay_schema'")],true)
-	if not marker.get("ok",false):
-		last_error = "Cannot inspect world schema."
-		return {}
-	var world_version = null if marker["results"][0].is_empty() else marker["results"][0][0]["value"]
-	var gameplay_version = null if marker["results"][1].is_empty() else marker["results"][1][0]["value"]
+	var world_version = loaded_schema_markers.get("world")
+	var gameplay_version = loaded_schema_markers.get("gameplay")
 	if gameplay_version!=null and (gameplay_version!="1" or world_version!="1"):
 		last_error = "Unsupported gameplay schema."
 		return {}

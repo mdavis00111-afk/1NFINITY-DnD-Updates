@@ -1,5 +1,6 @@
 extends RefCounted
 ## Immutable, local, edition-specific reference catalogue. IDs are stable across screens.
+const PERF = preload("res://systems/performance_log.gd")
 const SQL = preload("res://systems/sqlite.gd")
 const BATCH = preload("res://rules/batch_catalog.gd")
 const ROOT = "res://data/rules.db"
@@ -13,7 +14,10 @@ static var last_error: String = ""
 
 func initialize() -> bool:
 	if loaded:
+		PERF.count("rules_catalog_hit")
 		return true
+	PERF.count("rules_catalog_miss")
+	var started = Time.get_ticks_usec()
 	var database = database_path()
 	if database.is_empty():
 		return false
@@ -69,6 +73,7 @@ func initialize() -> bool:
 						cache["monsters"].append(record)
 					indexes["monsters"][id] = record
 	loaded = not cache["classes"].is_empty()
+	PERF.record("rules_catalog_build", started)
 	return loaded
 
 # Release transport uses gzip; the Windows ZIP already contains the raw DB.

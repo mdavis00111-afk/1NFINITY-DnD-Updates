@@ -1,4 +1,5 @@
 extends "res://gameplay/complete_controller.gd"
+const BACKGROUND_JOB = preload("res://systems/background_job.gd")
 const PERF = preload("res://systems/performance_log.gd")
 ## C5 development integration. Production campaign manager remains unbound.
 const ADAPTER=preload("res://gameplay/semantic_adapter.gd")
@@ -675,14 +676,14 @@ func reconcile(job: Dictionary,receipt: Dictionary,known: Array) -> void:
 		stop("critical_blocked","Durable independent review no longer matches exact candidate/outcome; recover before committing narration.")
 		return
 	if standalone(job):
-		var result=RECON.new().commit_standalone(campaign_id,job["tool"],job["candidate"],job["geography"],known,job["intent"]["args"].get("text",""),job.get("critical_verified",false),str(job.get("narrative_recap","")))
-		if not result.get("found",false):
-			stop("retry",str(result.get("error","Standalone narration reconciliation unconfirmed.")))
-			return
-		if not reload():
-			block_view("The DM reply was saved. Use Turn → Retry to refresh the campaign.")
-			return
-		after_narration(job,result)
+		# This reconciler owns only data and its guarded SQLite transaction.
+		var reconciler = RECON.new()
+		var work = reconciler.commit_standalone.bind(
+			campaign_id, job["tool"], job["candidate"], job["geography"], known,
+			job["intent"]["args"].get("text", ""), job.get("critical_verified", false),
+			str(job.get("narrative_recap", "")))
+		running = true
+		BACKGROUND_JOB.start(get_tree(), work, standalone_narration_saved.bind(job, Time.get_ticks_usec()))
 		return
 	# The C4 default can replace conflicted prose. C5 already displayed a
 	# reviewed preview; instead hold on conflict rather than silently replace.
@@ -691,6 +692,25 @@ func reconcile(job: Dictionary,receipt: Dictionary,known: Array) -> void:
 		stop("retry","Deferred geography conflicts; reviewed preview remains provisional.")
 		return
 	super.reconcile(job,receipt,known)
+
+func standalone_narration_saved(result: Dictionary, job: Dictionary, started: int) -> void:
+	running = false
+	PERF.record("standalone_narration_settlement", started)
+	if closed or is_queued_for_deletion():
+		return
+	if not result.get("found", false):
+		stop("retry", str(result.get("error", "Standalone narration reconciliation unconfirmed.")))
+		return
+	if not reload():
+		block_view("The DM reply was saved. Use Turn → Retry to refresh the campaign.")
+		return
+	if not registry.session.same_request(active().get("tool"), job["tool"]):
+		block_view("The DM reply was saved for a different pending request. Use Turn → Retry.")
+		return
+	var publication_started = Time.get_ticks_usec()
+	after_narration(job, result)
+	PERF.record("committed_narration_publish", publication_started)
+
 
 func valid_discoveries(value: Variant,text: String) -> bool:
 	if not value is Array or value.size()>8:

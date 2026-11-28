@@ -1,3 +1,7 @@
+## 2026-11-28 — second performance checkpoint
+
+The unpublished feature branch now includes background metadata/history/map reads, background standalone DM settlement, batched campaign schema discovery, shared settings, targeted vital controls and an actor-bound retained sheet. SQLite result dictionaries again contain only the old result fields. Remaining blocking code includes the initial controller bind, most mechanical writes and logical-turn reconciliation. See NEXT_CHAT.md for pending work. The user's requested completed release has not been packaged.
+
 ## 2026-11-28 — first performance implementation checkpoint
 
 Codex Cloud feature branch `feature/performance-overhaul`, based on coordination commit `a793e92` on `godot`. Changed the SQLite adapter and Windows worker, rules batch/cache consumers, campaign mount and creation handling, workspace and main lifecycle, semantic timing, Copy log, and isolated smoke tooling/fixtures. No channel, version stamps, updater executable, saves or schema files changed. The current release remains v0.0.35. No package request was submitted.
