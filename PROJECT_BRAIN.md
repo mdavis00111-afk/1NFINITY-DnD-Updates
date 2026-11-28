@@ -1,3 +1,7 @@
+## Unpublished combat controller bridge checkpoint
+
+Source commit 49b6ed77ad64ae8354a461c7e2acafa15e5a97c5 connects trusted local lifecycle requests to persistence through complete_controller.gd. Rejects pending work, uses existing settlement and refreshes confirmed state. Revision-cached combat_presentation exposes only active/status/round via existing view_changed; one additional encounter read per uncached projection. No AI tool registration, automatic encounter triggers, combat action execution or GUI switching yet. Runtime tests not run. No publication.
+
 ## Unpublished encounter completion checkpoint
 
 Source commit dc0ed771c98469267746d2cd88e11aa3e7571255 adds trusted encounter_complete and encounter_completed_read in gameplay_session.gd. Completion uses existing request settlement and encounter payload guard, retains participants and resources, records reason and final round, clears active actor and sets completed status. Caller must establish hostilities ended; no automatic defeat, surrender, retreat, loot entitlement or provider exposure. Controller integration and runtime tests outstanding. No publication.
