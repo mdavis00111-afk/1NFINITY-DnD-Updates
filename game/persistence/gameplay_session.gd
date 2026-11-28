@@ -295,3 +295,139 @@ func _reuse(ctx: Dictionary,result_data: Dictionary,event_id: Variant) -> Dictio
 	if prior.get("found",false) and same_request(prior["request"],request) and prior["status"]=="committed":
 		return {"ok":true,"replayed":true,"result":prior["result"],"revision":prior["revision"]}
 	return fail("Reuse settlement not confirmed.")
+
+# Trusted local encounter lifecycle. Not a provider tool. Existing encounter
+# table and C2 transaction/settlement are the sole persistence authority.
+const INITIATIVE = preload("res://turns/combat_initiative.gd")
+
+func encounter_read(id: String) -> Dictionary:
+	var state = token(id)
+	if not state.get("ok",false):
+		return state
+	return _encounter_read(state)
+
+func _encounter_read(state: Dictionary) -> Dictionary:
+	var q = read(state,[SQL.stmt("SELECT id,status,payload FROM encounters WHERE status NOT IN ('resolved','completed','closed','defeated')")])
+	if not q.get("ok",false):
+		return q
+	var rows: Array = q["sets"][0]
+	if rows.is_empty():
+		return {"ok":true,"encounter":{}}
+	if rows.size()!=1:
+		return fail("Multiple unresolved encounters require review.")
+	var row: Dictionary = rows[0]
+	var e = JSON.parse_string(row["payload"])
+	if not e is Dictionary or e.get("version")!="combat-1" or e.get("id")!=row["id"] or e.get("status")!=row["status"] or not e.get("entries") is Array or not e.get("order") is Array or not e.get("groups") is Array:
+		return fail("Unsupported or invalid encounter record.")
+	if e["status"]=="active":
+		if not DTO.whole(e.get("round"),1) or not DTO.whole(e.get("cursor"),0,e["order"].size()-1) or not INITIATIVE.resolve_order(e["groups"],e["order"]) or e.get("active_actor_id")!=e["order"][int(e["cursor"])]:
+			return fail("Invalid encounter turn state.")
+	elif e["status"]!="initiative_pending":
+		return fail("Unsupported encounter status.")
+	return {"ok":true,"encounter":e,"raw":row["payload"]}
+
+func encounter_start(id: String, request: Dictionary) -> Dictionary:
+	var ctx = begin(id,request,"encounter_start",["participant_ids"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	var state: Dictionary = ctx["state"]
+	var ids = request["args"]["participant_ids"]
+	if not ids is Array or ids.size()<2 or ids.size()>64 or not state["actor_id"] in ids:
+		return fail("Encounter requires local participants including the controlled actor.")
+	var current = _encounter_read(state)
+	if not current.get("ok",false) or not current["encounter"].is_empty():
+		return fail("An unresolved encounter already exists or cannot be read.")
+	var seen: Dictionary = {}
+	var queries: Array = []
+	for actor in ids:
+		if not DTO.id_valid(actor) or seen.has(actor):
+			return fail("Invalid or duplicate participant.")
+		seen[actor]=true
+		queries.append(SQL.stmt("SELECT id,payload FROM actors WHERE id=? AND location_id=?",[actor,state["location_id"]]))
+	var q = read(state,queries)
+	if not q.get("ok",false):
+		return q
+	var entries: Array = []
+	var commands: Array = [SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' WHERE NOT EXISTS(SELECT 1 FROM encounters WHERE status NOT IN ('resolved','completed','closed','defeated'))))"),SQL.stmt("DELETE FROM meta WHERE key='combat_guard'")]
+	for rows in q["sets"]:
+		if rows.size()!=1:
+			return fail("Participant is missing or not at the current location.")
+		var row: Dictionary = rows[0]
+		var a = JSON.parse_string(row["payload"])
+		if not a is Dictionary or not a.get("ability_scores") is Dictionary or not DTO.whole(a["ability_scores"].get("dex"),1,30):
+			return fail("Participant Dexterity unavailable.")
+		var combat = a.get("combat",{})
+		if not combat is Dictionary or not DTO.whole(combat.get("hp_current"),1) or not combat.get("conditions") is Array or not combat.get("active_effects") is Array or not combat["active_effects"].is_empty() or not DTO.whole(combat.get("exhaustion"),0,5):
+			return fail("Participant initiative effects or HP require review.")
+		# Context-dependent conditions and feature bonuses require later coverage.
+		for condition in combat["conditions"]:
+			if condition!="poisoned":
+				return fail("Participant condition requires initiative review.")
+		var equipment = a.get("equipment",{})
+		if not equipment is Dictionary or not equipment.get("armor_penalty",false) is bool:
+			return fail("Participant equipment requires review.")
+		var disadvantage = combat["exhaustion"]>=1 or "poisoned" in combat["conditions"] or equipment.get("armor_penalty",false)
+		entries.append(INITIATIVE.initiative(row["id"],floori((int(a["ability_scores"]["dex"])-10)/2.0),"disadvantage" if disadvantage else "normal"))
+		commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM actors WHERE id=? AND location_id=? AND payload=?))",[row["id"],state["location_id"],row["payload"]]))
+		commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
+	var groups = INITIATIVE.ordered_groups(entries)
+	if groups.is_empty():
+		return fail("Initiative ordering failed.")
+	var e = {"version":"combat-1","id":make_id(),"status":"initiative_pending","entries":entries,"groups":groups,"order":[],"round":0,"cursor":0,"active_actor_id":null}
+	var tied = false
+	for group in groups:
+		tied = tied or group["actor_ids"].size()>1
+		e["order"].append_array(group["actor_ids"])
+	if tied:
+		e["order"]=[]
+	else:
+		_encounter_activate(e)
+	commands.append(SQL.stmt("INSERT INTO encounters(id,status,payload) VALUES(?,?,?)",[e["id"],e["status"],JSON.stringify(e)]))
+	return _commit(ctx,commands,{"encounter":e},"Encounter initiative recorded.","private")
+
+func _encounter_activate(e: Dictionary) -> void:
+	e["status"]="active"
+	e["round"]=1
+	e["cursor"]=0
+	e["active_actor_id"]=e["order"][0]
+
+func encounter_order(id: String, request: Dictionary) -> Dictionary:
+	var ctx = begin(id,request,"encounter_order",["encounter_id","order"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	var current = _encounter_read(ctx["state"])
+	if not current.get("ok",false):
+		return current
+	var e: Dictionary = current["encounter"]
+	var order = request["args"]["order"]
+	if e.get("id")!=request["args"]["encounter_id"] or e.get("status")!="initiative_pending" or not order is Array:
+		return fail("No matching pending initiative.")
+	for actor in order:
+		if not DTO.id_valid(actor):
+			return fail("Invalid initiative actor.")
+	if not INITIATIVE.resolve_order(e["groups"],order):
+		return fail("Only tied initiative positions may be reordered.")
+	e["order"]=order.duplicate()
+	_encounter_activate(e)
+	return _encounter_save(ctx,current,e,"Initiative ties resolved.")
+
+func encounter_advance(id: String, request: Dictionary) -> Dictionary:
+	var ctx = begin(id,request,"encounter_advance",["encounter_id","active_actor_id"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	var current = _encounter_read(ctx["state"])
+	if not current.get("ok",false):
+		return current
+	var e: Dictionary = current["encounter"]
+	if e.get("id")!=request["args"]["encounter_id"] or e.get("status")!="active" or e.get("active_actor_id")!=request["args"]["active_actor_id"]:
+		return fail("Encounter or active combatant changed.")
+	e["cursor"]=int(e["cursor"])+1
+	if e["cursor"]==e["order"].size():
+		e["cursor"]=0
+		e["round"]=int(e["round"])+1
+	e["active_actor_id"]=e["order"][e["cursor"]]
+	return _encounter_save(ctx,current,e,"Combat turn advanced.")
+
+func _encounter_save(ctx: Dictionary,current: Dictionary,e: Dictionary,message: String) -> Dictionary:
+	var commands = [SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]),SQL.stmt("UPDATE encounters SET status=?,payload=? WHERE id=?",[e["status"],JSON.stringify(e),e["id"]]),SQL.stmt("DELETE FROM meta WHERE key='combat_guard'")]
+	return _commit(ctx,commands,{"encounter":e},message,"private")

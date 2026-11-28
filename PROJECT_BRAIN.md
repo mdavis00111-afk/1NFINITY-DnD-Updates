@@ -6957,3 +6957,7 @@ Packaged 0.0.36 source 4f10ac0eab6522da08d93e6bf027c3fafbb18176; 400 verified Gi
 See TESTING.md for candidate validation. Windows installation and live acceptance remain owner tests.
 
 Packaged 0.0.37 source 84d2c270e463b5aa0c901cb63269f35a1c7a8b44; 402 verified Git blobs. Live acceptance outstanding.
+
+
+### Combat foundation checkpoint
+Trusted local encounter lifecycle added to gameplay_session.gd using existing encounters table, initiative helper, revision guard and durable C2 settlements. Start, tie resolution, turn advancement and readback implemented; no provider registration, GUI, attack or release changes. Initiative effects beyond supported basic Dexterity/disadvantage require review; native tests not run. Continue with actor compatibility and integration fixtures before exposing gameplay.
