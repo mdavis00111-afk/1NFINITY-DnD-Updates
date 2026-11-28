@@ -1,3 +1,11 @@
+## 2026-11-28 — live checkpoint and timing work handoff
+
+Live updater: v0.0.35 on `godot`. Publication commit `ea215398be444a002b8a301d71343c0e16b86a05`, packaged source `a5b2b4168779303bdfbbe5f583302e3008b1d855`, 397 manifest files. The GUI redesign moved from candidate review to publication. The previous v0.0.34 performance report remains open.
+
+The earlier `feature/performance-log` entry records work in progress from v0.0.34. GitHub did not advertise that branch, and the Cloud checkout had no local branch, stash or alternate worktree containing it at audit. A patch outside this workspace may still exist. The current code exposes provider elapsed time on applicable semantic failure records and keeps provider/controller samples and SQLite counters in memory. Copy log does not yet export the broader timing breakdown.
+
+This Cloud session changed only `PROJECT_BRAIN.md`, `NEXT_CHAT.md`, `HANDOFF.md`, `TESTING.md`, `ROADMAP.md` and `CHANGELOG.md`. See TESTING.md for the checks actually run. No new build was packaged. Resume with the log work scoped in NEXT_CHAT.md and keep Windows GUI acceptance separate.
+
 ## v0.0.35 GUI publication request
 
 Owner authorized publication through the existing alpha packager. Candidate `1945dbb56c4c4b32b2592ec5dd2a072cb198b196` has exactly five game-file modifications versus the live v0.0.34 manifest (three GUI scripts, two test fixtures); no added or removed game paths, 397 total. Static source check: balanced delimiters and strings, no duplicate function names or conflict markers, all literal preload/load dependencies found, fifteen intent/inspection/transcript functions unchanged. The previous full Brain archive retains exact blob 666bdacf7b7780732ea7b557ed7bd777ffe8cb6a. Native syntax parser, Godot runtime, Windows installation and visual acceptance were not run. The packager owns version stamps and final blob verification. Separate performance diagnostics remain unmerged and live godot was unchanged at integration review.

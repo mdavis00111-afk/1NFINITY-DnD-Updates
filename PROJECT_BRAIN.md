@@ -1,3 +1,11 @@
+## Current checkpoint — v0.0.35 and latency diagnostics
+
+Live updater: v0.0.35 on `godot`. Publication commit `ea215398be444a002b8a301d71343c0e16b86a05`, packaged source `a5b2b4168779303bdfbbe5f583302e3008b1d855`, 397 manifest files. The gameplay GUI redesign is live. Windows visual and gameplay acceptance remain open.
+
+The reported slow loads and gameplay stalls remain unresolved. The available v0.0.34 log contains startup and graphics initialization only. In v0.0.35, Copy log in `game/main.gd` includes the installed version, recent launcher log content (with Godot log fallback), and the latest sanitized `SEMANTIC_BOUNDARY` from memory when missing from disk. The boundary can include `provider_elapsed_ms` after a provider response. Successful provider calls and controller stages have bounded in-memory samples, and the Windows SQLite bridge keeps cumulative execution time and call count. Copy log does not surface those samples or counters.
+
+Continue the separate timing work before choosing a latency fix. Capture elapsed durations for screen construction, campaign open and reads, rules lookups, Gemini wait, and committed narration through visible transcript. Keep samples bounded and omit prompts, replies, credentials, save contents and SQL values. Preserve the approved GUI, request identity, deterministic settlement and recovery.
+
 ## v0.0.35 GUI publication request
 
 Owner authorized publication through the existing alpha packager. Candidate `1945dbb56c4c4b32b2592ec5dd2a072cb198b196` has exactly five game-file modifications versus the live v0.0.34 manifest (three GUI scripts, two test fixtures); no added or removed game paths, 397 total. Static source check: balanced delimiters and strings, no duplicate function names or conflict markers, all literal preload/load dependencies found, fifteen intent/inspection/transcript functions unchanged. The previous full Brain archive retains exact blob 666bdacf7b7780732ea7b557ed7bd777ffe8cb6a. Native syntax parser, Godot runtime, Windows installation and visual acceptance were not run. The packager owns version stamps and final blob verification. Separate performance diagnostics remain unmerged and live godot was unchanged at integration review.

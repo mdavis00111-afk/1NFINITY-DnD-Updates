@@ -1,5 +1,12 @@
 # 1NFINITY D&D — Roadmap
-Baseline: v0.0.22 Windows playtest (channel authoritative), 2026-11-27. Proposed priorities; not delivery promises. PROJECT_BRAIN.md defines current architecture; TESTING.md defines evidence; CHANGELOG.md records releases.
+Baseline: v0.0.35 Windows playtest, 2026-11-28. [channel.json](channel.json) records the live release. [PROJECT_BRAIN.md](PROJECT_BRAIN.md) defines current architecture and [TESTING.md](TESTING.md) records validation.
+
+## Current priorities
+
+1. Finish Copy log timing coverage and measure the reported loading delay and gameplay stall before changing performance-sensitive code. See [NEXT_CHAT.md](NEXT_CHAT.md).
+2. Complete Windows acceptance for the published gameplay GUI, updater installation and live gameplay.
+
+The table and milestones below describe earlier planning checkpoints.
 
 | Priority | Workstream | Workstream | Status / acceptance gate |
 |---|---|---|---|

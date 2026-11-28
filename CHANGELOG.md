@@ -1,9 +1,10 @@
-## v0.0.35 GUI publication request
-
-Owner authorized publication through the existing alpha packager. Candidate `1945dbb56c4c4b32b2592ec5dd2a072cb198b196` has exactly five game-file modifications versus the live v0.0.34 manifest (three GUI scripts, two test fixtures); no added or removed game paths, 397 total. Static source check: balanced delimiters and strings, no duplicate function names or conflict markers, all literal preload/load dependencies found, fifteen intent/inspection/transcript functions unchanged. The previous full Brain archive retains exact blob 666bdacf7b7780732ea7b557ed7bd777ffe8cb6a. Native syntax parser, Godot runtime, Windows installation and visual acceptance were not run. The packager owns version stamps and final blob verification. Separate performance diagnostics remain unmerged and live godot was unchanged at integration review.
-
 # 1NFINITY D&D — Changelog
-Live channel: godot. Entries below are reconstructed from published Git commit messages, not evidence of runtime test success. Source commit and manifest commit prefixes are provided for traceability.
+Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
+
+## 0.0.35 Windows playtest
+
+- Published the gameplay GUI redesign with a compact Menu, smaller character HUD, expanded conversation, multiline composer, nine information tabs and a pinned party display.
+- Packaged source `a5b2b4168779303bdfbbe5f583302e3008b1d855`. Publication commit `ea215398be444a002b8a301d71343c0e16b86a05`. Windows acceptance and the separate latency investigation remain open.
 
 ## 0.0.34 Windows playtest
 
@@ -98,3 +99,7 @@ Owner authorized live testing instead of mandatory GitHub gameplay regression. L
 
 ### Alpha 0.0.35 packaging
 Owner authorized live testing instead of mandatory GitHub gameplay regression. Latest Linux baseline 12/14; semantic corrections unverified; GUI owner-managed. No claim of native or live acceptance. Packaging only.
+
+## Historical v0.0.35 candidate notes
+
+Owner authorized publication through the existing alpha packager. Candidate `1945dbb56c4c4b32b2592ec5dd2a072cb198b196` has exactly five game-file modifications versus the live v0.0.34 manifest (three GUI scripts, two test fixtures); no added or removed game paths, 397 total. Static source check: balanced delimiters and strings, no duplicate function names or conflict markers, all literal preload/load dependencies found, fifteen intent/inspection/transcript functions unchanged. The previous full Brain archive retains exact blob 666bdacf7b7780732ea7b557ed7bd777ffe8cb6a. Native syntax parser, Godot runtime, Windows installation and visual acceptance were not run. The packager owns version stamps and final blob verification. Separate performance diagnostics remain unmerged and live godot was unchanged at integration review.
