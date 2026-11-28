@@ -1,3 +1,7 @@
+## 2026-11-28 — performance overhaul in progress
+
+Owner authorized implementation and publication. Codex Cloud is working from `fda8135da89c74b8bd6de2f7b3210c9c82d347eb` and this coordination update on `feature/performance-overhaul`. Scope includes baseline measurements, the SQLite transport, scoped in-memory state and GUI lifecycle, diagnostics and release validation. The previous performance logging branch has no advertised remote ref. The approved GUI and gameplay contracts remain the baseline. Live updater remains v0.0.35.
+
 ## 2026-11-28 — live checkpoint and timing work handoff
 
 Live updater: v0.0.35 on `godot`. Publication commit `ea215398be444a002b8a301d71343c0e16b86a05`, packaged source `a5b2b4168779303bdfbbe5f583302e3008b1d855`, 397 manifest files. The GUI redesign moved from candidate review to publication. The previous v0.0.34 performance report remains open.
