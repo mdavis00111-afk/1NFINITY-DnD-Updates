@@ -1,3 +1,9 @@
+## 2026-11-28 — performance checkpoint available
+
+Unpublished `feature/performance-overhaul` checkpoint `c3a0e3e24dc9eaf071dff7b81afea51c7e3f39d2`. Native QA tested code commit `2f304b6abb0dfeeccf9c80c831145a8a63b7cdea` and passed 13/14 on Windows with the production SQLite worker. The default legacy semantic fixture also fails on the baseline. All nine focused Linux scenarios passed. Live remains v0.0.35, published at `ea215398be444a002b8a301d71343c0e16b86a05` from source `a5b2b4168779303bdfbbe5f583302e3008b1d855`. Reverified all 397 manifest blobs and both stamps.
+
+Read the feature branch's NEXT_CHAT.md and TESTING.md. Persistent transport, pinned rules, settings, retained panels, transcript reuse, targeted vital updates and selected background reads/settlement are implemented there. Initial binding and other transaction hot paths still need separation from scene-tree policy callbacks, and revision-aware inventory, equipment and spell updates and owner performance acceptance remain open. No release request was submitted.
+
 ## 2026-11-28 — performance overhaul in progress
 
 Owner authorized implementation and publication. Codex Cloud is working from `fda8135da89c74b8bd6de2f7b3210c9c82d347eb` and this coordination update on `feature/performance-overhaul`. Scope includes baseline measurements, the SQLite transport, scoped in-memory state and GUI lifecycle, diagnostics and release validation. The previous performance logging branch has no advertised remote ref. The approved GUI and gameplay contracts remain the baseline. Live updater remains v0.0.35.
