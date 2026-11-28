@@ -1,3 +1,7 @@
+## Unpublished attack calculation checkpoint
+
+Source commit 42c5fadafed2f14d1035318a138dc324d1763395 adds game/turns/combat_attack.gd. Reuses RAW d20 selection and receipt generation, applies natural 1/20 attack rules, advantage cancellation, critical damage dice, nonnegative damage, resistance/vulnerability/immunity and temporary HP projection. Trusted resolved inputs only; weapon ownership, proficiency, range, cover, conditions, mixed damage dice, special critical effects, atomic HP/resource settlement, death and controller integration remain outstanding. No runtime tests or publication.
+
 ## Unpublished combat controller bridge checkpoint
 
 Source commit 49b6ed77ad64ae8354a461c7e2acafa15e5a97c5 connects trusted local lifecycle requests to persistence through complete_controller.gd. Rejects pending work, uses existing settlement and refreshes confirmed state. Revision-cached combat_presentation exposes only active/status/round via existing view_changed; one additional encounter read per uncached projection. No AI tool registration, automatic encounter triggers, combat action execution or GUI switching yet. Runtime tests not run. No publication.
