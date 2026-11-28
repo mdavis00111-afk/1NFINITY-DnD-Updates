@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.35",
-  "source_commit": "a5b2b4168779303bdfbbe5f583302e3008b1d855",
-  "notes": "Gameplay GUI redesign: compact Menu, streamlined character HUD, expanded conversation, multiline input, nine information tabs and permanently positioned party. Existing gameplay systems retained. Windows visual and runtime acceptance pending; separate gameplay hang not addressed.",
+  "version": "0.0.36",
+  "source_commit": "4f10ac0eab6522da08d93e6bf027c3fafbb18176",
+  "notes": "Performance update with persistent SQLite transport, retained gameplay panels and Copy log timings. The DM and GUI use the same committed character, inventory, equipment and recent memory data. Windows owner playtest.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -38,7 +38,7 @@
     },
     {
       "path": "campaigns/campaign_manager.gd",
-      "blob": "ddee8d692c5452815961a3fedc8456e76bd046a2"
+      "blob": "71cfb3612751b3585bec8c44320f7bd82c961513"
     },
     {
       "path": "campaigns/campaign_starts.gd",
@@ -46,15 +46,15 @@
     },
     {
       "path": "campaigns/campaign_store.gd",
-      "blob": "9237afabfda16996b746a0a2f4877efe9fb563ab"
+      "blob": "5c295aad96f22b74fa8359358a994f2b21d9fe02"
     },
     {
       "path": "campaigns/maturity_profiles.gd",
-      "blob": "330a4b7c5cb4f5b3a362a23c51701d93ac7834f4"
+      "blob": "0cfa66165882a1eed7c5cb170415bc7b122843aa"
     },
     {
       "path": "campaigns/narrator_prompt.gd",
-      "blob": "4a14f107b24482017429824a816857cc58b103fb"
+      "blob": "5d685c1ba5f2fe447497511d0b4e7a0312030d50"
     },
     {
       "path": "campaigns/opening_scene.gd",
@@ -1194,7 +1194,7 @@
     },
     {
       "path": "gameplay/complete_controller.gd",
-      "blob": "eb313a05c3a21755ebc93f62495341bfe81a8115"
+      "blob": "687522d5d254d0f1c84ad4997850605c085fbb71"
     },
     {
       "path": "gameplay/display_values.gd",
@@ -1202,7 +1202,7 @@
     },
     {
       "path": "gameplay/game_workspace.gd",
-      "blob": "c3217e1d003c11a81a997817032af7d1aff5ba6d"
+      "blob": "22db90e561731d8decb3fc7c6c3b7d4c1b399d63"
     },
     {
       "path": "gameplay/independent_review.gd",
@@ -1238,15 +1238,15 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "b85ea3a8cc0c39bba958d03c8a05c15ea9222d18"
+      "blob": "e22d887060199a5a2bc1422e16685fe445dac2dc"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "0327810344e8edec6a528bb8ad872bbc89e030a8"
+      "blob": "0b1e4aae240e4c4a0138b8d371376a7a3cd963aa"
     },
     {
       "path": "gameplay/semantic_policy.gd",
-      "blob": "2db1de815a250cc0eca60d45b088750dbd82bd15"
+      "blob": "c4fbffac51b90f51da86b829564f0f1aa57c1530"
     },
     {
       "path": "gameplay/tool_registry.gd",
@@ -1254,7 +1254,7 @@
     },
     {
       "path": "gameplay/turn_context.gd",
-      "blob": "cc6cbef4c2ca3afa560ed9b073f3c9b731054b11"
+      "blob": "ee549608db402bbf72a9f82bb0bdcbb986ea6090"
     },
     {
       "path": "gameplay/ui_intents.gd",
@@ -1266,7 +1266,7 @@
     },
     {
       "path": "main.gd",
-      "blob": "07b849335621c2cc4080a14bf89a811414bf1c96"
+      "blob": "b394e8d62299dabe6975b685480fef685c6a8b29"
     },
     {
       "path": "main.tscn",
@@ -1274,7 +1274,7 @@
     },
     {
       "path": "persistence/actor_generation.gd",
-      "blob": "d34c338261ccf788e9bf47fed7a4507207f86c08"
+      "blob": "37930e8128e6517c34639896905807ae1fbadaaf"
     },
     {
       "path": "persistence/equipment_store.gd",
@@ -1282,7 +1282,7 @@
     },
     {
       "path": "persistence/gameplay_migration.gd",
-      "blob": "a4428080f7cbc1de093108ca88725c7b3ed1d984"
+      "blob": "70c090886af7058ea46b5aa91fb0f355dab523ea"
     },
     {
       "path": "persistence/gameplay_queries.gd",
@@ -1298,11 +1298,11 @@
     },
     {
       "path": "persistence/interaction_projection.gd",
-      "blob": "225870d691cf81e34c792e333814386abac5e385"
+      "blob": "c2b8b83d7bea574e2fd157bfd6214ee3c544c6fd"
     },
     {
       "path": "persistence/item_catalog.gd",
-      "blob": "205e4567f1e9abce299c7ff55d1a01872ac4d1d0"
+      "blob": "5490ff6c2279801a070fd7ae05d07d1c35d4fd27"
     },
     {
       "path": "persistence/loot_store.gd",
@@ -1346,7 +1346,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "432bf8df7159fbbb66e40c3950281ddc7a5dc1fb"
+      "blob": "decbd498daf324ffb5d910abe253ee966dec0886"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -1366,11 +1366,11 @@
     },
     {
       "path": "rules/batch_catalog.gd",
-      "blob": "ba45a7fca47369ac043eb3ad535d41b1dd5c13ef"
+      "blob": "9336a7a1e38a9ebba4ca791bbb98a3c8fea479b5"
     },
     {
       "path": "rules/catalog.gd",
-      "blob": "abd5bafa1cefa0942aa83e3c6d27ff25ea31c0f7"
+      "blob": "d3d43d3c68882eabadfcd15e1f673f17332faf15"
     },
     {
       "path": "rules/catalog_browser.gd",
@@ -1397,24 +1397,36 @@
       "blob": "0d9af299d1e705a545aadec8a402949d346ea69d"
     },
     {
+      "path": "systems/background_job.gd",
+      "blob": "c711027e17cf2a94cf742c9cc44127265731b0ae"
+    },
+    {
       "path": "systems/campaign_schema.sql",
       "blob": "e1a39e4957700a7cd2f1ef5e003254217f8a3b5b"
     },
     {
       "path": "systems/gemini.gd",
-      "blob": "f8fbd4fdc4542fd8eb9ff94244c501bf17a699bb"
+      "blob": "ba6e424d487d99eb824db94390f09f9141b8532f"
+    },
+    {
+      "path": "systems/performance_log.gd",
+      "blob": "1fa0764b27d6b200214f6bb4b43639322b8857ea"
+    },
+    {
+      "path": "systems/settings_cache.gd",
+      "blob": "1ef318f3c229bfade35aaf14d63c9962c9a71de0"
     },
     {
       "path": "systems/sqlite.gd",
-      "blob": "1696d9279b15740da7892ce79829e63b48a815c5"
+      "blob": "4032c7ca8007c9f7f5f547e8ba2da920a4523855"
     },
     {
       "path": "systems/sqlite_bridge.cs",
-      "blob": "49f8ad34c6cf9ef93e8d0aade3e08a04677744b8"
+      "blob": "d417a0fad43f7c7a40c19bd33608bd75f33b3531"
     },
     {
       "path": "systems/sqlite_bridge.ps1",
-      "blob": "32f343d787c0ac66b57b04a224ac41338678d114"
+      "blob": "f3318a3e2ecef1a5e99b844f1c5f57d1689dddc4"
     },
     {
       "path": "tests/ai_profile_smoke.gd",
@@ -1426,7 +1438,7 @@
     },
     {
       "path": "tests/campaign_smoke.gd",
-      "blob": "a7823d30a7db00a0d6f7410b78e4c8e3f04ee8c1"
+      "blob": "ff992c6b2cd7d7bfdc41d0c8ffe6ed0acff746ce"
     },
     {
       "path": "tests/cartography_assets_smoke.gd",
@@ -1450,7 +1462,7 @@
     },
     {
       "path": "tests/gameplay_smoke.gd",
-      "blob": "c9b9a3b942939058bb6c89815e17d4ec85c60d80"
+      "blob": "a476a253300755b142fdb3a327ff43fb116e79d3"
     },
     {
       "path": "tests/layout_smoke.gd",
@@ -1458,7 +1470,7 @@
     },
     {
       "path": "tests/noncombat_smoke.gd",
-      "blob": "e80d2554fbb2659def2cbff523121a0f50bcfed1"
+      "blob": "3e1eef0a7b53856c307146e2c9cd64c76694ebfc"
     },
     {
       "path": "tests/persistence_smoke.gd",
@@ -1466,11 +1478,11 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "192ac3db9e5b0dc647427b61acb877813005aa91"
+      "blob": "a380598613898baec35bbe63d879ba44ddba35cd"
     },
     {
       "path": "tests/sqlite_smoke.gd",
-      "blob": "378c85212bd8ba5f7579c39de4b440d91b602703"
+      "blob": "48c0046586ee97ee8df5127c46422963767d6586"
     },
     {
       "path": "tests/world_smoke.gd",
@@ -1570,7 +1582,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "155069a391da5b53d931c94d552690c07ce6f854"
+      "blob": "e85669f832af53fe9d4346faadef04d764b36b1c"
     },
     {
       "path": "world/geography_reconciler.gd",
