@@ -9,6 +9,8 @@ const REVISION = "srd51-2018-r2"
 const TABLES = ["races","subraces","classes","subclasses","backgrounds","skills","spells","equipment","equipment-categories","features","levels","languages","proficiencies","traits","ability-scores","magic-items","conditions","feats","weapon-properties","rule-sections","monsters"]
 static var cache: Dictionary = {}
 static var indexes: Dictionary = {}
+static var pinned_indexes: Dictionary = {}
+static var pinned_lengths: Dictionary = {}
 static var loaded: bool = false
 static var last_error: String = ""
 
@@ -31,9 +33,13 @@ func initialize() -> bool:
 		return false
 	cache.clear()
 	indexes.clear()
+	pinned_indexes.clear()
+	pinned_lengths.clear()
 	for t in TABLES:
 		cache[t] = []
 		indexes[t] = {}
+		pinned_indexes[t] = {}
+		pinned_lengths[t] = {}
 	for row in lists[1]:
 		var t = str(row["category"])
 		if not cache.has(t):
@@ -42,8 +48,12 @@ func initialize() -> bool:
 		if not record is Dictionary:
 			last_error = "Invalid catalogue record: "+str(row["id"])
 			return false
+		var id = str(row["id"])
 		cache[t].append(record)
-		indexes[t][str(row["id"])] = record
+		indexes[t][id] = record
+		if record.get("index") == id:
+			pinned_indexes[t][id] = record.duplicate(true)
+			pinned_lengths[t][id] = str(row["payload"]).length()
 	var batches = BATCH.new()
 	var extra = batches.rows()
 	if not batches.last_error.is_empty():
@@ -115,6 +125,16 @@ func database_path() -> String:
 		last_error = "Cannot activate rules database cache."
 		return ""
 	return cached
+
+func pinned_record(table: String, id: String) -> Dictionary:
+	if not table in TABLES or not initialize():
+		return {}
+	var record: Dictionary = pinned_indexes[table].get(id, {})
+	PERF.count("pinned_rule_hit" if not record.is_empty() else "pinned_rule_miss")
+	return record.duplicate(true)
+
+func pinned_length(table: String, id: String) -> int:
+	return pinned_lengths.get(table, {}).get(id, 0)
 
 func rows(table: String) -> Array:
 	if not table in TABLES or not initialize():

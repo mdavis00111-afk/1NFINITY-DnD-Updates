@@ -331,7 +331,7 @@ func update_library() -> void:
 	else:
 		synopsis.text = heading + "Loading recent adventure history…"
 		var read_store = STORE.new()
-		BACKGROUND_JOB.start(get_tree(), read_store.synopsis.bind(id), synopsis_loaded.bind(id, heading, weakref(synopsis), Time.get_ticks_usec()))
+		BACKGROUND_JOB.start(get_tree(), read_store.synopsis.bind(id), read_store, synopsis_loaded.bind(id, heading, weakref(synopsis), Time.get_ticks_usec()))
 	synopsis.scroll_vertical=0
 	if is_instance_valid(resume_button): resume_button.disabled=false
 	if is_instance_valid(delete_button): delete_button.disabled=false
@@ -503,7 +503,7 @@ func resume() -> void:
 		resume_button.disabled = true
 	show_note("Loading campaign…")
 	var read_store = STORE.new()
-	BACKGROUND_JOB.start(get_tree(), read_store.load_campaign.bind(id), resume_loaded.bind(id, read_store, Time.get_ticks_usec()))
+	BACKGROUND_JOB.start(get_tree(), read_store.load_campaign.bind(id), read_store, resume_loaded.bind(id, read_store, Time.get_ticks_usec()))
 
 func resume_loaded(record: Dictionary, id: String, read_store: RefCounted, started: int) -> void:
 	resume_in_progress = false

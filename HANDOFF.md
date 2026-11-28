@@ -1,3 +1,7 @@
+## 2026-11-28 — validation and pinned rules checkpoint
+
+Preserve the unpublished `feature/performance-overhaul` checkpoint. It now covers immutable pinned rules throughout local checks and packet assembly, background job ownership, and updated asynchronous campaign and noncombat fixtures. See TESTING.md for the repeated headless benchmark and focused evidence. No publication request or release version change was made. Remaining work includes separating main-thread contextual review from other mechanical execution, initial campaign binding, and finer-grained committed inventory/equipment/spell projections.
+
 ## 2026-11-28 — second performance checkpoint
 
 The unpublished feature branch now includes background metadata/history/map reads, background standalone DM settlement, batched campaign schema discovery, shared settings, targeted vital controls and an actor-bound retained sheet. SQLite result dictionaries again contain only the old result fields. Remaining blocking code includes the initial controller bind, most mechanical writes and logical-turn reconciliation. See NEXT_CHAT.md for pending work. The user's requested completed release has not been packaged.

@@ -2,13 +2,15 @@ extends Node
 ## Owns the lifetime of one worker task, even if its UI recipient is removed.
 ## The job callable may access data objects and the serialized SQLite adapter only.
 var job: Callable
+var job_owner: RefCounted
 var completed: Callable
 var task_id = -1
 var result: Variant
 
-static func start(tree: SceneTree, work: Callable, on_completed: Callable) -> void:
+static func start(tree: SceneTree, work: Callable, owner: RefCounted, on_completed: Callable) -> void:
 	var request = load("res://systems/background_job.gd").new()
 	request.job = work
+	request.job_owner = owner
 	request.completed = on_completed
 	tree.root.add_child.call_deferred(request)
 

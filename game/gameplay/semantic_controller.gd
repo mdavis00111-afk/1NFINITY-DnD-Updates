@@ -683,7 +683,7 @@ func reconcile(job: Dictionary,receipt: Dictionary,known: Array) -> void:
 			job["intent"]["args"].get("text", ""), job.get("critical_verified", false),
 			str(job.get("narrative_recap", "")))
 		running = true
-		BACKGROUND_JOB.start(get_tree(), work, standalone_narration_saved.bind(job, Time.get_ticks_usec()))
+		BACKGROUND_JOB.start(get_tree(), work, reconciler, standalone_narration_saved.bind(job, Time.get_ticks_usec()))
 		return
 	# The C4 default can replace conflicted prose. C5 already displayed a
 	# reviewed preview; instead hold on conflict rather than silently replace.

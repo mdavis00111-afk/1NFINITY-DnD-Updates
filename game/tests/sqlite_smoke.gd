@@ -18,6 +18,13 @@ func _initialize() -> void:
 		push_error("Creature batch import or lookup failed.")
 		quit(1)
 		return
+	var pinned_calls = SQL.metrics()["calls"]
+	var spell = cat.pinned_record("spells", "fire-bolt")
+	spell["name"] = "fixture-modified"
+	if cat.pinned_record("spells", "fire-bolt").get("name") == "fixture-modified" or SQL.metrics()["calls"] != pinned_calls:
+		push_error("Pinned rules cache was mutable or queried SQLite.")
+		quit(1)
+		return
 	var path = "user://sqlite-smoke-"+Crypto.new().generate_random_bytes(8).hex_encode()+".db"
 	var result = SQL.run(path,[SQL.stmt("CREATE TABLE test(id TEXT PRIMARY KEY,value TEXT)"),SQL.stmt("INSERT INTO test VALUES(?,?)",["id","O'Brien — café"]),SQL.stmt("SELECT value FROM test WHERE id=?",["id"])])
 	var ok = result.get("ok",false)

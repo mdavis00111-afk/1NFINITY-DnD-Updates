@@ -1350,7 +1350,7 @@ func load_map_preview(canvas: Control, caption: Label, serial: int) -> void:
 
 func load_map_page(model: RefCounted, canvas: Control, caption: Label, serial: int, started: int) -> void:
 	map_page_pending = true
-	BACKGROUND_JOB.start(get_tree(), model.fetch_next, map_page_loaded.bind(model, weakref(canvas), weakref(caption), serial, started))
+	BACKGROUND_JOB.start(get_tree(), model.fetch_next, model, map_page_loaded.bind(model, weakref(canvas), weakref(caption), serial, started))
 
 func map_page_loaded(result: String, model: RefCounted, canvas_ref: WeakRef, caption_ref: WeakRef, serial: int, started: int) -> void:
 	map_page_pending = false

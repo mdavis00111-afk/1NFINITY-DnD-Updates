@@ -119,7 +119,7 @@ func situational(text: String,kind: String,_scene: Dictionary,_extension: Dictio
 	var combat=kind in ["saving_throw"] or ["fight","attack","combat","strike","defend"].any(func(word): return lower.contains(word))
 	return {"travel":travel,"trade":trade,"casting":casting,"rest":rest,"combat":combat,"combat_supported":false}
 
-# Load applicable immutable records in one pinned catalogue read. Keep exact
+# Load applicable immutable records from the pinned catalogue cache. Keep exact
 # interpreter lookup results in their own field, including historical revision.
 func rules(packet: Dictionary,kind: String) -> Dictionary:
 	var requested: Array = []
@@ -149,8 +149,8 @@ func rules(packet: Dictionary,kind: String) -> Dictionary:
 		var key = ["rule-sections",id]
 		if not key in requested:
 			requested.append(key)
-	var commands: Array = []
-	var required: Array = []
+	var records: Array = []
+	var optional_budget = 10000
 	for index in range(requested.size()):
 		var key = requested[index]
 		var selected: bool = packet["selected_context"].any(func(entry):
@@ -160,33 +160,20 @@ func rules(packet: Dictionary,kind: String) -> Dictionary:
 			var result = entry["result"]
 			var record = result.get("data")
 			return query.get("kind")=="rule_record" and query.get("args")=={"category":key[0],"id":key[1]} and result.get("ok",false) and record is Dictionary and record.get("index")==key[1])
-		if not selected:
-			commands.append(SQL.stmt("SELECT category,id,payload FROM catalog WHERE category=? AND id=?",key))
-			required.append(index<mandatory_count)
-	if commands.is_empty():
-		return {"ok":true,"records":[]}
-	var path = rules_catalogue.database_path()
-	if path.is_empty():
-		return {"ok":false}
-	var result = SQL.run(path,commands,true)
-	if not result.get("ok",false) or result["results"].size()!=commands.size():
-		return {"ok":false}
-	var records: Array = []
-	var optional_budget = 10000
-	for index in range(commands.size()):
-		var rows = result["results"][index]
-		var row = rows[0] if rows.size()==1 else {}
-		var record = JSON.parse_string(row.get("payload",""))
-		if not record is Dictionary or record.get("index")!=row.get("id"):
-			if required[index]:
-				return {"ok":false}
+		if selected:
 			continue
-		if not required[index]:
-			var size = row["payload"].length()
-			if size>optional_budget:
+		var record = rules_catalogue.pinned_record(key[0], key[1])
+		var required = index < mandatory_count
+		if not CAT.loaded or (required and record.is_empty()):
+			return {"ok":false}
+		if record.is_empty():
+			continue
+		if not required:
+			var size = rules_catalogue.pinned_length(key[0], key[1])
+			if size > optional_budget:
 				continue
-			optional_budget-=size
-		records.append({"category":row["category"],"id":row["id"],"record":record})
+			optional_budget -= size
+		records.append({"category": key[0], "id": key[1], "record": record})
 	return {"ok":true,"records":records}
 
 # Rank existing disclosed memory by current scene, named references, open

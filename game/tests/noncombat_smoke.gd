@@ -100,7 +100,11 @@ func run() -> void:
 		expect(false,"C2 migration failed")
 		finish()
 		return
-	expect(registry.catalogue()["tools"].size()==50,"Registered tool count incorrect")
+	var expected_tools: Array = REGISTRY.QUERY_TYPES.keys() + REGISTRY.TOOLS.keys()
+	var advertised: Array = registry.catalogue()["tools"].map(func(tool): return tool["id"])
+	expected_tools.sort()
+	advertised.sort()
+	expect(advertised == expected_tools, "Advertised tool identities differ from the registry")
 	var bag=items(id)
 	for name in ["dagger","shield","greatsword","leather-armor","magic:potion-of-healing-common","rations-1-day"]:
 		expect(bag.has(name),"Missing migrated instance: "+name)

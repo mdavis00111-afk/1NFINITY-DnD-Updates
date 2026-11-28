@@ -1,3 +1,7 @@
+## Unpublished performance checkpoint — pinned rules and worker lifetime
+
+The checksum-verified base catalogue now supplies a separate in-memory pinned index for official mechanics, policy and DM packet assembly. Pinned lookups return copies and cannot see private monster overlays or mutate the cached record. The DM packet keeps exact selected lookup results, mandatory rules, and the same optional character budget. Background jobs explicitly retain their data service until the worker joins, including when the owning UI is freed. The focused campaign fixture waits for completion and uses the approved Save & Exit menu.
+
 ## Unpublished performance checkpoint — background work and targeted presentation
 
 The second checkpoint dispatches campaign resume metadata, synopsis history, map preview pages and standalone DM narration settlement to the worker pool. Scene-tree changes and request confirmation remain on the main thread. Map generations discard results from a closed or superseded tab, and only one preview page per workspace can be pending. Committed state is reloaded and matched to the same tool request before narration presentation. The SQLite adapter keeps diagnostics outside the returned result dictionary so equal reads remain equal.
