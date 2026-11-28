@@ -1,4 +1,6 @@
 extends "res://gameplay/complete_controller.gd"
+const BACKGROUND_JOB = preload("res://systems/background_job.gd")
+const PERF = preload("res://systems/performance_log.gd")
 ## C5 development integration. Production campaign manager remains unbound.
 const ADAPTER=preload("res://gameplay/semantic_adapter.gd")
 const POLICY=preload("res://gameplay/semantic_policy.gd")
@@ -124,21 +126,17 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 	last_dm_packet={}
 	var expanded=payload.duplicate(true)
 	var state=data["state"]
-	var snap=context_view(state)
+	var source_key=[state["revision"],state["actor_id"],state["metadata"],state["pending_turn_id"]]
+	# A receipt may have advanced the revision since the last UI notification.
+	if committed_view_key!=source_key:
+		refresh_confirmed()
+	var snap=committed_view
 	var ext=snap.get("interaction_extension",{})
-	if ext.get("revision")!=state["revision"]:
+	if committed_view_key!=source_key or snap.is_empty():
 		stop("retry","Context revision changed.")
 		return
-	# Allowlist character attributes, never settings, master IDs or file paths.
-	var character=PACK.actor_projection(state)
-	for key in ["ability_modifiers","combat","equipment","resources","spellcasting","coins","carrying_capacity_lb","proficiency_ids","expertise_ids","feat_ids","feature_ids","class_features","racial_traits","subclass_id","subrace_id","xp","review_required"]:
-		if state["actor"].has(key):
-			character[key]=state["actor"][key]
-	character.erase("inventory") # actual instances below, not duplicate catalogue stacks
-	character["owned_instances"]=ext.get("inventory_instances",[]).slice(0,64)
-	character["slot_assignments"]=ext.get("known_slot_assignments",[])
-	expanded["character"]=character
-	var memory=context_builder.memory(state,registry.session,str(job.get("tool",{}).get("request_id","")))
+	expanded["character"]=context_builder.export_character(snap)
+	var memory=context_builder.export_memory(snap.get("dm_memory",{}),str(job.get("tool",{}).get("request_id","")))
 	if not memory.get("ok",false):
 		stop("retry","Revision-consistent recent moves unavailable.")
 		return
@@ -674,14 +672,14 @@ func reconcile(job: Dictionary,receipt: Dictionary,known: Array) -> void:
 		stop("critical_blocked","Durable independent review no longer matches exact candidate/outcome; recover before committing narration.")
 		return
 	if standalone(job):
-		var result=RECON.new().commit_standalone(campaign_id,job["tool"],job["candidate"],job["geography"],known,job["intent"]["args"].get("text",""),job.get("critical_verified",false),str(job.get("narrative_recap","")))
-		if not result.get("found",false):
-			stop("retry",str(result.get("error","Standalone narration reconciliation unconfirmed.")))
-			return
-		if not reload():
-			block_view("The DM reply was saved. Use Turn → Retry to refresh the campaign.")
-			return
-		after_narration(job,result)
+		# This reconciler owns only data and its guarded SQLite transaction.
+		var reconciler = RECON.new()
+		var work = reconciler.commit_standalone.bind(
+			campaign_id, job["tool"], job["candidate"], job["geography"], known,
+			job["intent"]["args"].get("text", ""), job.get("critical_verified", false),
+			str(job.get("narrative_recap", "")))
+		running = true
+		BACKGROUND_JOB.start(get_tree(), work, reconciler, standalone_narration_saved.bind(job, Time.get_ticks_usec()))
 		return
 	# The C4 default can replace conflicted prose. C5 already displayed a
 	# reviewed preview; instead hold on conflict rather than silently replace.
@@ -690,6 +688,25 @@ func reconcile(job: Dictionary,receipt: Dictionary,known: Array) -> void:
 		stop("retry","Deferred geography conflicts; reviewed preview remains provisional.")
 		return
 	super.reconcile(job,receipt,known)
+
+func standalone_narration_saved(result: Dictionary, job: Dictionary, started: int) -> void:
+	running = false
+	PERF.record("standalone_narration_settlement", started)
+	if closed or is_queued_for_deletion():
+		return
+	if not result.get("found", false):
+		stop("retry", str(result.get("error", "Standalone narration reconciliation unconfirmed.")))
+		return
+	if not reload():
+		block_view("The DM reply was saved. Use Turn → Retry to refresh the campaign.")
+		return
+	if not registry.session.same_request(active().get("tool"), job["tool"]):
+		block_view("The DM reply was saved for a different pending request. Use Turn → Retry.")
+		return
+	var publication_started = Time.get_ticks_usec()
+	after_narration(job, result)
+	PERF.record("committed_narration_publish", publication_started)
+
 
 func valid_discoveries(value: Variant,text: String) -> bool:
 	if not value is Array or value.size()>8:
@@ -955,6 +972,7 @@ func submit(intent: Dictionary) -> Dictionary:
 	return result
 
 func sample(stage: String,elapsed: int,lookup_count: int=-1) -> void:
+	PERF.record_ms(stage, elapsed)
 	var metric = {"stage":stage,"elapsed_ms":maxi(0,elapsed)}
 	if lookup_count>=0:
 		metric["lookup_count"]=lookup_count

@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Web.Script.Serialization;
@@ -10,6 +12,7 @@ using System.Web.Script.Serialization;
 public static class InfinitySqlite {
     const string DLL = "winsqlite3.dll";
     [DllImport(DLL, CallingConvention=CallingConvention.Cdecl)] static extern int sqlite3_open_v2(byte[] name, out IntPtr db, int flags, IntPtr vfs);
+    [DllImport(DLL, CallingConvention=CallingConvention.Cdecl)] static extern int sqlite3_get_autocommit(IntPtr db);
     [DllImport(DLL, CallingConvention=CallingConvention.Cdecl)] static extern int sqlite3_close(IntPtr db);
     [DllImport(DLL, CallingConvention=CallingConvention.Cdecl)] static extern int sqlite3_busy_timeout(IntPtr db,int ms);
     [DllImport(DLL, CallingConvention=CallingConvention.Cdecl)] static extern IntPtr sqlite3_errmsg(IntPtr db);
@@ -50,27 +53,109 @@ public static class InfinitySqlite {
             return rows;
         } finally { sqlite3_finalize(st); }
     }
-    public static string Run(string json) {
-        var ser=new JavaScriptSerializer { MaxJsonLength=Int32.MaxValue, RecursionLimit=128 };
-        var reply=new Dictionary<string,object>();IntPtr db=IntPtr.Zero;bool transaction=false;
+    // Separate handles preserve read-only enforcement. The worker owns all handles.
+    const int ConnectionLimit = 8;
+    static readonly Dictionary<string,IntPtr> handles = new Dictionary<string,IntPtr>();
+    static readonly LinkedList<string> recent = new LinkedList<string>();
+    static readonly object[] noArgs = new object[0];
+
+    static void Close(string key) {
+        IntPtr db;
+        if (handles.TryGetValue(key, out db)) {
+            handles.Remove(key);
+            recent.Remove(key);
+            sqlite3_close(db);
+        }
+    }
+
+    static IntPtr Connection(string key, string path, bool readOnly) {
+        IntPtr db;
+        if (handles.TryGetValue(key, out db)) {
+            recent.Remove(key);
+            recent.AddLast(key);
+            return db;
+        }
+        if (handles.Count >= ConnectionLimit) Close(recent.First.Value);
         try {
-            var req=ser.Deserialize<Dictionary<string,object>>(json);
-            bool ro=Convert.ToBoolean(req["readonly"]);
-            Check(sqlite3_open_v2(U8((string)req["database"]),out db,ro?1:6,IntPtr.Zero),db);
+            Check(sqlite3_open_v2(U8(path),out db,readOnly?1:6,IntPtr.Zero),db);
             Check(sqlite3_busy_timeout(db,5000),db);
-            Query(db,"PRAGMA foreign_keys=ON",new object[0]);
-            if(!ro){Query(db,"BEGIN IMMEDIATE",new object[0]);transaction=true;}
-            var results=new List<object>();
-            foreach(object raw in (IList)req["statements"]) {
-                var command=(Dictionary<string,object>)raw;
+            Query(db,"PRAGMA foreign_keys=ON",noArgs);
+        } catch {
+            if (db != IntPtr.Zero) sqlite3_close(db);
+            throw;
+        }
+        handles.Add(key,db);
+        recent.AddLast(key);
+        return db;
+    }
+
+    public static void Serve() {
+        const int MaxFrameBytes = 128 * 1024 * 1024;
+        var input = new BinaryReader(Console.OpenStandardInput());
+        var output = new BinaryWriter(Console.OpenStandardOutput());
+        try {
+            while (true) {
+                int size;
+                try { size = input.ReadInt32(); }
+                catch (EndOfStreamException) { break; }
+                if (size <= 0 || size > MaxFrameBytes) break;
+                byte[] request = input.ReadBytes(size);
+                if (request.Length != size) break;
+                byte[] response = Run(Encoding.UTF8.GetString(request));
+                output.Write(response.Length);
+                output.Write(response);
+                output.Flush();
+            }
+        } finally {
+            while (recent.First != null) Close(recent.First.Value);
+        }
+    }
+
+    static byte[] Run(string json) {
+        var serializer = new JavaScriptSerializer { MaxJsonLength=Int32.MaxValue, RecursionLimit=128 };
+        var reply = new Dictionary<string,object>();
+        IntPtr db = IntPtr.Zero;
+        string key = null;
+        bool transaction = false;
+        var databaseTimer = new Stopwatch();
+        try {
+            var request = serializer.Deserialize<Dictionary<string,object>>(json);
+            bool readOnly = Convert.ToBoolean(request["readonly"]);
+            string path = (string)request["database"];
+            key = (readOnly?"ro:":"rw:") + path;
+            databaseTimer.Start();
+            db = Connection(key,path,readOnly);
+            // Read batches can explicitly delimit their snapshots or run VACUUM INTO.
+            if (!readOnly) {
+                Query(db,"BEGIN IMMEDIATE",noArgs);
+                transaction = true;
+            }
+            var results = new List<object>();
+            foreach (object raw in (IList)request["statements"]) {
+                var command = (Dictionary<string,object>)raw;
                 results.Add(Query(db,(string)command["sql"],(IList)command["params"]));
             }
-            if(transaction){Query(db,"COMMIT",new object[0]);transaction=false;}
-            reply["ok"]=true;reply["results"]=results;
-        } catch(Exception ex) {
-            if(transaction)try{Query(db,"ROLLBACK",new object[0]);}catch{}
-            reply["ok"]=false;reply["error"]=ex.Message;
-        } finally {if(db!=IntPtr.Zero)sqlite3_close(db);}
-        return ser.Serialize(reply);
+            // Prepare the reply before committing so serialization failures can roll back.
+            reply["ok"] = true;
+            reply["results"] = results;
+            reply["connections"] = handles.Count;
+            databaseTimer.Stop();
+            reply["database_elapsed_ms"] = databaseTimer.Elapsed.TotalMilliseconds;
+            byte[] response = Encoding.UTF8.GetBytes(serializer.Serialize(reply));
+            if (response.Length > 128 * 1024 * 1024) throw new Exception("SQLite reply exceeds the transport size limit");
+            if (transaction) Query(db,"COMMIT",noArgs);
+            if (sqlite3_get_autocommit(db) == 0) throw new Exception("SQLite batch left a transaction open");
+            return response;
+        } catch (Exception ex) {
+            if (db != IntPtr.Zero && sqlite3_get_autocommit(db) == 0) {
+                try { Query(db,"ROLLBACK",noArgs); } catch {}
+            }
+            if (key != null) Close(key);
+            reply.Clear();
+            reply["ok"] = false;
+            reply["error"] = ex.Message;
+            reply["connections"] = handles.Count;
+            return Encoding.UTF8.GetBytes(serializer.Serialize(reply));
+        }
     }
 }

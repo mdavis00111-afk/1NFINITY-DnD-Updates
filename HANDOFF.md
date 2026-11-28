@@ -1,3 +1,21 @@
+## v0.0.36 — owner-authorized update
+
+Package the tested performance branch with shared committed data for DM export. Tests and limitations are in TESTING.md. Windows installation and real-machine performance are owner acceptance. Existing turn flow and recovery remain in use.
+
+## 2026-11-28 — validation and pinned rules checkpoint
+
+Preserve the unpublished `feature/performance-overhaul` checkpoint. It now covers immutable pinned rules throughout local checks and packet assembly, background job ownership, and updated asynchronous campaign and noncombat fixtures. See TESTING.md for the repeated headless benchmark and focused evidence. No publication request or release version change was made. Remaining work includes separating main-thread contextual review from other mechanical execution, initial campaign binding, and finer-grained committed inventory/equipment/spell projections.
+
+## 2026-11-28 — second performance checkpoint
+
+The unpublished feature branch now includes background metadata/history/map reads, background standalone DM settlement, batched campaign schema discovery, shared settings, targeted vital controls and an actor-bound retained sheet. SQLite result dictionaries again contain only the old result fields. Remaining blocking code includes the initial controller bind, most mechanical writes and logical-turn reconciliation. See NEXT_CHAT.md for pending work. The user's requested completed release has not been packaged.
+
+## 2026-11-28 — first performance implementation checkpoint
+
+Codex Cloud feature branch `feature/performance-overhaul`, based on coordination commit `a793e92` on `godot`. Changed the SQLite adapter and Windows worker, rules batch/cache consumers, campaign mount and creation handling, workspace and main lifecycle, semantic timing, Copy log, and isolated smoke tooling/fixtures. No channel, version stamps, updater executable, saves or schema files changed. The current release remains v0.0.35. No package request was submitted.
+
+The checkout has Godot 4.7.2 Linux. Production validation requires the Windows PowerShell/.NET/winsqlite3 stack. The persistent pipe and most regression paths have Linux evidence. Remaining async work, domain-specific cache invalidation and targeted updates are recorded in NEXT_CHAT.md. Keep release authorization attached to the completed overhaul.
+
 ## 2026-11-28 — performance checkpoint available
 
 Unpublished `feature/performance-overhaul` checkpoint `c3a0e3e24dc9eaf071dff7b81afea51c7e3f39d2`. Native QA tested code commit `2f304b6abb0dfeeccf9c80c831145a8a63b7cdea` and passed 13/14 on Windows with the production SQLite worker. The default legacy semantic fixture also fails on the baseline. All nine focused Linux scenarios passed. Live remains v0.0.35, published at `ea215398be444a002b8a301d71343c0e16b86a05` from source `a5b2b4168779303bdfbbe5f583302e3008b1d855`. Reverified all 397 manifest blobs and both stamps.

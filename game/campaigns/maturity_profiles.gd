@@ -1,4 +1,5 @@
 extends RefCounted
+const SETTINGS_CACHE = preload("res://systems/settings_cache.gd")
 ## Central campaign audience guidance and Gemini threshold preferences.
 const PATH = "user://settings.cfg"
 const SECTION = "campaign_maturity"
@@ -91,10 +92,7 @@ static func _merge(value: Array) -> Array:
 	return result
 
 static func load_profiles() -> Array:
-	var config = ConfigFile.new()
-	if config.load(PATH) != OK:
-		return default_profiles()
-	var value = config.get_value(SECTION, KEY, [])
+	var value = SETTINGS_CACHE.get_value(SECTION, KEY, [])
 	if not validate(value).is_empty():
 		return default_profiles()
 	return _merge(value)
@@ -153,7 +151,7 @@ static func save_profiles(value: Variant) -> String:
 	if not error.is_empty():
 		return error
 	config.set_value(SECTION, KEY, merged)
-	if config.save(PATH) != OK:
+	if SETTINGS_CACHE.save(config) != OK:
 		return "Could not save maturity profiles."
 	return ""
 

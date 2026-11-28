@@ -1,6 +1,10 @@
 {
-  "version": "0.0.35",
-  "source_commit": "1945dbb56c4c4b32b2592ec5dd2a072cb198b196",
-  "approved_new_paths": [],
-  "notes": "Gameplay GUI redesign: compact Menu, streamlined character HUD, expanded conversation, multiline input, nine information tabs and permanently positioned party. Existing gameplay systems retained. Windows visual and runtime acceptance pending; separate gameplay hang not addressed."
+  "version": "0.0.36",
+  "source_commit": "dedda4692a62570d084dbc020db4f6a4d42e4d86",
+  "approved_new_paths": [
+    "systems/background_job.gd",
+    "systems/performance_log.gd",
+    "systems/settings_cache.gd"
+  ],
+  "notes": "Performance update with persistent SQLite transport, retained gameplay panels and Copy log timings. The DM and GUI use the same committed character, inventory, equipment and recent memory data. Windows owner playtest."
 }

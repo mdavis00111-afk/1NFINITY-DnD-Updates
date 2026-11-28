@@ -19,11 +19,9 @@ func ensure(id: String) -> Dictionary:
 		return fail("Campaign unavailable.")
 	var path = base.path_for(id)
 	# Do not let an unsupported C2 marker trigger a world migration.
-	var marker = SQL.run(path,[SQL.stmt("SELECT value FROM meta WHERE key='gameplay_schema'")],true)
-	if not marker.get("ok",false):
-		return fail("Cannot inspect gameplay schema.")
-	if not marker["results"][0].is_empty():
-		if marker["results"][0][0]["value"]!=VERSION:
+	var marker = base.loaded_schema_markers.get("gameplay")
+	if marker != null:
+		if marker != VERSION:
 			return fail("Unsupported gameplay schema.")
 		var verified = SQL.run(path,[SQL.stmt("SELECT campaign_id FROM world_state"),SQL.stmt("SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('item_definitions','item_instances','equipment_assignments','equipment_review','actor_templates','actor_instances','loot_containers','loot_currency','gameplay_requests','item_transfers','party_members','story_records','story_participants','story_history')")],true)
 		if not verified.get("ok",false) or verified["results"][0].size()!=1 or verified["results"][0][0]["campaign_id"]!=id or DTO.sql_int(verified["results"][1][0]["n"])!=14:

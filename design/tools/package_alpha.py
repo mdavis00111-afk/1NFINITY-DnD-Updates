@@ -29,7 +29,7 @@ project, count = re.subn(r'^config/version="[^"]+"$', 'config/version="'+version
 assert count == 1
 write("game/project.godot", project)
 write("game/version.txt", version+"\n")
-note = "\n\n### Alpha "+version+" packaging\nOwner authorized live testing instead of mandatory GitHub gameplay regression. Latest Linux baseline 12/14; semantic corrections unverified; GUI owner-managed. No claim of native or live acceptance. Packaging only.\n"
+note = "\n\n### Alpha "+version+" packaging\nSee TESTING.md for candidate validation. Windows installation and live acceptance remain owner tests.\n"
 for path in ("PROJECT_BRAIN.md", "CHANGELOG.md", "TESTING.md", "HANDOFF.md"):
     with open(path, "a", encoding="utf-8") as f: f.write(note)
 run("add", "game/project.godot", "game/version.txt", "PROJECT_BRAIN.md", "CHANGELOG.md", "TESTING.md", "HANDOFF.md")

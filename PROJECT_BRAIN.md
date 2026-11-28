@@ -1,3 +1,25 @@
+## v0.0.36 — shared committed data for the DM export
+
+The player composer supplies the exact player command. The GUI and DM export read the same confirmed campaign projection for character, inventory, equipment and recent memory. The history read now travels inside the existing projection transaction. Packet export selects from those results without an independent memory read. Pinned rules are supplied from the performance branch cache. Receipt checks and scoped scene reads remain. Revision changes can still refresh the full campaign projection. SQLite remains the durable authority and no save migration was introduced.
+
+## Unpublished performance checkpoint — pinned rules and worker lifetime
+
+The checksum-verified base catalogue now supplies a separate in-memory pinned index for official mechanics, policy and DM packet assembly. Pinned lookups return copies and cannot see private monster overlays or mutate the cached record. The DM packet keeps exact selected lookup results, mandatory rules, and the same optional character budget. Background jobs explicitly retain their data service until the worker joins, including when the owning UI is freed. The focused campaign fixture waits for completion and uses the approved Save & Exit menu.
+
+## Unpublished performance checkpoint — background work and targeted presentation
+
+The second checkpoint dispatches campaign resume metadata, synopsis history, map preview pages and standalone DM narration settlement to the worker pool. Scene-tree changes and request confirmation remain on the main thread. Map generations discard results from a closed or superseded tab, and only one preview page per workspace can be pending. Committed state is reloaded and matched to the same tool request before narration presentation. The SQLite adapter keeps diagnostics outside the returned result dictionary so equal reads remain equal.
+
+The application shares a settings read snapshot between Gemini, narrator and content policy readers and invalidates it on a successful settings save. Campaign metadata and schema markers use one SQL statement and the later coherent projection still verifies them. A retained character sheet is reused for the same actor snapshot. A confirmed HP or gold-only projection can update existing HUD labels and party HP without rebuilding other tabs. The inventory filter explicitly invalidates the retained inventory panel. Other state changes still use the conservative revision-bound refresh.
+
+## Unpublished performance checkpoint — persistent SQLite worker and retained controls
+
+The first performance checkpoint replaces process creation and temporary JSON files on every batch with one lazily started PowerShell worker and a length-framed UTF-8 request/reply pipe. The C# worker compiles once per game process and retains up to eight SQLite handles keyed by database path and access mode. It preserves bound parameters, foreign keys, the five-second SQLite busy timeout, implicit write transactions, caller-delimited read snapshots and legacy VACUUM backups. It rejects incomplete frames and abandons lost connections without replaying an ambiguous write. Campaign creation checks for a committed record before treating a lost worker response as failure.
+
+The storage audit found one master players.db and one isolated primary SQLite save per campaign, plus its existing journal and migration backups. The distributable rules.db has 1,968 catalogue rows in a 3,534,848-byte database, 3 metadata rows, 4,903 references_map rows and 778 spell_classes rows. Integrity check returned ok. The shipped 26-record creature JSON batch now loads once into the rules catalogue without creating or rebuilding reference_batches.db. Existing generated caches remain available to older versions. The optional private rules database and the separately installed asset index retain their respective ownership and access boundaries. No player or campaign schema migration is introduced here.
+
+Static navigation menus, packaged backdrop textures and most gameplay tabs are retained. Mutable tabs invalidate on a changed authoritative projection and the map keeps its existing revision guard. Transcript entries reuse the matching tail of the recent committed history. Copy log includes bounded elapsed timings, SQLite worker and statement counters, and Godot static-memory and node metrics. The connection cache reduces process and connection overhead. Gameplay calls still wait synchronously for SQL responses, and ordinary revision changes can still rebuild the full committed projection. See TESTING.md for measurements and NEXT_CHAT.md for remaining scope.
+
 ## Current checkpoint — v0.0.35 and latency diagnostics
 
 Live updater: v0.0.35 on `godot`. Publication commit `ea215398be444a002b8a301d71343c0e16b86a05`, packaged source `a5b2b4168779303bdfbbe5f583302e3008b1d855`, 397 manifest files. The gameplay GUI redesign is live. Windows visual and gameplay acceptance remain open.

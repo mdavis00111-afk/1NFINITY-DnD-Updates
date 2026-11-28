@@ -2,6 +2,7 @@ extends RefCounted
 ## Local authorization from journal-bound requests and persisted facts.
 ## C3 independently validates mechanics; provider assessments are never authority.
 const REG=preload("res://gameplay/tool_registry.gd")
+const CAT=preload("res://rules/catalog.gd")
 const DTO=preload("res://world/world_dto.gd")
 const SQL=preload("res://systems/sqlite.gd")
 const RAW=preload("res://turns/raw_mechanics.gd")
@@ -13,6 +14,7 @@ const ROUTINE=["conversation","observe"]
 const DIRECT_SAFE=["equip","quick_equip","swap","unequip","reconcile_legacy_slots"]
 const DESCRIPTIVE=["define_official","define_custom","actor_generate","loot_discover","story_update"]
 var controller: Node
+var rule_catalogue = CAT.new()
 
 func source_text(source: Dictionary) -> String:
 	var data=source.get("data",{})
@@ -103,8 +105,8 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 		if not controller.registry.session.public_source(source) or not controller.registry.source_valid(state,int(args["source_event_id"])):
 			return {"ok":false,"error":"The check's local scene evidence is unavailable."}
 		if args["skill"]!=null:
-			var skill = controller.enquiry("rule_record",{"category":"skills","id":args["skill"]},1)
-			if not skill.get("ok",false) or skill["data"].get("ability_score",{}).get("index","").to_lower()!=args["ability"]:
+			var skill = rule_catalogue.pinned_record("skills", args["skill"])
+			if skill.get("ability_score", {}).get("index", "").to_lower() != args["ability"]:
 				return {"ok":false,"error":"Skill or its pinned ability does not match."}
 		ruling={"seconds":0,"establish_clock":false,"optional_features_resolved":true,"verified_circumstances":[],"effect_dc":null}
 	elif kind in ROUTES:
@@ -131,8 +133,7 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 	else:
 		return {"ok":false,"error":"Action has no supported local contextual authorization."}
 	for section in REG.TOOLS[kind][2]:
-		var rule=controller.enquiry("rule_record",{"category":"rule-sections","id":section},1)
-		if not rule.get("ok",false):
+		if rule_catalogue.pinned_record("rule-sections", section).is_empty():
 			return {"ok":false,"error":"Pinned applicable rule unavailable: "+section}
 	return {"ok":true,"ruling":ruling}
 

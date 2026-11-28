@@ -344,11 +344,15 @@ func menu_shortcuts_case(id: String) -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
+	var main_menu = game.screen
+	game.show_screen("Player Manager")
+	game.show_screen("Main")
+	expect(game.screen == main_menu and main_menu.visible, "Main menu reused after navigation")
 	var installed_log = game.install_root().path_join("game.log")
 	expect(game.game_log_path()==installed_log and game.read_recent_log(installed_log).contains("Godot Engine"),"Copy log reads the installed engine log")
 	ADAPTER.latest_boundary_line="SEMANTIC_BOUNDARY {\"boundary\":\"fixture_still_buffered\"}"
 	var copied: String = game.log_for_clipboard()
-	expect(copied.begins_with("1NFINITY D&D v"+game.version+"\n") and copied.contains("Godot Engine") and copied.ends_with(ADAPTER.latest_boundary_line),"Clipboard includes installed version and current in-memory boundary")
+	expect(copied.begins_with("1NFINITY D&D v"+game.version+"\n") and copied.contains("Godot Engine") and copied.contains(ADAPTER.latest_boundary_line+"\nPERFORMANCE "),"Clipboard includes installed version and current in-memory boundary")
 	ADAPTER.latest_boundary_line=""
 	var large_path = "user://log-copy-fixture.log"
 	var log_file = FileAccess.open(large_path,FileAccess.WRITE)
@@ -747,12 +751,16 @@ func dm_first_case(id: String) -> void:
 	expect(ctrl.submit(talk).get("ok",false),"Hypothetical accepted")
 	if not await pump("interpret"):
 		return
+	var memory_reads = ctrl.context_builder.memory_reads
 	reply({"spells":["Mage Hand"]})
 	if not await pump("narrate"):
 		return
 	var packet = ctrl.inspect_dm_packet()
 	if not expect(not packet.is_empty() and packet["unresolved_intent"],"DM receives the unresolved packet"):
 		return
+	expect(ctrl.context_builder.memory_reads == memory_reads, "DM exports resident recent memory without a separate SQL read")
+	expect(packet["character"]["combat"] == ctrl.committed_view["actor"]["combat"], "DM and HUD share confirmed actor combat values")
+	expect(packet["character"]["owned_instances"] == ctrl.committed_view["interaction_extension"]["inventory_instances"].slice(0,64), "DM exports the workspace inventory")
 	expect(packet["player_text"]==talk["args"]["text"] and not packet.has("receipt") and session.token(id)["revision"]==before["revision"],"Exact command reaches DM before mechanics")
 	expect(packet["lookup_facts"][0]["records"][0]["index"]=="mage-hand" and not packet["lookup_facts"][0]["access"]["slot_required"],"Pinned Mage Hand cantrip has no slot requirement")
 	expect(packet["outbound"]["sha256"]==outbound.back()["prompt"].sha256_text(),"DM prompt hash exact")

@@ -3,7 +3,7 @@ Baseline: v0.0.35 Windows playtest, 2026-11-28. [channel.json](channel.json) rec
 
 ## Current priorities
 
-1. Finish Copy log timing coverage and measure the reported loading delay and gameplay stall before changing performance-sensitive code. See [NEXT_CHAT.md](NEXT_CHAT.md).
+1. Validate the shared DM projection and performance update through the existing updater, then continue the remaining performance work. The unpublished feature checkpoint covers persistent SQLite transport, simple GUI retention, and timings in Copy log. Complete responsive background reads and transactions, domain-specific cache invalidation and measured acceptance. See [NEXT_CHAT.md](NEXT_CHAT.md).
 2. Complete Windows acceptance for the published gameplay GUI, updater installation and live gameplay.
 
 The table and milestones below describe earlier planning checkpoints.

@@ -1,9 +1,9 @@
 extends Node
+const SETTINGS_CACHE = preload("res://systems/settings_cache.gd")
 ## The caller chooses a model; discovery never spends generation quota or changes saved settings.
 signal completed(ok: bool, message: String)
 signal models_completed(ok: bool, models: Array, message: String)
 const MATURITY = preload("res://campaigns/maturity_profiles.gd")
-const SETTINGS = "user://settings.cfg"
 const DEFAULT_MODEL = "gemini-3.5-flash-lite"
 const BASE = "https://generativelanguage.googleapis.com/v1beta/"
 const REQUEST_TIMEOUT = 45.0
@@ -77,10 +77,8 @@ func generate(prompt: String, key_override: String = "", model_override: String 
 	last_response_diagnostic={}
 	var maturity_id = campaign_maturity
 	campaign_maturity = ""
-	var cfg = ConfigFile.new()
-	cfg.load(SETTINGS)
-	var key = key_override.strip_edges() if not key_override.is_empty() else str(cfg.get_value("gemini","api_key","")).strip_edges()
-	var model = model_override.strip_edges() if not model_override.is_empty() else str(cfg.get_value("gemini","model",DEFAULT_MODEL)).strip_edges()
+	var key = key_override.strip_edges() if not key_override.is_empty() else str(SETTINGS_CACHE.get_value("gemini","api_key","")).strip_edges()
+	var model = model_override.strip_edges() if not model_override.is_empty() else str(SETTINGS_CACHE.get_value("gemini","model",DEFAULT_MODEL)).strip_edges()
 	model = model.trim_prefix("models/")
 	var valid = RegEx.new()
 	valid.compile("^[A-Za-z0-9._-]+$")

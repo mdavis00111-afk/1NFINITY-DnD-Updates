@@ -177,6 +177,13 @@ func settle() -> void:
 	for frame in range(5):
 		await process_frame
 
+func await_resume(manager: Control) -> void:
+	manager.resume()
+	var deadline = Time.get_ticks_msec() + 5000
+	while manager.resume_in_progress and Time.get_ticks_msec() < deadline:
+		await process_frame
+	expect(manager.mode == "workspace" and is_instance_valid(manager.workspace), "Campaign did not resume")
+
 func exercise_ui(campaigns) -> void:
 	# The fixture settings contain no Gemini credentials. No network call.
 	var last_id = ""
@@ -221,7 +228,7 @@ func exercise_ui(campaigns) -> void:
 			manager.leave()
 			await settle()
 			expect(manager.mode=="library" and manager.active.get("id")==created_id,"Save & Exit lost campaign selection")
-			manager.resume()
+			await await_resume(manager)
 			await settle()
 			expect(manager.mode=="workspace" and manager.active.get("id")==created_id,"Resume failed")
 			# Stage provider completions without credentials/network; use the same bound signal.
@@ -235,11 +242,12 @@ func exercise_ui(campaigns) -> void:
 			if is_instance_valid(old_source) and not other.is_empty():
 				manager.workspace.navigate("Campaign")
 				expect(manager.pending_campaign.is_empty() and manager.mode=="library","Campaign navigation did not cancel pending opening")
+				old_source.completed.emit(true,JSON.stringify(proposal))
+				expect(campaigns.gameplay_view(created_id)==original,"Retired transport changed the original campaign")
 				for i in range(manager.rows.size()):
 					if manager.rows[i]["id"]==other_id: manager.select_campaign(i)
-				manager.resume()
+				await await_resume(manager)
 				var new_source = stage_reply(manager,campaigns,other_id)
-				old_source.completed.emit(true,JSON.stringify(proposal))
 				expect(manager.pending_campaign==other_id and campaigns.gameplay_view(created_id)==original and campaigns.gameplay_view(other_id)==other_before,"Canceled response leaked across campaigns")
 				if is_instance_valid(new_source):
 					new_source.completed.emit(false,"Stub failure")
@@ -247,7 +255,7 @@ func exercise_ui(campaigns) -> void:
 				manager.leave()
 				for i in range(manager.rows.size()):
 					if manager.rows[i]["id"]==created_id: manager.select_campaign(i)
-				manager.resume()
+				await await_resume(manager)
 			var invalid_source = stage_reply(manager,campaigns,created_id)
 			if is_instance_valid(invalid_source):
 				invalid_source.completed.emit(true,"not JSON")
@@ -259,11 +267,15 @@ func exercise_ui(campaigns) -> void:
 			var committed = campaigns.gameplay_view(created_id)
 			expect(committed.get("events",[]).size()==2 and committed.get("location",{}).get("name")=="North Road" and not committed.get("opening_available",true),"Opening failed to reload or remained eligible")
 			expect(not is_instance_valid(manager.opening_button) and same_committed_view(manager.workspace.view,committed),"Workspace did not refresh committed log")
-			var save = find_button(manager.workspace,"Save & Exit")
-			expect(is_instance_valid(save),"Save & Exit missing")
-			if is_instance_valid(save): save.pressed.emit()
+			var menu_item = manager.workspace.MENU_ITEMS.find("Save & Exit")
+			expect(menu_item >= 0, "Save & Exit missing")
+			if menu_item >= 0:
+				manager.workspace.menu_button.get_popup().id_pressed.emit(menu_item)
+			var synopsis_deadline = Time.get_ticks_msec() + 5000
+			while not manager.synopsis_cache.has(created_id) and Time.get_ticks_msec() < synopsis_deadline:
+				await process_frame
 			expect(manager.mode=="library" and manager.active.get("id")==created_id and manager.synopsis.text.contains("North Road"),"Save & Exit lost selection or synopsis")
-			manager.resume()
+			await await_resume(manager)
 			expect(same_committed_view(manager.workspace.view,committed) and not is_instance_valid(manager.opening_button),"Resume duplicated or lost opening")
 			expect(campaigns.gameplay_view(other_id)==other_before,"Opening changed another campaign")
 			# A concurrent successful opening invalidates a button rendered earlier.
@@ -271,7 +283,7 @@ func exercise_ui(campaigns) -> void:
 				manager.leave()
 				for i in range(manager.rows.size()):
 					if manager.rows[i]["id"]==other_id: manager.select_campaign(i)
-				manager.resume()
+				await await_resume(manager)
 				var external = campaigns.prepare_opening(other_id)
 				expect(not external.is_empty() and is_instance_valid(manager.opening_button),"Stale retry fixture not eligible")
 				if not external.is_empty():
@@ -293,7 +305,7 @@ func exercise_ui(campaigns) -> void:
 	var library = main.screen.get_child(0)
 	for i in range(library.rows.size()):
 		if library.rows[i]["id"]==last_id: library.select_campaign(i)
-	library.resume()
+	await await_resume(library)
 	await settle()
 	var committed_view = campaigns.gameplay_view(last_id)
 	library.workspace.navigate("Settings")

@@ -24,19 +24,10 @@ static func weight_state(raw: Variant) -> AttributeState:
 func official(category: String,id: String) -> Dictionary:
 	if not category in CAT.TABLES or not DTO.bounded_text(id,128):
 		return {}
-	var path = cat.database_path()
-	if path.is_empty():
-		last_error="Pinned catalogue unavailable."
-		return {}
-	var result = SQL.run(path,[SQL.stmt("SELECT payload FROM catalog WHERE category=? AND id=?",[category,id])],true)
-	if not result.get("ok",false):
-		last_error="Pinned catalogue read failed."
-		return {}
-	var rows: Array = result["results"][0]
-	if rows.size()!=1:
-		return {}
-	var data = JSON.parse_string(rows[0]["payload"])
-	return data if data is Dictionary and data.get("index")==id else {}
+	var record = cat.pinned_record(category, id)
+	if not CAT.loaded:
+		last_error = "Pinned catalogue unavailable."
+	return record
 
 func search(category: String,query: String,limit: int = 24) -> Dictionary:
 	if not category in CAT.TABLES or not DTO.bounded_text(query,100) or limit<1 or limit>64:

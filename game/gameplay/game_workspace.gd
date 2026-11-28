@@ -3,6 +3,8 @@ extends VBoxContainer
 ## and an explicit trusted callback. Legacy signal retained but never emitted.
 signal action_requested(campaign_id: String, actor_id: String, text: String)
 
+const BACKGROUND_JOB = preload("res://systems/background_job.gd")
+const PERF = preload("res://systems/performance_log.gd")
 const CAT = preload("res://rules/catalog.gd")
 const STARTS = preload("res://campaigns/campaign_starts.gd")
 const PORTRAIT = preload("res://players/portrait_art.gd")
@@ -54,6 +56,7 @@ var pending = false
 var data_error = ""
 var right_content: VBoxContainer
 var right_tabs: Dictionary = {}
+var retained_tabs: Dictionary = {}
 var current_tab = "Inventory"
 var selected_item = ""
 var equipped_only = false
@@ -69,6 +72,9 @@ var dice_result: Label
 var last_roll: Dictionary = {}
 var log_scroll: ScrollContainer
 var log_list: VBoxContainer
+var transcript_events: Array = []
+var transcript_nodes: Array[Control] = []
+var transcript_extras: VBoxContainer
 var left_panel: PanelContainer
 var center_panel: PanelContainer
 var right_panel: PanelContainer
@@ -76,11 +82,21 @@ var nav_bar: HBoxContainer
 var menu_button: MenuButton
 var location_label: Label
 var left_body: VBoxContainer
+var hp_value: Label
+var hp_bar: ProgressBar
+var gold_value: Label
+var party_hp_value: Label
+var character_sheet_dialog: AcceptDialog
+var character_sheet_actor: Dictionary = {}
 var party_body: VBoxContainer
 var tab_scroll: ScrollContainer
 var map_cache: Dictionary = {}
 var map_load_serial = 0
+var map_page_pending = false
+var deferred_map_load: Callable
 var icon_rects: Dictionary = {}
+var portrait_path = ""
+var portrait_texture: Texture2D
 var status_refreshes=0
 var full_refreshes=0
 
@@ -167,16 +183,53 @@ func _input(event: InputEvent) -> void:
 	else:
 		submit_chat()
 
+func same_actor_except_vitals(previous: Dictionary, next: Dictionary) -> bool:
+	if previous.keys().size() != next.keys().size():
+		return false
+	for key in previous:
+		if not next.has(key):
+			return false
+		if previous[key] == next[key]:
+			continue
+		var ignored: Array
+		match key:
+			"combat": ignored = ["hp_current", "hp_max"]
+			"coins": ignored = ["gp"]
+			_: return false
+		if not previous[key] is Dictionary or not next[key] is Dictionary:
+			return false
+		var old: Dictionary = previous[key].duplicate()
+		var fresh: Dictionary = next[key].duplicate()
+		for field in ignored:
+			old.erase(field)
+			fresh.erase(field)
+		if old != fresh:
+			return false
+	return true
+
+func refresh_vitals() -> void:
+	var combat = actor.get("combat", {})
+	var current = combat.get("hp_current")
+	var maximum = combat.get("hp_max")
+	var health = number(current) + " / " + number(maximum)
+	hp_bar.max_value = maxf(1.0, float(maximum)) if maximum != null else 1.0
+	hp_bar.value = float(current) if current != null else 0.0
+	hp_value.text = health
+	party_hp_value.text = health
+	gold_value.text = "Gold: " + number(actor.get("coins", {}).get("gp")) + " gp"
+
 func can_refresh_transcript(previous: Dictionary,next: Dictionary) -> bool:
 	if previous.is_empty() or previous.keys().size()!=next.keys().size():
 		return false
 	for child in get_children():
-		if child is Window:
+		if child is Window and child.visible:
 			return false
 	for key in previous:
 		if not next.has(key):
 			return false
 		if key=="events":
+			continue
+		if key == "actor" and same_actor_except_vitals(previous[key], next[key]):
 			continue
 		if key in ["campaign","interaction","interaction_extension"]:
 			var old=previous[key]
@@ -227,6 +280,7 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 	data_error = ""
 	if lightweight:
 		status_refreshes+=1
+		refresh_vitals()
 		if transcript_changed:
 			refresh_transcript()
 		if map_revision_changed:
@@ -242,14 +296,20 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 	# Close revision-bound dialogs just as the previous full redraw did.
 	for child in get_children():
 		if child is Window:
-			remove_child(child)
-			child.queue_free()
+			if child == character_sheet_dialog and character_sheet_actor == actor:
+				child.hide()
+			else:
+				remove_child(child)
+				child.queue_free()
 	popup_status_labels.clear()
 	clear_children(left_body)
 	build_left(left_body)
 	clear_children(party_body)
 	build_party(party_body)
 	map_cache.clear()
+	clear_children(tab_scroll)
+	retained_tabs.clear()
+	right_content = null
 	show_tab(current_tab)
 	refresh_location()
 	if transcript_changed:
@@ -257,9 +317,13 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 	restore_composer(draft,caret_line,caret_column)
 	refresh_intent_controls()
 	if focused and composer.editable:
-		composer.grab_focus.call_deferred()
+		focus_composer.call_deferred()
 	show_status(str(extension().get("status_text","Campaign view refreshed.")) if is_instance_valid(development_controller) else str(intents.interaction.get("status_text","Campaign view refreshed.")))
 	return true
+
+func focus_composer() -> void:
+	if is_instance_valid(composer) and composer.is_inside_tree() and composer.is_visible_in_tree() and composer.editable:
+		composer.grab_focus()
 
 func box_style(lit: bool = false, margin: int = 6, opacity: float = 0.94) -> StyleBoxTexture:
 	var style = StyleBoxTexture.new()
@@ -397,7 +461,13 @@ func title_for(table: String, id: Variant) -> String:
 	return "—" if key.is_empty() else cat.title(table,key)
 
 func actor_portrait() -> Texture2D:
-	return EMPTY_PARTY if actor.is_empty() else PORTRAIT.texture_for(str(actor.get("portrait","")))
+	if actor.is_empty():
+		return EMPTY_PARTY
+	var path = str(actor.get("portrait", ""))
+	if portrait_texture == null or path != portrait_path:
+		portrait_texture = PORTRAIT.texture_for(path)
+		portrait_path = path
+	return portrait_texture
 
 func build_header() -> void:
 	var header = frame(self,1.0,false,false,3)
@@ -477,6 +547,7 @@ func stat(parent: Node, caption: String, value: String, icon_id: String = "", he
 		var max_hp = actor.get("combat",{}).get("hp_max")
 		var current_hp = actor.get("combat",{}).get("hp_current")
 		var bar = ProgressBar.new()
+		hp_bar = bar
 		bar.show_percentage = false
 		bar.custom_minimum_size.y = 27
 		bar.max_value = maxf(1.0,float(max_hp)) if max_hp!=null else 1.0
@@ -501,6 +572,8 @@ func stat(parent: Node, caption: String, value: String, icon_id: String = "", he
 		symbol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	one_line(row,caption,15,GOLD)
 	var val = one_line(row,value,16,IVORY)
+	if health:
+		hp_value = val
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	# Values must retain their natural width; the caption receives remaining space.
 	# Equal expanding labels clipped Passive Perception and long HP totals.
@@ -535,7 +608,7 @@ func build_left(parent: VBoxContainer) -> void:
 	for denomination in ["pp","ep","sp","cp"]:
 		if actor.get("coins",{}).has(denomination) and actor["coins"][denomination]!=0:
 			coins.append(number(actor["coins"][denomination])+" "+denomination)
-	one_line(info,"Gold: "+number(actor.get("coins",{}).get("gp"))+" gp",16,GOLD)
+	gold_value = one_line(info,"Gold: "+number(actor.get("coins",{}).get("gp"))+" gp",16,GOLD)
 	if not coins.is_empty():
 		one_line(info,"Other: "+" · ".join(coins),13,IVORY)
 	var sp = actor.get("spellcasting",{})
@@ -820,6 +893,7 @@ func build_center(parent: VBoxContainer) -> void:
 	log.get_parent().size_flags_vertical = Control.SIZE_EXPAND_FILL
 	log_scroll = scroll(log,120)
 	log_list = vbox(log_scroll,6)
+	transcript_extras = vbox(log_list,6)
 	refresh_transcript()
 	var dice = frame(parent,1.0,false,false,4)
 	var controls = hbox(dice,4)
@@ -863,7 +937,6 @@ func build_center(parent: VBoxContainer) -> void:
 	composer.placeholder_text = "Type your action here…"
 	composer.editable = false
 	composer.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	composer.scroll_past_end = false
 	composer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	composer.custom_minimum_size.y = 82
 	for state in ["normal","read_only","focus"]:
@@ -878,33 +951,53 @@ func build_center(parent: VBoxContainer) -> void:
 	send_button.tooltip_text = "Enter to send · Shift+Enter for a new line"
 
 func refresh_transcript() -> void:
-	for child in log_list.get_children():
-		log_list.remove_child(child)
-		child.queue_free()
-	for event in view.get("events",[]):
-		if not event.get("kind") in ["campaign_created","narration","player_action","mechanical_summary"] or not event.get("text") is String:
-			continue
-		var role = "System" if event.get("kind") in ["campaign_created","mechanical_summary"] else ("Player" if event.get("kind")=="player_action" else "DM")
-		var entry = hbox(log_list,6)
-		picture(entry,actor_portrait() if role=="Player" else glyph("diamond" if role=="System" else "initiative"),Vector2(30,30))
-		var words = vbox(entry,2)
-		one_line(words,role+"  ·  Turn "+number(event.get("turn")),17,GOLD)
-		var prose = str(event.get("text","")).replace("\r\n","\n")
-		if role=="DM":
-			while prose.contains("\n\n"):
-				prose=prose.replace("\n\n","\n")
-		var event_label=label(words,prose,17,IVORY)
-		event_label.add_theme_constant_override("line_spacing",0)
-		var divider = HSeparator.new()
-		log_list.add_child(divider)
-	if view.get("events",[]).is_empty():
-		label(log_list,"No committed adventure events available.",16)
-	if is_instance_valid(development_controller) and not str(extension().get("reviewed_preview","")).is_empty():
-		label(log_list,"DM · Critically reviewed preview — world reconciliation pending",15,GOLD)
-		label(log_list,str(extension()["reviewed_preview"]),17,IVORY)
+	var started = Time.get_ticks_usec()
+	var events: Array = view.get("events", []).filter(func(event):
+		return event.get("kind") in ["campaign_created", "narration", "player_action", "mechanical_summary"] and event.get("text") is String)
+	# The committed projection can roll its recent-history window forward.
+	# Reuse its overlapping tail, and rebuild only if the projection changes.
+	var dropped = 0
+	while dropped < transcript_events.size():
+		var overlap = transcript_events.size() - dropped
+		if overlap <= events.size() and transcript_events.slice(dropped) == events.slice(0, overlap):
+			break
+		dropped += 1
+	for index in range(dropped):
+		var obsolete: Control = transcript_nodes.pop_front()
+		log_list.remove_child(obsolete)
+		obsolete.queue_free()
+	for index in range(transcript_nodes.size(), events.size()):
+		transcript_nodes.append(append_transcript_entry(events[index]))
+	transcript_events = events.duplicate(true)
+	log_list.move_child(transcript_extras, -1)
+	clear_children(transcript_extras)
+	if view.get("events", []).is_empty():
+		label(transcript_extras, "No committed adventure events available.", 16)
+	if is_instance_valid(development_controller) and not str(extension().get("reviewed_preview", "")).is_empty():
+		label(transcript_extras, "DM · Critically reviewed preview — world reconciliation pending", 15, GOLD)
+		label(transcript_extras, str(extension()["reviewed_preview"]), 17, IVORY)
 	if not data_error.is_empty():
-		label(log_list,data_error,16,GOLD)
-	log_scroll.set_deferred("scroll_vertical",2147483647)
+		label(transcript_extras, data_error, 16, GOLD)
+	transcript_extras.visible = transcript_extras.get_child_count() > 0
+	log_scroll.set_deferred("scroll_vertical", 2147483647)
+	PERF.record("transcript_update", started)
+
+func append_transcript_entry(event: Dictionary) -> VBoxContainer:
+	var block = vbox(log_list, 6)
+	var role = "System" if event.get("kind") in ["campaign_created","mechanical_summary"] else ("Player" if event.get("kind")=="player_action" else "DM")
+	var entry = hbox(block,6)
+	picture(entry,actor_portrait() if role=="Player" else glyph("diamond" if role=="System" else "initiative"),Vector2(30,30))
+	var words = vbox(entry,2)
+	one_line(words,role+"  ·  Turn "+number(event.get("turn")),17,GOLD)
+	var prose = str(event.get("text","")).replace("\r\n","\n")
+	if role=="DM":
+		while prose.contains("\n\n"):
+			prose=prose.replace("\n\n","\n")
+	var event_label=label(words,prose,17,IVORY)
+	event_label.add_theme_constant_override("line_spacing",0)
+	var divider = HSeparator.new()
+	block.add_child(divider)
+	return block
 
 func dice_tool(target: String) -> void:
 	match target:
@@ -1068,8 +1161,6 @@ func build_right(parent: VBoxContainer) -> void:
 	var section = frame(parent,1.0,true,false,4)
 	section.get_parent().size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tab_scroll = scroll(section,64)
-	right_content = vbox(tab_scroll,4)
-	right_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var party = frame(parent,1.0,true,false,4)
 	party_body = party
 	build_party(party_body)
@@ -1105,7 +1196,7 @@ func build_party(party: VBoxContainer) -> void:
 	red.set_corner_radius_all(3)
 	hp_strip.add_theme_stylebox_override("panel",red)
 	card.add_child(hp_strip)
-	one_line(hp_strip,number(c.get("hp_current"))+" / "+number(c.get("hp_max")),14,IVORY,true)
+	party_hp_value = one_line(hp_strip,number(c.get("hp_current"))+" / "+number(c.get("hp_max")),14,IVORY,true)
 	var members: Array = intents.interaction.get("party_members",[])
 	for i in range(3):
 		var slot = frame(cards,1.0,false,false,3)
@@ -1151,14 +1242,33 @@ func show_party_picker() -> void:
 	popup.popup_centered(Vector2i(510,330))
 
 func show_tab(tab: String) -> void:
-	if not is_instance_valid(right_content) or tab not in TABS:
+	if not is_instance_valid(tab_scroll) or tab not in TABS:
 		return
+	var started = Time.get_ticks_usec()
 	map_load_serial += 1
+	deferred_map_load = Callable()
+	if is_instance_valid(right_content):
+		if current_tab == "Map":
+			tab_scroll.remove_child(right_content)
+			right_content.queue_free()
+		else:
+			right_content.hide()
+			right_content.process_mode = Node.PROCESS_MODE_DISABLED
 	current_tab = tab
 	for key in right_tabs:
 		right_tabs[key].add_theme_stylebox_override("normal",box_style(key==tab,4))
-	clear_children(right_content)
 	tab_scroll.scroll_vertical = 0
+	right_content = retained_tabs.get(tab)
+	if is_instance_valid(right_content):
+		right_content.process_mode = Node.PROCESS_MODE_INHERIT
+		right_content.show()
+		refresh_intent_controls()
+		PERF.record("tab_cache_hit", started)
+		return
+	right_content = vbox(tab_scroll,4)
+	right_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if tab != "Map":
+		retained_tabs[tab] = right_content
 	match tab:
 		"Inventory": build_inventory()
 		"Spells": build_spells()
@@ -1170,6 +1280,7 @@ func show_tab(tab: String) -> void:
 		"Notes": build_notes()
 		"Rules": build_rules()
 	refresh_intent_controls()
+	PERF.record("tab_build", started)
 
 func build_character_tab() -> void:
 	one_line(right_content,"Character sheet",20,GOLD)
@@ -1230,20 +1341,38 @@ func load_map_preview(canvas: Control, caption: Label, serial: int) -> void:
 		canvas.set_snapshot(map_cache,true)
 		caption.text = "Committed player-visible map · drag to pan"
 		return
-	var model = MAP_MODEL.new()
-	model.start(str(campaign.get("id","")))
-	while serial==map_load_serial and is_instance_valid(canvas) and is_instance_valid(caption) and is_inside_tree():
-		var result = model.fetch_next()
-		if result=="more":
-			await get_tree().process_frame
-			continue
-		if result=="done":
-			map_cache = model.data
-			canvas.set_snapshot(map_cache,true)
-			caption.text = "Committed player-visible map · drag to pan"
-		else:
-			caption.text = model.error
+	if map_page_pending:
+		deferred_map_load = load_map_preview.bind(canvas, caption, serial)
 		return
+	var model = MAP_MODEL.new()
+	model.start(str(campaign.get("id", "")))
+	load_map_page(model, canvas, caption, serial, Time.get_ticks_usec())
+
+func load_map_page(model: RefCounted, canvas: Control, caption: Label, serial: int, started: int) -> void:
+	map_page_pending = true
+	BACKGROUND_JOB.start(get_tree(), model.fetch_next, model, map_page_loaded.bind(model, weakref(canvas), weakref(caption), serial, started))
+
+func map_page_loaded(result: String, model: RefCounted, canvas_ref: WeakRef, caption_ref: WeakRef, serial: int, started: int) -> void:
+	map_page_pending = false
+	var canvas = canvas_ref.get_ref()
+	var caption = caption_ref.get_ref()
+	if serial != map_load_serial or not is_inside_tree() or not is_instance_valid(canvas) or not is_instance_valid(caption):
+		var next_load = deferred_map_load
+		deferred_map_load = Callable()
+		if next_load.is_valid():
+			next_load.call_deferred()
+		return
+	deferred_map_load = Callable()
+	if result == "more":
+		load_map_page(model, canvas, caption, serial, started)
+		return
+	if result == "done":
+		map_cache = model.data
+		canvas.set_snapshot(map_cache, true)
+		caption.text = "Committed player-visible map · drag to pan"
+	else:
+		caption.text = model.error
+	PERF.record("map_preview_load", started)
 
 func equipped(id: String) -> bool:
 	if is_instance_valid(development_controller) and intents.interaction.is_empty():
@@ -1278,7 +1407,15 @@ func build_inventory() -> void:
 	filter.add_item("Equipped")
 	filter.select(1 if equipped_only else 0)
 	header.add_child(filter)
-	filter.item_selected.connect(func(i: int): equipped_only=i==1; show_tab("Inventory"))
+	filter.item_selected.connect(func(i: int):
+		equipped_only = i == 1
+		var old_panel: Control = retained_tabs["Inventory"]
+		retained_tabs.erase("Inventory")
+		tab_scroll.remove_child(old_panel)
+		old_panel.queue_free()
+		right_content = null
+		show_tab("Inventory")
+	)
 	var sc = scroll(right_content,145)
 	var grid = GridContainer.new()
 	grid.columns = 6
@@ -1754,7 +1891,20 @@ func show_character() -> void:
 	if actor.is_empty():
 		popup_text("Character","Campaign character unavailable.")
 		return
-	var popup = popup_base("Campaign Character")
+	if is_instance_valid(character_sheet_dialog) and not character_sheet_dialog.is_queued_for_deletion():
+		if character_sheet_actor == actor:
+			character_sheet_dialog.popup_centered(Vector2i(1040,610))
+			return
+		remove_child(character_sheet_dialog)
+		character_sheet_dialog.queue_free()
+	var popup = AcceptDialog.new()
+	popup.title = "Campaign Character"
+	popup.get_ok_button().text = "Close"
+	popup.confirmed.connect(popup.hide)
+	popup.canceled.connect(popup.hide)
+	add_child(popup)
+	character_sheet_dialog = popup
+	character_sheet_actor = actor.duplicate(true)
 	var col = vbox(popup,3)
 	var sc = ScrollContainer.new()
 	sc.custom_minimum_size = Vector2(1000,495)
@@ -1764,7 +1914,7 @@ func show_character() -> void:
 	sheet.configure(actor,func(caption: String,detail: String): popup_text(caption,detail),true)
 	sheet.custom_minimum_size.x = 960
 	sc.add_child(sheet)
-	button(col,"Rest & advancement",func(): popup.queue_free(); show_character_actions())
+	button(col,"Rest & advancement",func(): popup.hide(); show_character_actions())
 	popup.popup_centered(Vector2i(1040,610))
 
 func show_quests() -> void:

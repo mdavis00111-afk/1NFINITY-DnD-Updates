@@ -1,4 +1,5 @@
 extends Node
+const PERF_LOG = preload("res://systems/performance_log.gd")
 ## Explicit development-only binding. No live Gemini, no production manager wiring.
 signal view_changed(snapshot: Dictionary)
 signal semantic_requested(stage: String, packet: Dictionary)
@@ -118,7 +119,9 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 	var state=data["state"]
 	var projection_key=[state["revision"],state["actor_id"],state["metadata"],state["pending_turn_id"]]
 	var reuse=reuse_projection and projection_key==committed_view_key and not committed_view.is_empty()
+	var projection_started = Time.get_ticks_usec()
 	var fresh=committed_view.duplicate(true) if reuse else BASE.new().gameplay_view(campaign_id)
+	PERF_LOG.record("campaign_projection_hit" if reuse else "campaign_projection_read", projection_started)
 	var ext=fresh.get("interaction_extension",{})
 	if ext.get("revision")!=state["revision"] or ext.get("actor_id")!=actor_id or fresh.get("campaign")!=state["campaign"]:
 		committed_view={}
@@ -426,7 +429,9 @@ func execute_active() -> void:
 	if not prepare_review(req,"execute"):
 		return
 	running=true
+	var settlement_started = Time.get_ticks_usec()
 	var result=registry.execute(campaign_id,req,review_tool)
+	PERF_LOG.record("mechanical_settlement", settlement_started)
 	running=false
 	if not reload():
 		return

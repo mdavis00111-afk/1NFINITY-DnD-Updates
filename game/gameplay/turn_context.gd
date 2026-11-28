@@ -1,11 +1,11 @@
 extends RefCounted
 ## v0.0.27 bounded, read-only context. No AI requests, no mechanical authority.
+const PROJECTION=preload("res://persistence/interaction_projection.gd")
 const SQL=preload("res://systems/sqlite.gd")
 const DTO=preload("res://world/world_dto.gd")
 const CAT=preload("res://rules/catalog.gd")
 const PACK=preload("res://turns/agent_packets.gd")
 const REG=preload("res://gameplay/tool_registry.gd")
-const DIRECT_KINDS="'equip','quick_equip','swap','unequip','attune','unattune','item_use','item_drop','item_transfer','currency_transfer','loot_pickup','loot_take_all','spell_cast','spell_prepare','spell_unprepare','resource_use','rest','object_interact'"
 # Only durable narration linked by the existing turn receipt or standalone
 # pointer. Administrative discoveries/story updates are not separate moves.
 const LINKED="(EXISTS(SELECT 1 FROM turn_narrations n JOIN turn_receipts tr2 ON tr2.turn_id=n.turn_id WHERE n.event_id=e.id AND tr2.actor_id=? AND json_extract(e.payload,'$.turn_id')=n.turn_id) OR EXISTS(SELECT 1 FROM meta m JOIN gameplay_requests q ON q.request_id=json_extract(e.payload,'$.standalone_request_id') WHERE m.key='c5_narration:'||q.request_id AND m.value=CAST(e.id AS TEXT) AND q.actor_id=? AND q.status='committed' AND q.logical_turn_id IS NULL AND q.event_id=json_extract(e.payload,'$.source_event_id'))) "
@@ -61,31 +61,38 @@ func memory(state: Dictionary,session,excluded_request_id: String="") -> Diction
 		memory_hits+=1
 		return cached_memory.duplicate(true)
 	memory_reads+=1
-	var rows=session.read(state,[
-		SQL.stmt("SELECT e.id,e.turn,e.kind,e.payload,r.payload AS receipt_event FROM events e LEFT JOIN turn_narrations n ON n.event_id=e.id LEFT JOIN turn_receipts tr ON tr.turn_id=n.turn_id LEFT JOIN events r ON r.id=tr.event_id WHERE "+PUBLIC+" AND ((e.kind='narration' AND "+LINKED+") OR (e.kind='gameplay_change' AND EXISTS(SELECT 1 FROM gameplay_requests q WHERE q.event_id=e.id AND q.actor_id=? AND q.request_id<>? AND q.status='committed' AND q.kind IN ("+DIRECT_KINDS+") AND NOT EXISTS(SELECT 1 FROM meta m WHERE m.key='c5_narration:'||q.request_id)))) ORDER BY e.id DESC LIMIT 10",[state["actor_id"],state["actor_id"],state["actor_id"],excluded_request_id]),
-		SQL.stmt("SELECT e.id,json_extract(e.payload,'$.narrative_recap') AS recap FROM events e WHERE e.kind='narration' AND "+PUBLIC+" AND "+LINKED+" AND json_type(e.payload,'$.narrative_recap')='text' AND length(json_extract(e.payload,'$.narrative_recap')) BETWEEN 1 AND 3000 ORDER BY e.id DESC LIMIT 1",[state["actor_id"],state["actor_id"]])
-	])
+	var rows=session.read(state,PROJECTION.memory_commands(state["actor_id"]))
 	if not rows.get("ok",false):
 		return {"ok":false}
-	var moves: Array=[]
-	for row in rows["sets"][0]:
-		var value=JSON.parse_string(row["payload"])
-		# Standalone and direct events legitimately have no joined receipt.
-		var receipt: Variant=null
-		if row.get("receipt_event") is String and not row["receipt_event"].is_empty():
-			receipt=JSON.parse_string(row["receipt_event"])
-		if not value is Dictionary or not DTO.bounded_text(value.get("text"),12000):
-			return {"ok":false}
-		var original=value.get("player_text",receipt.get("player_text","") if receipt is Dictionary else "")
-		var text=str(value["text"])
-		moves.push_front({"event_id":DTO.sql_int(row["id"]),"turn":DTO.sql_int(row["turn"]),"kind":row["kind"],"player_text":original if original is String else "","text":text.left(2000),"excerpt":text.length()>2000})
-	var recap: Dictionary={}
-	if not rows["sets"][1].is_empty():
-		var row=rows["sets"][1][0]
-		recap={"source_event_id":DTO.sql_int(row["id"]),"text":row["recap"],"authority":"narrative_memory_only"}
 	cache_key=key
-	cached_memory={"ok":true,"moves":moves,"recap":recap}
+	cached_memory=export_memory(PROJECTION.memory_source(rows["sets"]),excluded_request_id)
 	return cached_memory.duplicate(true)
+
+func export_character(snapshot: Dictionary) -> Dictionary:
+	var actor: Dictionary = snapshot["actor"]
+	var extension: Dictionary = snapshot["interaction_extension"]
+	var character = {}
+	for key in ["id","location_id","name","level","class_id","race_id","ability_scores","proficiency_bonus","skills","saving_throws","ability_modifiers","combat","equipment","resources","spellcasting","coins","carrying_capacity_lb","proficiency_ids","expertise_ids","feat_ids","feature_ids","class_features","racial_traits","subclass_id","subrace_id","xp","review_required"]:
+		if actor.has(key):
+			character[key]=actor[key]
+	var combat = actor.get("combat",{})
+	character["conditions"]=combat.get("conditions",[])
+	character["exhaustion"]=combat.get("exhaustion")
+	character["owned_instances"]=extension.get("inventory_instances",[]).slice(0,64)
+	character["slot_assignments"]=extension.get("known_slot_assignments",[])
+	return character
+
+func export_memory(source: Dictionary, excluded_request_id: String) -> Dictionary:
+	if not source.get("ok",false):
+		return {"ok":false}
+	var moves: Array = []
+	for row in source["moves"]:
+		if row["kind"]=="gameplay_change" and row.get("direct_request_id")==excluded_request_id:
+			continue
+		var move = row.duplicate()
+		move.erase("direct_request_id")
+		moves.append(move)
+	return {"ok":true,"moves":moves.slice(maxi(0,moves.size()-10)),"recap":source["recap"]}
 
 func catalogue(registry) -> Dictionary:
 	if cached_catalogue.is_empty():
@@ -119,7 +126,7 @@ func situational(text: String,kind: String,_scene: Dictionary,_extension: Dictio
 	var combat=kind in ["saving_throw"] or ["fight","attack","combat","strike","defend"].any(func(word): return lower.contains(word))
 	return {"travel":travel,"trade":trade,"casting":casting,"rest":rest,"combat":combat,"combat_supported":false}
 
-# Load applicable immutable records in one pinned catalogue read. Keep exact
+# Load applicable immutable records from the pinned catalogue cache. Keep exact
 # interpreter lookup results in their own field, including historical revision.
 func rules(packet: Dictionary,kind: String) -> Dictionary:
 	var requested: Array = []
@@ -149,8 +156,8 @@ func rules(packet: Dictionary,kind: String) -> Dictionary:
 		var key = ["rule-sections",id]
 		if not key in requested:
 			requested.append(key)
-	var commands: Array = []
-	var required: Array = []
+	var records: Array = []
+	var optional_budget = 10000
 	for index in range(requested.size()):
 		var key = requested[index]
 		var selected: bool = packet["selected_context"].any(func(entry):
@@ -160,33 +167,20 @@ func rules(packet: Dictionary,kind: String) -> Dictionary:
 			var result = entry["result"]
 			var record = result.get("data")
 			return query.get("kind")=="rule_record" and query.get("args")=={"category":key[0],"id":key[1]} and result.get("ok",false) and record is Dictionary and record.get("index")==key[1])
-		if not selected:
-			commands.append(SQL.stmt("SELECT category,id,payload FROM catalog WHERE category=? AND id=?",key))
-			required.append(index<mandatory_count)
-	if commands.is_empty():
-		return {"ok":true,"records":[]}
-	var path = rules_catalogue.database_path()
-	if path.is_empty():
-		return {"ok":false}
-	var result = SQL.run(path,commands,true)
-	if not result.get("ok",false) or result["results"].size()!=commands.size():
-		return {"ok":false}
-	var records: Array = []
-	var optional_budget = 10000
-	for index in range(commands.size()):
-		var rows = result["results"][index]
-		var row = rows[0] if rows.size()==1 else {}
-		var record = JSON.parse_string(row.get("payload",""))
-		if not record is Dictionary or record.get("index")!=row.get("id"):
-			if required[index]:
-				return {"ok":false}
+		if selected:
 			continue
-		if not required[index]:
-			var size = row["payload"].length()
-			if size>optional_budget:
+		var record = rules_catalogue.pinned_record(key[0], key[1])
+		var required = index < mandatory_count
+		if not CAT.loaded or (required and record.is_empty()):
+			return {"ok":false}
+		if record.is_empty():
+			continue
+		if not required:
+			var size = rules_catalogue.pinned_length(key[0], key[1])
+			if size > optional_budget:
 				continue
-			optional_budget-=size
-		records.append({"category":row["category"],"id":row["id"],"record":record})
+			optional_budget -= size
+		records.append({"category": key[0], "id": key[1], "record": record})
 	return {"ok":true,"records":records}
 
 # Rank existing disclosed memory by current scene, named references, open

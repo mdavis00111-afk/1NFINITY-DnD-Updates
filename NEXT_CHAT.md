@@ -1,3 +1,13 @@
+## v0.0.36 — owner acceptance
+
+Use the live channel as version authority. Owner tests the existing Update flow, campaign resume, narration, committed actor changes and Copy log. Remaining work includes domain-specific projection updates, resident scene data, and the separate OUT architecture.
+
+## Performance overhaul — continue the unpublished feature checkpoint
+
+Owner authorized publication after completion. Continue from the latest `feature/performance-overhaul` checkpoint using the live `godot` branch as the reconciliation base. v0.0.35 remains live. The feature branch implements persistent Windows SQLite IPC, shared settings and immutable batch caching, menu/tab/sheet retention, transcript reuse, targeted vital displays, and Copy log timing. Campaign metadata, synopsis, map preview and standalone narration settlement have background paths. The first Windows CI run exercised the production worker. See TESTING.md for the result and rerun the latest checkpoint before integration.
+
+Finish moving the initial campaign bind, logical-turn settlement and mechanical tool execution off the main thread. Mechanical review currently calls controller-bound policies and must be separated from pure worker execution before moving it. Extend the revision-checked projection with targeted inventory, equipment and spell updates, and verify retained panel invalidation across live campaign changes. Measure actual navigation, campaign, turn, memory, idle CPU and rendering performance. Record production Windows acceptance separately from Linux fixtures. Resolve or explicitly triage the full-suite fixture failures before packaging.
+
 ## Next development task — finish latency timing in Copy log
 
 Start from the latest `origin/godot`. Live updater: v0.0.35 on `godot`. Publication commit `ea215398be444a002b8a301d71343c0e16b86a05`, packaged source `a5b2b4168779303bdfbbe5f583302e3008b1d855`, 397 manifest files. The documented `feature/performance-log` branch had no remote ref at this audit. Recover an existing patch if available before starting a scoped diagnostics branch.
