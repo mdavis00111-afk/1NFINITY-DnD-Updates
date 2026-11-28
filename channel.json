@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.36",
-  "source_commit": "4f10ac0eab6522da08d93e6bf027c3fafbb18176",
-  "notes": "Performance update with persistent SQLite transport, retained gameplay panels and Copy log timings. The DM and GUI use the same committed character, inventory, equipment and recent memory data. Windows owner playtest.",
+  "version": "0.0.37",
+  "source_commit": "84d2c270e463b5aa0c901cb63269f35a1c7a8b44",
+  "notes": "Campaign novel playtest: Where You Left Off, background Gemini writing, chapter reader, and Markdown export. Includes bounded literary excerpts for relevant DM lookups.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -38,7 +38,7 @@
     },
     {
       "path": "campaigns/campaign_manager.gd",
-      "blob": "71cfb3612751b3585bec8c44320f7bd82c961513"
+      "blob": "de76f772a4cbd6af25e36f74fbeeaaef27e2fa9f"
     },
     {
       "path": "campaigns/campaign_starts.gd",
@@ -55,6 +55,14 @@
     {
       "path": "campaigns/narrator_prompt.gd",
       "blob": "5d685c1ba5f2fe447497511d0b4e7a0312030d50"
+    },
+    {
+      "path": "campaigns/novel_store.gd",
+      "blob": "9a676c8cf1de93ae30042bf0ba4a3ccd0c0b5cdc"
+    },
+    {
+      "path": "campaigns/novel_writer.gd",
+      "blob": "8ffb1f4725dc1ba7cfe215077a60bd24a782514e"
     },
     {
       "path": "campaigns/opening_scene.gd",
@@ -1238,11 +1246,11 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "e22d887060199a5a2bc1422e16685fe445dac2dc"
+      "blob": "168d0c47a26db37f014e8526ae6eee70b809449e"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "0b1e4aae240e4c4a0138b8d371376a7a3cd963aa"
+      "blob": "99bc1401e687648a99b3a34641e9e5d0b65e3d4a"
     },
     {
       "path": "gameplay/semantic_policy.gd",
@@ -1346,7 +1354,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "decbd498daf324ffb5d910abe253ee966dec0886"
+      "blob": "3ac13c68d25b4a361651745653afb6f8b47ce6b4"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -1438,7 +1446,7 @@
     },
     {
       "path": "tests/campaign_smoke.gd",
-      "blob": "ff992c6b2cd7d7bfdc41d0c8ffe6ed0acff746ce"
+      "blob": "43c00a5750994ff54a9dd25fac1045566c82c6ec"
     },
     {
       "path": "tests/cartography_assets_smoke.gd",
@@ -1582,7 +1590,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "e85669f832af53fe9d4346faadef04d764b36b1c"
+      "blob": "1435d6cfcc3f435994380af890ef37668dba34e1"
     },
     {
       "path": "world/geography_reconciler.gd",

@@ -6951,3 +6951,5 @@ Packaged 0.0.36 source 4f10ac0eab6522da08d93e6bf027c3fafbb18176; 400 verified Gi
 
 ### Alpha 0.0.37 packaging
 See TESTING.md for candidate validation. Windows installation and live acceptance remain owner tests.
+
+Packaged 0.0.37 source 84d2c270e463b5aa0c901cb63269f35a1c7a8b44; 402 verified Git blobs. Live acceptance outstanding.
