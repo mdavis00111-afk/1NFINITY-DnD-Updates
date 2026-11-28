@@ -324,6 +324,8 @@ func _encounter_read(state: Dictionary) -> Dictionary:
 			return fail("Invalid encounter turn state.")
 	elif e["status"]!="initiative_pending":
 		return fail("Unsupported encounter status.")
+	if not _encounter_resources_valid(e):
+		return fail("Encounter turn resources missing or invalid; review required.")
 	return {"ok":true,"encounter":e,"raw":row["payload"]}
 
 func encounter_start(id: String, request: Dictionary) -> Dictionary:
@@ -348,6 +350,7 @@ func encounter_start(id: String, request: Dictionary) -> Dictionary:
 	if not q.get("ok",false):
 		return q
 	var entries: Array = []
+	var resources: Dictionary = {}
 	var commands: Array = [SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' WHERE NOT EXISTS(SELECT 1 FROM encounters WHERE status NOT IN ('resolved','completed','closed','defeated'))))"),SQL.stmt("DELETE FROM meta WHERE key='combat_guard'")]
 	for rows in q["sets"]:
 		if rows.size()!=1:
@@ -359,6 +362,9 @@ func encounter_start(id: String, request: Dictionary) -> Dictionary:
 		var combat = a.get("combat",{})
 		if not combat is Dictionary or not DTO.whole(combat.get("hp_current"),1) or not combat.get("conditions") is Array or not combat.get("active_effects") is Array or not combat["active_effects"].is_empty() or not DTO.whole(combat.get("exhaustion"),0,5):
 			return fail("Participant initiative effects or HP require review.")
+		if not DTO.whole(combat.get("speed_feet"),0):
+			return fail("Participant speed unavailable.")
+		resources[row["id"]]={"action":true,"bonus_action":true,"reaction":true,"movement_spent":0}
 		# Context-dependent conditions and feature bonuses require later coverage.
 		for condition in combat["conditions"]:
 			if condition!="poisoned":
@@ -373,7 +379,7 @@ func encounter_start(id: String, request: Dictionary) -> Dictionary:
 	var groups = INITIATIVE.ordered_groups(entries)
 	if groups.is_empty():
 		return fail("Initiative ordering failed.")
-	var e = {"version":"combat-1","id":make_id(),"status":"initiative_pending","entries":entries,"groups":groups,"order":[],"round":0,"cursor":0,"active_actor_id":null}
+	var e = {"version":"combat-1","id":make_id(),"status":"initiative_pending","entries":entries,"groups":groups,"order":[],"round":0,"cursor":0,"active_actor_id":null,"resources":resources}
 	var tied = false
 	for group in groups:
 		tied = tied or group["actor_ids"].size()>1
@@ -426,8 +432,46 @@ func encounter_advance(id: String, request: Dictionary) -> Dictionary:
 		e["cursor"]=0
 		e["round"]=int(e["round"])+1
 	e["active_actor_id"]=e["order"][e["cursor"]]
+	var resources: Dictionary = e["resources"][e["active_actor_id"]]
+	resources["action"]=true
+	resources["bonus_action"]=true
+	resources["reaction"]=true
+	resources["movement_spent"]=0
 	return _encounter_save(ctx,current,e,"Combat turn advanced.")
 
 func _encounter_save(ctx: Dictionary,current: Dictionary,e: Dictionary,message: String) -> Dictionary:
 	var commands = [SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]),SQL.stmt("UPDATE encounters SET status=?,payload=? WHERE id=?",[e["status"],JSON.stringify(e),e["id"]]),SQL.stmt("DELETE FROM meta WHERE key='combat_guard'")]
 	return _commit(ctx,commands,{"encounter":e},message,"private")
+
+# Resources are budgets, not permission to perform an arbitrary action.
+# Only trusted mechanical handlers may call consumption after checking legality.
+func _encounter_resources_valid(e: Dictionary) -> bool:
+	var resources = e.get("resources")
+	if not resources is Dictionary or resources.size()!=e["entries"].size():
+		return false
+	for entry in e["entries"]:
+		if not entry is Dictionary or not resources.has(entry.get("actor_id")):
+			return false
+		var r = resources[entry["actor_id"]]
+		if not DTO.exact_keys(r,["action","bonus_action","reaction","movement_spent"]) or not r["action"] is bool or not r["bonus_action"] is bool or not r["reaction"] is bool or not DTO.whole(r["movement_spent"],0):
+			return false
+	return true
+
+# Build a resource change in memory for inclusion in the same transaction as
+# the eventual mechanical effect. No standalone provider-facing spending API.
+# Movement cost must already include terrain and other applicable modifiers.
+func encounter_spend_resource(e: Dictionary,actor_id: String,kind: String,cost: int = 0,speed_limit: int = 0) -> bool:
+	if e.get("status")!="active" or not _encounter_resources_valid(e) or not e["resources"].has(actor_id):
+		return false
+	if kind!="reaction" and e["active_actor_id"]!=actor_id:
+		return false
+	var r: Dictionary = e["resources"][actor_id]
+	if kind=="movement":
+		if cost<=0 or speed_limit<0 or cost>speed_limit-int(r["movement_spent"]):
+			return false
+		r["movement_spent"]=int(r["movement_spent"])+cost
+		return true
+	if not kind in ["action","bonus_action","reaction"] or cost!=0 or not r[kind]:
+		return false
+	r[kind]=false
+	return true
