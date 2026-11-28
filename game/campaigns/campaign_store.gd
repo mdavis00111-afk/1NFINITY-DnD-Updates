@@ -72,7 +72,14 @@ func create_campaign(title: String, player_id: String, start_id: String, maturit
 	var result = SQL.run(path_for(id),commands)
 	if not result.get("ok",false):
 		last_error = result_error(result,"Campaign creation failed.")
-		# This UUID is new and has never been exposed as a valid campaign.
+		if result.get("outcome_unknown", false):
+			# The worker may have committed before its reply was interrupted.
+			var recovered = load_campaign(id)
+			if recovered == record:
+				return recovered
+			last_error = "Campaign creation could not be confirmed. Reopen the campaign library to check for the saved campaign."
+			return {}
+		# A reported failure rolled back this previously unexposed UUID.
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path_for(id)))
 		return {}
 	return record

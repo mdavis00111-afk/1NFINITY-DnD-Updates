@@ -6,6 +6,10 @@ const MUTED = Color("#a8997e")
 const GEMINI = preload("res://systems/gemini.gd")
 const SEMANTIC_ADAPTER = preload("res://gameplay/semantic_adapter.gd")
 const THEME_PATH = "res://themes/master_theme.tres"
+const PERF = preload("res://systems/performance_log.gd")
+var retained_menus: Dictionary = {}
+var packaged_backdrops: Dictionary = {}
+
 const CONFIG_PATH = "user://settings.cfg"
 const LOG_COPY_LIMIT = 256 * 1024
 var version: String = ""
@@ -113,6 +117,7 @@ func _ready() -> void:
 	add_child(backdrop)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	show_screen("Main")
+	PERF.record("startup_ready", 0)
 	add_log_button()
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -192,7 +197,7 @@ func log_for_clipboard() -> String:
 	# A running process may not have flushed the newest diagnostic to disk yet.
 	if not boundary.is_empty() and not recent.contains(boundary):
 		recent=boundary if recent.is_empty() else recent.rstrip("\r\n")+"\n"+boundary
-	return "" if recent.is_empty() else "1NFINITY D&D v"+version+"\n"+recent
+	return "1NFINITY D&D v"+version+"\n"+recent.rstrip("\r\n")+"\n"+PERF.snapshot()
 
 func copy_game_log() -> void:
 	var recent = log_for_clipboard()
@@ -220,17 +225,35 @@ func return_to_main(previous: Control) -> void:
 func show_screen(name: String) -> void:
 	if busy:
 		return
-	active_screen = name
+	var started = Time.get_ticks_usec()
 	set_gameplay_menu_active(false)
 	if is_instance_valid(screen):
-		remove_child(screen)
-		screen.queue_free()
+		if retained_menus.get(active_screen) == screen:
+			screen.hide()
+			screen.process_mode = Node.PROCESS_MODE_DISABLED
+		else:
+			remove_child(screen)
+			screen.queue_free()
+	active_screen = name
 	campaign_screen = null
+	screen = retained_menus.get(name)
+	if is_instance_valid(screen):
+		screen.process_mode = Node.PROCESS_MODE_INHERIT
+		screen.show()
+		show_backdrop(name)
+		PERF.record("menu_cache_hit", started)
+		return
 	screen = Control.new()
+	if name in ["Main", "Player Manager", "Campaign Manager"]:
+		retained_menus[name] = screen
 	add_child(screen)
 	if is_instance_valid(copy_log_button):
 		move_child(copy_log_button, -1)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	build_screen(name)
+	PERF.record("screen_build", started)
+
+func show_backdrop(name: String) -> bool:
 	var art = "castle"
 	if name == "Main":
 		art = "castle"
@@ -247,7 +270,9 @@ func show_screen(name: String) -> void:
 		if candidate.begins_with("res://"):
 			# Packaged artwork is imported by Godot and works in exported builds.
 			if ResourceLoader.exists(candidate, "Texture2D"):
-				texture = ResourceLoader.load(candidate, "Texture2D") as Texture2D
+				if not packaged_backdrops.has(candidate):
+					packaged_backdrops[candidate] = ResourceLoader.load(candidate, "Texture2D")
+				texture = packaged_backdrops[candidate] as Texture2D
 		elif FileAccess.file_exists(candidate):
 			# User-provided images are external files and are not imported resources.
 			var img = Image.load_from_file(candidate)
@@ -267,6 +292,10 @@ func show_screen(name: String) -> void:
 			backdrop.texture = scenery
 		else:
 			backdrop.texture = load("res://art/" + ("forest" if art == "hall" else art) + ".svg")
+	return painted_title
+
+func build_screen(name: String) -> void:
+	var painted_title = show_backdrop(name)
 	if name in ["Create New","Edit Character"]:
 		var creator = CREATOR.new()
 		creator.configure(false,func(): show_screen("Player Manager"),func(): show_screen("Manage Players"),editing_record if name=="Edit Character" else {})

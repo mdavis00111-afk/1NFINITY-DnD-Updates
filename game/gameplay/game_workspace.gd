@@ -3,6 +3,7 @@ extends VBoxContainer
 ## and an explicit trusted callback. Legacy signal retained but never emitted.
 signal action_requested(campaign_id: String, actor_id: String, text: String)
 
+const PERF = preload("res://systems/performance_log.gd")
 const CAT = preload("res://rules/catalog.gd")
 const STARTS = preload("res://campaigns/campaign_starts.gd")
 const PORTRAIT = preload("res://players/portrait_art.gd")
@@ -54,6 +55,7 @@ var pending = false
 var data_error = ""
 var right_content: VBoxContainer
 var right_tabs: Dictionary = {}
+var retained_tabs: Dictionary = {}
 var current_tab = "Inventory"
 var selected_item = ""
 var equipped_only = false
@@ -69,6 +71,9 @@ var dice_result: Label
 var last_roll: Dictionary = {}
 var log_scroll: ScrollContainer
 var log_list: VBoxContainer
+var transcript_events: Array = []
+var transcript_nodes: Array[Control] = []
+var transcript_extras: VBoxContainer
 var left_panel: PanelContainer
 var center_panel: PanelContainer
 var right_panel: PanelContainer
@@ -81,6 +86,8 @@ var tab_scroll: ScrollContainer
 var map_cache: Dictionary = {}
 var map_load_serial = 0
 var icon_rects: Dictionary = {}
+var portrait_path = ""
+var portrait_texture: Texture2D
 var status_refreshes=0
 var full_refreshes=0
 
@@ -250,6 +257,9 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 	clear_children(party_body)
 	build_party(party_body)
 	map_cache.clear()
+	clear_children(tab_scroll)
+	retained_tabs.clear()
+	right_content = null
 	show_tab(current_tab)
 	refresh_location()
 	if transcript_changed:
@@ -257,9 +267,13 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 	restore_composer(draft,caret_line,caret_column)
 	refresh_intent_controls()
 	if focused and composer.editable:
-		composer.grab_focus.call_deferred()
+		focus_composer.call_deferred()
 	show_status(str(extension().get("status_text","Campaign view refreshed.")) if is_instance_valid(development_controller) else str(intents.interaction.get("status_text","Campaign view refreshed.")))
 	return true
+
+func focus_composer() -> void:
+	if is_instance_valid(composer) and composer.is_inside_tree() and composer.is_visible_in_tree() and composer.editable:
+		composer.grab_focus()
 
 func box_style(lit: bool = false, margin: int = 6, opacity: float = 0.94) -> StyleBoxTexture:
 	var style = StyleBoxTexture.new()
@@ -397,7 +411,13 @@ func title_for(table: String, id: Variant) -> String:
 	return "—" if key.is_empty() else cat.title(table,key)
 
 func actor_portrait() -> Texture2D:
-	return EMPTY_PARTY if actor.is_empty() else PORTRAIT.texture_for(str(actor.get("portrait","")))
+	if actor.is_empty():
+		return EMPTY_PARTY
+	var path = str(actor.get("portrait", ""))
+	if portrait_texture == null or path != portrait_path:
+		portrait_texture = PORTRAIT.texture_for(path)
+		portrait_path = path
+	return portrait_texture
 
 func build_header() -> void:
 	var header = frame(self,1.0,false,false,3)
@@ -820,6 +840,7 @@ func build_center(parent: VBoxContainer) -> void:
 	log.get_parent().size_flags_vertical = Control.SIZE_EXPAND_FILL
 	log_scroll = scroll(log,120)
 	log_list = vbox(log_scroll,6)
+	transcript_extras = vbox(log_list,6)
 	refresh_transcript()
 	var dice = frame(parent,1.0,false,false,4)
 	var controls = hbox(dice,4)
@@ -863,7 +884,6 @@ func build_center(parent: VBoxContainer) -> void:
 	composer.placeholder_text = "Type your action here…"
 	composer.editable = false
 	composer.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	composer.scroll_past_end = false
 	composer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	composer.custom_minimum_size.y = 82
 	for state in ["normal","read_only","focus"]:
@@ -878,33 +898,53 @@ func build_center(parent: VBoxContainer) -> void:
 	send_button.tooltip_text = "Enter to send · Shift+Enter for a new line"
 
 func refresh_transcript() -> void:
-	for child in log_list.get_children():
-		log_list.remove_child(child)
-		child.queue_free()
-	for event in view.get("events",[]):
-		if not event.get("kind") in ["campaign_created","narration","player_action","mechanical_summary"] or not event.get("text") is String:
-			continue
-		var role = "System" if event.get("kind") in ["campaign_created","mechanical_summary"] else ("Player" if event.get("kind")=="player_action" else "DM")
-		var entry = hbox(log_list,6)
-		picture(entry,actor_portrait() if role=="Player" else glyph("diamond" if role=="System" else "initiative"),Vector2(30,30))
-		var words = vbox(entry,2)
-		one_line(words,role+"  ·  Turn "+number(event.get("turn")),17,GOLD)
-		var prose = str(event.get("text","")).replace("\r\n","\n")
-		if role=="DM":
-			while prose.contains("\n\n"):
-				prose=prose.replace("\n\n","\n")
-		var event_label=label(words,prose,17,IVORY)
-		event_label.add_theme_constant_override("line_spacing",0)
-		var divider = HSeparator.new()
-		log_list.add_child(divider)
-	if view.get("events",[]).is_empty():
-		label(log_list,"No committed adventure events available.",16)
-	if is_instance_valid(development_controller) and not str(extension().get("reviewed_preview","")).is_empty():
-		label(log_list,"DM · Critically reviewed preview — world reconciliation pending",15,GOLD)
-		label(log_list,str(extension()["reviewed_preview"]),17,IVORY)
+	var started = Time.get_ticks_usec()
+	var events: Array = view.get("events", []).filter(func(event):
+		return event.get("kind") in ["campaign_created", "narration", "player_action", "mechanical_summary"] and event.get("text") is String)
+	# The committed projection can roll its recent-history window forward.
+	# Reuse its overlapping tail, and rebuild only if the projection changes.
+	var dropped = 0
+	while dropped < transcript_events.size():
+		var overlap = transcript_events.size() - dropped
+		if overlap <= events.size() and transcript_events.slice(dropped) == events.slice(0, overlap):
+			break
+		dropped += 1
+	for index in range(dropped):
+		var obsolete: Control = transcript_nodes.pop_front()
+		log_list.remove_child(obsolete)
+		obsolete.queue_free()
+	for index in range(transcript_nodes.size(), events.size()):
+		transcript_nodes.append(append_transcript_entry(events[index]))
+	transcript_events = events.duplicate(true)
+	log_list.move_child(transcript_extras, -1)
+	clear_children(transcript_extras)
+	if view.get("events", []).is_empty():
+		label(transcript_extras, "No committed adventure events available.", 16)
+	if is_instance_valid(development_controller) and not str(extension().get("reviewed_preview", "")).is_empty():
+		label(transcript_extras, "DM · Critically reviewed preview — world reconciliation pending", 15, GOLD)
+		label(transcript_extras, str(extension()["reviewed_preview"]), 17, IVORY)
 	if not data_error.is_empty():
-		label(log_list,data_error,16,GOLD)
-	log_scroll.set_deferred("scroll_vertical",2147483647)
+		label(transcript_extras, data_error, 16, GOLD)
+	transcript_extras.visible = transcript_extras.get_child_count() > 0
+	log_scroll.set_deferred("scroll_vertical", 2147483647)
+	PERF.record("transcript_update", started)
+
+func append_transcript_entry(event: Dictionary) -> VBoxContainer:
+	var block = vbox(log_list, 6)
+	var role = "System" if event.get("kind") in ["campaign_created","mechanical_summary"] else ("Player" if event.get("kind")=="player_action" else "DM")
+	var entry = hbox(block,6)
+	picture(entry,actor_portrait() if role=="Player" else glyph("diamond" if role=="System" else "initiative"),Vector2(30,30))
+	var words = vbox(entry,2)
+	one_line(words,role+"  ·  Turn "+number(event.get("turn")),17,GOLD)
+	var prose = str(event.get("text","")).replace("\r\n","\n")
+	if role=="DM":
+		while prose.contains("\n\n"):
+			prose=prose.replace("\n\n","\n")
+	var event_label=label(words,prose,17,IVORY)
+	event_label.add_theme_constant_override("line_spacing",0)
+	var divider = HSeparator.new()
+	block.add_child(divider)
+	return block
 
 func dice_tool(target: String) -> void:
 	match target:
@@ -1068,8 +1108,6 @@ func build_right(parent: VBoxContainer) -> void:
 	var section = frame(parent,1.0,true,false,4)
 	section.get_parent().size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tab_scroll = scroll(section,64)
-	right_content = vbox(tab_scroll,4)
-	right_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var party = frame(parent,1.0,true,false,4)
 	party_body = party
 	build_party(party_body)
@@ -1151,14 +1189,32 @@ func show_party_picker() -> void:
 	popup.popup_centered(Vector2i(510,330))
 
 func show_tab(tab: String) -> void:
-	if not is_instance_valid(right_content) or tab not in TABS:
+	if not is_instance_valid(tab_scroll) or tab not in TABS:
 		return
+	var started = Time.get_ticks_usec()
 	map_load_serial += 1
+	if is_instance_valid(right_content):
+		if current_tab == "Map":
+			tab_scroll.remove_child(right_content)
+			right_content.queue_free()
+		else:
+			right_content.hide()
+			right_content.process_mode = Node.PROCESS_MODE_DISABLED
 	current_tab = tab
 	for key in right_tabs:
 		right_tabs[key].add_theme_stylebox_override("normal",box_style(key==tab,4))
-	clear_children(right_content)
 	tab_scroll.scroll_vertical = 0
+	right_content = retained_tabs.get(tab)
+	if is_instance_valid(right_content):
+		right_content.process_mode = Node.PROCESS_MODE_INHERIT
+		right_content.show()
+		refresh_intent_controls()
+		PERF.record("tab_cache_hit", started)
+		return
+	right_content = vbox(tab_scroll,4)
+	right_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if tab != "Map":
+		retained_tabs[tab] = right_content
 	match tab:
 		"Inventory": build_inventory()
 		"Spells": build_spells()
@@ -1170,6 +1226,7 @@ func show_tab(tab: String) -> void:
 		"Notes": build_notes()
 		"Rules": build_rules()
 	refresh_intent_controls()
+	PERF.record("tab_build", started)
 
 func build_character_tab() -> void:
 	one_line(right_content,"Character sheet",20,GOLD)

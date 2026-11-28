@@ -1,4 +1,5 @@
 extends Node
+const PERF = preload("res://systems/performance_log.gd")
 ## Explicit C5 development adapter. Uses the existing selected Gemini model.
 ## No provider receives a write capability or a local approval callable.
 const GEMINI=preload("res://systems/gemini.gd")
@@ -197,6 +198,7 @@ func received(epoch: int,clock: int,ok: bool,message: String,details: Dictionary
 		return
 	response_transport=details
 	response_elapsed_ms=Time.get_ticks_msec()-clock
+	PERF.record_ms("gemini_" + str(identity["stage"]), response_elapsed_ms)
 	metrics.append({"stage":identity["stage"],"call":calls,"elapsed_ms":response_elapsed_ms,"ok":ok})
 	metrics=metrics.slice(maxi(0,metrics.size()-64))
 	retire()

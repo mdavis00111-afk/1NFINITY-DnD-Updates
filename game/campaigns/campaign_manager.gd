@@ -1,5 +1,6 @@
 extends Control
 ## Campaign creation, library and saved opening workspace. No turn adjudication yet.
+const PERF = preload("res://systems/performance_log.gd")
 const STORE = preload("res://campaigns/campaign_store.gd")
 const CONTROLLER = preload("res://gameplay/semantic_controller.gd")
 const WORKSPACE = preload("res://gameplay/game_workspace.gd")
@@ -475,7 +476,9 @@ func opening_received(ok: bool, message: String, source: Node) -> void:
 func resume() -> void:
 	if mode!="library" or active.is_empty():
 		return
+	var started = Time.get_ticks_usec()
 	var record = store.load_campaign(str(active["id"]))
+	PERF.record("campaign_metadata_load", started)
 	if record.is_empty():
 		return_error = store.last_error if not store.last_error.is_empty() else "Requested campaign is no longer available."
 		render()
@@ -488,6 +491,11 @@ func open_workspace() -> void:
 	render()
 
 func build_workspace(parent: Container) -> void:
+	var started = Time.get_ticks_usec()
+	mount_campaign_workspace(parent)
+	PERF.record("campaign_workspace_mount", started)
+
+func mount_campaign_workspace(parent: Container) -> void:
 	var error = ""
 	var snapshot: Dictionary = {}
 	var needs_opening_snapshot = store.opening_eligible(active) or not pending_campaign.is_empty()

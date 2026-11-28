@@ -1,3 +1,9 @@
+## Performance overhaul — continue the unpublished feature checkpoint
+
+Owner authorized publication after completion. Continue from the latest `feature/performance-overhaul` checkpoint using the live `godot` branch as the reconciliation base. v0.0.35 remains live. The feature branch implements persistent Windows SQLite IPC, immutable batch caching, menu and tab retention, transcript reuse and Copy log timing. The Linux worker substitute has exercised the shipped Godot pipe protocol. Verify the actual Windows PowerShell/.NET/winsqlite3 worker and patch any platform-specific faults before integration.
+
+Continue with async campaign, map, history and authoritative transaction dispatch. Keep scene-tree access on the main thread and preserve operation identity when a screen or campaign closes during work. Extend the revision-checked committed projection with targeted HP, gold, inventory, equipment and spell updates. Complete shared settings and reference caching, and measure actual navigation, campaign, turn, memory, idle CPU and rendering performance. Record production Windows acceptance separately from Linux fixtures. Resolve or explicitly triage the full-suite fixture failures before packaging.
+
 ## Next development task — finish latency timing in Copy log
 
 Start from the latest `origin/godot`. Live updater: v0.0.35 on `godot`. Publication commit `ea215398be444a002b8a301d71343c0e16b86a05`, packaged source `a5b2b4168779303bdfbbe5f583302e3008b1d855`, 397 manifest files. The documented `feature/performance-log` branch had no remote ref at this audit. Recover an existing patch if available before starting a scoped diagnostics branch.

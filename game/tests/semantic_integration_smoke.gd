@@ -344,11 +344,15 @@ func menu_shortcuts_case(id: String) -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
+	var main_menu = game.screen
+	game.show_screen("Player Manager")
+	game.show_screen("Main")
+	expect(game.screen == main_menu and main_menu.visible, "Main menu reused after navigation")
 	var installed_log = game.install_root().path_join("game.log")
 	expect(game.game_log_path()==installed_log and game.read_recent_log(installed_log).contains("Godot Engine"),"Copy log reads the installed engine log")
 	ADAPTER.latest_boundary_line="SEMANTIC_BOUNDARY {\"boundary\":\"fixture_still_buffered\"}"
 	var copied: String = game.log_for_clipboard()
-	expect(copied.begins_with("1NFINITY D&D v"+game.version+"\n") and copied.contains("Godot Engine") and copied.ends_with(ADAPTER.latest_boundary_line),"Clipboard includes installed version and current in-memory boundary")
+	expect(copied.begins_with("1NFINITY D&D v"+game.version+"\n") and copied.contains("Godot Engine") and copied.contains(ADAPTER.latest_boundary_line+"\nPERFORMANCE "),"Clipboard includes installed version and current in-memory boundary")
 	ADAPTER.latest_boundary_line=""
 	var large_path = "user://log-copy-fixture.log"
 	var log_file = FileAccess.open(large_path,FileAccess.WRITE)

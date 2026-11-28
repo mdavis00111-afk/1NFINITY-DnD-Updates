@@ -1,4 +1,5 @@
 extends "res://gameplay/complete_controller.gd"
+const PERF = preload("res://systems/performance_log.gd")
 ## C5 development integration. Production campaign manager remains unbound.
 const ADAPTER=preload("res://gameplay/semantic_adapter.gd")
 const POLICY=preload("res://gameplay/semantic_policy.gd")
@@ -955,6 +956,7 @@ func submit(intent: Dictionary) -> Dictionary:
 	return result
 
 func sample(stage: String,elapsed: int,lookup_count: int=-1) -> void:
+	PERF.record_ms(stage, elapsed)
 	var metric = {"stage":stage,"elapsed_ms":maxi(0,elapsed)}
 	if lookup_count>=0:
 		metric["lookup_count"]=lookup_count

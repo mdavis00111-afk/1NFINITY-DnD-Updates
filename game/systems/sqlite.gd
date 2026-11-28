@@ -1,39 +1,88 @@
 extends RefCounted
-## SQLite is authoritative. JSON is only the local transport and structured record payload.
-static var bridge_calls: int=0
-static var bridge_elapsed_ms: int=0
+## The worker owns bounded SQLite connections. Calls are serialized and writes are never replayed.
+const MAX_FRAME_BYTES = 128 * 1024 * 1024
+
+static var worker: Dictionary = {}
+static var worker_lock = Mutex.new()
+static var bridge_calls: int = 0
+static var bridge_elapsed_ms: int = 0
+static var statement_count: int = 0
+static var worker_starts: int = 0
+static var connection_count: int = 0
+static var database_elapsed_ms: float = 0.0
 
 static func metrics() -> Dictionary:
-	return {"calls":bridge_calls,"elapsed_ms":bridge_elapsed_ms}
+	worker_lock.lock()
+	var snapshot = {
+		"calls": bridge_calls,
+		"elapsed_ms": bridge_elapsed_ms,
+		"statements": statement_count,
+		"worker_starts": worker_starts,
+		"connections": connection_count,
+		"database_elapsed_ms": database_elapsed_ms,
+		"transport_elapsed_ms": maxf(0.0, bridge_elapsed_ms - database_elapsed_ms)
+	}
+	worker_lock.unlock()
+	return snapshot
 
 static func stmt(sql: String, values: Array = []) -> Dictionary:
-	return {"sql":sql,"params":values}
+	return {"sql": sql, "params": values}
+
+static func start_worker() -> Dictionary:
+	if OS.get_name() != "Windows":
+		return {}
+	return OS.execute_with_pipe("powershell.exe", PackedStringArray([
+		"-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File",
+		ProjectSettings.globalize_path("res://systems/sqlite_bridge.ps1")
+	]))
 
 static func run(database: String, statements: Array, readonly: bool = false) -> Dictionary:
-	if OS.get_name() != "Windows":
-		return {"ok":false,"error":"This SQLite adapter requires Windows 10/11."}
-	var folder = "user://sql_transport"
-	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder)) != OK:
-		return {"ok":false,"error":"Cannot create SQLite transport directory."}
-	var token = Crypto.new().generate_random_bytes(16).hex_encode()
-	var req = folder.path_join(token+".request")
-	var res = folder.path_join(token+".response")
-	var file = FileAccess.open(req, FileAccess.WRITE)
-	if file == null:
-		return {"ok":false,"error":"Cannot open SQLite request."}
-	file.store_string(JSON.stringify({"database":ProjectSettings.globalize_path(database),"readonly":readonly,"statements":statements}))
-	file.close()
-	var output: Array = []
-	var started=Time.get_ticks_msec()
-	OS.execute("powershell.exe",PackedStringArray(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",ProjectSettings.globalize_path("res://systems/sqlite_bridge.ps1"),"-RequestFile",ProjectSettings.globalize_path(req),"-ResponseFile",ProjectSettings.globalize_path(res)]),output,true)
-	bridge_calls+=1
-	bridge_elapsed_ms+=Time.get_ticks_msec()-started
-	var response: Variant = null
-	if FileAccess.file_exists(res):
-		response = JSON.parse_string(FileAccess.get_file_as_string(res))
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(req))
-	if FileAccess.file_exists(res):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(res))
-	if not response is Dictionary:
-		return {"ok":false,"error":"SQLite bridge did not return a response."}
+	worker_lock.lock()
+	var started = Time.get_ticks_msec()
+	var response = exchange(database, statements, readonly)
+	bridge_calls += 1
+	statement_count += statements.size()
+	bridge_elapsed_ms += Time.get_ticks_msec() - started
+	worker_lock.unlock()
 	return response
+
+static func exchange(database: String, statements: Array, readonly: bool) -> Dictionary:
+	if worker.is_empty():
+		worker = start_worker()
+		if worker.is_empty():
+			return {"ok": false, "error": "Cannot start the SQLite worker."}
+		worker_starts += 1
+	var pipe: FileAccess = worker["stdio"]
+	var request = {
+		"database": ProjectSettings.globalize_path(database),
+		"readonly": readonly,
+		"statements": statements
+	}
+	var payload = JSON.stringify(request).to_utf8_buffer()
+	if payload.size() > MAX_FRAME_BYTES:
+		return {"ok": false, "error": "SQLite batch exceeds the transport size limit."}
+	if pipe.store_32(payload.size()) and pipe.store_buffer(payload):
+		var header = read_frame_bytes(pipe, 4)
+		var size = header.decode_u32(0) if header.size() == 4 else 0
+		var response: Variant = null
+		if size > 0 and size <= MAX_FRAME_BYTES:
+			var data = read_frame_bytes(pipe, size)
+			if data.size() == size:
+				response = JSON.parse_string(data.get_string_from_utf8())
+		if response is Dictionary and response.get("ok") is bool:
+			connection_count = int(response.get("connections", 0))
+			database_elapsed_ms += float(response.get("database_elapsed_ms", 0.0))
+			return response
+	pipe.close()
+	worker.clear()
+	connection_count = 0
+	return {"ok": false, "outcome_unknown": not readonly, "error": "SQLite worker response unavailable. Verify committed state before retrying."}
+
+static func read_frame_bytes(pipe: FileAccess, count: int) -> PackedByteArray:
+	var data = PackedByteArray()
+	while data.size() < count:
+		var part = pipe.get_buffer(count - data.size())
+		if part.is_empty():
+			break
+		data.append_array(part)
+	return data

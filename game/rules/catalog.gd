@@ -47,7 +47,7 @@ func initialize() -> bool:
 	for row in extra:
 		var category = str(row["category"])
 		var id = str(row["id"])
-		var record = JSON.parse_string(str(row["payload"]))
+		var record = row["record"]
 		if cache.has(category) and record is Dictionary and not indexes[category].has(id):
 			cache[category].append(record)
 			indexes[category][id] = record

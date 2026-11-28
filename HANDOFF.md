@@ -1,3 +1,9 @@
+## 2026-11-28 — first performance implementation checkpoint
+
+Codex Cloud feature branch `feature/performance-overhaul`, based on coordination commit `a793e92` on `godot`. Changed the SQLite adapter and Windows worker, rules batch/cache consumers, campaign mount and creation handling, workspace and main lifecycle, semantic timing, Copy log, and isolated smoke tooling/fixtures. No channel, version stamps, updater executable, saves or schema files changed. The current release remains v0.0.35. No package request was submitted.
+
+The checkout has Godot 4.7.2 Linux. Production validation requires the Windows PowerShell/.NET/winsqlite3 stack. The persistent pipe and most regression paths have Linux evidence. Remaining async work, domain-specific cache invalidation and targeted updates are recorded in NEXT_CHAT.md. Keep release authorization attached to the completed overhaul.
+
 ## 2026-11-28 — performance overhaul in progress
 
 Owner authorized implementation and publication. Codex Cloud is working from `fda8135da89c74b8bd6de2f7b3210c9c82d347eb` and this coordination update on `feature/performance-overhaul`. Scope includes baseline measurements, the SQLite transport, scoped in-memory state and GUI lifecycle, diagnostics and release validation. The previous performance logging branch has no advertised remote ref. The approved GUI and gameplay contracts remain the baseline. Live updater remains v0.0.35.

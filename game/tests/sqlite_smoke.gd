@@ -23,9 +23,16 @@ func _initialize() -> void:
 	var ok = result.get("ok",false)
 	if ok:
 		ok = result["results"][2][0]["value"]=="O'Brien — café"
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	if not ok:
-		push_error("SQLite parameter/transaction check: "+str(result.get("error","value mismatch")))
+	var before = SQL.metrics()
+	var bad = SQL.run(path,[SQL.stmt("UPDATE test SET value='uncommitted'"),SQL.stmt("INSERT INTO test VALUES('id','duplicate')")])
+	var persisted = SQL.run(path,[SQL.stmt("BEGIN"),SQL.stmt("SELECT value FROM test"),SQL.stmt("COMMIT")],true)
+	var after = SQL.metrics()
+	if not ok or bad.get("ok", false) or not persisted.get("ok", false) or persisted["results"][1][0]["value"] != "O'Brien — café":
+		push_error("SQLite parameter binding, explicit snapshot or rollback failed.")
+		quit(1)
+		return
+	if after["worker_starts"] != 1 or before["worker_starts"] != 1 or after["calls"] != before["calls"] + 2:
+		push_error("The SQLite smoke workload did not reuse one worker.")
 		quit(1)
 		return
 	var rules = RULES.new()

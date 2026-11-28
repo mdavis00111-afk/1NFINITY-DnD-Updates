@@ -169,6 +169,16 @@ func run() -> void:
 				expect(has_text(ui.right_content,"Class Save DC 13") and has_text(ui.right_content,"Attack +5") and has_text(ui.right_content,"Level 1 slots: 1 / 2"),"Spell statistics not displayed from actor")
 			elif tab=="Skills":
 				expect(has_text(ui.right_content,"◆ Arcana   +5"),"Stored skill modifier or proficiency missing")
+		var inventory_panel = ui.right_content
+		ui.show_tab("Spells")
+		var spells_panel = ui.right_content
+		var prior_sql = SQL.metrics()["calls"]
+		for repeat in range(10):
+			ui.show_tab("Inventory")
+			expect(ui.right_content == inventory_panel, "Warm inventory rebuilt its panel")
+			ui.show_tab("Spells")
+			expect(ui.right_content == spells_panel, "Warm spells rebuilt its panel")
+		expect(SQL.metrics()["calls"] == prior_sql, "Warm tab switches queried SQLite")
 		var menu = ui.menu_button.get_popup()
 		expect(menu.item_count==8,"Compact menu entry count")
 		for caption in ["Settings","Campaign"]:

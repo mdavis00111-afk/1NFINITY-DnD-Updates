@@ -16,12 +16,12 @@ func template(id: String) -> Dictionary:
 		return {}
 	var revision = CAT.REVISION
 	# The shipped reviewed 2014 core batch is lower coverage, not a replacement
-	# for a full official record. Its SQL cache is the existing batch service.
+	# for a full official record. The batch service retains the packaged records.
 	if block.is_empty():
 		var batch = BATCH.new()
 		for row in batch.rows():
 			if row["category"]=="monsters" and row["id"]==id:
-				var candidate = JSON.parse_string(row["payload"])
+				var candidate = row["record"]
 				if candidate is Dictionary:
 					block=candidate
 					revision="2014-creature-core-batch-001"
