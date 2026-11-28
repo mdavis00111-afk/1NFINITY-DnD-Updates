@@ -635,3 +635,7 @@ Owner authorized live testing instead of mandatory GitHub gameplay regression. L
 
 ### Alpha 0.0.36 packaging
 See TESTING.md for candidate validation. Windows installation and live acceptance remain owner tests.
+
+
+### Alpha 0.0.37 packaging
+See TESTING.md for candidate validation. Windows installation and live acceptance remain owner tests.
