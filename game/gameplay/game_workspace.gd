@@ -31,7 +31,8 @@ const GOLD = Color("#ffd989")
 const IVORY = Color("#fff0cf")
 const ABILITIES = ["str","dex","con","int","wis","cha"]
 const TABS = ["Inventory","Spells","Skills","Features","Character","Quest Log","Map","Notes","Rules"]
-const MENU_ITEMS = ["Main Menu","Campaign","Settings","Turn / Retry","Copy log","Check for updates","Full Screen / Windowed","Save & Exit"]
+const ACTION_TABS = ["Items","Spells","Skills","Actions","Features"]
+const MENU_ITEMS = ["Main Menu","Campaign","Settings","Turn / Retry","Copy log","Check for updates","Full Screen / Windowed","Save & Exit","Character","Equipment","Reference & Tools","Map","Quest Log","Notes","Rules"]
 const MAP_MODEL = preload("res://cartography/map_model.gd")
 const MAP_CANVAS = preload("res://cartography/map_canvas.gd")
 const CHAT_LIMIT = 2000
@@ -82,6 +83,17 @@ var nav_bar: HBoxContainer
 var menu_button: MenuButton
 var location_label: Label
 var left_body: VBoxContainer
+var action_scroll: ScrollContainer
+var action_panels: Dictionary = {}
+var action_tabs: Dictionary = {}
+var action_tab = "Items"
+var roster_grid: GridContainer
+var roster_heading: Label
+var actor_cards: Dictionary = {}
+var selected_actor_id = ""
+var verified_roll: Label
+var die_face: Label
+var details_dialog: AcceptDialog
 var hp_value: Label
 var hp_bar: ProgressBar
 var gold_value: Label
@@ -140,13 +152,14 @@ func build_workspace() -> void:
 	center_panel = center.get_parent() as PanelContainer
 	right_panel = right.get_parent() as PanelContainer
 	left_panel.custom_minimum_size.x = 275
-	center_panel.custom_minimum_size.x = 430
-	right_panel.custom_minimum_size.x = 345
-	left_body = vbox(scroll(left,0),4)
-	left_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	center_panel.custom_minimum_size.x = 420
+	right_panel.custom_minimum_size.x = 300
+	left_body = vbox(left,4)
+	left_body.size_flags_vertical = Control.SIZE_FILL
 	build_left(left_body)
+	build_action_tabs(left)
 	build_center(center)
-	build_right(right)
+	build_encounter(right)
 	refresh_intent_controls()
 
 func clear_children(parent: Node) -> void:
@@ -215,7 +228,8 @@ func refresh_vitals() -> void:
 	hp_bar.max_value = maxf(1.0, float(maximum)) if maximum != null else 1.0
 	hp_bar.value = float(current) if current != null else 0.0
 	hp_value.text = health
-	party_hp_value.text = health
+	if is_instance_valid(party_hp_value):
+		party_hp_value.text = health
 	gold_value.text = "Gold: " + number(actor.get("coins", {}).get("gp")) + " gp"
 
 func can_refresh_transcript(previous: Dictionary,next: Dictionary) -> bool:
@@ -269,6 +283,10 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 			draft = ""
 		if intents.interaction.get("settled_status") in ["committed","rejected","cancelled"]:
 			last_chat_request_id = ""
+	var old_actor = actor
+	var old_items = items
+	var old_extension = extension()
+	var old_interaction = view.get("interaction",{})
 	var lightweight=is_instance_valid(development_controller) and is_instance_valid(composer) and can_refresh_transcript(view,intents.snapshot)
 	var transcript_changed=view.get("events")!=intents.snapshot.get("events") or extension().get("reviewed_preview")!=intents.snapshot.get("interaction_extension",{}).get("reviewed_preview")
 	var map_revision_changed = extension().get("revision")!=intents.snapshot.get("interaction_extension",{}).get("revision")
@@ -278,6 +296,11 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 	items = view.get("inventory",[])
 	pending = false
 	data_error = ""
+	refresh_encounter()
+	refresh_location()
+	refresh_action_lists(old_actor,old_items,old_extension,old_interaction)
+	if transcript_changed:
+		current_roll_text()
 	if lightweight:
 		status_refreshes+=1
 		refresh_vitals()
@@ -285,7 +308,7 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 			refresh_transcript()
 		if map_revision_changed:
 			map_cache.clear()
-			if current_tab=="Map":
+			if current_tab=="Map" and is_instance_valid(details_dialog) and details_dialog.visible:
 				show_tab("Map")
 		restore_composer(draft,caret_line,caret_column)
 		refresh_intent_controls()
@@ -295,23 +318,27 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 	# Preserve mounted workspace, transcript container, composer and dice controls.
 	# Close revision-bound dialogs just as the previous full redraw did.
 	for child in get_children():
-		if child is Window:
+		if child is Window and child != details_dialog:
 			if child == character_sheet_dialog and character_sheet_actor == actor:
 				child.hide()
 			else:
 				remove_child(child)
 				child.queue_free()
 	popup_status_labels.clear()
-	clear_children(left_body)
-	build_left(left_body)
-	clear_children(party_body)
-	build_party(party_body)
+	if not same_actor_except_vitals(old_actor,actor):
+		clear_children(left_body)
+		build_left(left_body)
+	else:
+		refresh_vitals()
 	map_cache.clear()
-	clear_children(tab_scroll)
-	retained_tabs.clear()
-	right_content = null
-	show_tab(current_tab)
-	refresh_location()
+	if is_instance_valid(tab_scroll):
+		clear_children(party_body)
+		build_party(party_body)
+		clear_children(tab_scroll)
+		retained_tabs.clear()
+		right_content = null
+		if details_dialog.visible:
+			show_tab(current_tab)
 	if transcript_changed:
 		refresh_transcript()
 	restore_composer(draft,caret_line,caret_column)
@@ -489,6 +516,7 @@ func build_header() -> void:
 	for i in range(MENU_ITEMS.size()):
 		popup.add_item(MENU_ITEMS[i],i)
 	popup.id_pressed.connect(func(id: int): navigate(MENU_ITEMS[id]))
+	one_line(row,str(campaign.get("title","Campaign")),15,IVORY)
 	var mark = picture(row,COMPASS,Vector2(26,26))
 	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var brand = one_line(row,"1NFINITY D&D",22,GOLD)
@@ -503,14 +531,20 @@ func build_header() -> void:
 		opening_button.disabled = pending or not data_error.is_empty()
 
 func refresh_location() -> void:
-	var value = str(campaign.get("title","Campaign"))+"  ·  "+str(view.get("location",{}).get("name","Location unavailable"))
+	var value = str(view.get("location",{}).get("name","Location unavailable"))
+	var encounter = extension().get("encounter",{})
+	if encounter.get("active",false) and encounter.has("round"):
+		value += " · Round "+number(encounter["round"])
 	location_label.text = value
 	location_label.tooltip_text = value
 
 func navigate(destination: String) -> void:
 	match destination:
 		"Game": show_tab("Inventory")
-		"Character","Inventory","Spells","Skills","Features","Quest Log","Map","Notes","Rules": show_tab(destination)
+		"Character": show_character()
+		"Equipment": show_equipment()
+		"Reference & Tools": open_details("Inventory")
+		"Inventory","Spells","Skills","Features","Quest Log","Map","Notes","Rules": open_details(destination)
 		"Campaign","Save & Exit": request_leave()
 		"Settings": request_settings()
 		"Turn / Retry": show_turn_controls()
@@ -592,11 +626,12 @@ func build_left(parent: VBoxContainer) -> void:
 	image.offset_right = -7
 	image.offset_top = 9
 	image.offset_bottom = -9
-	var mask = Shader.new()
-	mask.code = "shader_type canvas_item; void fragment(){ vec2 p=UV*2.0-1.0; COLOR.a*=1.0-smoothstep(0.94,1.0,length(p)); }"
-	var material_mask = ShaderMaterial.new()
-	material_mask.shader = mask
-	image.material = material_mask
+	var portrait_button = Button.new()
+	portrait_button.flat = true
+	portrait_button.tooltip_text = "Open full character sheet"
+	portrait_frame.add_child(portrait_button)
+	portrait_button.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	portrait_button.pressed.connect(show_character)
 	var info = vbox(top,2)
 	info.size_flags_stretch_ratio = 1.7
 	one_line(info,str(actor.get("name","Character unavailable")),22,GOLD,true)
@@ -627,6 +662,17 @@ func build_left(parent: VBoxContainer) -> void:
 			for j in range(i,mini(i+3,slot_lines.size())):
 				line.append(slot_lines[j])
 			label(magic,"   ·   ".join(line),15,IVORY)
+	var conditions = combat.get("conditions",[])
+	if not conditions.is_empty():
+		label(parent," · ".join(conditions),14,IVORY)
+
+func show_equipment() -> void:
+	var popup = popup_base("Equipment")
+	var content = vbox(popup,5)
+	build_equipment(content)
+	popup.popup_centered(Vector2i(470,400))
+
+func build_equipment(parent: VBoxContainer) -> void:
 	var equipment = frame(parent,1.0,true,false,5)
 	equipment.get_parent().size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var slots = hbox(equipment,3)
@@ -889,41 +935,13 @@ func equip_from_inventory(id: String) -> void:
 	popup.popup_centered(Vector2i(450,260))
 
 func build_center(parent: VBoxContainer) -> void:
+	one_line(parent,"Dungeon Master",21,GOLD)
 	var log = frame(parent,1.0,true,false,5)
 	log.get_parent().size_flags_vertical = Control.SIZE_EXPAND_FILL
 	log_scroll = scroll(log,120)
 	log_list = vbox(log_scroll,6)
 	transcript_extras = vbox(log_list,6)
 	refresh_transcript()
-	var dice = frame(parent,1.0,false,false,4)
-	var controls = hbox(dice,4)
-	var roll_label = one_line(controls,"Roll Dice",16,GOLD)
-	roll_label.size_flags_horizontal = Control.SIZE_FILL
-	dice_type = OptionButton.new()
-	for sides in DICE.SIDES:
-		dice_type.add_item("d"+str(sides))
-		dice_type.set_item_metadata(dice_type.item_count-1,sides)
-	dice_type.select(DICE.SIDES.find(20))
-	controls.add_child(dice_type)
-	dice_count = SpinBox.new()
-	dice_count.min_value = 1
-	dice_count.max_value = DICE.MAX_QUANTITY
-	dice_count.step = 1
-	dice_count.value = 1
-	dice_count.custom_minimum_size.x = 58
-	controls.add_child(dice_count)
-	var roll_button = button(controls,"Roll",roll_dice,16)
-	roll_button.size_flags_horizontal = Control.SIZE_FILL
-	dice_result = one_line(controls,"Result: —",16)
-	dice_result.size_flags_stretch_ratio = 2.0
-	dice_result.custom_minimum_size.x = 68
-	for tool in [["Log","initiative"],["Rules","focus"],["Clear","diamond"]]:
-		var target = str(tool[0])
-		var icon_button = button(controls,"",func(): dice_tool(target),14,str(tool[1]))
-		icon_button.size_flags_horizontal = Control.SIZE_FILL
-		icon_button.custom_minimum_size = Vector2(27,30)
-		icon_button.tooltip_text = "Scroll to latest log" if target=="Log" else ("Open rules reference" if target=="Rules" else "Clear manual dice result")
-	roll_label.tooltip_text = "Manual dice only · not part of campaign resolution"
 	var status_text = str(extension().get("status_text","Development controller pending.")) if is_instance_valid(development_controller) else str(intents.interaction.get("status_text","Turn controller pending — action submission unavailable."))
 	if not data_error.is_empty():
 		status_text = "Campaign data unavailable. Return to Campaign and reopen."
@@ -1002,7 +1020,7 @@ func append_transcript_entry(event: Dictionary) -> VBoxContainer:
 func dice_tool(target: String) -> void:
 	match target:
 		"Log": log_scroll.set_deferred("scroll_vertical",2147483647)
-		"Rules": show_tab("Rules")
+		"Rules": open_details("Rules")
 		"Clear":
 			last_roll = {}
 			dice_result.text = "Result: —"
@@ -1146,6 +1164,321 @@ func roll_dice() -> void:
 	if needs_detail:
 		popup_text("Manual dice — "+str(last_roll["quantity"])+"d"+str(last_roll["sides"]),text)
 
+func build_manual_dice(parent: VBoxContainer) -> void:
+	var dice = frame(parent,1.0,false,false,4)
+	var controls = hbox(dice,4)
+	var roll_label = one_line(controls,"Roll Dice",16,GOLD)
+	roll_label.size_flags_horizontal = Control.SIZE_FILL
+	dice_type = OptionButton.new()
+	for sides in DICE.SIDES:
+		dice_type.add_item("d"+str(sides))
+		dice_type.set_item_metadata(dice_type.item_count-1,sides)
+	dice_type.select(DICE.SIDES.find(20))
+	controls.add_child(dice_type)
+	dice_count = SpinBox.new()
+	dice_count.min_value = 1
+	dice_count.max_value = DICE.MAX_QUANTITY
+	dice_count.step = 1
+	dice_count.value = 1
+	dice_count.custom_minimum_size.x = 58
+	controls.add_child(dice_count)
+	var roll_button = button(controls,"Roll",roll_dice,16)
+	roll_button.size_flags_horizontal = Control.SIZE_FILL
+	dice_result = one_line(controls,"Result: —",16)
+	dice_result.size_flags_stretch_ratio = 2.0
+	dice_result.custom_minimum_size.x = 68
+	for tool in [["Log","initiative"],["Rules","focus"],["Clear","diamond"]]:
+		var target = str(tool[0])
+		var icon_button = button(controls,"",func(): dice_tool(target),14,str(tool[1]))
+		icon_button.size_flags_horizontal = Control.SIZE_FILL
+		icon_button.custom_minimum_size = Vector2(27,30)
+		icon_button.tooltip_text = "Scroll to latest log" if target=="Log" else ("Open rules reference" if target=="Rules" else "Clear manual dice result")
+	roll_label.tooltip_text = "Manual dice only · not part of campaign resolution"
+
+func build_action_tabs(parent: VBoxContainer) -> void:
+	var strip = ScrollContainer.new()
+	strip.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	strip.custom_minimum_size.y = 44
+	parent.add_child(strip)
+	var tabs = hbox(strip,3)
+	for tab in ACTION_TABS:
+		action_tabs[tab] = button(tabs,tab,func(): select_action_tab(tab),14)
+	action_scroll = scroll(parent,0)
+	select_action_tab(action_tab)
+
+func select_action_tab(tab: String) -> void:
+	action_tab = tab
+	for key in action_tabs:
+		action_tabs[key].add_theme_stylebox_override("normal",box_style(key==tab,4))
+	for panel in action_panels.values():
+		panel.hide()
+	if not action_panels.has(tab):
+		var list = vbox(action_scroll,3)
+		action_panels[tab] = list
+		build_action_list(list,tab)
+	action_panels[tab].show()
+	action_scroll.scroll_vertical = 0
+
+func refresh_action_lists(previous_actor: Dictionary, previous_items: Array, previous_extension: Dictionary, previous_interaction: Variant) -> void:
+	var changed: Array[String] = []
+	var old_slots = previous_interaction.get("slot_assignments") if previous_interaction is Dictionary else null
+	var old_instances = previous_interaction.get("inventory_instances") if previous_interaction is Dictionary else null
+	if previous_items != items or old_slots != intents.interaction.get("slot_assignments") or old_instances != intents.interaction.get("inventory_instances") or previous_extension.get("inventory_instances") != extension().get("inventory_instances") or previous_extension.get("known_slot_assignments") != extension().get("known_slot_assignments"):
+		changed.append("Items")
+	if previous_actor.get("spellcasting") != actor.get("spellcasting") or previous_actor.get("class_id") != actor.get("class_id"):
+		changed.append("Spells")
+	if previous_actor.get("skills") != actor.get("skills"):
+		changed.append("Skills")
+	for field in ["racial_trait_ids","class_feature_ids","resources"]:
+		if previous_actor.get(field) != actor.get(field):
+			changed.append("Features")
+			break
+	for tab in changed:
+		if action_panels.has(tab):
+			var panel: Control = action_panels[tab]
+			action_scroll.remove_child(panel)
+			panel.queue_free()
+			action_panels.erase(tab)
+	if not action_panels.has(action_tab):
+		select_action_tab(action_tab)
+
+func shortcut(parent: Node, caption: String, command: String, icon_id: String, detail: Callable) -> void:
+	var row = hbox(parent,3)
+	var entry = button(row,caption,func(): append_command(command),15,icon_id)
+	entry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	entry.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	entry.tooltip_text = caption
+	var info = button(row,"ⓘ",detail,15)
+	info.tooltip_text = "Inspect "+caption
+
+func build_action_list(list: VBoxContainer, tab: String) -> void:
+	match tab:
+		"Items":
+			for item in display_items():
+				var id = item_key(item)
+				var definition = item_definition(item)
+				var caption = item_name(item)
+				var command = "I use my "+caption
+				if definition.begins_with("magic:potion-of-healing"):
+					command = "I drink a healing potion"
+				elif cat.get_record("equipment",definition).has("weapon_category"):
+					command = "I attack with my "+caption.to_lower()
+				shortcut(list,caption+" ×"+number(item.get("quantity"))+(" · Equipped" if equipped(id) else ""),command,item_icon(definition),func(): popup_text(caption,item_description(display_item(id))))
+		"Spells":
+			var casting = actor.get("spellcasting",{})
+			var seen: Dictionary = {}
+			for group in ["cantrip_ids","racial_cantrip_ids","prepared_ids","always_prepared_ids","known_ids"]:
+				for spell_id in casting.get(group,[]):
+					if seen.has(spell_id):
+						continue
+					seen[spell_id] = true
+					var name_text = title_for("spells",spell_id)
+					var spell = cat.get_record("spells",spell_id)
+					var level = int(spell.get("level",0))
+					var available = level == 0
+					for slot_level in range(level,10):
+						var slot = casting.get("slots",{}).get(str(slot_level),{})
+						if float(slot.get("maximum",0)) > float(slot.get("spent",0)):
+							available = true
+							break
+					var suffix = " · No slot" if not available else ""
+					if group == "known_ids" and actor.get("class_id") == "wizard":
+						suffix = " · Unprepared"
+					shortcut(list,name_text+suffix,"I cast "+name_text,"wand",func(): inspect("spells",spell_id))
+		"Skills":
+			var names = actor.get("skills",{}).keys()
+			names.sort()
+			for id in names:
+				var skill = title_for("skills",id)
+				var command = "I attempt a "+skill+" check" if id!="stealth" else "I attempt to move stealthily"
+				shortcut(list,skill,command,"focus",func(): popup_text(skill,cat.describe("skills",id)+"\n\nRecorded modifier: "+number(actor.get("skills",{}).get(id,{}).get("modifier"),true)))
+		"Actions":
+			var actions = ["Attack","Dash","Disengage","Dodge","Help","Hide","Ready","Search","Use an Object"]
+			for action_name in actions:
+				shortcut(list,action_name,"I take the "+action_name+" action","initiative",func(): inspect("rule-sections","actions-in-combat"))
+		"Features":
+			for group in [["traits","racial_trait_ids"],["features","class_feature_ids"]]:
+				var category: String = group[0]
+				for id in actor.get(group[1],[]):
+					var feature = title_for(category,id)
+					shortcut(list,feature,"I use "+feature,"diamond",func(): inspect(category,id))
+			for id in actor.get("resources",{}):
+				var title = str(id).replace("_"," ").capitalize()
+				var resource = actor["resources"][id]
+				shortcut(list,title+" · "+DISPLAY.remaining_text(resource.get("max"),resource.get("spent")),"I use "+title,"diamond",func(): popup_text(title,DISPLAY.remaining_text(resource.get("max"),resource.get("spent"))+" available"))
+	if list.get_child_count()==0:
+		label(list,"No "+tab.to_lower()+" available.",15)
+
+func append_command(command: String, separator: String = "\n") -> void:
+	var draft = composer.text
+	var composed = command if draft.is_empty() else draft + separator + command
+	if composed.length() > CHAT_LIMIT:
+		show_status("The command would exceed the "+str(CHAT_LIMIT)+" character limit.")
+		return
+	composer.text = composed
+	var last = composer.get_line_count()-1
+	composer.set_caret_line(last)
+	composer.set_caret_column(composer.get_line(last).length())
+	composer.grab_focus()
+
+func ensure_details() -> void:
+	if is_instance_valid(details_dialog):
+		return
+	details_dialog = AcceptDialog.new()
+	details_dialog.title = "Reference & Tools"
+	details_dialog.get_ok_button().text = "Close"
+	add_child(details_dialog)
+	var content = VBoxContainer.new()
+	content.custom_minimum_size = Vector2(660,420)
+	details_dialog.add_child(content)
+	build_right(content)
+
+func open_details(tab: String) -> void:
+	ensure_details()
+	details_dialog.popup_centered(Vector2i(710,510))
+	show_tab(tab)
+
+func build_encounter(parent: VBoxContainer) -> void:
+	roster_heading = one_line(parent,"Scene actors",21,GOLD)
+	var roster = scroll(parent,0)
+	roster_grid = GridContainer.new()
+	roster_grid.columns = 2
+	roster_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	roster.add_child(roster_grid)
+	var rolls = frame(parent,1.0,true,false,6)
+	one_line(rolls,"Latest Roll",20,GOLD)
+	var result_row = hbox(rolls,8)
+	die_face = one_line(result_row,"",31,GOLD,true)
+	die_face.size_flags_horizontal = Control.SIZE_FILL
+	die_face.custom_minimum_size.x = 70
+	verified_roll = label(result_row,"",16,IVORY)
+	button(rolls,"Roll history",show_roll_history,14,"initiative")
+	build_manual_dice(rolls)
+	refresh_encounter()
+	current_roll_text()
+
+func refresh_encounter() -> void:
+	var ext = extension()
+	var encounter = ext.get("encounter",{})
+	var in_combat = encounter.get("active",false)
+	roster_heading.text = "Encounter" if in_combat else "Scene actors"
+	var public_rows: Dictionary = {}
+	var party = ext.get("party_members",intents.interaction.get("party_members",[]))
+	for individual in ext.get("public_actors",[]) + party:
+		public_rows[individual["actor_id"]] = individual
+	var order = public_rows.keys()
+	if in_combat:
+		order = encounter.get("initiative_order",[]).filter(func(id): return public_rows.has(id))
+	for id in actor_cards.keys():
+		if not id in order:
+			var card: Control = actor_cards[id]["card"]
+			roster_grid.remove_child(card)
+			card.queue_free()
+			actor_cards.erase(id)
+	if not selected_actor_id in order:
+		selected_actor_id = ""
+	for index in range(order.size()):
+		var id = order[index]
+		var individual: Dictionary = public_rows[id]
+		if not actor_cards.has(id):
+			build_actor_card(id)
+		var current: Dictionary = actor_cards[id]
+		var card: Control = current["card"]
+		if card.get_index()!=index:
+			roster_grid.move_child(card,index)
+		var active = in_combat and id==encounter.get("active_actor_id")
+		var highlighted = id==selected_actor_id
+		var party_conditions = ext.get("actor_conditions",{}).get(id,[])
+		var actor_state = [individual,active,highlighted,party_conditions]
+		if current.get("state")==actor_state:
+			continue
+		current["state"] = actor_state
+		var portrait = str(individual.get("portrait",ext.get("actor_portraits",{}).get(id,"")))
+		if current.get("portrait")!=portrait:
+			current["portrait"] = portrait
+			current["button"].icon = EMPTY_PARTY if portrait.is_empty() else PORTRAIT.texture_for(portrait)
+		current["button"].text = str(individual["name"])+("\nActing" if active else ("\nTarget" if highlighted else ""))
+		current["button"].add_theme_stylebox_override("normal",box_style(active or highlighted,4))
+		var sheet = individual.get("sheet")
+		var combat = sheet.get("combat",{}) if sheet is Dictionary else {}
+		var hp = individual.get("hp_current",combat.get("hp_current"))
+		var maximum = individual.get("hp_max",combat.get("hp_max"))
+		current["hp"].visible = hp != null and maximum != null
+		current["bar"].visible = current["hp"].visible
+		if current["hp"].visible:
+			current["hp"].text = number(hp)+" / "+number(maximum)+" HP"
+			current["bar"].max_value = maxf(1,float(maximum))
+			current["bar"].value = float(hp)
+		current["conditions"].text = " · ".join(combat.get("conditions",party_conditions))
+		current["conditions"].visible = not current["conditions"].text.is_empty()
+
+func build_actor_card(id: String) -> void:
+	var body = frame(roster_grid,1.0,false,false,3)
+	body.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var target = button(body,"",select_target.bind(id),14)
+	target.custom_minimum_size = Vector2(68,78)
+	target.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	target.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	target.expand_icon = true
+	target.add_theme_constant_override("icon_max_width",56)
+	target.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var hp = one_line(body,"",13,IVORY,true)
+	var bar = ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 7
+	var fill = StyleBoxFlat.new()
+	fill.bg_color = Color("#a6262c")
+	fill.set_corner_radius_all(3)
+	bar.add_theme_stylebox_override("fill",fill)
+	body.add_child(bar)
+	var conditions = label(body,"",13,GOLD,true)
+	actor_cards[id] = {"card":body.get_parent(),"button":target,"hp":hp,"bar":bar,"conditions":conditions}
+
+func select_target(id: String) -> void:
+	if not actor_cards.has(id):
+		return
+	var individual = actor_cards[id]["state"][0]
+	var target = str(individual["name"])
+	var matches = 0
+	for item in actor_cards.values():
+		if item["state"][0]["name"].nocasecmp_to(target)==0:
+			matches += 1
+	if matches > 1:
+		target += " ("+id+")"
+	selected_actor_id = id
+	append_command("I approach "+target if composer.text.is_empty() else target," on ")
+	refresh_encounter()
+
+func roll_lines(roll: Dictionary) -> String:
+	var title = str(roll.get("kind","Roll")).replace("_"," ").capitalize()
+	var text = title+" · d"+number(roll.get("sides"))+"\n"+number(roll.get("selected"))+" "+number(roll.get("modifier"),true)+" = "+number(roll.get("total"))
+	text += "\n"+str(roll.get("target_label","DC"))+" "+number(roll.get("target"))+" · "+str(roll.get("result","")).capitalize()
+	for key in ["damage","healing"]:
+		if roll.has(key):
+			text += "\n"+key.capitalize()+" "+number(roll[key])+" HP"
+	return text
+
+func current_roll_text() -> void:
+	var events = view.get("events",[])
+	for index in range(events.size()-1,-1,-1):
+		var rolls = events[index].get("rolls",[])
+		if not rolls.is_empty():
+			var latest = rolls.back()
+			die_face.text = number(latest.get("selected"))
+			die_face.tooltip_text = "Verified d"+number(latest.get("sides"))+" face"
+			die_face.show()
+			verified_roll.text = roll_lines(latest)
+			return
+	die_face.hide()
+	verified_roll.text = "No verified rolls yet."
+
+func show_roll_history() -> void:
+	var lines: PackedStringArray = []
+	for event in view.get("events",[]):
+		for roll in event.get("rolls",[]):
+			lines.append("Turn "+number(event.get("turn"))+" · "+roll_lines(roll)+"\nFaces: "+str(roll.get("values",[])))
+	popup_text("Verified Roll History","\n\n".join(lines) if not lines.is_empty() else "No verified rolls yet.")
+
 func build_right(parent: VBoxContainer) -> void:
 	var switcher = GridContainer.new()
 	switcher.columns = 3
@@ -1242,8 +1575,9 @@ func show_party_picker() -> void:
 	popup.popup_centered(Vector2i(510,330))
 
 func show_tab(tab: String) -> void:
-	if not is_instance_valid(tab_scroll) or tab not in TABS:
+	if tab not in TABS:
 		return
+	ensure_details()
 	var started = Time.get_ticks_usec()
 	map_load_serial += 1
 	deferred_map_load = Callable()

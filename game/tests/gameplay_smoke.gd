@@ -142,6 +142,12 @@ func run() -> void:
 		for caption in ["30 ft.","Weight: 18.38 / 150 lb","Passive Perception","Proficiency"]:
 			expect(has_text(ui.right_content,caption),"Missing Character tab value: "+caption)
 		ui.show_tab("Inventory")
+		var action_nodes = ui.action_panels["Items"]
+		var action_sql = SQL.metrics()["calls"]
+		for tab in ui.ACTION_TABS:
+			ui.select_action_tab(tab)
+		ui.select_action_tab("Items")
+		expect(SQL.metrics()["calls"]==action_sql and ui.action_panels["Items"]==action_nodes,"Action browser retains panels with no SQL reads")
 		var columns_width = ui.left_panel.size.x+ui.center_panel.size.x+ui.right_panel.size.x
 		expect(columns_width>0 and ui.center_panel.size.x>ui.left_panel.size.x and ui.center_panel.size.x>ui.right_panel.size.x,"Conversation must receive the largest column")
 		expect(ui.inventory_cells.has("backpack") and ui.inventory_cells.has("shortsword"),"Normalized inventory cells missing")
@@ -161,7 +167,7 @@ func run() -> void:
 			await settle()
 			expect(ui.current_tab==tab and ui.right_content.get_child_count()>0,"Right panel switch failed")
 			expect(ui.composer==composer_ref and ui.party_body==party_ref,"Tab switch rebuilt a permanent control")
-			inside(ui.party_body,bounds,"Persistent party panel")
+			inside(ui.roster_grid.get_parent(),bounds,"Persistent scene roster")
 			inside(ui.send_button,bounds,"Persistent Send button")
 			if tab=="Rules":
 				expect(find_button(ui.right_content,"Rules (SRD)")!=null and find_button(ui.right_content,"Equipment")!=null,"Rules references missing")
@@ -180,7 +186,7 @@ func run() -> void:
 			expect(ui.right_content == spells_panel, "Warm spells rebuilt its panel")
 		expect(SQL.metrics()["calls"] == prior_sql, "Warm tab switches queried SQLite")
 		var menu = ui.menu_button.get_popup()
-		expect(menu.item_count==8,"Compact menu entry count")
+		expect(menu.item_count==ui.MENU_ITEMS.size() and ui.MENU_ITEMS.has("Reference & Tools"),"Compact menu preserves tools")
 		for caption in ["Settings","Campaign"]:
 			menu.id_pressed.emit(ui.MENU_ITEMS.find(caption))
 		expect(called==["settings","leave"],"Navigation callbacks failed")
@@ -201,6 +207,7 @@ func run() -> void:
 			await settle()
 			inside(variant_ui.right_panel,bounds,"Sparse/long inventory right panel")
 			inside(variant_ui.composer,bounds,"Sparse/long inventory composer")
+			variant_ui.show_tab("Inventory")
 			expect(variant_ui.inventory_cells.size()==item_count,"Inventory cells missing")
 			variant_ui.show_tab("Spells")
 			await settle()
@@ -398,6 +405,7 @@ func test_bound_ui_fixture(snapshot: Dictionary,campaign: Dictionary,base: Contr
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await settle()
 	expect(ui.composer.editable and not ui.send_button.disabled,"Explicit mock controller binding failed")
+	ui.show_tab("Inventory")
 	expect(ui.inventory_cells.has(TEST_GREAT) and ui.inventory_cells.has(TEST_LONG) and ui.equipped(TEST_SHIELD),"Instance grid or authoritative slot missing")
 	expect(ui.slot_options("main_hand").size()==4,"Grip choices not preserved")
 	ui.show_slot("main_hand",TEST_GREAT)
@@ -452,8 +460,44 @@ func test_bound_ui_fixture(snapshot: Dictionary,campaign: Dictionary,base: Contr
 	var previous_count = received.size()
 	var stale = ui.map_intention({"kind":"travel_intention","campaign_id":campaign["id"],"expected_revision":ui.intents.revision-1,"destination_id":TEST_DEST})
 	expect(not stale.get("ok",false) and received.size()==previous_count,"Stale map intent reached controller")
-	var original_input = "  I inspect the door.  \nThen I look inside.  "
-	ui.composer.text = original_input
+	var scene = fixture.duplicate(true)
+	scene["interaction_extension"] = {"public_actors":[]}
+	for index in range(50):
+		scene["interaction_extension"]["public_actors"].append({"actor_id":str(index),"name":"Guard "+str(index+1),"sheet":{"combat":{"hp_current":7,"hp_max":11,"conditions":[]}}})
+	scene["interaction_extension"]["encounter"] = {"active":true,"round":1,"active_actor_id":"0","initiative_order":range(50).map(func(index): return str(index))}
+	scene["events"].append({"id":1000,"turn":1,"kind":"mechanical_summary","text":"Ability check","rolls":[{"kind":"ability_check","sides":20,"selected":14,"values":[14],"modifier":5,"total":19,"target":16,"result":"success"}]})
+	expect(ui.apply_authoritative_view(scene),"Combat view accepted")
+	var committed_composer = ui.composer
+	var committed_log = ui.log_list
+	var guard = ui.actor_cards.get("0",{})
+	var other = ui.actor_cards.get("1",{})
+	expect(ui.actor_cards.size()==50 and ui.location_label.text.contains("Round 1"),"Large encounter displayed in order")
+	expect(ui.verified_roll.text.contains("14 +5 = 19"),"Verified roll displayed from source")
+	var changed = scene.duplicate(true)
+	changed["interaction_extension"]["public_actors"][0]["sheet"]["combat"]["hp_current"]=3
+	expect(ui.apply_authoritative_view(changed) and not guard.is_empty() and not other.is_empty() and ui.actor_cards["0"]["card"]==guard["card"] and ui.actor_cards["1"]["card"]==other["card"] and guard["hp"].text.contains("3 / 11"),"Single-actor update reuses the roster cards")
+	ui.composer.text = "  I inspect the door.  "
+	ui.select_action_tab("Items")
+	var item_entry = find_button(ui.action_panels["Items"],str(ui.item_name(ui.display_items()[0]))+" ×"+ui.number(ui.display_items()[0]["quantity"])+(" · Equipped" if ui.equipped(ui.item_key(ui.display_items()[0])) else ""))
+	expect(is_instance_valid(item_entry),"Item composition shortcut exists")
+	if is_instance_valid(item_entry):
+		item_entry.pressed.emit()
+	expect(ui.composer.text.begins_with("  I inspect the door.  \n") and received.size()==previous_count,"Item shortcut preserves draft and sends nothing")
+	ui.composer.text = "  I inspect the door.  "
+	ui.select_action_tab("Spells")
+	var spell_entry = find_button(ui.action_panels["Spells"],"Fire Bolt")
+	expect(is_instance_valid(spell_entry),"Cantrip composition shortcut exists")
+	if is_instance_valid(spell_entry):
+		spell_entry.pressed.emit()
+	ui.select_target("0")
+	expect(ui.composer.text=="  I inspect the door.  \nI cast Fire Bolt on Guard 1" and received.size()==previous_count,"Spell and target compose exact text without dispatch")
+	var restored = changed.duplicate(true)
+	restored["interaction_extension"].erase("encounter")
+	restored["interaction_extension"]["public_actors"]=[]
+	expect(ui.apply_authoritative_view(restored) and ui.actor_cards.is_empty() and ui.composer==committed_composer and ui.log_list==committed_log,"Return to exploration retains the center")
+	fixture = restored
+	var original_input = ui.composer.text
+	expect(not original_input.is_empty(),"Composed draft survives mode changes")
 	ui.composer.grab_focus()
 	var enter = InputEventKey.new()
 	enter.pressed=true

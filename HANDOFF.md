@@ -1,3 +1,7 @@
+## Unified gameplay interface — feature checkpoint
+
+Codex Cloud, feature/unified-gameplay-ui, based on published v0.0.37 at 0f0b6c9. Write scope is gameplay workspace presentation, disclosed actor/receipt projection and UI validation. Modified game/gameplay/game_workspace.gd, game/persistence/interaction_projection.gd, game/tests/gameplay_smoke.gd and game/tests/semantic_integration_smoke.gd, plus project and UI documentation. No save schema, transport, gameplay mechanics or updater version changes. See TESTING.md.
+
 ## v0.0.37 — owner-authorized campaign novel update
 
 Candidate based on published v0.0.36 at 73c8890. Changed the campaign manager, novel store and background writer, semantic prompt and lookup integration, and campaign fixture. Isolated Linux verification is in TESTING.md. Package via the existing alpha workflow. Novel data lives in the same campaign database as its source events.

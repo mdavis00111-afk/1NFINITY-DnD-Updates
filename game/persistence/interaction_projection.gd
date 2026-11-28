@@ -176,7 +176,7 @@ func committed_events(rows: Array) -> Array:
 					text+=" Total: "+str(roll["total"])+"."
 			else:
 				text=RAW.summary(receipt)
-			output.append({"id":event_id,"subsequence":1,"turn":turn,"kind":"mechanical_summary","text":text})
+			output.append({"id":event_id,"subsequence":1,"turn":turn,"kind":"mechanical_summary","text":text,"rolls":receipt["rolls"]})
 		elif DTO.bounded_text(data.get("text"),12000):
 			if kind=="narration" and DTO.id_valid(data.get("standalone_request_id")) and DTO.bounded_text(data.get("player_text"),2000):
 				output.append({"id":event_id,"subsequence":0,"turn":turn,"kind":"player_action","text":data["player_text"]})
@@ -274,11 +274,16 @@ func project(snapshot: Dictionary,sets: Array) -> Dictionary:
 		quest_ids.append(row["id"])
 		quests.append({"id":row["id"],"title":title,"description":desc,"status":str(row["status"]),"source_event_id":DTO.sql_int(row["source_event_id"])})
 	var actors: Array = []
+	var actor_portraits: Dictionary = {}
 	for row in sets[10]:
 		var individual = public_actor(row,sets[11])
 		if not individual.is_empty():
 			actors.append(individual)
+			var portrait = JSON.parse_string(row["payload"]).get("portrait","")
+			if portrait is String and not portrait.is_empty():
+				actor_portraits[row["id"]]=portrait
 	var party: Array = []
+	var actor_conditions: Dictionary = {}
 	for row in sets[9]:
 		var data = JSON.parse_string(row["payload"])
 		if not data is Dictionary or not DTO.bounded_text(data.get("name"),100):
@@ -286,6 +291,7 @@ func project(snapshot: Dictionary,sets: Array) -> Dictionary:
 		var combat = data.get("combat",{})
 		if not combat is Dictionary:
 			combat={}
+		actor_conditions[row["id"]]=combat.get("conditions",[])
 		party.append({"actor_id":row["id"],"name":data["name"],"portrait":str(data.get("portrait","")),"level":data.get("level") if DTO.whole(data.get("level")) else null,"hp_current":combat.get("hp_current") if DTO.whole(combat.get("hp_current")) else null,"hp_max":combat.get("hp_max") if DTO.whole(combat.get("hp_max")) else null})
 	var loot: Array = []
 	var containers: Dictionary = {}
@@ -335,7 +341,7 @@ func project(snapshot: Dictionary,sets: Array) -> Dictionary:
 	legacy_weapons.sort()
 	var mirror_matches = armor==gear.get("armor_id","") and shield==gear.get("shield_id","") and weapon_ids==legacy_weapons
 	var compatible = reviews.is_empty() and mirror_matches and UI.valid_view(packet,cid,aid)
-	var extension = {"schema_version":"2","campaign_id":cid,"actor_id":aid,"revision":revision,"phase":phase,"pending_turn_id":state["pending_turn_id"],"active_turn_id":active,"settled_request_id":settled.get("request_id"),"settled_status":settled.get("status"),"inventory_instances":instances,"known_slot_assignments":sets[3],"equipment_review":reviews,"legacy_equipment_mirror_matches":mirror_matches,"public_quests":quests,"public_actors":actors,"loot_containers":loot,"story_records":stories,"supported_intents":[]}
+	var extension = {"schema_version":"2","campaign_id":cid,"actor_id":aid,"revision":revision,"phase":phase,"pending_turn_id":state["pending_turn_id"],"active_turn_id":active,"settled_request_id":settled.get("request_id"),"settled_status":settled.get("status"),"inventory_instances":instances,"known_slot_assignments":sets[3],"equipment_review":reviews,"legacy_equipment_mirror_matches":mirror_matches,"public_quests":quests,"actor_portraits":actor_portraits,"actor_conditions":actor_conditions,"public_actors":actors,"loot_containers":loot,"story_records":stories,"supported_intents":[]}
 	# Weight from actual instance definitions, including custom weights; unknown
 	# remains partial. Never let a legacy catalogue fallback overwrite it.
 	var weight = 0.0

@@ -1,3 +1,7 @@
+## Unified gameplay interface checkpoint
+
+See the application map in docs/UI.md and test results in TESTING.md. Next acceptance is Windows visual review. When combat is implemented, connect its authoritative encounter projection to the existing workspace roster and roll presentation.
+
 ## v0.0.37 — campaign novel owner acceptance
 
 Update using the live channel. Open an existing campaign, check Where You Left Off, play a turn, and open Read the Novel from the campaign list. Check that chapters persist after restart and export to Markdown. Windows and live Gemini remain owner acceptance. Dedicated revisit briefs remain open.

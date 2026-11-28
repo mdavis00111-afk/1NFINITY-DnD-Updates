@@ -1,3 +1,13 @@
+## Application map — unified gameplay workspace candidate
+
+- Campaign Manager → Resume → one persistent Game Workspace.
+- Top Menu → campaign, character sheet, equipment, reference tools, map, quests, notes, rules, settings, diagnostics, updates and exit.
+- Left → character portrait opens the full sheet. Items, Spells, Skills, Actions and Features populate editable text in the central composer. Separate inspection controls open read-only details. The action list and its horizontal tab strip scroll separately.
+- Center → one retained DM transcript, status and multiline composer. Send and Enter share the existing text route. Shift+Enter adds a newline.
+- Right → independently scrolling scene/encounter actor grid and fixed Latest Roll, roll history and manual dice. Only disclosed projection data and verified receipt details enter this display.
+- Encounter UI input → interaction_extension.encounter with active, round, initiative_order (ordered stable actor IDs) and active_actor_id. Cards are filtered to disclosed actors. This is a display boundary for future engine integration. Exploration uses current disclosed actors and party members.
+- Shared source → existing committed workspace projection. Updates retain the center and keyed actor controls. No extra database reads for action navigation.
+
 # 01 — UI and characters
 Baseline 0.0.21. Read Brain and HANDOFF. Source: game/players/character_creator.gd, character_manager.gd, full_character_sheet.gd, character_store.gd, game/rules/character_rules.gd, game/themes/, game/art/, game/tests/layout_smoke.gd. Approved five images and audit in design/; GUI_SPEC.md controls acceptance. Four fixed-frame creator stages, searchable selector, fit-width sheet and 50–200% zoom/two-axis scrolling implemented; reported Linux test transport coverage, Windows visual acceptance pending. Keep all functionality, portraits, drafts and live mechanical values. No whole creator form scroll; independent long text/reference/selection scrolling permitted. Begin Adventure disabled pending runtime. Next: user screenshots and scoped visual corrections. Update this note when UI contracts change.
 

@@ -1,3 +1,7 @@
+## Unified gameplay interface — candidate validation
+
+Godot 4.7.2 Linux with a disposable SQLite worker substitute passed `python3 design/tools/run_linux_smoke.py --semantic-mode conditional-check gameplay campaign semantic_integration`. Gameplay checked 1280×720 and 1920×1080 control bounds, retained action tabs and zero SQLite reads during warm tab switches, text-only item/spell/target composition, preserved draft, exact Send input, a 50-actor fixture and an in-place HP update, return to scene mode, legacy reference tools and manual dice. Conditional-check compared Latest Roll to an actual committed receipt. The active encounter was a UI fixture because a production combat engine does not emit encounter data yet. Earlier menu-shortcuts run passed on the candidate during development. Windows visual review, laptop profiling, live Gemini, and an actual updater installation were outside this verification.
+
 ## v0.0.37 — campaign novel verification
 
 Godot 4.7.2 Linux with disposable SQLite test transport passed `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map sqlite campaign gameplay semantic_integration`. The campaign fixture exercised empty legacy storage, mocked novelist output, rejection of a malformed passage, idempotent re-confirmation, chronological continuation, sibling and gameplay-state isolation, named excerpt lookup, the actual reader button, and Markdown export to disposable user data. Live Gemini, Windows installation and visual acceptance were outside this run.

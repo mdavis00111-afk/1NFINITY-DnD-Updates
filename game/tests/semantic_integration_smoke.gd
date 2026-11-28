@@ -693,6 +693,9 @@ func conditional_check_case(id: String) -> void:
 	var stored = ctrl.registry.resolver.store.receipt_by_id(id,pending["logical_turn_id"])
 	if not expect(stored.get("found",false) and stored["receipt"]["rolls"].size()==1,"One durable roll"):
 		return
+	var actual_roll = stored["receipt"]["rolls"][0]
+	await process_frame
+	expect(workspace.verified_roll.text==workspace.roll_lines(actual_roll) and workspace.die_face.text==workspace.number(actual_roll["selected"]),"Latest Roll reads the actual persisted receipt")
 	var chosen = stored["receipt"]["results"][0]["outcome"]
 	expect(ctrl.active()["candidate"]["text"]==branches[chosen] and outbound.size()-start==2,"Verified check selects the matching prose in two calls")
 	ctrl.close_session()

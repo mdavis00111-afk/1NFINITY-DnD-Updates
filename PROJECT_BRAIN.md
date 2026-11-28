@@ -1,3 +1,7 @@
+## Unified gameplay interface — unpublished candidate
+
+One mounted Godot workspace now uses a compact Menu, an essential player HUD and retained text-action tabs, the persistent DM transcript and composer, and an independently scrolling actor grid above Latest Roll. Player-facing rows compose editable text and secondary inspectors read details. Existing typed tools stay available through Menu for gameplay paths whose controller entry points require them. Actor cards use disclosed projections and stable identities. Verified dice details are copied from accepted persisted receipts into transcript events. The interface can render supplied encounter order, active actor and round. Production combat mechanics and an active encounter projection are future engine work.
+
 ## v0.0.37 — campaign novel and return brief
 
 The campaign manager owns a separate background Gemini novelist. It writes a passage after each public committed narration, including existing unwritten history on resume. It starts from the first campaign scene and appends in event order, using a short excerpt of the preceding passage as style and continuity context. The append-only campaign_novel table is created lazily inside each campaign database. Event IDs and the previous-passage cursor guard retries. Prose is literary data. It grants no mechanical authority. Scoped world-subject lookups can pass bounded matching excerpts to the DM as a literary retelling.
