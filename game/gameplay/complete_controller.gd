@@ -129,6 +129,15 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 		block_view("Committed view unavailable; actions disabled.")
 		return
 	if not reuse:
+		var encounter_result = registry.session._encounter_read(state)
+		if not encounter_result.get("ok",false):
+			committed_view={}
+			committed_view_key=[]
+			block_view("Committed encounter unavailable; actions disabled.")
+			return
+		var encounter: Dictionary = encounter_result["encounter"]
+		# Public presentation only; do not export private participant records.
+		fresh["combat_presentation"]={"active":not encounter.is_empty(),"status":encounter.get("status","none"),"round":encounter.get("round",0)}
 		committed_view=fresh.duplicate(true)
 		committed_view_key=projection_key
 	var job=active()
@@ -899,3 +908,30 @@ func preview_text(job: Dictionary,state: Dictionary) -> String:
 # C5b overrides this to await independent bounded contextual assessment.
 func prepare_review(_request: Dictionary,_resume_stage: String) -> bool:
 	return true
+
+# Trusted local lifecycle bridge, deliberately not registered as an AI tool or
+# ordinary player intent. Future combat handlers must establish legal transitions.
+func combat_lifecycle(request: Dictionary) -> Dictionary:
+	if closed or running or notifying or campaign_id.is_empty() or not reload():
+		return failure("Combat controller unavailable.")
+	if not active().is_empty() or not data["work"]["queued"].is_empty() or not inflight.is_empty() or data["state"]["pending_turn_id"]!=null or not idle_database():
+		return failure("Recover the pending turn before changing the encounter.")
+	var kind = request.get("kind")
+	if not kind in ["encounter_start","encounter_order","encounter_advance","encounter_complete"]:
+		return failure("Unsupported combat lifecycle operation.")
+	running=true
+	var result: Dictionary
+	match kind:
+		"encounter_start":
+			result=registry.session.encounter_start(campaign_id,request)
+		"encounter_order":
+			result=registry.session.encounter_order(campaign_id,request)
+		"encounter_advance":
+			result=registry.session.encounter_advance(campaign_id,request)
+		"encounter_complete":
+			result=registry.session.encounter_complete(campaign_id,request)
+	running=false
+	if result.get("ok",false):
+		# Refresh only from confirmed durable state, never the proposed request.
+		refresh()
+	return result
