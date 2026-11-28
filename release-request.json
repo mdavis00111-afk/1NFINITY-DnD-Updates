@@ -1,10 +1,9 @@
 {
-  "version": "0.0.36",
-  "source_commit": "dedda4692a62570d084dbc020db4f6a4d42e4d86",
+  "version": "0.0.37",
+  "source_commit": "dbf59c8ecc946ca37b285fe02c9ed4f732cb8c20",
   "approved_new_paths": [
-    "systems/background_job.gd",
-    "systems/performance_log.gd",
-    "systems/settings_cache.gd"
+    "campaigns/novel_store.gd",
+    "campaigns/novel_writer.gd"
   ],
-  "notes": "Performance update with persistent SQLite transport, retained gameplay panels and Copy log timings. The DM and GUI use the same committed character, inventory, equipment and recent memory data. Windows owner playtest."
+  "notes": "Campaign novel playtest: Where You Left Off, background Gemini writing, chapter reader, and Markdown export. Includes bounded literary excerpts for relevant DM lookups."
 }
