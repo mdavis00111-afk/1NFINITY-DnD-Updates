@@ -1,6 +1,11 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.36 Windows playtest
+
+- Persistent SQLite worker, pinned rules and shared settings caches, retained screens and gameplay tabs, and bounded Copy log performance timings.
+- The DM export reads confirmed character, inventory, equipment and recent memory from the campaign projection used by the GUI.
+
 ## 0.0.35 Windows playtest
 
 - Published the gameplay GUI redesign with a compact Menu, smaller character HUD, expanded conversation, multiline composer, nine information tabs and a pinned party display.

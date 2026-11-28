@@ -751,12 +751,16 @@ func dm_first_case(id: String) -> void:
 	expect(ctrl.submit(talk).get("ok",false),"Hypothetical accepted")
 	if not await pump("interpret"):
 		return
+	var memory_reads = ctrl.context_builder.memory_reads
 	reply({"spells":["Mage Hand"]})
 	if not await pump("narrate"):
 		return
 	var packet = ctrl.inspect_dm_packet()
 	if not expect(not packet.is_empty() and packet["unresolved_intent"],"DM receives the unresolved packet"):
 		return
+	expect(ctrl.context_builder.memory_reads == memory_reads, "DM exports resident recent memory without a separate SQL read")
+	expect(packet["character"]["combat"] == ctrl.committed_view["actor"]["combat"], "DM and HUD share confirmed actor combat values")
+	expect(packet["character"]["owned_instances"] == ctrl.committed_view["interaction_extension"]["inventory_instances"].slice(0,64), "DM exports the workspace inventory")
 	expect(packet["player_text"]==talk["args"]["text"] and not packet.has("receipt") and session.token(id)["revision"]==before["revision"],"Exact command reaches DM before mechanics")
 	expect(packet["lookup_facts"][0]["records"][0]["index"]=="mage-hand" and not packet["lookup_facts"][0]["access"]["slot_required"],"Pinned Mage Hand cantrip has no slot requirement")
 	expect(packet["outbound"]["sha256"]==outbound.back()["prompt"].sha256_text(),"DM prompt hash exact")

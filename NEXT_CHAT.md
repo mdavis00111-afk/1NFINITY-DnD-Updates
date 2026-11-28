@@ -1,3 +1,7 @@
+## v0.0.36 — owner acceptance
+
+Use the live channel as version authority. Owner tests the existing Update flow, campaign resume, narration, committed actor changes and Copy log. Remaining work includes domain-specific projection updates, resident scene data, and the separate OUT architecture.
+
 ## Performance overhaul — continue the unpublished feature checkpoint
 
 Owner authorized publication after completion. Continue from the latest `feature/performance-overhaul` checkpoint using the live `godot` branch as the reconciliation base. v0.0.35 remains live. The feature branch implements persistent Windows SQLite IPC, shared settings and immutable batch caching, menu/tab/sheet retention, transcript reuse, targeted vital displays, and Copy log timing. Campaign metadata, synopsis, map preview and standalone narration settlement have background paths. The first Windows CI run exercised the production worker. See TESTING.md for the result and rerun the latest checkpoint before integration.

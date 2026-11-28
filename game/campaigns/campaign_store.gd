@@ -410,6 +410,7 @@ func gameplay_view(id: String) -> Dictionary:
 			snapshot["interaction"]=extension["interaction"]
 		snapshot["interaction_extension"]=extension["interaction_extension"]
 		snapshot["events"]=extension["events"]
+		snapshot["dm_memory"]=extension["dm_memory"]
 		snapshot["actor"]["weight_projection"]=extension["weight_projection"]
 		snapshot["actor"]["carried_weight_lb"]=extension["weight_projection"]["known_lb"] if extension["weight_projection"]["complete"] else null
 		# Do not expose raw private legacy quest payloads after C2 migration.

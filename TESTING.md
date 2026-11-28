@@ -1,3 +1,7 @@
+## v0.0.36 candidate validation
+
+Godot 4.7.2 Linux with the isolated SQLite worker substitute passed SQLite, gameplay, campaign and focused DM-first integration. The earlier native performance checkpoint passed 13/14 suites on Windows; the legacy full semantic fixture also failed on the baseline. This does not certify installation or actual laptop performance.
+
 ## Performance checkpoint — final native suite and storage audit
 
 The code commit `2f304b6abb0dfeeccf9c80c831145a8a63b7cdea` passed 13 of 14 suites both in the local Linux full run and on the Windows production worker in GitHub Actions run 46191238869. The same full semantic test failed on the pre-overhaul baseline because it calls the removed assessment method and supplies old action envelopes. All nine focused Linux modes passed on the tested commit: menu-shortcuts, dm-stall, dm-first, dm-map, conditional-check, chat-recovery, provider-format, transport-retry and typed-invite. Windows low-end hardware and installed updater acceptance were outside the run.

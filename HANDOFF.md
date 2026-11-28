@@ -1,3 +1,7 @@
+## v0.0.36 — owner-authorized update
+
+Package the tested performance branch with shared committed data for DM export. Tests and limitations are in TESTING.md. Windows installation and real-machine performance are owner acceptance. Existing turn flow and recovery remain in use.
+
 ## 2026-11-28 — validation and pinned rules checkpoint
 
 Preserve the unpublished `feature/performance-overhaul` checkpoint. It now covers immutable pinned rules throughout local checks and packet assembly, background job ownership, and updated asynchronous campaign and noncombat fixtures. See TESTING.md for the repeated headless benchmark and focused evidence. No publication request or release version change was made. Remaining work includes separating main-thread contextual review from other mechanical execution, initial campaign binding, and finer-grained committed inventory/equipment/spell projections.

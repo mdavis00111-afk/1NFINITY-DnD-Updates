@@ -8,6 +8,9 @@ const UI = preload("res://gameplay/ui_intents.gd")
 const RAW = preload("res://turns/raw_mechanics.gd")
 const CAT = preload("res://rules/catalog.gd")
 const DISPLAY = preload("res://gameplay/display_values.gd")
+const DIRECT_KINDS="'equip','quick_equip','swap','unequip','attune','unattune','item_use','item_drop','item_transfer','currency_transfer','loot_pickup','loot_take_all','spell_cast','spell_prepare','spell_unprepare','resource_use','rest','object_interact'"
+const LINKED="(EXISTS(SELECT 1 FROM turn_narrations n JOIN turn_receipts tr2 ON tr2.turn_id=n.turn_id WHERE n.event_id=e.id AND tr2.actor_id=? AND json_extract(e.payload,'$.turn_id')=n.turn_id) OR EXISTS(SELECT 1 FROM meta m JOIN gameplay_requests q ON q.request_id=json_extract(e.payload,'$.standalone_request_id') WHERE m.key='c5_narration:'||q.request_id AND m.value=CAST(e.id AS TEXT) AND q.actor_id=? AND q.status='committed' AND q.logical_turn_id IS NULL AND q.event_id=json_extract(e.payload,'$.source_event_id'))) "
+const PUBLIC="json_valid(e.payload) AND coalesce(json_extract(e.payload,'$.visibility'),'player')='player'"
 const MAX_ROWS = 512
 const VISIBLE_LOCATION = "EXISTS(SELECT 1 FROM world_discovery d WHERE d.location_id=l.id AND d.visibility='player' AND d.status<>'unknown')"
 const INSTANCE_SELECT = "SELECT i.*,d.origin,d.catalog_category,d.catalog_id,d.catalog_revision,d.name,d.unit_weight_lb,d.attributes,d.source_event_id AS definition_source_event_id FROM item_instances i JOIN item_definitions d ON d.id=i.definition_id"
@@ -37,7 +40,32 @@ func commands(campaign_id: String,actor_id: String,location_id: String) -> Array
 		SQL.stmt("SELECT m.container_id,m.denomination,m.quantity FROM loot_currency m JOIN loot_containers c ON c.id=m.container_id WHERE c.location_id=? AND c.visibility='player' AND c.status='available' ORDER BY m.container_id,m.denomination LIMIT ?",[location_id,MAX_ROWS*5+1]),
 		SQL.stmt("SELECT e.id,e.turn,e.kind,e.payload,r.payload AS receipt FROM events e LEFT JOIN turn_receipts r ON r.event_id=e.id WHERE e.kind IN ('campaign_created','narration','mechanical_receipt','gameplay_change') ORDER BY e.id"),
 		SQL.stmt("SELECT p.record_id,p.actor_id,p.role FROM story_participants p JOIN story_records s ON s.id=p.record_id WHERE "+PUBLIC_STORY+" ORDER BY p.record_id,p.actor_id LIMIT ?",[MAX_ROWS*4+1])
+	] + memory_commands(actor_id)
+
+static func memory_commands(actor_id: String) -> Array:
+	return [
+		SQL.stmt("SELECT e.id,e.turn,e.kind,e.payload,r.payload AS receipt_event,(SELECT q.request_id FROM gameplay_requests q WHERE q.event_id=e.id AND q.status='committed' AND q.actor_id=?) AS direct_request_id FROM events e LEFT JOIN turn_narrations n ON n.event_id=e.id LEFT JOIN turn_receipts tr ON tr.turn_id=n.turn_id LEFT JOIN events r ON r.id=tr.event_id WHERE "+PUBLIC+" AND ((e.kind='narration' AND "+LINKED+") OR (e.kind='gameplay_change' AND EXISTS(SELECT 1 FROM gameplay_requests q WHERE q.event_id=e.id AND q.actor_id=? AND q.status='committed' AND q.kind IN ("+DIRECT_KINDS+") AND NOT EXISTS(SELECT 1 FROM meta m WHERE m.key='c5_narration:'||q.request_id)))) ORDER BY e.id DESC LIMIT 11",[actor_id,actor_id,actor_id,actor_id]),
+		SQL.stmt("SELECT e.id,json_extract(e.payload,'$.narrative_recap') AS recap FROM events e WHERE e.kind='narration' AND "+PUBLIC+" AND "+LINKED+" AND json_type(e.payload,'$.narrative_recap')='text' AND length(json_extract(e.payload,'$.narrative_recap')) BETWEEN 1 AND 3000 ORDER BY e.id DESC LIMIT 1",[actor_id,actor_id])
 	]
+
+static func memory_source(sets: Array) -> Dictionary:
+	var moves: Array=[]
+	for row in sets[0]:
+		var value=JSON.parse_string(row["payload"])
+		# Standalone and direct events legitimately have no joined receipt.
+		var receipt: Variant=null
+		if row.get("receipt_event") is String and not row["receipt_event"].is_empty():
+			receipt=JSON.parse_string(row["receipt_event"])
+		if not value is Dictionary or not DTO.bounded_text(value.get("text"),12000):
+			return {"ok":false}
+		var original=value.get("player_text",receipt.get("player_text","") if receipt is Dictionary else "")
+		var text=str(value["text"])
+		moves.push_front({"direct_request_id":row.get("direct_request_id"),"event_id":DTO.sql_int(row["id"]),"turn":DTO.sql_int(row["turn"]),"kind":row["kind"],"player_text":original if original is String else "","text":text.left(2000),"excerpt":text.length()>2000})
+	var recap: Dictionary={}
+	if not sets[1].is_empty():
+		var row=sets[1][0]
+		recap={"source_event_id":DTO.sql_int(row["id"]),"text":row["recap"],"authority":"narrative_memory_only"}
+	return {"ok":true,"moves":moves,"recap":recap}
 
 func text_of_definition(row: Dictionary,attrs: Dictionary) -> String:
 	if row["origin"]=="custom":
@@ -156,7 +184,7 @@ func committed_events(rows: Array) -> Array:
 	return output
 
 func project(snapshot: Dictionary,sets: Array) -> Dictionary:
-	if sets.size()!=17 or sets[0].size()!=1 or sets[0][0]["value"]!="1" or sets[1].size()!=1:
+	if sets.size()!=19 or sets[0].size()!=1 or sets[0][0]["value"]!="1" or sets[1].size()!=1:
 		return {}
 	var state: Dictionary = sets[1][0]
 	var cid = snapshot["campaign"]["id"]
@@ -323,4 +351,4 @@ func project(snapshot: Dictionary,sets: Array) -> Dictionary:
 			weight+=float(coins[denom])/50.0
 		else:
 			missing.append("coin "+denom)
-	return {"interaction":packet if compatible else null,"interaction_extension":extension,"events":recent,"weight_projection":{"known_lb":weight,"complete":missing.is_empty(),"missing":missing}}
+	return {"interaction":packet if compatible else null,"interaction_extension":extension,"events":recent,"dm_memory":memory_source(sets.slice(17,19)),"weight_projection":{"known_lb":weight,"complete":missing.is_empty(),"missing":missing}}

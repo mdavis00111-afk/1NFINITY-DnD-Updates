@@ -126,21 +126,17 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 	last_dm_packet={}
 	var expanded=payload.duplicate(true)
 	var state=data["state"]
-	var snap=context_view(state)
+	var source_key=[state["revision"],state["actor_id"],state["metadata"],state["pending_turn_id"]]
+	# A receipt may have advanced the revision since the last UI notification.
+	if committed_view_key!=source_key:
+		refresh_confirmed()
+	var snap=committed_view
 	var ext=snap.get("interaction_extension",{})
-	if ext.get("revision")!=state["revision"]:
+	if committed_view_key!=source_key or snap.is_empty():
 		stop("retry","Context revision changed.")
 		return
-	# Allowlist character attributes, never settings, master IDs or file paths.
-	var character=PACK.actor_projection(state)
-	for key in ["ability_modifiers","combat","equipment","resources","spellcasting","coins","carrying_capacity_lb","proficiency_ids","expertise_ids","feat_ids","feature_ids","class_features","racial_traits","subclass_id","subrace_id","xp","review_required"]:
-		if state["actor"].has(key):
-			character[key]=state["actor"][key]
-	character.erase("inventory") # actual instances below, not duplicate catalogue stacks
-	character["owned_instances"]=ext.get("inventory_instances",[]).slice(0,64)
-	character["slot_assignments"]=ext.get("known_slot_assignments",[])
-	expanded["character"]=character
-	var memory=context_builder.memory(state,registry.session,str(job.get("tool",{}).get("request_id","")))
+	expanded["character"]=context_builder.export_character(snap)
+	var memory=context_builder.export_memory(snap.get("dm_memory",{}),str(job.get("tool",{}).get("request_id","")))
 	if not memory.get("ok",false):
 		stop("retry","Revision-consistent recent moves unavailable.")
 		return

@@ -1,3 +1,7 @@
+## v0.0.36 — shared committed data for the DM export
+
+The player composer supplies the exact player command. The GUI and DM export read the same confirmed campaign projection for character, inventory, equipment and recent memory. The history read now travels inside the existing projection transaction. Packet export selects from those results without an independent memory read. Pinned rules are supplied from the performance branch cache. Receipt checks and scoped scene reads remain. Revision changes can still refresh the full campaign projection. SQLite remains the durable authority and no save migration was introduced.
+
 ## Unpublished performance checkpoint — pinned rules and worker lifetime
 
 The checksum-verified base catalogue now supplies a separate in-memory pinned index for official mechanics, policy and DM packet assembly. Pinned lookups return copies and cannot see private monster overlays or mutate the cached record. The DM packet keeps exact selected lookup results, mandatory rules, and the same optional character budget. Background jobs explicitly retain their data service until the worker joins, including when the owning UI is freed. The focused campaign fixture waits for completion and uses the approved Save & Exit menu.
