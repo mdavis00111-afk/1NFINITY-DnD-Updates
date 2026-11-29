@@ -180,7 +180,7 @@ func run() -> void:
 			expect(ui.right_content == spells_panel, "Warm spells rebuilt its panel")
 		expect(SQL.metrics()["calls"] == prior_sql, "Warm tab switches queried SQLite")
 		var menu = ui.menu_button.get_popup()
-		expect(menu.item_count==8,"Compact menu entry count")
+		expect(menu.item_count==10 and menu.get_item_text(4)=="Copy Log" and menu.get_item_text(5)=="Copy Chat" and menu.get_item_text(6)=="Copy Turn Log","Compact menu keeps all three diagnostics")
 		for caption in ["Settings","Campaign"]:
 			menu.id_pressed.emit(ui.MENU_ITEMS.find(caption))
 		expect(called==["settings","leave"],"Navigation callbacks failed")

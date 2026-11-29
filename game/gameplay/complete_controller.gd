@@ -1128,17 +1128,23 @@ func _sync_outcome_screen() -> void:
 	outcome_dialog.get_ok_button().hide()
 	stage.action("Continue on your way",Vector4(0.116,0.864,0.481,0.969),func(): outcome_dialog.confirmed.emit())
 	stage.action("Return to a known location",Vector4(0.515,0.864,0.882,0.969),func(): outcome_dialog.custom_action.emit("return"))
-	var result_panel=ColorRect.new()
-	result_panel.color=Color("#ddbb81")
-	result_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	stage.place(result_panel,Vector4(0.523,0.568,0.655,0.755))
-	var results=Label.new()
-	results.text="Retreated\n%d\n%s\nNone" % [outcome.get("defeated_actor_ids",[]).size(),"Survived" if outcome.get("fallen_allied_ids",[]).is_empty() else "Allies fallen: "+str(outcome["fallen_allied_ids"].size())]
-	results.tooltip_text="Rounds: %s · Allies fallen: %s" % [outcome.get("round",0),outcome.get("fallen_allied_ids",[]).size()]
-	results.add_theme_font_override("font",preload("res://themes/fonts/EBGaramond.ttf"))
-	results.add_theme_font_size_override("font_size",28)
-	results.add_theme_color_override("font_color",Color("#322010"))
-	stage.place(results,Vector4(0.523,0.568,0.655,0.755))
+	var allies_fallen=outcome.get("fallen_allied_ids",[]).size()
+	var rows=[
+		{"top":0.610,"bottom":0.648,"value":str(outcome.get("defeated_actor_ids",[]).size())},
+		{"top":0.659,"bottom":0.699,"value":"Survived" if allies_fallen==0 else "Allies fallen: "+str(allies_fallen)}
+	]
+	for row in rows:
+		var result_panel=ColorRect.new()
+		result_panel.color=Color("#ddbb81")
+		result_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		stage.place(result_panel,Vector4(0.480,row["top"],0.653,row["bottom"]))
+		var result=Label.new()
+		result.text=row["value"]
+		result.tooltip_text="Rounds: %s · Allies fallen: %s" % [outcome.get("round",0),allies_fallen]
+		result.add_theme_font_override("font",preload("res://themes/fonts/EBGaramond.ttf"))
+		result.add_theme_font_size_override("font_size",26)
+		result.add_theme_color_override("font_color",Color("#322010"))
+		stage.place(result,Vector4(0.485,row["top"],0.653,row["bottom"]))
 	outcome_dialog.custom_action.connect(func(action):
 		if action=="return":
 			if acknowledge_current_outcome(true):

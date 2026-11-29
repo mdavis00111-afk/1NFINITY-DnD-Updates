@@ -16,9 +16,15 @@ Godot 4.7.2 headless Linux with disposable SQLite and scripted Gemini replies. A
 
 Live Gemini and native Windows remain open. Historic command-envelope fixtures still require migration. Engine limitations include range/ammunition, tactical movement and opportunity attacks, complex reactions, fixed or bespoke damage without a verified roll, contextual modifiers and unsupported components/spell effects. Explicit contextual adjudication still supplies applicable command parameters; Godot executes the supported rules and checks durable state.
 
-## Approved outcomes and portraits checkpoint
+## Approved outcomes and portraits review
 
-Initial `python3 design/tools/run_linux_smoke.py --semantic-mode shared-combat semantic_integration` passed with the revised outcome layout. The first portrait regression caught an obsolete Choose Portrait label assertion and a test-only PackedStringArray filter; both fixtures were corrected for the next run. Native screenshots and final crop/escape regressions are in progress.
+Godot 4.7.2 Linux, with a disposable SQLite worker and scripted provider replies.
+
+- `python3 design/tools/run_linux_smoke.py --semantic-mode portraits-and-loss layout semantic_integration` passed. It checks specific and generic artwork resolution, custom precedence, NPC persistence, crop geometry and saved pixels, source preservation, Reset, and the Game Over click guard. Layout also checks character save, reload and archive.
+- `python3 design/tools/run_linux_smoke.py --semantic-mode clipboard-diagnostics sqlite character layout campaign gameplay world noncombat semantic_integration` passed SQLite, character, layout, campaign, world, noncombat and clipboard. The gameplay fixture initially asserted the eight-entry menu from before Task 2. After updating that assertion to verify all three copy actions, `python3 design/tools/run_linux_smoke.py --semantic-mode shared-adventure gameplay semantic_integration` passed gameplay and the Adventure regression.
+- X11 at 1280×720 with an Xorg dummy display and llvmpipe ran `semantic_integration_smoke.gd` in `portraits-and-loss`, `escape-outcome`, and `shared-combat`. The runs exercised Game Over and crop, the Escape acknowledgement and map, and Victory's existing corpse-loot selection. The optional `INFINITY_OUTCOME_SCREENSHOTS` path saved the rendered windows for comparison. The screenshots caught displaced controls and a Victory item-icon type mismatch during iteration. The outcome surface now places live regions in source-image coordinates and uses the existing resolved item texture. The graphics backend reported a V-Sync warning. The screenshot fixture loads one bundled image as a local source example. The actual file picker accepts local user image files.
+
+The three original approved images are in `game/themes/combat_outcomes`. The Victory mockup contains the Recovered Loot panel. There is no distinct approved ordinary-loot popup image in the repository. Native Windows visual and updater acceptance and live Gemini remain open.
 
 ## Clipboard diagnostics review
 

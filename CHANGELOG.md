@@ -1,6 +1,13 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.41 owner playtest
+
+- Shared Adventure and Combat translation, encounter-only combat history, and Adventure continuation from verified results.
+- Copy Chat and Copy Turn Log in the in-game menu alongside the existing Copy Log.
+- Approved Game Over, Victory/Recovered Loot and Retreat artwork with the current game data and controls.
+- Uploaded default portraits and a local Add Portrait editor with drag, zoom, live preview, and saved crop. Existing custom portraits are retained.
+
 ## 0.0.39 corrective alpha
 
 Alpha 0.0.39 is live on godot through publication commit `a79339933b81c8be9e7e7bb97f38cd6c9646b587`. The public updater manifest pins source `34a157f48df66d8c1bf6ad177c88f92906d6f046`. Verified all 410 Git blobs, both served version stamps and the manifest at the updater URL. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46247384653)

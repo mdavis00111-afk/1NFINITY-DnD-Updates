@@ -2,7 +2,7 @@
 
 ## Current task — final owner architecture correction
 
-Tasks 3 and 4, Codex Cloud Linux, review branch `fix/approved-outcomes-portraits` from `ee49ec4`. Scope: owner-approved artwork regions and live controls in death/workspace/controller, local resolution in portrait art and actor projection, creator and persistent crop, existing character/party/NPC views, focused tests and documentation. Owner requested live publication after completion. The review checkpoint precedes final visual validation.
+Tasks 3 and 4, Codex Cloud Linux, review branch `fix/approved-outcomes-portraits` from `ee49ec4`. Scope: owner-approved artwork regions and live controls in death/workspace/controller, local resolution in portrait art and actor projection, creator and persistent crop, existing character/party/NPC views, focused tests and documentation. Owner requested live publication after completion. Linux Godot and X11 review evidence, the artwork inventory, and remaining owner acceptance are in TESTING.md. Release target is 0.0.41 for owner playtest.
 
 Ordered task 2 is ready for review on `fix/clipboard-turn-diagnostics` from verified Combat checkpoint `ab279e2df0742c13d4fcfebedf4430663515e2bc`. Code: `game_workspace.gd`, `main.gd`, `complete_controller.gd`, `semantic_controller.gd`, `semantic_adapter.gd`, `tool_registry.gd`, `turn_trace.gd`, `sqlite.gd`, `background_job.gd`, `gemini.gd` and `semantic_integration_smoke.gd`. Project records: PROJECT_BRAIN.md, HANDOFF.md, TESTING.md, NEXT_CHAT.md, ROADMAP.md and docs/brain/current-work.md. See TESTING.md for actual diagnostics, native Linux and regression evidence. Next: native Windows and live Gemini acceptance. Published version 0.0.40.
 

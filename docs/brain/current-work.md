@@ -24,6 +24,14 @@ The owner-pinned Adventure checkpoint was `2e528fc2a176cd413794c66aecfa8cd52a67c
 
 The buffer retains up to 3,072 entries or 8 Mi characters, with a 128 Ki-character entry limit and explicit counts for eviction and clipping. Its scope is gameplay submissions that reach the controller and stages observed while it is active. Previous sessions, navigation-only background reads, raw HTTP response envelopes and the complete visual UI are outside it. The buffer is exported only through the explicit copy action. See TESTING.md for evidence and limits.
 
+## Approved outcome art and portraits
+
+`fix/approved-outcomes-portraits` adds an aspect-preserving artwork surface to Game Over, Victory/Recovered Loot and Retreat. Live controls sit over the approved button artwork. Live stats, choices and inventory rows replace mock data; the existing callbacks and SQLite mutations still drive the flow.
+
+The repository contains 181 uploaded portrait assets, including 142 specific player combinations. Player selection checks race/class/gender first. NPC selection checks uploaded occupation or creature matches and known race. Known races use generic art when specific art is absent. The remaining player combinations include all gnome, tiefling and dragonborn class/gender variants and two halfling variants. No separate creature bestiary portraits or further ordinary-loot mockup were found.
+
+Custom portrait paths take precedence. Generated NPCs persist the selected asset path. Existing NPCs resolve from stable stored fields without save migration. Add Portrait stages an editable source crop, with the live creator frame preview and unchanged source. On character save, unique files retain original bytes and the rendered PNG. Existing custom images and old save records remain usable.
+
 ## Remaining scope and evidence
 
 See TESTING.md for actual executions. Live Gemini, native Windows, the owner's original map case and full legacy-fixture migration remain open. The existing engine has gaps in tactical movement, opportunity attacks, ranged/ammunition handling, contextual feature bonuses and full spell/component coverage. Combat uses established effect adjudication inputs and saved rolls. Fixed or bespoke damage without a verified roll and second-stage reactions have no new handler. No publication or version change.

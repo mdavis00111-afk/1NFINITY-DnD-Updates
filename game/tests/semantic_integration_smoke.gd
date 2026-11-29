@@ -1064,7 +1064,6 @@ func portraits_and_loss_case(id: String,npc: String) -> void:
 	editor.refresh_crop()
 	var selection=editor.crop_rect()
 	expect(selection.size.y<centered.size.y and selection.position.x>centered.position.x and selection.size.x*13==selection.size.y*6,"Zoom and positioning preserve frame proportions")
-	await capture_outcome("portrait-crop")
 	var digest=FileAccess.get_sha256(file)
 	var stored=PLAYER.new().save_portrait_crop(actor["actor_id"],file,selection,digest)
 	var saved=Image.load_from_file(stored)
@@ -1075,7 +1074,19 @@ func portraits_and_loss_case(id: String,npc: String) -> void:
 	expect(editor.crop_rect()==centered,"Reset restores centered crop")
 	editor.canceled.emit()
 	await process_frame
+	if not OS.get_environment("INFINITY_OUTCOME_SCREENSHOTS").is_empty():
+		var example=preload("res://players/portrait_crop.gd").new()
+		if example.configure("res://assets/portraits/player/human_cleric_male.webp",shader):
+			root.add_child(example)
+			example.popup_centered(Vector2i(660,510))
+			example.zoom.value=1.15
+			await capture_outcome("portrait-crop")
+			example.queue_free()
+		else:
+			example.free()
+		await process_frame
 	var overlay=preload("res://campaigns/death_screen.gd").new()
+	overlay.z_index=100
 	overlay.recovery_context={"available":true,"description":"Return to your last confirmed settlement, Oak Inn."}
 	root.add_child(overlay)
 	await capture_outcome("game-over")

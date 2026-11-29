@@ -26,10 +26,9 @@ func fit() -> void:
 
 func place(node: Control, region: Vector4) -> void:
 	surface.add_child(node)
-	node.set_anchor_and_offset(SIDE_LEFT,region.x,0)
-	node.set_anchor_and_offset(SIDE_TOP,region.y,0)
-	node.set_anchor_and_offset(SIDE_RIGHT,region.z,0)
-	node.set_anchor_and_offset(SIDE_BOTTOM,region.w,0)
+	var extent=Vector2(artwork.get_size())
+	node.position=Vector2(region.x,region.y)*extent
+	node.size=Vector2(region.z-region.x,region.w-region.y)*extent
 
 func action(caption: String, region: Vector4, callback: Callable) -> Button:
 	var button=Button.new()
@@ -42,6 +41,7 @@ func action(caption: String, region: Vector4, callback: Callable) -> Button:
 	button.add_theme_color_override("font_focus_color",Color.TRANSPARENT)
 	button.add_theme_color_override("font_pressed_color",Color.TRANSPARENT)
 	button.add_theme_color_override("font_disabled_color",Color.TRANSPARENT)
+	button.add_theme_color_override("font_outline_color",Color.TRANSPARENT)
 	for state in ["normal","hover","pressed","focus","disabled"]:
 		var style=StyleBoxFlat.new()
 		style.bg_color=Color.TRANSPARENT if state=="normal" else (Color(0,0,0,0.55) if state=="disabled" else Color(1,0.77,0.36,0.14))
@@ -56,6 +56,10 @@ func action(caption: String, region: Vector4, callback: Callable) -> Button:
 static func mount(parent: Node, texture: Texture2D) -> Control:
 	var stage=load("res://gameplay/outcome_art.gd").new()
 	stage.artwork=texture
+	if parent is AcceptDialog:
+		var background=StyleBoxFlat.new()
+		background.bg_color=Color("#161210")
+		parent.add_theme_stylebox_override("panel",background)
 	parent.add_child(stage)
 	stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return stage

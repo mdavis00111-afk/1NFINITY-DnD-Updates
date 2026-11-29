@@ -42,7 +42,7 @@ Clipboard review branch `fix/clipboard-turn-diagnostics` builds on verified Comb
 
 ## Ordered Tasks 3 and 4 — approved outcome art and portraits
 
-Review branch `fix/approved-outcomes-portraits` extends the verified clipboard checkpoint. Game Over, Victory/Recovered Loot and Retreat are mounted with the owner-uploaded artwork at its native proportions. Live quantities, valuation, item details and outcome statistics replace the mock data in the matching regions. Existing recovery, loot and travel commands remain authoritative. The uploaded art contains a combined Victory/Recovered Loot design.
+Review branch `fix/approved-outcomes-portraits` extends the verified clipboard checkpoint. Game Over, Victory/Recovered Loot and Retreat are mounted with the owner-uploaded artwork at its native proportions. Live quantities, valuation, item details and outcome statistics replace the mock data in the matching regions. Existing recovery, loot and travel commands remain authoritative. The uploaded art contains a combined Victory/Recovered Loot design. Native comparison uses the owner images as the proportional artwork surface, with item textures resolved through the existing icon loader.
 
 Portrait defaults resolve local player race/class/gender artwork or NPC occupation and creature metadata, with matching racial fallbacks and explicit portrait precedence. Add Portrait now opens a local crop editor with drag, zoom, framed preview, Apply, Reset and Cancel. Existing save handling references a permanent cropped PNG and retains the original bytes. No AI requests are involved. See TESTING.md for validation and outstanding acceptance.
 

@@ -2239,7 +2239,7 @@ func show_victory_loot() -> void:
 	# Cover the mock inventory and totals with their authoritative live counterparts.
 	var inventory_panel=ColorRect.new()
 	inventory_panel.color=Color("#151415")
-	stage.place(inventory_panel,Vector4(0.212,0.347,0.690,0.792))
+	stage.place(inventory_panel,Vector4(0.209,0.347,0.694,0.790))
 	var list_scroll=ScrollContainer.new()
 	stage.place(list_scroll,Vector4(0.216,0.347,0.689,0.790))
 	var list=vbox(list_scroll,5)
@@ -2262,7 +2262,7 @@ func show_victory_loot() -> void:
 	total_panel.color=Color("#171412")
 	stage.place(total_panel,Vector4(0.035,0.889,0.506,0.956))
 	var selected_summary=Label.new()
-	selected_summary.text="Selected units: 0"
+	selected_summary.text="Selected: 0  ·  Total value: 0 gp"
 	selected_summary.add_theme_font_override("font",preload("res://themes/fonts/EBGaramond.ttf"))
 	selected_summary.add_theme_font_size_override("font_size",27)
 	stage.place(selected_summary,Vector4(0.040,0.884,0.509,0.962))
@@ -2277,21 +2277,29 @@ func show_victory_loot() -> void:
 			if qty>0:
 				if entry["cp"]==null: unknown=true
 				else: cp+=qty*float(entry["cp"])
-		selected_summary.text="Selected units: "+str(total)+"\nKnown catalogue value: "+String.num(cp/100.0,3)+" gp"+(" (partial; unknown prices)" if unknown else "")
+		selected_summary.text="Selected: "+str(total)+"  ·  Total value: "+String.num(cp/100.0,3)+" gp"+(" (partial)" if unknown else "")
+		selected_summary.tooltip_text="Catalogue prices are unavailable for some selected items." if unknown else ""
 	var groups: Array=[]
 	var defeated: Array = view.get("combat_presentation",{}).get("outcome",{}).get("defeated_actor_ids",[])
 	for container in extension().get("loot_containers",[]):
 		if container.get("source_kind")!="encounter_outcome" or not container.get("source_actor_id") in defeated:
 			continue
-		label(list,str(container.get("name","Corpse")),16,GOLD)
+		label(list,str(container.get("name","Corpse")),22,GOLD)
 		var group={"container_id":container["container_id"],"source_event_id":container["source_event_id"],"items":[],"coins":{}}
 		for item in container.get("items",[]):
 			var row=hbox(list,5)
+			row.custom_minimum_size.y=53
 			var description=item_name(item)+"\nAvailable: "+number(item["quantity"])+"\n"+item_description(item)
 			var icon=item_icon(item_definition(item))
-			var entry_button=button(row,item_name(item)+" · "+number(item["quantity"]),func(): details.text=description; item_art.texture=icon,26,icon)
+			var entry_button=button(row,item_name(item)+" · "+number(item["quantity"]),func(): details.text=description,26,icon)
 			entry_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			entry_button.alignment=HORIZONTAL_ALIGNMENT_LEFT
+			entry_button.pressed.connect(func(): item_art.texture=entry_button.icon)
+			if item_art.texture==null:
+				item_art.texture=entry_button.icon
+				details.text=description
 			var amount=SpinBox.new()
+			amount.custom_minimum_size.x=96
 			amount.max_value=int(item["quantity"])
 			amount.step=1
 			row.add_child(amount)
@@ -2303,8 +2311,10 @@ func show_victory_loot() -> void:
 			if available<=0:
 				continue
 			var row=hbox(list,5)
-			label(row,denom.to_upper()+" · "+str(available),15)
+			row.custom_minimum_size.y=53
+			label(row,denom.to_upper()+" · "+str(available),25,GOLD).size_flags_horizontal=Control.SIZE_EXPAND_FILL
 			var amount=SpinBox.new()
+			amount.custom_minimum_size.x=96
 			amount.max_value=available
 			amount.step=1
 			row.add_child(amount)
