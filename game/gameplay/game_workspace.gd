@@ -1461,35 +1461,28 @@ func build_inventory() -> void:
 		show_tab("Inventory")
 	)
 	var sc = scroll(right_content,145)
-	var grid = GridContainer.new()
-	grid.columns = 6
-	grid.add_theme_constant_override("h_separation",3)
-	grid.add_theme_constant_override("v_separation",3)
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.add_child(grid)
+	var item_list = VBoxContainer.new()
+	item_list.add_theme_constant_override("separation",3)
+	item_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(item_list)
 	var shown: Array = []
 	for item in display_items():
 		var id = item_key(item)
 		if equipped_only and not equipped(id):
 			continue
 		shown.append(item)
-		var name_value = item_name(item)
-		var caption = name_value+"\n×"+number(item.get("quantity"))+(" • E" if equipped(id) else "")
+		var caption = item_name(item)+"  ×"+number(item.get("quantity"))+(" • E" if equipped(id) else "")
 		var art_id = item_icon(item_definition(item))
-		var visible_caption = ("×"+number(item.get("quantity"))+(" E" if equipped(id) else "")) if not art_id.is_empty() else caption
-		var cell = button(grid,visible_caption,func(): select_item(id),13,art_id)
-		cell.custom_minimum_size = Vector2(43,44)
+		var cell = button(item_list,caption,func(): select_item(id),13,art_id)
+		cell.custom_minimum_size = Vector2(0,32)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		cell.expand_icon = true
 		cell.add_theme_constant_override("icon_max_width",26)
-		cell.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cell.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		cell.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		cell.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 		cell.tooltip_text = caption
 		inventory_cells[id] = cell
-	for i in range(maxi(0,18-shown.size())):
-		var empty = button(grid,"",func(): pass,12)
-		empty.custom_minimum_size = Vector2(43,44)
-		empty.disabled = true
-		empty.tooltip_text = "Empty display cell"
 	var detail = frame(right_content,1.0,false,false,4)
 	inventory_detail = RichTextLabel.new()
 	inventory_detail.bbcode_enabled = false

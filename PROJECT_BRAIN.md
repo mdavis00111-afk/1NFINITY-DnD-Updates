@@ -65,3 +65,6 @@ Owner authorized merge into godot and waived full regression suite for alpha own
 
 ## 0.0.40 owner-testing publication
 Manifest pins 62cd07a8e5cdd9ca8d86eac6fc1c05b6b4968732. Verified 14 changed Git blob IDs directly and 396 unchanged entries by complete Git comparison against verified 0.0.39 baseline; 410 unique paths, no discrepancies. Static dependency references and version stamps checked. Full regression waived by owner; native syntax/startup, SQLite runtime and Windows acceptance not executed. Publication via existing channel.json updater mechanism; packaging workflow not run.
+
+## Inventory list layout
+Owner requested main gameplay inventory grid become a list. ChatGPT lead, GitHub connector, base e804f4fa1ca1a18aefb9c62df822185897dcdc7e; scope game_workspace.gd and documentation. Single-column scrollable item buttons with icon, name, quantity and equipped marker; remove empty placeholders; preserve selection, filters and actions. Source change only; native visual acceptance pending. Published channel remains 0.0.40.
