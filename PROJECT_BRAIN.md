@@ -47,4 +47,4 @@ Use existing corrective branch, coordinate via HANDOFF, verify live heads before
 Binary artwork: fetch existing base64, strip whitespace, create_blob base64 and verify identical Git SHA before tree attachment (100644). Local full-image transfer unverified; if unavailable owner uploads via signed-in GitHub to approved branch, then relocate verified blob.
 
 ## Documentation consolidation
-Next: docs/brain/architecture.md, HANDOFF.md, docs/brain/current-work.md, NEXT_CHAT.md, ROADMAP.md, TESTING.md, AGENTS.md. Other documents may still contain obsolete historical directives; binding directive above governs. No gameplay changes or runtime tests in this checkpoint.
+All eight active documents consolidated and individually verified on both branches. Historical originals retained at the recorded pre-consolidation refs. Next: Action 1 on corrective-ai-039.
