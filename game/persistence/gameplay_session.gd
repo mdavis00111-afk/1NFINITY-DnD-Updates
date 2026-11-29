@@ -500,14 +500,14 @@ func encounter_advance(id: String, request: Dictionary) -> Dictionary:
 	commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]))
 	commands.append(SQL.stmt("UPDATE encounters SET payload=? WHERE id=?",[JSON.stringify(e),e["id"]]))
 	commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
-	return _commit(ctx,commands,{"encounter":e,"death_saves":saves},"Combat turn advanced.","private")
+	return _commit(ctx,commands,{"encounter":e,"death_saves":saves},"Combat turn advanced.","player")
 
 func _encounter_save(ctx: Dictionary,current: Dictionary,e: Dictionary,message: String) -> Dictionary:
 	var commands = [SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]),SQL.stmt("UPDATE encounters SET status=?,payload=? WHERE id=?",[e["status"],JSON.stringify(e),e["id"]]),SQL.stmt("DELETE FROM meta WHERE key='combat_guard'")]
 	if e.get("completion",{}).get("victory",false):
 		for defeated_id in e["completion"]["defeated_actor_ids"]:
 			commands.insert(1,SQL.stmt("UPDATE loot_containers SET visibility='player' WHERE source_kind='encounter_outcome' AND source_actor_id=? AND location_id=? AND status='available'",[defeated_id,ctx["state"]["location_id"]]))
-	return _commit(ctx,commands,{"encounter":e},message,"private")
+	return _commit(ctx,commands,{"encounter":e},message,"player" if ctx["request"]["kind"] in ["encounter_order","encounter_action"] else "private")
 
 # Resources are budgets, not permission to perform an arbitrary action.
 # Only trusted mechanical handlers may call consumption after checking legality.

@@ -313,5 +313,9 @@ func unresolved_packet(state: Dictionary,job: Dictionary,payload: Dictionary,reg
 	packet["binding"]={"schema_version":"1","campaign_id":state["campaign_id"],"actor_id":state["actor_id"],"intent_request_id":intent["request_id"],"tool_request_id":null,"expected_revision":state["revision"],"revision":state["revision"],"turn_id":intent["request_id"]}
 	packet["lookup_facts"]=job["lookup_facts"]
 	packet["unresolved_intent"]=true
-	packet["mechanical_catalogue"]=catalogue(registry)["tools"].filter(func(row): return row["id"] in REG.DM_OPERATIONS)
+	var combat: Dictionary = packet.get("combat",{})
+	var allowed: Array = ["item_use","spell_cast","encounter_start"]
+	if combat.get("active",false):
+		allowed=["encounter_order"] if combat.get("status")=="initiative_pending" else ["encounter_advance","encounter_action"]
+	packet["mechanical_catalogue"]=catalogue(registry)["tools"].filter(func(row): return row["id"] in allowed)
 	return packet

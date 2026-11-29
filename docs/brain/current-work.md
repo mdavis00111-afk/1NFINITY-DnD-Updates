@@ -104,3 +104,7 @@ Registered encounter_start in the existing DM mechanics envelope, journal-bound 
 
 ## 0.0.39 combat prompt wiring
 Narration packet now reads authoritative encounter state at the current revision and includes mode, initiative groups/order, active actor, round, allies, resources and death states. Combat-specific theatre-of-mind instructions activate only while an encounter exists; normal prompt resumes when it clears. Existing GUI presentation remains unchanged. Missing encounter read blocks dispatch rather than guessing. Combat action tools, tie resolution and enemy turn loop still outstanding. Unique source anchors checked; native runtime tests and publication not performed.
+
+
+## 0.0.39 turn enforcement checkpoint
+Exposed existing initiative tie ordering, turn advancement and Dash/Disengage through journal-bound DM tools. Local policy verifies encounter ID, active actor and phase; player turn advancement requires explicit end-turn wording. Godot retains cursor and resource authority. Active combat catalogue excludes ordinary actions and duplicate start. Existing settlement narration connected for these operations. No automatic enemy loop or attack/spell handler yet; player end-turn currently exact phrases. Source anchors checked, no native tests or release.
