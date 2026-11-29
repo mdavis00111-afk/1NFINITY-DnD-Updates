@@ -2,7 +2,7 @@
 
 ## Current task — final owner architecture correction
 
-Codex Cloud Linux owns Combat DM integration on `fix/shared-combat-dm`, in progress from owner-pinned Adventure checkpoint `2e528fc2a176cd413794c66aecfa8cd52a67ccad`. Scope: shared translator routing, combat briefing/history/aftermath, focused fixtures and project documentation. No overlapping active implementation owner recorded. No merge or release.
+Codex Cloud Linux owns Combat DM integration on `fix/shared-combat-dm`, in progress from owner-pinned Adventure checkpoint `2e528fc2a176cd413794c66aecfa8cd52a67ccad`. First checkpoint `0fab742` is pushed. Initial Combat and Adventure integration passed in Godot Linux with scripted transport. Scope: shared translator routing, combat briefing/history/aftermath, focused fixtures and project documentation. No overlapping active implementation owner recorded. No merge or release.
 
 Codex Cloud Linux owns the Adventure translator investigation and correction on `fix/shared-adventure-translator`. Starting source `7a4126185b827f6615bb3bbe9f2d9220a42b3b3c`; implementation branches from this coordination commit. Scope: gameplay translator, Adventure routing/packets and applicable world/map operations, focused tests and project Markdown. Status: ready for review at `2e528fc2a176cd413794c66aecfa8cd52a67ccad`. Focused Godot Linux Adventure and map suites passed with scripted provider responses. Branch-local TESTING.md records coverage and the incompatible legacy fixture. Live Gemini, Windows and the owner's original map scenario remain pending. Combat orchestration and release publication are outside scope.
 
