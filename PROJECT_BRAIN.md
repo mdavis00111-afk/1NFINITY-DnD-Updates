@@ -1,5 +1,19 @@
 # 1NFINITY D&D — active project brain
 
+## BINDING OWNER CLARIFICATION — execution and minimal DM packet (0.0.39)
+
+This section supersedes every conflicting lookup-only outbound instruction and verbose DM packet instruction below. The engine infrastructure already exists; correct its AI integration, do not rebuild it.
+
+- Outbound AI interprets unrestricted player language into specific canonical lookup and typed mechanical requests. Godot never parses player sentences or synonyms to select actions. Resolve established mechanical actions before DM dispatch using existing deterministic services; where contextual judgement is necessary, the DM can request further operations through inbound AI.
+- Godot retrieves requested SQL rules and actor-scoped facts, verifies availability, executes requested dice and state changes, and owns HP, death, XP, gold, inventory, effects, initiative and persistence. AI interprets written rules; do not implement individual spell/item effects in GDScript. Preserve integrity checks, existing UI, transactions and recovery.
+- Separate internal execution receipts from the DM-facing packet. The DM gets the original player input unchanged, relevant requested written rules, concise verified outcomes and relevant scene continuity. Every turn include current relevant NPC name/identity, HP or death status, and active effects (e.g. trapped, frozen, unconscious, panicked). Do not dump attack rolls, AC calculations, damage arithmetic, XP, gold, inventory, transaction IDs or other internal bookkeeping into routine narration context. Supply additional facts only when relevant or requested for adjudication. Never allow narration to override committed outcomes.
+- Example: "I hit the goblin" -> execute attack internally -> DM gets original input and "Goblin — Dead" (or current HP/effects). "I cast Fireball" -> retrieve written Fireball rule, execute applicable rolls and damage internally -> DM gets original input, written rule and "Goblin — 3 HP" plus relevant active effects. Examples are not literal dispatch patterns.
+- Remove redundant natural-language shortcuts, race/class check gates, artificial command whitelists and per-effect restrictions from AI dispatch once equivalent generic operations are connected. Retain deterministic initiative and XP progression, automatic NPC turns, actor identity, revision and replay protection. Continue internally until resolved; no unnecessary DM round trips or player intervention.
+- Acceptance: inspect actual outbound and DM packets; verify paraphrases resolve identically, NPC state is refreshed every turn, ordinary resolved actions do not require DM mechanical adjudication, and internal bookkeeping remains internal. No new SQL schema without demonstrated need.
+
+Documentation-only checkpoint based on 2d401e0fde0e2251c17cbe4353a2a0c69dd4a7b2; lead developer via GitHub connector. Runtime implementation and validation remain outstanding; published version remains 0.0.38. No release or runtime tests in this checkpoint.
+
+
 ## CORRECTIVE INTEGRATION SCOPE — owner clarification
 
 The engine is already built. This is corrective refactoring of the AI interface, not a new engine build. The earlier checklist's description of generic state operations as outstanding infrastructure is withdrawn. Existing persistence, inventory/equipment, currency, HP/death, spells/slots, resources, initiative, NPCs, quests, world/time, revision guards and transaction machinery must be reused.
