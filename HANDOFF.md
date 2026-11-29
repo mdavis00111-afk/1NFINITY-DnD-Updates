@@ -1,6 +1,6 @@
 # Active development handoff
 
-Published alpha 0.0.38; unpublished corrective 0.0.39. Branch: corrective-ai-039. Lead developer / GitHub connector owns corrective AI integration on corrective-ai-039; original coordination base 85a86af1b2d653ac90e5eaca4b345d7462612a59. No overlapping writer authorized in current brief. Verify live refs and coordinate before integration. Do not publish incomplete work.
+Published alpha 0.0.38. Codex in the Cloud Linux workspace owns the authorized 0.0.39 corrective implementation on corrective-ai-039. Coordination base 0e017bf27acb12086d18a5bb6bab226a896cb5be and resumed checkpoint 05a1cf49cec3812b27fad28a89d4e92fc595598f. Write scope covers the four corrective AI integration actions, focused validation, handover and the completed updater release. Implementation active. No overlapping writer recorded. Reconciled coordination tip 114e490e4368118008a6c7f7201b646f0e8686df.
 
 ## Current checkpoint
 
