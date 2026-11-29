@@ -1006,6 +1006,18 @@ func _sync_outcome_screen() -> void:
 				outcome_dialog.hide()
 				workspace.show_victory_loot()
 		)
+	if outcome.get("escaped",false):
+		outcome_dialog.dialog_text+="\nSurviving enemies remain in the world. No loot, healing or resources are granted by escape."
+		outcome_dialog.add_button("Return to a known location",true,"return")
+		outcome_dialog.custom_action.connect(func(action):
+			if action=="return":
+				if acknowledge_current_outcome():
+					if is_instance_valid(outcome_dialog):
+						outcome_dialog.queue_free()
+					workspace.show_map.call_deferred()
+				else:
+					status="Escape acknowledgement not confirmed. Retry before travel."
+		)
 	outcome_dialog.confirmed.connect(func(): acknowledge_current_outcome())
 	outcome_dialog.canceled.connect(func(): shown_outcomes.erase(outcome_id))
 	outcome_dialog.popup_centered(Vector2i(560,320))

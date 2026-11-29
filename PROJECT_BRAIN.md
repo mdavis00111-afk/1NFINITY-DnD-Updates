@@ -29,3 +29,6 @@ New completed victory/escape records carry outcome_pending in existing SQLite JS
 
 ## Combined victory selection checkpoint
 Corrected prior documentation: action_seconds is declared at class scope with default zero; no code change required for that claim. Victory selector now gathers quantities across disclosed encounter loot containers and submits sequential existing guarded pickups, stopping on failure. This is not atomic across containers and returns to refreshed selector after completion for explicit acknowledgement; approved one-click continuation and artwork remain pending. Native tests not run.
+
+## Escape return checkpoint
+Escape outcome now offers Return to a known location, acknowledges through the existing guarded transaction and opens the existing world map route selector. Travel still requires disclosed destination, current revision, established route and explicit pace; no teleport, loot, healing or resource reset. This is an interim map-based return, not the approved dedicated destination layout. Acknowledgement precedes travel selection, so cancelling map leaves escape acknowledged. Runtime untested.
