@@ -3,6 +3,7 @@ extends RefCounted
 ## All C2 writes use one canonical world revision and durable request settlement.
 const SQL = preload("res://systems/sqlite.gd")
 const COMBAT_ATTACK = preload("res://turns/combat_attack.gd")
+const COMBAT_DEATH = preload("res://turns/combat_death.gd")
 const BASE = preload("res://campaigns/campaign_store.gd")
 const TURN = preload("res://turns/turn_store.gd")
 const WORLD = preload("res://world/world_store.gd")
@@ -542,7 +543,7 @@ func encounter_resolved_attack(id: String,request: Dictionary,spec: Dictionary) 
 	if not DTO.id_valid(attacker) or not DTO.id_valid(target) or attacker==target or e.get("id")!=args["encounter_id"] or e.get("status")!="active" or e.get("active_actor_id")!=attacker or not e["resources"].has(target):
 		return fail("Invalid combat participants or turn.")
 	var state: Dictionary = ctx["state"]
-	var q = read(state,[SQL.stmt("SELECT id,payload FROM actors WHERE id=? AND location_id=?",[attacker,state["location_id"]]),SQL.stmt("SELECT id,payload FROM actors WHERE id=? AND location_id=?",[target,state["location_id"]])])
+	var q = read(state,[SQL.stmt("SELECT id,kind,payload FROM actors WHERE id=? AND location_id=?",[attacker,state["location_id"]]),SQL.stmt("SELECT id,kind,payload FROM actors WHERE id=? AND location_id=?",[target,state["location_id"]])])
 	if not q.get("ok",false):
 		return q
 	var actors: Array = []
@@ -569,12 +570,23 @@ func encounter_resolved_attack(id: String,request: Dictionary,spec: Dictionary) 
 		return result
 	var amount = int(result["damage"].get("total",0))
 	var damage = COMBAT_ATTACK.damage_projection(amount,int(combat["hp_current"]),int(combat["hp_max"]),int(combat["hp_temp"]),spec["resistant"],spec["vulnerable"],spec["immune"])
-	if not damage.get("ok",false) or damage["hp_after"]==0:
-		return fail("Zero-HP resolution requires a dedicated combat handler; no changes committed.")
+	if not damage.get("ok",false):
+		return damage
+	var death: Dictionary = {}
+	if damage["hp_after"]==0:
+		# Ordinary enemies die at zero; special cases need a separate handler.
+		death=COMBAT_DEATH.at_zero(int(damage["overflow"]),int(combat["hp_max"]),q["sets"][1][0]["kind"]=="enemy",false)
+		if not death.get("ok",false):
+			return fail("Invalid zero HP outcome.")
+		var death_states: Dictionary = e.get("death_states",{})
+		death_states[target]=death
+		e["death_states"]=death_states
+		if death["state"]!="dead":
+			combat["conditions"].append("unconscious")
 	combat["hp_current"]=damage["hp_after"]
 	combat["hp_temp"]=damage["temporary_hp_after"]
 	commands.append(SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(victim),target]))
 	commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]))
 	commands.append(SQL.stmt("UPDATE encounters SET payload=? WHERE id=?",[JSON.stringify(e),e["id"]]))
 	commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
-	return _commit(ctx,commands,{"encounter":e,"attacker_id":attacker,"target_id":target,"attack_result":result,"damage":damage},"Combat attack resolved.","private")
+	return _commit(ctx,commands,{"encounter":e,"attacker_id":attacker,"target_id":target,"attack_result":result,"damage":damage,"death":death},"Combat attack resolved.","private")
