@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.38",
-  "source_commit": "4b9a019f716154a316e3278f9c4c1ead51fee4e5",
-  "notes": "Combat outcomes, corpse loot, settlement recovery, final chapter archive, and outcome artwork. Owner live acceptance pending.",
+  "version": "0.0.39",
+  "source_commit": "34a157f48df66d8c1bf6ad177c88f92906d6f046",
+  "notes": "Live Adventure and Combat DM context, verified multi-step mechanics, automatic NPC turns, and persistent travel and recovery. Godot Linux validation passed. Native Windows acceptance pending.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -58,7 +58,7 @@
     },
     {
       "path": "campaigns/narrator_prompt.gd",
-      "blob": "9d6a4745eaf416e65d0e7d54748ff968c6f28819"
+      "blob": "420ff45cdda823d148f6b2232366dfc72a300ce2"
     },
     {
       "path": "campaigns/novel_store.gd",
@@ -1206,7 +1206,7 @@
     },
     {
       "path": "gameplay/complete_controller.gd",
-      "blob": "9bf11b7298d56e51bb7ba508564b705fe5950767"
+      "blob": "81b6dfbccf40895c44904e659dd4065c1dcdcfa8"
     },
     {
       "path": "gameplay/display_values.gd",
@@ -1250,23 +1250,23 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "168d0c47a26db37f014e8526ae6eee70b809449e"
+      "blob": "b62fe0e98b8a9f041e69f76b59c551b480a0c335"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "a087747934cd9f8f26ee956e087e318b872c581d"
+      "blob": "1b24ea01c7474783170c0cfee37d41280b7ca78c"
     },
     {
       "path": "gameplay/semantic_policy.gd",
-      "blob": "c4fbffac51b90f51da86b829564f0f1aa57c1530"
+      "blob": "a6dc18242fbde58a6d8e91869cd8138ba64d8ff9"
     },
     {
       "path": "gameplay/tool_registry.gd",
-      "blob": "25fe8b2179a5b03c0417ecd5b42bf9d7c45e4568"
+      "blob": "57ea44f0a786ef8ca9548c5b657ad60485e31ade"
     },
     {
       "path": "gameplay/turn_context.gd",
-      "blob": "ee549608db402bbf72a9f82bb0bdcbb986ea6090"
+      "blob": "057805971bf105499aea5275f4922b7f71fbd742"
     },
     {
       "path": "gameplay/ui_intents.gd",
@@ -1278,7 +1278,7 @@
     },
     {
       "path": "main.gd",
-      "blob": "b394e8d62299dabe6975b685480fef685c6a8b29"
+      "blob": "c402deaa4e4692e5b7796c190c02bfa1c5b081e7"
     },
     {
       "path": "main.tscn",
@@ -1286,7 +1286,7 @@
     },
     {
       "path": "persistence/actor_generation.gd",
-      "blob": "d88662829d1132a62302ef3fb05d0c3d1c335b4c"
+      "blob": "0622b3f1b95115ee81ccd01db162b6f921e1ce29"
     },
     {
       "path": "persistence/equipment_store.gd",
@@ -1306,11 +1306,11 @@
     },
     {
       "path": "persistence/gameplay_session.gd",
-      "blob": "2422f20402a315cae058d9c2b6431029274d2c8a"
+      "blob": "ef70a24e64deacc91c3138ad23c7aea2ae177059"
     },
     {
       "path": "persistence/interaction_projection.gd",
-      "blob": "c2b8b83d7bea574e2fd157bfd6214ee3c544c6fd"
+      "blob": "430ab524a819bfd70572a9487911067147f414b2"
     },
     {
       "path": "persistence/item_catalog.gd",
@@ -1322,11 +1322,11 @@
     },
     {
       "path": "persistence/noncombat_store.gd",
-      "blob": "fbd65653f8c4d497703f995bee2af4408cc62c3e"
+      "blob": "5f1ca1420cc28a204aa3ad69a2a8951d6e5bcbee"
     },
     {
       "path": "persistence/story_store.gd",
-      "blob": "60f4e168729c275eda8cfeafaa7684cdb6c2f596"
+      "blob": "816025ca6d75c3b09761b6eb17a66878e9ad2616"
     },
     {
       "path": "players/CHARACTER_SYSTEM.md",
@@ -1358,7 +1358,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "f84aa60f94c4d4d9dbf8cf304e07f85737416e15"
+      "blob": "dd02a29681decf92e8bb027106f6aaca1e7431c8"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -1490,7 +1490,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "a380598613898baec35bbe63d879ba44ddba35cd"
+      "blob": "c2542c05e5bef78ca8867637b75b0a56a299eea4"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -1590,7 +1590,7 @@
     },
     {
       "path": "turns/agent_packets.gd",
-      "blob": "f053c1538521b6e090bb85d8d253cbc93aa2721f"
+      "blob": "566654305f368844ada22254da43a2d8aee1999b"
     },
     {
       "path": "turns/combat_attack.gd",
@@ -1606,7 +1606,7 @@
     },
     {
       "path": "turns/raw_mechanics.gd",
-      "blob": "618a3c482d2c886da25788eefc9c99eb6dda7be0"
+      "blob": "f920ff0a32cfe9b762af61268c1f7407d71bad65"
     },
     {
       "path": "turns/turn_coordinator.gd",
@@ -1622,11 +1622,11 @@
     },
     {
       "path": "version.txt",
-      "blob": "e4a35e8bc5d838cb5d34671f52e765e63acc0623"
+      "blob": "12a74d75439627f13da48e2e157ecaa8b80afcee"
     },
     {
       "path": "world/geography_reconciler.gd",
-      "blob": "2d1b9a2066f65c2f3388f6aa84db308fde5f195c"
+      "blob": "8336ae5489f6f109d3dc50205bdb9d1a22e822e0"
     },
     {
       "path": "world/world_dto.gd",
