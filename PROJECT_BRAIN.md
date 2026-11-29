@@ -59,3 +59,6 @@ Chapter listing and Markdown export append saved final chapter using synthetic r
 
 ## Native outcome GUI integration checkpoint
 Victory now opens the collection screen directly rather than requiring an intermediate review dialog; native two-column layout includes quantity selection, item name/availability preview and selected unit count. Escape dialog enlarged; death recovery caption reflects last settlement. This is interim native layout, not approved art reproduction. Original JPEG transfer remains unresolved; icons, item value and full escape layout outstanding. Native testing not run. Closing victory dialog currently acknowledges leaving loot; audit before release.
+
+## Loot GUI presentation
+Victory item rows use existing icon resolver, item description preview, and selected known catalogue value including denomination conversion and ammunition lots; unknown prices marked partial. Resolver accepts optional exact definition-ID PNGs under themes/loot/by_id and retains existing glyphs if absent. No new art bytes uploaded or mapped; approved full-screen layouts remain incomplete. Native tests pending.

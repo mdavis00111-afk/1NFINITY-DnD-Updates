@@ -425,7 +425,7 @@ func button(parent: Node, caption: String, callback: Callable, px: int = 16, ima
 	for state in ["normal","disabled","hover","pressed","focus"]:
 		b.add_theme_stylebox_override(state,box_style(state in ["hover","pressed","focus"],4))
 	if not image_id.is_empty():
-		b.icon = glyph(image_id)
+		b.icon = load(image_id) if image_id.begins_with("res://") else glyph(image_id)
 		b.add_theme_constant_override("icon_max_width",18)
 	if callback.is_valid():
 		b.pressed.connect(callback)
@@ -1390,6 +1390,8 @@ func equipped(id: String) -> bool:
 	return false
 
 func item_icon(id: String) -> String:
+	var path="res://themes/loot/by_id/"+id.replace(":","_")+".png"
+	if ResourceLoader.exists(path): return path
 	if id=="shortsword": return "shortsword"
 	if id=="backpack": return "backpack"
 	var rec = cat.get_record("equipment",id)
@@ -2164,8 +2166,15 @@ func show_victory_loot() -> void:
 	var amounts: Array=[]
 	var update_selection=func(_value):
 		var total=0
-		for control in amounts: total+=int(control.value)
-		selected_summary.text="Selected units: "+str(total)
+		var cp=0.0
+		var unknown=false
+		for entry in amounts:
+			var qty=int(entry["control"].value)
+			total+=qty
+			if qty>0:
+				if entry["cp"]==null: unknown=true
+				else: cp+=qty*float(entry["cp"])
+		selected_summary.text="Selected units: "+str(total)+"\nKnown catalogue value: "+String.num(cp/100.0,3)+" gp"+(" (partial; unknown prices)" if unknown else "")
 	var groups: Array=[]
 	for container in extension().get("loot_containers",[]):
 		if container.get("source_kind")!="encounter_outcome":
@@ -2174,13 +2183,13 @@ func show_victory_loot() -> void:
 		var group={"container_id":container["container_id"],"source_event_id":container["source_event_id"],"items":[],"coins":{}}
 		for item in container.get("items",[]):
 			var row=hbox(list,5)
-			var description=item_name(item)+"\nAvailable: "+number(item["quantity"])
-			button(row,item_name(item)+" · "+number(item["quantity"]),func(): details.text=description)
+			var description=item_name(item)+"\nAvailable: "+number(item["quantity"])+"\n"+item_description(item)
+			button(row,item_name(item)+" · "+number(item["quantity"]),func(): details.text=description,15,item_icon(item_definition(item)))
 			var amount=SpinBox.new()
 			amount.max_value=int(item["quantity"])
 			amount.step=1
 			row.add_child(amount)
-			amounts.append(amount)
+			amounts.append({"control":amount,"cp":loot_unit_cost(item)})
 			amount.value_changed.connect(update_selection)
 			group["items"].append({"instance_id":item["instance_id"],"control":amount})
 		for denom in ["cp","sp","ep","gp","pp"]:
@@ -2193,7 +2202,7 @@ func show_victory_loot() -> void:
 			amount.max_value=available
 			amount.step=1
 			row.add_child(amount)
-			amounts.append(amount)
+			amounts.append({"control":amount,"cp":{"cp":1,"sp":10,"ep":50,"gp":100,"pp":1000}[denom]})
 			amount.value_changed.connect(update_selection)
 			group["coins"][denom]=amount
 		groups.append(group)
@@ -2501,3 +2510,18 @@ func show_legacy_review() -> void:
 	)
 	confirm.disabled=not can_choice("reconcile_legacy_slots") or choices.is_empty()
 	popup.popup_centered(Vector2i(630,390))
+
+# Display only: unknown prices remain unknown; no resale or mechanical value implied.
+func loot_unit_cost(item: Dictionary) -> Variant:
+	var id=item_definition(item)
+	var attrs=item.get("attributes",{})
+	if attrs is Dictionary and attrs.get("cost_cp") is int:
+		return attrs["cost_cp"]
+	var rec=cat.get_record("equipment",id)
+	var cost=rec.get("cost")
+	if not cost is Dictionary: return null
+	var unit=str(cost.get("unit","")).to_lower()
+	var factors={"cp":1,"sp":10,"ep":50,"gp":100,"pp":1000}
+	var quantity=cost.get("quantity")
+	if not factors.has(unit) or not (quantity is int or quantity is float): return null
+	return float(quantity)*factors[unit]/float({"arrow":20,"crossbow-bolt":20,"blowgun-needle":50,"sling-bullet":20}.get(id,1))
