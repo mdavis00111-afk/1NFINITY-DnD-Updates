@@ -1,4 +1,16 @@
 # Current work
+
+## Binding owner architecture — supersedes all earlier conflicting designs
+- Game-side inbound Rules-Check AI reads the original player input and isolates the SQL lookups and eligibility queries Godot must perform. It does not decide the outcome.
+- Godot retrieves written 2014 rules and authoritative records, validates requested access, and attaches only relevant results to the original input. Invalid requests are returned to the player before DM dispatch when established.
+- DM interprets the original input using the supplied rules and context, makes all gameplay rulings and narrates. Do not send inventory dumps or ask the DM to reverify engine facts.
+- Inbound AI translates DM replies into registered typed Godot commands. A structured DM operation envelope may implement this role without an extra provider call; never dispatch raw prose or invent synonym lists. If the DM requires a roll, Godot rolls and returns the verified result; DM uses it to decide and narrate. Repeat as needed without duplicating effects.
+- Godot is the SQL librarian, dice service and authoritative record keeper: read, add, remove and update inventory, spells, HP, resources, conditions, world records and XP. It does not select game actions, adjudicate context, choose targets or invent outcomes. Validate identity, availability, bounds, revision and transaction integrity; no arbitrary AI SQL.
+- XP awards are AI-directed and recorded by Godot. At a rules-defined level threshold Godot retrieves the applicable progression rules, presents required selections, and records selected changes. No invented choices or automatic narrative decisions.
+- Combat uses the same pipeline. Godot maintains opening initiative and tells the DM the active actor; AI chooses NPC actions and adjudicates player actions. Stop for player input. Narration never overrides verified state.
+- Prefer reusable typed dice and record operations over per-spell hardcoding. Preserve existing working handlers until equivalent shared operations are validated. Existing limited handlers are not proof of general spell support.
+- Current implementation is partial: generic effect execution, multi-step roll/result continuation, NPC ownership, full eligibility and progression integration require verification or implementation. Do not claim completion from prompt changes.
+
 Published alpha 0.0.37; unpublished checkpoint cbd76fa contains NPC death retirement, corpse item and currency transfer, encounter completion victory/escape flags and loot eligibility. Owner approved native victory, escape and death screens. Connect existing SQLite projections and persistence services; no replacement loot engine. Victory selective pickup and leave all; escape preserves injuries/resources and unresolved encounter; death recovery or narrated final chapter with readable archive. Verify private corpse visibility transition and existing pickup authorization. No implementation or runtime tests performed by this documentation split. Target alpha 0.0.38 remains unpublished.
 
 Initial implementation: controller observes committed encounter completion and presents victory/escape dialog; victory exposes existing corpse containers in the same completion transaction and opens existing loot selector. This is an interim UI, not the approved final design. No native tests run.
