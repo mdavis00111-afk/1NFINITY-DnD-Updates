@@ -2,6 +2,10 @@
 
 Historical 0.0.39 evidence follows. Current published version 0.0.40; native Windows acceptance pending. Godot 4.7.2 Linux: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map sqlite campaign gameplay ai_profile semantic_integration` passed on disposable SQLite. Captured dialogue prompt serialized through Gemini's request builder as one user message (18,496 characters). Live Gemini, native Windows, combat and return-visit packet cases remain pending.
 
+## Shared Combat DM checkpoint
+
+Godot 4.7.2 on Linux, disposable SQLite and scripted provider replies. Initial `python3 design/tools/run_linux_smoke.py --semantic-mode shared-combat semantic_integration` passed two isolated encounters, NPC Dash and player turns, save/roll/effect settlement, reopen, victory and Adventure continuation. The initial `--semantic-mode shared-adventure semantic_integration` passed. Extended recovery, escape and map checks are in progress.
+
 ## Shared Adventure translator review
 
 Godot 4.7.2 headless Linux, disposable SQLite with the repository's test worker. Provider results were scripted. The workspace, controller, registry, resolver, SQL and map projection ran in Godot.

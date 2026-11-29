@@ -20,7 +20,7 @@ var rules_catalogue=CAT.new()
 
 # One revision-checked read of names and IDs. No scene projection, rules
 # records, character sheets or campaign memory assembly at this stage.
-func interpreter_packet(state: Dictionary,intent: Dictionary,registry) -> Dictionary:
+func interpreter_packet(state: Dictionary,intent: Dictionary,registry,conversation: String="adventure") -> Dictionary:
 	var location = state["location_id"]
 	var actor = state["actor_id"]
 	var text = intent["args"].get("text","")
@@ -31,7 +31,7 @@ func interpreter_packet(state: Dictionary,intent: Dictionary,registry) -> Dictio
 		SQL.stmt("SELECT slot,instance_id,grip FROM equipment_assignments WHERE actor_id=? ORDER BY slot",[actor]),
 		SQL.stmt("SELECT c.id AS container_id,c.name AS container_name,c.source_event_id,(SELECT json_group_object(denomination,quantity) FROM loot_currency WHERE container_id=c.id) AS coins,i.id AS instance_id,substr(d.name,1,100) AS name,i.quantity FROM loot_containers c LEFT JOIN item_instances i ON i.container_id=c.id LEFT JOIN item_definitions d ON d.id=i.definition_id WHERE c.location_id=? AND c.visibility='player' AND c.status='available' ORDER BY instr(lower(?),lower(d.name))>0 DESC,c.id,i.id LIMIT 16",[location,text]),
 		SQL.stmt("SELECT r.id,substr(r.name,1,100) AS name,r.from_id,r.to_id FROM world_routes r JOIN world_discovery d ON d.route_id=r.id JOIN world_discovery f ON f.location_id=r.from_id JOIN world_discovery t ON t.location_id=r.to_id WHERE ? IN (r.from_id,r.to_id) AND d.visibility='player' AND f.visibility='player' AND t.visibility='player' AND d.status<>'unknown' AND f.status<>'unknown' AND t.status<>'unknown' ORDER BY r.id LIMIT 16",[location]),
-		SQL.stmt("SELECT e.id,substr(json_extract(e.payload,'$.text'),1,360) AS text FROM events e WHERE e.kind='narration' AND "+PUBLIC+" AND "+LINKED+" ORDER BY e.id DESC LIMIT 1",[actor,actor])
+		SQL.stmt("SELECT e.id,substr(json_extract(e.payload,'$.text'),1,360) AS text FROM events e WHERE e.kind='narration' AND "+PUBLIC+" AND "+LINKED+" AND COALESCE(json_extract(e.payload,'$.dm_conversation'),'adventure')=? ORDER BY e.id DESC LIMIT 1",[actor,actor,conversation])
 	])
 	if not rows.get("ok",false):
 		return {}
@@ -128,6 +128,9 @@ func situational(_text: String,kind: String,_scene: Dictionary,_extension: Dicti
 # interpreter lookup results in their own field, including historical revision.
 func rules(packet: Dictionary,kind: String) -> Dictionary:
 	var requested: Array = []
+	if packet.get("combat_entry",false):
+		for section in ["the-order-of-combat","making-an-attack","damage-and-healing"]:
+			requested.append(["rule-sections",section])
 	for id in REG.TOOLS.get(kind,[{},"",[]])[2]:
 		requested.append(["rule-sections",id])
 	var outcome = packet.get("receipt",packet.get("settlement",{}).get("result",{}))
@@ -283,7 +286,7 @@ func dm_step_outcomes(state: Dictionary, job: Dictionary, session) -> Dictionary
 		if not session.request_valid(request) or request["request_id"] in seen or request["campaign_id"]!=state["campaign_id"] or request["actor_id"]!=state["actor_id"]:
 			return {"ok":false}
 		var settled = session.settlement(state["campaign_id"],request["request_id"])
-		if not settled.get("found",false) or settled["status"]!="committed" or settled["logical_turn_id"]!=null or settled["revision"]!=next_revision or not session.same_request(settled["request"],request):
+		if not settled.get("found",false) or settled["status"]!="committed" or settled["logical_turn_id"]!=null or settled["revision"]>next_revision or (not job.get("combat_translated",false) and settled["revision"]!=next_revision) or not session.same_request(settled["request"],request):
 			return {"ok":false}
 		var impact=concise_outcome(request["kind"],{"settlement":{"result":settled["result"]}})
 		impact["operation_number"]=index+1
@@ -329,6 +332,19 @@ func committed_steps(state: Dictionary,job: Dictionary,registry) -> Dictionary:
 
 # The existing narration payload is the inspectable packet. This final
 # assembly is read-only and verifies its current and earlier outcomes.
+func current_narration_revision(state: Dictionary,job: Dictionary,settled_revision: int,session) -> bool:
+	if settled_revision==state["revision"]:
+		return true
+	# A translated look-up can follow the current action without changing it.
+	# Its exact saved conversation observation accounts for the extra revisions.
+	var anchor=job.get("combat_reply_anchor","")
+	if not job.get("combat_translated",false) or not DTO.id_valid(anchor) or settled_revision>=state["revision"]:
+		return false
+	var observed=session.settlement(state["campaign_id"],anchor)
+	if not observed.get("found",false) or observed.get("status")!="committed" or observed["revision"]+1!=state["revision"] or observed["request"].get("kind")!="combat_observe" or observed["request"]["args"].get("encounter_id")!=job.get("dm_reply_conversation"):
+		return false
+	return preload("res://world/geography_reconciler.gd").new().standalone_event(state["campaign_id"],anchor).get("found",false)
+
 func dm_packet(state: Dictionary,job: Dictionary,payload: Dictionary,registry) -> Dictionary:
 	var request = job.get("tool",{})
 	var intent = job.get("intent",{})
@@ -348,7 +364,7 @@ func dm_packet(state: Dictionary,job: Dictionary,payload: Dictionary,registry) -
 			return {}
 	else:
 		var outcome = payload.get("settlement",{})
-		if settled["status"]!="committed" or settled["logical_turn_id"]!=null or state["pending_turn_id"]!=null or turn_id!=request["request_id"] or settled["revision"]!=state["revision"] or outcome.get("request_id")!=request["request_id"] or outcome.get("event_id")!=settled["event_id"] or outcome.get("revision")!=settled["revision"] or outcome.get("action")!=request["kind"] or not session.typed_equal(outcome.get("result"),settled["result"]):
+		if settled["status"]!="committed" or settled["logical_turn_id"]!=null or state["pending_turn_id"]!=null or turn_id!=request["request_id"] or not current_narration_revision(state,job,settled["revision"],session) or outcome.get("request_id")!=request["request_id"] or outcome.get("event_id")!=settled["event_id"] or outcome.get("revision")!=settled["revision"] or outcome.get("action")!=request["kind"] or not session.typed_equal(outcome.get("result"),settled["result"]):
 			return {}
 		var source = session.source(state,settled["event_id"])
 		if not session.public_source(source) or outcome.get("summary")!=source["data"].get("text",""):

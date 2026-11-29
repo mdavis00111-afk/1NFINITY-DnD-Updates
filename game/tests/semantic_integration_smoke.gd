@@ -210,7 +210,7 @@ func run() -> void:
 	var players=PLAYER.new()
 	var master=players.make_id()
 	var fixture = master_record(master,"cleric" if "--dm-first" in OS.get_cmdline_user_args() or "--shared-adventure" in OS.get_cmdline_user_args() else "fighter")
-	if "--corrective-build" in OS.get_cmdline_user_args():
+	if "--corrective-build" in OS.get_cmdline_user_args() or "--shared-combat" in OS.get_cmdline_user_args():
 		fixture["class_id"]="wizard"
 		fixture["level"]=5
 		fixture["spellcasting"]["known_ids"]=["fireball"]
@@ -316,6 +316,13 @@ func run() -> void:
 		return
 	if "--corrective-build" in OS.get_cmdline_user_args():
 		await corrective_build_case(id,mara)
+		ctrl.close_session()
+		workspace.queue_free()
+		ctrl.queue_free()
+		finish()
+		return
+	if "--shared-combat" in OS.get_cmdline_user_args():
+		await shared_combat_case(id,mara)
 		ctrl.close_session()
 		workspace.queue_free()
 		ctrl.queue_free()
@@ -1007,6 +1014,154 @@ func pipeline_inscription_case(id: String) -> void:
 		if not await pump("idle"):
 			return
 		expect(outbound.size()-calls==(1 if already_saved else 2) and ctrl.status.contains("Morning tide"),"Inscription uses one bounded proposal only on first read and no narration")
+
+func return_prose(text: String, translation: Dictionary) -> bool:
+	if not expect(ctrl.adapter.transport.supplied_schema.is_empty(),"DM receives a plain-prose request"):
+		return false
+	reply(text)
+	if not await pump("inbound"):
+		return false
+	expect(ctrl.adapter.payload["source"]=="dm" and ctrl.adapter.payload["text"]==text,"Shared translator receives exact source-tagged narration")
+	reply(translation)
+	return true
+
+func combat_operation(text: String,kind: String,args: Dictionary,continues: bool=false) -> bool:
+	var translation={"operations":[{"kind":kind,"args":args,"evidence":text}]}
+	if continues:
+		translation["continue"]=true
+	return await return_prose(text,translation)
+
+func start_shared_encounter(id: String,npc: String,label: String) -> bool:
+	expect(ctrl.submit(pipeline_intent(id,"I ready myself for Mara.")).get("ok",false),"Adventure may initiate encounter")
+	if not await pump("interpret"):
+		return false
+	reply({})
+	if not await pump("narrate"):
+		return false
+	var prose = "Mara lunges. The chairs scrape back."
+	if not await combat_operation(prose,"encounter_start",{"participant_ids":[ctrl.actor_id,npc]}):
+		return false
+	if not await pump("narrate"):
+		return false
+	var packet: Dictionary=ctrl.inspect_dm_packet()
+	expect(packet["combat_entry"] and packet["combat"]["order"].size()==2 and not packet["rules"].is_empty() and packet["combat_circumstances"]==prose,"Entry brief has committed initiative, rules and local trigger")
+	expect(packet["recent_moves"].is_empty(),"New encounter starts with its own empty history")
+	var prompt: String=outbound.back()["prompt"]
+	expect(prompt.contains("Combat steering fixture") and not prompt.contains("Adventure steering fixture") and not prompt.contains("blue ledger"),"Combat gets its editable guidance and scoped context")
+	return await return_prose("Combat opening "+label+".",{})
+
+func combat_player_turn(id: String,npc: String,label: String) -> bool:
+	for frame in range(110):
+		await process_frame
+		var e: Dictionary=session.encounter_read(id).get("encounter",{})
+		if e.get("status")!="active":
+			continue
+		if ctrl.inflight.get("stage")=="narrate" and ctrl.active().get("automatic_combat",false):
+			if not await pump("narrate"):
+				return false
+			expect(ctrl.inspect_dm_packet()["combat"]["active_actor_id"]==npc,"Godot schedules the NPC actor")
+			if not await combat_operation("Mara tries to dash past the table "+label+".","encounter_action",{"encounter_id":e["id"],"actor_id":npc,"action":"dash"}):
+				return false
+			if not await pump("idle"):
+				return false
+			var latest: Dictionary=session.encounter_read(id)["encounter"]
+			expect(latest["active_actor_id"]==ctrl.actor_id and not latest["resources"][npc]["action"],"NPC's typed Dash spends its action and releases its turn")
+			return true
+		if ctrl.active().is_empty() and e.get("active_actor_id")==ctrl.actor_id:
+			var turn=pipeline_intent(id,"I yield my turn.")
+			expect(ctrl.submit(turn).get("ok",false),"Player can yield its own turn")
+			if not await pump("interpret"):
+				return false
+			expect(ctrl.adapter.payload["source"]=="player","Player input uses the shared outbound translator")
+			reply({"direct_operation":{"kind":"encounter_advance","args":{"encounter_id":e["id"],"active_actor_id":ctrl.actor_id}}})
+	return expect(false,"Expected NPC action and return to player")
+
+func shared_combat_case(id: String,npc: String) -> void:
+	expect(NARRATOR.save_prompt("Adventure steering fixture").is_empty(),"Save Adventure steering")
+	expect(NARRATOR.save_prompt("Combat steering fixture",NARRATOR.COMBAT_KEY).is_empty(),"Save independent Combat steering")
+	var player: String=ctrl.actor_id
+	expect(ctrl.submit(pipeline_intent(id,"Ask about the ledger.")).get("ok",false),"Adventure establishes story")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate") or not await return_prose("The blue ledger lies open.",{}) or not await pump("idle"):
+		return
+	for label in ["first","second"]:
+		if not await start_shared_encounter(id,npc,label) or not await combat_player_turn(id,npc,label):
+			return
+		var e: Dictionary=session.encounter_read(id)["encounter"]
+		if label=="first":
+			expect(ctrl.submit(pipeline_intent(id,"I ask Mara to stop fighting.")).get("ok",false),"Player can seek to end hostilities")
+			if not await pump("interpret"):
+				return
+			reply({})
+			if not await pump("narrate"):
+				return
+			expect(outbound.back()["prompt"].contains("Combat opening first"),"Current combat dialogue enters only its encounter history")
+			if not await combat_operation("Mara lowers her blade and agrees to end the fight.","encounter_complete",{"encounter_id":e["id"],"active_actor_id":player,"reason":"hostilities_ended"}):
+				return
+		else:
+			var cast=pipeline_intent(id,"I cast Fireball at Mara.")
+			expect(ctrl.submit(cast).get("ok",false),"Contextual spell intent accepted")
+			if not await pump("interpret"):
+				return
+			reply({"spells":["fireball"],"required_spells":["fireball"]})
+			if not await pump("narrate"):
+				return
+			var sent: String=outbound.back()["prompt"]
+			expect(sent.contains("Combat opening second") and not sent.contains("Combat opening first"),"Second encounter receives only its own history")
+			var facts: Array=ctrl.inspect_dm_packet()["lookup_facts"]
+			expect(facts.any(func(fact):return fact["category"]=="spells" and 3 in fact["access"]["available_slot_levels"]),"Combat receives written spell and actual slot availability")
+			var save_prose="Mara tries to dive clear of the fireball."
+			if not await combat_operation(save_prose,"roll_save",{"actor_id":npc,"ability":"dex","dc":14,"advantage":false,"disadvantage":false},true):
+				return
+			if not await pump("narrate"):
+				return
+			var saved=session.settlement(id,cast["request_id"])
+			expect(saved.get("status")=="committed" and saved["result"]["success"] is bool,"Godot persists the real saving throw")
+			# Rebind while waiting for the next Combat DM response.
+			ctrl.close_session()
+			workspace.queue_free()
+			ctrl.queue_free()
+			await process_frame
+			if not bind(id) or not await pump("narrate"):
+				return
+			expect(session.settlement(id,cast["request_id"])==saved,"Reopen does not replay the saving throw")
+			var timing_prose="The blast is still resolving. Check the written damage and healing rules."
+			if not await return_prose(timing_prose,{"lookup":{"rules":["damage-and-healing"]}}) or not await pump("narrate"):
+				return
+			expect(ctrl.inspect_dm_packet()["lookup_facts"].any(func(fact):return fact["category"]=="rules"),"A translated lookup continues after an already-settled save")
+			if not await combat_operation("The fireball blooms around Mara, with the damage still to be resolved.","roll_dice",{"count":8,"sides":6,"modifier":0},true):
+				return
+			if not await pump("narrate"):
+				return
+			var roll = session.settlement(id,ctrl.active()["tool"]["request_id"])["result"]["rolls"][0]
+			expect(roll["values"].size()==8,"Godot rolled eight damage dice")
+			var batch={"actor_id":player,"cost":"action","changes":[{"kind":"cast","spell_id":"fireball","source":"prepared","slot_level":3},{"kind":"damage","target_id":npc,"amount":{"roll":2,"half_on_save":1},"resistant":false,"vulnerable":false,"immune":false,"critical":false,"ordinary_monster":true,"knockout":false}]}
+			if not await combat_operation("Fire washes over Mara. Use the resolved saving throw and fireball damage.","apply_mechanics",batch):
+				return
+			if not await pump("idle"):
+				return
+			var state=session.token(id)
+			expect(state["actor"]["spellcasting"]["slots"]["3"]["spent"]==1 and session.encounter_read(id)["encounter"].is_empty(),"Godot applies one slot debit, real save-adjusted damage and verified victory")
+			expect(not session.pending_outcome(state)["encounter"].is_empty(),"Victory uses the existing outcome acknowledgement")
+			expect(ctrl.acknowledge_current_outcome(),"Acknowledge existing victory controls")
+		if not await pump("narrate"):
+			return
+		var aftermath: String=outbound.back()["prompt"]
+		expect(aftermath.contains("VERIFIED AFTERMATH") and aftermath.contains("Adventure steering fixture") and aftermath.contains("blue ledger") and not aftermath.contains("Combat opening") and not aftermath.contains("tries to dash"),"Aftermath returns to original Adventure memory without combat transcript")
+		if not await return_prose("The inn falls quiet after the "+label+" encounter.",{}) or not await pump("idle"):
+			return
+	expect(ctrl.submit(pipeline_intent(id,"Return to the ledger.")).get("ok",false),"Adventure continues after two encounters")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate"):
+		return
+	var resumed: String=outbound.back()["prompt"]
+	expect(resumed.contains("blue ledger") and resumed.contains("first encounter") and resumed.contains("second encounter") and not resumed.contains("Combat opening"),"Adventure history retains both factual handoffs and excludes both fight transcripts")
+	if await return_prose("You are back at the open ledger.",{}):
+		await pump("idle")
 
 func shared_adventure_case(id: String) -> void:
 	var state = session.token(id)

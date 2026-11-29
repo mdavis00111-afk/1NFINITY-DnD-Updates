@@ -348,6 +348,17 @@ func _encounter_read(state: Dictionary) -> Dictionary:
 		return fail("Encounter turn resources missing or invalid; review required.")
 	return {"ok":true,"encounter":e,"raw":row["payload"]}
 
+# A conversation entry with no mechanical operation uses the usual
+# settlement and narration link. This request is internal to the controller.
+func combat_observe(id: String, request: Dictionary) -> Dictionary:
+	var ctx = begin(id,request,"combat_observe",["encounter_id"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	var encounter = _encounter_read(ctx["state"])
+	if not encounter.get("ok",false) or encounter["encounter"].get("id")!=request["args"]["encounter_id"]:
+		return fail("Combat conversation is no longer active.")
+	return _commit(ctx,[],{},"Combat conversation recorded.")
+
 func encounter_start(id: String, request: Dictionary, automatic_order: bool=false) -> Dictionary:
 	var ctx = begin(id,request,"encounter_start",["participant_ids"])
 	if not ctx.get("ok",false) or ctx.get("replayed",false):
@@ -641,6 +652,8 @@ func encounter_complete(id: String, request: Dictionary) -> Dictionary:
 				break
 			defeated.append(participant)
 		victory=victory and not defeated.is_empty()
+	if args["reason"]=="defeat" and not victory:
+		return fail("Victory requires verified defeat of the opposing combatants.")
 	var escaped: bool = args["reason"]=="retreat" and player_state=="alive"
 	if args["reason"]=="retreat" and not escaped:
 		return fail("An incapacitated controlled actor cannot independently retreat.")

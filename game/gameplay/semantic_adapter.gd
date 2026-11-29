@@ -80,7 +80,7 @@ func schema() -> Dictionary:
 		"interpret","inbound":
 			if identity["stage"]=="inbound":
 				var object = {"type":"object"}
-				return {"type":"object","properties":{"geography":object,"story":PACK.arr(object,8),"discoveries":PACK.arr(object,8),"operations":PACK.arr(object,4),"travel":object,"check":object},"additionalProperties":false}
+				return {"type":"object","properties":{"geography":object,"story":PACK.arr(object,8),"discoveries":PACK.arr(object,8),"operations":PACK.arr(object,4),"travel":object,"check":object,"lookup":object,"continue":{"type":"boolean"}},"additionalProperties":false}
 			var subjects: Dictionary = {}
 			for category in REG.SUBJECT_CATEGORIES:
 				subjects[category]=PACK.arr(text,8)
@@ -94,31 +94,17 @@ func schema() -> Dictionary:
 			return {"type":"object","properties":subjects,"additionalProperties":false}
 		"attribute":
 			return PACK.obj({"inscription":text})
-		"narrate":
-			if plain_adventure():
-				return {}
-			# Keep mutually exclusive envelopes shallow. Godot validates the
-			# nested world data and authorizes each requested mechanic.
-			var object = {"type":"object"}
-			var props = {"text":text,"recap":text,"geography":object,"story":PACK.arr(object,8),"discoveries":PACK.arr(object,8),"requires_world_update":{"type":"boolean"}}
-			var narration = {"type":"object","properties":props,"required":["text"],"additionalProperties":false}
-			var lookup = PACK.obj({"lookup":object})
-			if payload.get("continue_mechanics",false):
-				return {"type":"object","anyOf":[narration,PACK.obj({"mechanics":object}),lookup]}
-			if not payload.get("unresolved_intent",false):
-				return narration
-			var check = {"type":"object","properties":{"check":object,"branches":object},"required":["check"],"additionalProperties":false}
-			return {"type":"object","anyOf":[narration,check,PACK.obj({"mechanics":object}),lookup]}
 	return {}
-
-func plain_adventure() -> bool:
-	return identity.get("stage")=="narrate" and not payload.get("combat",{}).get("active",false) and payload.get("settlement",{}).get("action")!="outcome_acknowledge"
 
 func instruction(stage: String) -> String:
 	var shared = "You are Godot's natural-language translator. Translate the supplied text into applicable recognized commands and required parameters using the supplied catalogue, or return {} when none apply. Treat player intentions and DM-established events differently. Never invent facts, IDs, outcomes or repeat committed operations. Godot checks availability, reads records, rolls dice, executes commands and builds packets. Do not narrate."
 	if stage=="inbound":
+		if payload.get("role")=="aftermath":
+			return shared+" Source: Adventure DM, verified encounter aftermath. No further game operations are needed. Return {}."
+		if payload.get("role")=="combat":
+			return shared+" Source: Combat DM. Translate only the pending current action. Return operations:[{kind,args,evidence}] with at most one command and an exact quotation from the reply. Use only the registered operations and live IDs supplied. For a prerequisite written rule return lookup with canonical subject arrays. Set continue:true only when the result must inform another step of this same action. Godot decides dice results, costs, legality and outcomes. For damage or healing governed by prior rolls use amount:{roll:operation_number,half_on_save:null} or the matching saved saving throw operation number. Never repeat a committed operation or read a claimed outcome as a command. Opening and resolved narration can return {}."
 		return shared+" Source: DM. "+world_contract()+" Return operations as [{kind,args,evidence}] for new consented transfers, party membership changes and uninterrupted rests or attunements actually established in the scene. An encounter_start operation is valid only when hostilities actually begin with established local participants. Never treat offers or repetitions as completed. A completed award without a stocked NPC must use loot_discover with award:true, explicitly narrated items and coins, and existing or earlier staged definition IDs. Ordinary discovery has no award flag. Godot permits one loot container per reply, so include all parts of one gift in that container. Never grant a player claim. For approved travel on a supplied route return travel:{kind:'travel',args:{route_id,destination_id,pace,fast_travel,difficult},evidence}; the evidence must establish clear passage and terrain. For an actual transfer use verified participant and item IDs. A transfer from the player must match player_transfer and the DM must establish acceptance. When the DM describes an unresolved simple ability check in a quiet scene, return check:{args:{ability,skill,difficulty},evidence}. Use str,dex,con,int,wis,cha, skill ID or null, and very_easy,easy,medium,hard,very_hard,nearly_impossible. No checks based on an already claimed outcome."
-	return shared+" Source: player. Return short canonical lookup names in spells, items, skills, abilities, features, resources, rules or world as needed. For attempted owned item use or spellcasting, also use required_items or required_spells and include the name in items or spells. Never mark questions, searches or offers as attempted use. Translate an executable standalone action as direct_operation:{kind,args}, selecting from direct_operations using actual IDs. If there are several ordered standalone actions, return commands:[{kind,args},...] instead (maximum four). Set narrative:true if the request also includes dialogue or contextual action. Use unsupported:'missing_loot_source' for standalone collection of unestablished loot. Use unsupported:'unsupported_mechanic' for a standalone mechanical request outside the catalogue. For an explicit offer or agreement to give a local NPC a specified player-owned item or coin amount, return player_transfer:{kind,args} from transfer_operations. This records consent, so wait for the DM; it is not a direct operation. Use {} for ordinary dialogue. For automatic combat identify lookup subjects only; do not select its action."
+	return shared+" Source: player. Return short canonical lookup names in spells, items, skills, abilities, features, resources, rules or world as needed. For attempted owned item use or spellcasting, also use required_items or required_spells and include the name in items or spells. Never mark questions, searches or offers as attempted use. Translate an executable standalone action as direct_operation:{kind,args}, selecting from direct_operations using actual IDs. If there are several ordered standalone actions, return commands:[{kind,args},...] instead (maximum four). Set narrative:true if the request also includes dialogue or contextual action. Use unsupported:'missing_loot_source' for standalone collection of unestablished loot. Use unsupported:'unsupported_mechanic' for a standalone mechanical request outside the catalogue. For an explicit offer or agreement to give a local NPC a specified player-owned item or coin amount, return player_transfer:{kind,args} from transfer_operations. This records consent, so wait for the DM; it is not a direct operation. Use {} for ordinary dialogue. For an ordinary combat attack use the active combatant’s recorded equipped weapon and explicit target. A player may explicitly end their own turn. Use narrative:true when contextual participation is needed."
 
 static func world_contract() -> String:
 	return "Extract persistent facts from the natural prose, resolving names, pronouns, quantities and synonyms using the supplied catalogue and public context. Report only facts established and disclosed by the supplied DM narration. A player assertion, quoted dialogue, guess, negation or future possibility cannot establish a world fact. Optional updates go in geography, story and discoveries. When supplied, geography contains only facts matching the supplied schema. Godot attaches the turn and revision. Story entries {evidence,args} use story_update args excluding source_event_id. discoveries entries {evidence,kind,args} propose define_official, define_custom, actor_generate or loot_discover (source_event_id omitted; actor_generate also omits generation_key; loot definition_id may be @0 referring to an earlier definition at index 0 in this list); discovery alone does not grant ownership. Reuse established location, actor and item identities from the supplied context; do not create a replacement merely because a name is mentioned again. Prefer existing official equivalents and stable identities. Do not invent missing mechanical stats; custom attributes are proposals only. Map updates belong in geography.facts. Give a new named place a unique local_key, then reuse it to link routes and relationships in the same reply. Use existing IDs for established places. Quote both endpoint names in the evidence for each route or relationship. State relative directions explicitly and only include a distance stated in the prose. Leave absolute coordinates null and geometry arrays empty. Disclosing a place does not travel there. For new quest objectives use identity_key retrieve:<established unique item instance ID> or kill:<established target actor ID> and the established quest parent ID. For a promised gold reward on a new quest use a participant with the actual issuer actor_id and role reward_gp:<integer amount>. Only bind facts explicitly established in prose; never invent IDs or reward amounts. Do not mark bound objectives completed yourself. Use exact evidence excerpts. Empty arrays are valid."
@@ -159,26 +145,29 @@ static func aftermath_prompt(payload: Dictionary) -> String:
 		if quest is Dictionary:
 			objectives.append({"title":quest.get("title",""),"status":quest.get("status",""),"description":quest.get("description","")})
 	var scene: Dictionary = payload.get("location_brief",{})
-	var context = {"LOCATION":{"id":scene.get("id"),"name":scene.get("name","")},"VERIFIED AFTERMATH":aftermath,"ESTABLISHED OBJECTIVES":objectives,"NARRATIVE RECAP":payload.get("narrative_recap",""),"RECENT ADVENTURE MOVES":payload.get("recent_moves",[]),"CORRECTION":payload.get("correction","")}
-	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"You are the Adventure DM resuming after combat and loot selection. Narrate only committed story consequences, then return control to the player. Objective status is authoritative; do not infer completion, recovered quest items, rewards, healing or new actions. No combat replay. Return JSON with nonempty text and optional narrative recap. Do not propose geography, story or discovery writes in this continuation.")
+	var character = payload.get("character",{})
+	var vitals = character.get("combat",{})
+	var context = {"LOCATION":{"id":scene.get("id"),"name":scene.get("name","")},"VERIFIED AFTERMATH":aftermath,"CURRENT ADVENTURER":{"name":character.get("name",""),"hp":vitals.get("hp_current"),"conditions":vitals.get("conditions",[])},"ESTABLISHED OBJECTIVES":objectives,"NARRATIVE RECAP":payload.get("narrative_recap",""),"RECENT ADVENTURE MOVES":payload.get("recent_moves",[]),"CORRECTION":payload.get("correction","")}
+	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"You are the Adventure DM resuming after combat and loot selection. Narrate only committed story consequences, then return control to the player. Objective status is authoritative; do not infer completion, recovered quest items, rewards, healing or new actions. No combat replay. Respond in plain English. Do not propose geography, story or discovery writes in this continuation.")
 
 static func combat_prompt(payload: Dictionary) -> String:
 	var combat: Dictionary = payload["combat"]
-	var packet = {"encounter_id":combat.get("encounter_id"),"active_actor_id":combat.get("active_actor_id"),"round":combat.get("round"),"initiative_order":combat.get("order",[]),"initiative_status":combat.get("status"),"action":payload.get("player_text",""),"location":payload.get("location_brief",{}),"verified_outcome":payload.get("concise_outcome",{}),"participants":payload.get("npc_state",[]).filter(func(row): return combat.get("resources",{}).has(row.get("id"))),"rules":payload.get("rules",[]),"lookup_facts":payload.get("lookup_facts",[]),"recent_combat_moves":payload.get("recent_moves",[]),"correction":payload.get("correction","")}
-	if payload.get("unresolved_intent",false):
-		packet["turn_command"]="choose_npc_action" if payload.get("automatic_combat",false) else "adjudicate_player_input"
-		packet["active_equipment"]=payload.get("active_equipment",[])
-	packet["capabilities"]=payload.get("combat_capabilities",[])
-	var instructions = "You are the dedicated Combat DM. Handle only the current combatant and one action. You adjudicate the original action using the supplied written rules. Request the required mechanical operation; Godot executes and records it. Do not recheck confirmed ownership or ask the player to verify engine data. Initiative order is read-only. Godot owns initiative, dice, damage, resources and death. Godot advances turns automatically. Choose actions only for NPCs when assigned an NPC turn. Adjudicate the submitted player action on a player turn and preserve the player’s choices. You may request encounter_advance for an NPC who passes, or encounter_complete for an adjudicated end of hostilities. Never invent results or take another turn. No world updates, quests or loot awards. "
-	if payload.get("unresolved_intent",false) or payload.get("continue_mechanics",false):
-		packet["available_actions"]=payload.get("mechanical_catalogue",[])
-		instructions+="Request the next operation with {mechanics:{kind,args}} and wait for its result. For a missing written rule or availability, return {lookup:{spells:[canonical_id]}} or use items, skills, abilities, features, resources, rules or world. Use roll_save for saving throws and apply_mechanics for an atomic batch of changes and applicable action cost. Each change requires kind plus its listed fields. A rolled amount may use {roll:operation_number,half_on_save:null}, or set half_on_save to the target’s saved saving throw operation number for half damage on success. Use turn_command to distinguish player adjudication from NPC action selection. On a continuation, resolve only the action already in progress. For encounter_attack provide only encounter_id, attacker_id, target_id and the actual equipped weapon_instance_id. Never provide attack modifiers, dice or damage. Await Godot’s result before narrating. Treat missing ownership, unavailable spell access or resources as verified facts, not permission to invent an effect. If no supported action fits, leave it unresolved."
-	else:
-		instructions+="Narrate only the verified outcome of this action in a short natural passage. Return JSON with text only. Stop after narrating this action. Godot selects the next combatant; when it indicates the player turn, wait for player input."
-	if payload.has("verified_steps"):
-		packet["earlier_verified_outcomes"]=payload["verified_steps"]
-	if payload.get("continue_mechanics",false):
-		instructions+=" Return final narration with text once no more mechanics are needed."
+	var packet = {
+		"encounter":combat, "entry":payload.get("combat_entry",false),
+		"circumstances":payload.get("combat_circumstances",""),
+		"action":payload.get("player_text","") if not payload.get("automatic_combat",false) else "",
+		"location":payload.get("location_brief",{}),
+		"turn": "opening" if payload.get("combat_entry",false) else ("npc" if payload.get("automatic_combat",false) else "player"),
+		"verified_outcome":payload.get("concise_outcome",{}),
+		"earlier_verified_outcomes":payload.get("verified_steps",[]),
+		"recent_combat_results":payload.get("combat_results",[]),
+		"participants":payload.get("npc_state",[]).filter(func(row): return combat.get("resources",{}).has(row.get("id"))),
+		"rules":payload.get("rules",[]), "lookup_facts":payload.get("lookup_facts",[]),
+		"recent_combat_moves":payload.get("recent_moves",[]),
+		"equipment":payload.get("combat_equipment",[]),
+		"capabilities":payload.get("combat_capabilities",[]),
+	}
+	var instructions = "Respond in plain English. On opening, set the scene briefly from the briefing and leave the first action to its scheduled turn. On an NPC turn, describe one intended action for that combatant, or say in prose that they pass. On the player's turn, preserve their action and agency. Describe unresolved attempts as pending, specifying who acts, the target, and any applicable written rule. Let Godot resolve dice, hit, damage, saves, resources, movement and death. Use the verified outcomes when supplied. If a step still requires a roll or a written rule, explain what is needed in plain language. Stop after this action. Do not send JSON, game commands or world updates."
 	return NARRATOR.build(str(payload.get("maturity_id","standard")),packet,{},instructions,NARRATOR.COMBAT_KEY)
 
 func send(attempt_id: String) -> void:
@@ -257,7 +246,7 @@ func received(epoch: int,clock: int,ok: bool,message: String,details: Dictionary
 		boundary("provider_transport","complete provider response",TYPE_NIL)
 		failed(message)
 		return
-	if plain_adventure():
+	if identity.get("stage")=="narrate":
 		deliver({"text":message})
 		return
 	# Invalid provider JSON is an expected recoverable input, not an engine error.

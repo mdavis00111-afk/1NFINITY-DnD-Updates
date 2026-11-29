@@ -466,6 +466,15 @@ func execute_active() -> void:
 	if data["state"]["revision"]!=req["expected_revision"]:
 		stop("retry","Tool request is stale; no automatic rebase.")
 		return
+	if req["kind"]=="combat_observe":
+		running=true
+		var observed=registry.session.combat_observe(campaign_id,req)
+		running=false
+		if observed.get("ok",false):
+			finish("committed","Combat conversation recorded.")
+		else:
+			stop("retry",observed.get("error","Combat narration could not be recorded."))
+		return
 	if req["kind"]=="outcome_acknowledge":
 		running=true
 		var acknowledged=registry.session.acknowledge_outcome(campaign_id,req)
