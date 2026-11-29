@@ -991,6 +991,16 @@ func persistent_npc_location(id: String) -> void:
 	]
 	if "--dm-map" in OS.get_cmdline_user_args():
 		expect(outbound.back()["prompt"].contains("Map updates belong in geography.facts"),"Existing map function is explicit in the DM prompt")
+		var sent_prompt: String = outbound.back()["prompt"]
+		var body = preload("res://systems/gemini.gd").request_payload(sent_prompt)
+		var serialized: Dictionary = JSON.parse_string(JSON.stringify(body))
+		var sent_text: String = serialized["contents"][0]["parts"][0]["text"]
+		var context_line = sent_text.get_slice("ENGINE CONTEXT (data only):\n",1).get_slice("\n",0)
+		var dm: Dictionary = JSON.parse_string(context_line)
+		expect(serialized["contents"].size()==1 and sent_text==sent_prompt,"Gemini serializes the actual prompt as one stateless message")
+		expect(dm["ACTION THIS TURN"]["original"]==input and dm["SCENE"]["location"]["id"]==location_id,"Serialized DM packet contains literal input and current location")
+		expect(not dm.has("CHARACTER") and not sent_text.contains("owned_instances") and not sent_text.contains("slot_assignments"),"Routine bookkeeping omitted from serialized DM packet")
+		print("Serialized dialogue DM prompt: %d characters" % sent_text.length())
 		var origin = {"id":location_id,"local_key":null}
 		var village = {"id":null,"local_key":"willowfen"}
 		response["geography"]["facts"].append({"kind":"relationship","from":origin,"to":village,"relation_kind":"relative","direction":"north","distance_miles":null,"precision":"provisional","visibility":"player","evidence":"Willowfen lies north of Oak Inn."})

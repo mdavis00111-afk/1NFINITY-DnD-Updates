@@ -67,6 +67,25 @@ static func memory_source(sets: Array) -> Dictionary:
 		recap={"source_event_id":DTO.sql_int(row["id"]),"text":row["recap"],"authority":"narrative_memory_only"}
 	return {"ok":true,"moves":moves,"recap":recap}
 
+# Legacy campaigns may predate the death archive. The caller first checks
+# for that table inside the same revision boundary.
+static func retired_actors_statement(location_id: String) -> Dictionary:
+	return SQL.stmt("SELECT a.id,a.kind,d.location_id,d.actor_snapshot AS payload,i.visibility,i.sheet_visibility,i.sheet,i.source_event_id FROM npc_deaths d JOIN actors a ON a.id=d.actor_id JOIN actor_instances i ON i.actor_id=d.actor_id WHERE d.location_id=? AND i.visibility='player' ORDER BY a.id LIMIT 32",[location_id])
+
+static func role_memory_commands(actor_id: String, encounter_id: String) -> Array:
+	var role_filter = "COALESCE(json_extract(e.payload,'$.dm_conversation'),'adventure')='adventure' AND NOT EXISTS(SELECT 1 FROM gameplay_requests q WHERE q.request_id=json_extract(e.payload,'$.standalone_request_id') AND q.kind IN ('encounter_start','encounter_order','encounter_action','encounter_attack','encounter_advance'))"
+	var args: Array = [actor_id,actor_id]
+	if not encounter_id.is_empty():
+		role_filter = "json_extract(e.payload,'$.dm_conversation')=?"
+		args.append(encounter_id)
+	var base = " FROM events e WHERE e.kind='narration' AND "+PUBLIC+" AND "+LINKED+" AND "+role_filter
+	var moves = SQL.stmt("SELECT e.id,e.turn,e.kind,e.payload"+base+" ORDER BY e.id DESC LIMIT 6",args)
+	var recap = SQL.stmt("SELECT e.id,json_extract(e.payload,'$.narrative_recap') AS recap"+base+" AND json_type(e.payload,'$.narrative_recap')='text' AND length(json_extract(e.payload,'$.narrative_recap')) BETWEEN 1 AND 3000 ORDER BY e.id DESC LIMIT 1",args)
+	return [moves,recap]
+
+static func local_history_statement(actor_id: String, location_id: String) -> Dictionary:
+	return SQL.stmt("SELECT e.id,substr(json_extract(e.payload,'$.text'),1,550) AS text FROM events e WHERE "+PUBLIC+" AND e.kind='narration' AND json_extract(e.payload,'$.location_id')=? AND COALESCE(json_extract(e.payload,'$.dm_conversation'),'adventure')='adventure' AND (json_extract(e.payload,'$.phase')='opening' OR (json_extract(e.payload,'$.b4_reconciled')=1 AND "+LINKED+")) AND NOT EXISTS(SELECT 1 FROM gameplay_requests q WHERE q.request_id=json_extract(e.payload,'$.standalone_request_id') AND q.kind IN ('encounter_start','encounter_order','encounter_action','encounter_attack','encounter_advance')) ORDER BY e.id DESC LIMIT 8",[location_id,actor_id,actor_id])
+
 func text_of_definition(row: Dictionary,attrs: Dictionary) -> String:
 	if row["origin"]=="custom":
 		return str(attrs.get("description","Custom definition; mechanical effects not yet supported."))
@@ -116,7 +135,7 @@ func public_actor(row: Dictionary,disclosures: Array) -> Dictionary:
 			sheet=parsed.duplicate(true)
 			# Current authoritative actor HP/resources, not frozen template HP.
 			sheet["combat"]=data.get("combat")
-	return {"current_hp":data.get("combat",{}).get("hp_current"),"active_effects":data.get("combat",{}).get("conditions",[]),"actor_id":row["id"],"kind":row["kind"],"name":data["name"],"occupation":str(data.get("occupation","")),"location_id":row["location_id"],"source_event_id":source_id,"sheet":sheet,"sheet_status":"disclosed" if sheet!=null else ("descriptive_only" if data.get("descriptive_only")==true else "not_disclosed")}
+	return {"current_hp":data.get("combat",{}).get("hp_current"),"conditions":data.get("combat",{}).get("conditions",[]),"active_effects":data.get("combat",{}).get("active_effects",[]),"actor_id":row["id"],"kind":row["kind"],"name":data["name"],"occupation":str(data.get("occupation","")),"location_id":row["location_id"],"source_event_id":source_id,"sheet":sheet,"sheet_status":"disclosed" if sheet!=null else ("descriptive_only" if data.get("descriptive_only")==true else "not_disclosed")}
 
 func spell_offers(actor: Dictionary) -> Dictionary:
 	var casting: Dictionary = actor.get("spellcasting",{})

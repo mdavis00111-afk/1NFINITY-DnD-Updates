@@ -220,6 +220,49 @@ func select_story(records: Array,scene: Dictionary,actors: Array,text: String) -
 			break
 	return selected
 
+# Current place and disclosed connections come from the same scene used to
+# validate geography. Keep map rendering data out of the DM request.
+func location_brief(scene: Dictionary) -> Dictionary:
+	var at = scene.get("location_id")
+	for place in scene.get("locations",[]):
+		if place["id"]==at:
+			return {"id":at,"name":place["name"],"kind":place["kind"],"description":str(place["public_description"]).left(500) if place.get("public_description")!=null else "","facts":scene.get("local_facts",[]).slice(0,3)}
+	return {"id":at}
+
+func campaign_gist(story: Array, scene: Dictionary) -> String:
+	for row in story:
+		if row.get("kind") in ["overview","situation"] and not str(row.get("description","")).is_empty():
+			return str(row["description"]).left(500)
+	for row in scene.get("recent_events",[]):
+		if row.get("kind")=="campaign_created":
+			return str(row["text"]).left(500)
+	return ""
+
+func concise_outcome(kind: String, payload: Dictionary) -> Dictionary:
+	if kind.is_empty():
+		return {}
+	var result = {"action":kind}
+	var data = payload.get("settlement",{}).get("result",{})
+	for key in ["attacker_id","target_id","hp_restored","hp_current","consumed","inscription","object_id","status","reward_claimed","member_actor_id"]:
+		if data.has(key):
+			result[key]=data[key]
+	if data.has("attack_result"):
+		result["hit"]=data["attack_result"].get("hit")
+	if data.get("damage") is Dictionary:
+		result["damage"]=maxi(0,int(data["damage"].get("hp_before",0))-int(data["damage"].get("hp_after",0)))
+		result["target_hp"]=data["damage"].get("hp_after")
+	if data.get("death",{}).has("state"):
+		result["target_status"]=data["death"]["state"]
+	if data.has("death_saves"):
+		result["death_saves"]=data["death_saves"]
+	var outcomes: Array = []
+	for entry in payload.get("receipt",{}).get("results",[]):
+		if entry is Dictionary and entry.has("outcome"):
+			outcomes.append({"kind":entry.get("kind",""),"outcome":entry["outcome"]})
+	if not outcomes.is_empty():
+		result["results"]=outcomes
+	return result
+
 # Journal entries identify earlier steps. The durable settlement and receipt
 # supply their outcomes. Never promote a journal description to a result.
 func committed_steps(state: Dictionary,job: Dictionary,registry) -> Dictionary:

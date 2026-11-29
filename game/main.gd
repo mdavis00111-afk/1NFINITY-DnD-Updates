@@ -519,7 +519,7 @@ func api_screen(menu: VBoxContainer) -> void:
 
 func prompt_screen(menu: VBoxContainer) -> void:
 	var role = OptionButton.new()
-	for item in ["Scene", "Interpreter", "Brief", "Narrator", "Write-back", "NPC"]:
+	for item in ["Scene", "Interpreter", "Brief", "Narrator", NARRATOR.COMBAT_KEY, "Write-back", "NPC"]:
 		role.add_item(item)
 	role.select(3)
 	menu.add_child(role)
@@ -530,24 +530,25 @@ func prompt_screen(menu: VBoxContainer) -> void:
 	menu.add_child(editor)
 	var note = make_label("Narrator guidance is editable. Godot authority and audience safeguards remain mandatory.",17)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var reset = menu_button("Reset Narrator to Default",func():
-		var error = NARRATOR.reset_prompt()
+	var reset = menu_button("Reset Selected Prompt",func():
+		var key = role.get_item_text(role.selected)
+		var error = NARRATOR.reset_prompt(key)
 		if error.is_empty():
 			config.load(CONFIG_PATH)
-			editor.text = NARRATOR.load_prompt()
-		note.text = "Narrator default restored." if error.is_empty() else error)
+			editor.text = NARRATOR.load_prompt(key)
+		note.text = "Default restored." if error.is_empty() else error)
 	role.item_selected.connect(func(i: int):
 		var key = role.get_item_text(i)
-		editor.text = NARRATOR.load_prompt() if key == "Narrator" else str(config.get_value("prompts",key,""))
-		reset.disabled = key != "Narrator"
+		editor.text = NARRATOR.load_prompt(key) if key in [NARRATOR.KEY,NARRATOR.COMBAT_KEY] else str(config.get_value("prompts",key,""))
+		reset.disabled = not key in [NARRATOR.KEY,NARRATOR.COMBAT_KEY]
 		note.text = "Editing "+key+". Save before switching roles.")
 	menu.add_child(menu_button("Save Selected Prompt",func():
 		var key = role.get_item_text(role.selected)
-		if key == "Narrator":
-			var error = NARRATOR.save_prompt(editor.text)
+		if key in [NARRATOR.KEY,NARRATOR.COMBAT_KEY]:
+			var error = NARRATOR.save_prompt(editor.text,key)
 			if error.is_empty():
 				config.load(CONFIG_PATH)
-				editor.text = NARRATOR.load_prompt()
+				editor.text = NARRATOR.load_prompt(key)
 			note.text = "Saved locally." if error.is_empty() else error
 		else:
 			var loaded = config.load(CONFIG_PATH)

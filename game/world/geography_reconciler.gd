@@ -562,7 +562,7 @@ func sensory_lines(text: String) -> PackedStringArray:
 # Invoked with the frozen local controller bundle and known IDs, not a provider
 # action. The receipt, event, revision, all accepted facts and audit are checked
 # and persisted together. No commands from the input dictionary are executed.
-func commit_bundle(id: String, bundle: Dictionary, known_ids: Array, reviewed_prose: bool = false, recap: String = "") -> Dictionary:
+func commit_bundle(id: String, bundle: Dictionary, known_ids: Array, reviewed_prose: bool = false, recap: String = "", conversation: String = "adventure") -> Dictionary:
 	if not recap.is_empty() and (not reviewed_prose or not DTO.bounded_text(recap,3000)):
 		return {"ok":false,"error":"Invalid narrative recap."}
 	var store = TURN.new()
@@ -598,7 +598,7 @@ func commit_bundle(id: String, bundle: Dictionary, known_ids: Array, reviewed_pr
 		passages.append_array(planned["lines"])
 		text="\n\n".join(passages)
 	var game_time = "Unspecified" if state["elapsed_seconds"]==null else "Elapsed "+str(state["elapsed_seconds"])+" seconds (tracked epoch)"
-	var narrative={"turn_id":turn_id,"location_id":state["location_id"],"text":text,"b4_reconciled":true}
+	var narrative={"turn_id":turn_id,"location_id":state["location_id"],"text":text,"b4_reconciled":true,"dm_conversation":conversation}
 	# Recap is non-authoritative memory, persisted atomically with accepted prose.
 	if reviewed_prose and clean and not recap.is_empty():
 		narrative["narrative_recap"]=recap
@@ -632,7 +632,7 @@ func standalone_event(id: String,request_id: String) -> Dictionary:
 		return {"ok":false,"error":"Standalone narration provenance corrupt."}
 	return {"ok":true,"found":true,"event_id":DTO.sql_int(row["id"]),"text":data["text"]}
 
-func commit_standalone(id: String,request: Dictionary,candidate: Dictionary,geography: Dictionary,known_ids: Array,player_text: String,reviewed: bool,recap: String = "") -> Dictionary:
+func commit_standalone(id: String,request: Dictionary,candidate: Dictionary,geography: Dictionary,known_ids: Array,player_text: String,reviewed: bool,recap: String = "",conversation: String = "adventure") -> Dictionary:
 	if not recap.is_empty() and (not reviewed or not DTO.bounded_text(recap,3000)):
 		return {"ok":false,"error":"Invalid narrative recap."}
 	var session=preload("res://persistence/gameplay_session.gd").new()
@@ -658,7 +658,7 @@ func commit_standalone(id: String,request: Dictionary,candidate: Dictionary,geog
 			return {"ok":false,"error":"Deferred world proposal conflicts; review required."}
 	var key="c5_narration:"+rid
 	var game_time="Unspecified" if state["elapsed_seconds"]==null else "Elapsed "+str(state["elapsed_seconds"])+" seconds (tracked epoch)"
-	var narrative={"standalone_request_id":rid,"source_event_id":settled["event_id"],"location_id":state["location_id"],"text":candidate["text"],"player_text":player_text,"b4_reconciled":true,"visibility":"player"}
+	var narrative={"standalone_request_id":rid,"source_event_id":settled["event_id"],"location_id":state["location_id"],"text":candidate["text"],"player_text":player_text,"b4_reconciled":true,"visibility":"player","dm_conversation":conversation}
 	if not recap.is_empty():
 		narrative["narrative_recap"]=recap
 	var batch=[TURN.new().guard(state),SQL.stmt("INSERT INTO meta(key,value) VALUES('c5_standalone_guard',(SELECT 'ok' FROM gameplay_requests WHERE request_id=? AND status='committed' AND logical_turn_id IS NULL AND event_id=? AND settled_revision=? AND NOT EXISTS(SELECT 1 FROM gameplay_requests WHERE status='accepted_pending')))",[rid,settled["event_id"],state["revision"]]),SQL.stmt("INSERT INTO events(turn,game_time,kind,payload) VALUES(?,?,'narration',?)",[state["turn"],game_time,JSON.stringify(narrative)]),SQL.stmt("INSERT INTO meta(key,value) VALUES(?,CAST(last_insert_rowid() AS TEXT))",[key])]

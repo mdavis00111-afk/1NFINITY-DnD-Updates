@@ -1,6 +1,6 @@
 # Validation and release evidence
 
-Published 0.0.38; corrective 0.0.39 unpublished. No native or SQL runtime tests certified for current corrective changes; source anchor checks only. Documentation consolidation is not gameplay validation.
+Published 0.0.38; corrective 0.0.39 unpublished. Godot 4.7.2 Linux: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map sqlite campaign gameplay ai_profile semantic_integration` passed on disposable SQLite. Captured dialogue prompt serialized through Gemini's request builder as one user message (18,496 characters). Live Gemini, native Windows, combat and return-visit packet cases remain pending.
 
 ## Current acceptance
 Action 1: inspect actual serialized packets for dialogue, return inn/city, quest, spell, resolved weapon attack, combat entry/routine/completion. Verify original input, actual written SQL rules, relevant NPC identity/current HP/death/effects, concise verified impact, local continuity, no routine bookkeeping. Compare sizes where practical. Verify paraphrases, current state every turn, refresh on entry/return/significant change/10–20 turns without extra calls, actual Gemini history and role prompt independence. Preserve internal receipts, identities, world updates and recovery. Record observed defects separately; do not claim mock examples are actual serialization.

@@ -11,6 +11,11 @@ var scene_cache_key: Array=[]
 var scene_cache: Dictionary={}
 var scene_reads=0
 var scene_hits=0
+const LOCAL_REFRESH_TURNS=15
+const INTERACTION=preload("res://persistence/interaction_projection.gd")
+var local_memory: Dictionary={}
+var local_turns=0
+var local_last_request=""
 const DISCOVERY=["define_official","define_custom","actor_generate","loot_discover"]
 const NARRATABLE=["encounter_attack","quest_claim_reward","outcome_acknowledge","encounter_order","encounter_advance","encounter_action","encounter_start","death_recovery","equip","quick_equip","swap","unequip","attune","unattune","item_use","item_drop","item_transfer","currency_transfer","loot_pickup","loot_take_all","spell_cast","spell_prepare","spell_unprepare","resource_use","rest","object_interact","reconcile_legacy_slots","party_membership"]
 var policy=POLICY.new()
@@ -147,51 +152,55 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 		stop("retry","Context revision changed.")
 		return
 	expanded["character"]=context_builder.export_character(snap)
-	var memory=context_builder.export_memory(snap.get("dm_memory",{}),str(job.get("tool",{}).get("request_id","")))
-	if not memory.get("ok",false):
-		stop("retry","Revision-consistent recent moves unavailable.")
-		return
-	expanded["recent_moves"]=memory["moves"]
-	expanded["narrative_recap"]=memory["recap"]
-	# Public scene keeps older local evidence but does not repeat recent moves.
 	var scene=expanded.get("scene",{}).duplicate(true)
-	var move_ids=memory["moves"].map(func(row): return row["event_id"])
-	# Retain bounded older evidence, including the opening, with exact source IDs.
-	scene["recent_events"]=scene.get("recent_events",[]).filter(func(row): return not row.get("event_id") in move_ids).slice(0,6)
-	scene["location_history"]=scene.get("location_history",[]).filter(func(row): return not row.get("event_id") in move_ids).slice(0,6)
-	expanded["scene"]=scene
+	expanded["location_brief"]=context_builder.location_brief(scene)
 	expanded.erase("actor")
 	expanded.erase("inventory")
 	expanded.erase("loot")
 	expanded.erase("recent_events")
 	expanded["public_actors"]=ext.get("public_actors",[]).slice(0,32)
-	expanded["npc_state"]=expanded["public_actors"].map(func(row): return {"id":row["actor_id"],"name":row["name"],"hp":row.get("current_hp"),"effects":row.get("active_effects",[])})
+	expanded["npc_state"]=expanded["public_actors"].map(func(row): return {"id":row["actor_id"],"name":row["name"],"hp":row.get("current_hp"),"conditions":row.get("conditions",[]),"effects":row.get("active_effects",[])})
 	var combat_read = registry.session._encounter_read(state)
 	if not combat_read.get("ok",false):
 		stop("retry","Authoritative combat context unavailable.")
 		return
 	var encounter: Dictionary = combat_read["encounter"]
+	var encounter_id=str(encounter.get("id",""))
+	var role_rows=registry.session.read(state,INTERACTION.role_memory_commands(state["actor_id"],encounter_id)+[SQL.stmt("SELECT 1 FROM sqlite_master WHERE type='table' AND name='npc_deaths'")])
+	if not role_rows.get("ok",false):
+		stop("retry","Revision-consistent DM memory unavailable.")
+		return
+	var sets: Array = role_rows["sets"]
+	var memory=INTERACTION.memory_source(sets.slice(0,2))
+	if not memory.get("ok",false):
+		stop("retry","Revision-consistent recent moves unavailable.")
+		return
+	expanded["recent_moves"]=memory["moves"].map(func(row): return {"player_text":row["player_text"].left(800),"text":row["text"].left(1000)})
+	expanded["narrative_recap"]=memory["recap"].get("text","")
+	if not sets[2].is_empty():
+		var retired=registry.session.read(state,[INTERACTION.retired_actors_statement(state["location_id"])])
+		if not retired.get("ok",false):
+			stop("retry","Verified NPC deaths unavailable.")
+			return
+		var projection=INTERACTION.new()
+		for row in retired["sets"][0]:
+			var npc=projection.public_actor(row,[])
+			if not npc.is_empty() and not expanded["npc_state"].any(func(entry): return entry["id"]==npc["actor_id"]):
+				expanded["public_actors"].append(npc)
+				expanded["npc_state"].append({"id":npc["actor_id"],"name":npc["name"],"hp":0,"status":"dead","effects":[]})
 	for npc in expanded["npc_state"]:
 		var death = encounter.get("death_states",{}).get(npc["id"],{}).get("state","")
 		if not death.is_empty():
 			npc["status"]=death
-	# Project verified outcome labels only; retain full receipts internally.
-	var concise: Dictionary = {"action":job.get("tool",{}).get("kind","")}
-	var outcomes: Array = []
-	for result in payload.get("receipt",{}).get("results",[]):
-		if result is Dictionary and result.has("outcome"):
-			outcomes.append({"kind":result.get("kind",""),"outcome":result["outcome"]})
-	if not outcomes.is_empty():
-		concise["results"]=outcomes
-	expanded["concise_outcome"]=concise
-	if encounter.is_empty():
-		var aftermath = registry.session.latest_combat_aftermath(state)
-		if not aftermath.get("ok",false):
-			stop("retry","Committed combat aftermath unavailable.")
-			return
-		expanded["combat_aftermath"]=aftermath["aftermath"]
+	expanded["concise_outcome"]=context_builder.concise_outcome(job.get("tool",{}).get("kind",""),payload)
 	expanded["combat"]={"active":not encounter.is_empty(),"status":encounter.get("status","none"),"encounter_id":encounter.get("id"),"round":encounter.get("round",0),"order":encounter.get("order",[]),"initiative_groups":encounter.get("groups",[]),"active_actor_id":encounter.get("active_actor_id"),"allied_ids":encounter.get("allied_ids",[]),"resources":encounter.get("resources",{}),"death_states":encounter.get("death_states",{})}
 	if not encounter.is_empty():
+		var controlled = state["actor"]
+		var vitals = controlled.get("combat",{})
+		expanded["npc_state"].append({"id":state["actor_id"],"name":controlled.get("name",""),"hp":vitals.get("hp_current"),"conditions":vitals.get("conditions",[]),"effects":vitals.get("active_effects",[]),"status":encounter.get("death_states",{}).get(state["actor_id"],{}).get("state","")})
+		expanded["combat_capabilities"]=expanded["public_actors"].filter(func(row): return encounter.get("resources",{}).has(row["actor_id"]) and row.get("sheet") is Dictionary).map(func(row):
+			var stats = row["sheet"]["stat_block"]
+			return {"id":row["actor_id"],"actions":stats.get("actions",[]),"traits":stats.get("special_abilities",[]),"reactions":stats.get("reactions",[])})
 		var active_id = encounter.get("active_actor_id")
 		if active_id is String and not active_id.is_empty():
 			var equipped = registry.session.read(state,[SQL.stmt("SELECT e.slot,e.grip,i.id AS instance_id,d.name,d.id AS definition_id FROM equipment_assignments e JOIN item_instances i ON i.id=e.instance_id JOIN item_definitions d ON d.id=i.definition_id WHERE e.actor_id=? AND i.actor_id=? ORDER BY e.slot",[active_id,active_id])])
@@ -202,10 +211,29 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 	expanded["public_quests"]=ext.get("public_quests",[]).slice(0,32)
 	if job.get("tool",{}).get("kind")=="outcome_acknowledge":
 		expanded["verified_objectives"]=ext.get("story_records",[]).filter(func(row): return row.get("kind")=="objective" and row.get("visibility")=="player" and row.get("status")=="completed").slice(0,32)
-	expanded["story"]=context_builder.select_story(ext.get("story_records",[]),scene,expanded["public_actors"],str(job["intent"]["args"].get("text","")))
-	expanded["overview"]=expanded["story"].filter(func(row): return row["kind"] in ["overview","situation"])
-	# Keep overview records in one packet field, not twice.
-	expanded["story"]=expanded["story"].filter(func(row): return not row["kind"] in ["overview","situation"])
+	var stories: Array = ext.get("story_records",[])
+	expanded["campaign_gist"]=context_builder.campaign_gist(stories,scene)
+	var at = state["location_id"]
+	var local_ids = expanded["npc_state"].map(func(row): return row["id"])
+	var local_story: Array = stories.filter(func(row):
+		return row.get("location_id")==at or (row.get("location_id")==null and row.get("participants",[]).any(func(person): return person.get("actor_id") in local_ids)))
+	expanded["story"]=context_builder.select_story(local_story,scene,expanded["public_actors"],str(job["intent"]["args"].get("text",""))).filter(func(row): return not row["kind"] in ["overview","situation"]).slice(0,10)
+	expanded["public_quests"]=expanded["public_quests"].filter(func(row): return row.get("location_id") in [null,at]).slice(0,6)
+	var local_records = {"brief":expanded["location_brief"],"adjacent_places":scene.get("locations",[]).filter(func(row): return row["id"]!=at).map(func(row): return {"id":row["id"],"name":row["name"]}).slice(0,10),"routes":scene.get("routes",[]).slice(0,6),"relationships":scene.get("relationships",[]).filter(func(row): return at in [row["from_id"],row["to_id"]]).slice(0,6),"story":expanded["story"],"quests":expanded["public_quests"],"residents":local_ids}
+	if encounter.is_empty():
+		if local_last_request!=rid:
+			local_turns+=1
+			local_last_request=rid
+		if local_memory.get("records")!=local_records or local_turns>=LOCAL_REFRESH_TURNS or job.get("tool",{}).get("kind")=="outcome_acknowledge":
+			var local_rows=registry.session.read(state,[INTERACTION.local_history_statement(state["actor_id"],at)])
+			if not local_rows.get("ok",false):
+				stop("retry","Verified local history unavailable.")
+				return
+			local_memory={"records":local_records.duplicate(true),"history":local_rows["sets"][0]}
+			local_turns=0
+		var move_ids: Array = memory["moves"].map(func(row): return row["event_id"])
+		expanded["local_history"]=local_memory["history"].filter(func(row): return not DTO.sql_int(row["id"]) in move_ids).map(func(row): return row["text"]).slice(0,4)
+	expanded["dm_scene"]={"location":local_records["brief"],"adjacent_places":local_records["adjacent_places"],"routes":local_records["routes"],"relationships":local_records["relationships"],"location_history":expanded.get("local_history",[])}
 	expanded["selected_context"]=job.get("selected_context",[])
 	expanded["lookup_facts"]=job.get("lookup_facts",[])
 	if not job.get("chronicle",[]).is_empty():
@@ -729,6 +757,13 @@ func accept_combined(job: Dictionary,result: Dictionary,attempt: String) -> Dict
 	var conflict=death_narration_conflict(result["text"]+"\n"+result.get("recap",""))
 	if not conflict.is_empty():
 		return correction(job,conflict)
+	var current_combat=registry.session._encounter_read(data["state"])
+	if not current_combat.get("ok",false):
+		stop("retry","DM conversation identity unavailable.")
+		return failure(status)
+	job["dm_conversation"]=current_combat["encounter"].get("id","adventure")
+	if job["dm_conversation"]!="adventure" and (not result["geography"].get("facts",[]).is_empty() or not result["story"].is_empty() or not result["discoveries"].is_empty()):
+		return correction(job,"Combat narration may describe the verified action. Return world updates after combat.")
 	job["candidate"]=PACK.identity(data["state"],job["turn_id"],attempt)
 	job["candidate"]["text"]=result["text"]
 	if result["recap"].is_empty():
@@ -797,7 +832,7 @@ func reconcile(job: Dictionary,receipt: Dictionary,known: Array) -> void:
 		var work = reconciler.commit_standalone.bind(
 			campaign_id, job["tool"], job["candidate"], job["geography"], known,
 			job["intent"]["args"].get("text", ""), job.get("critical_verified", false),
-			str(job.get("narrative_recap", "")))
+			str(job.get("narrative_recap", "")),str(job.get("dm_conversation","adventure")))
 		running = true
 		BACKGROUND_JOB.start(get_tree(), work, reconciler, standalone_narration_saved.bind(job, Time.get_ticks_usec()))
 		return
