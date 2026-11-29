@@ -38,3 +38,6 @@ Death overlay now accepts recovery context before mounting and disables Return t
 
 ## Death narration fail-safe checkpoint
 Mandatory narrator authority now explicitly forbids unconfirmed actor death. Combined narration and recap are checked before candidate persistence; direct player death phrases without confirmed death and death wording when no current encounter death is confirmed trigger existing bounded correction/re-prompt, not a reroll. This conservative lexical gate may reject harmless historical wording and does not yet resolve individual NPC references when another actor is confirmed dead. Native tests pending; no release.
+
+## Death fail-safe tightening
+Read local actor HP and current encounter death state, plus durable retired NPC records when present. Positive HP never authorizes death. Ambiguous NPC death wording now fails closed even if another NPC died; explicit confirmed player death can pass. This is deliberately conservative, not full semantic actor-ID attribution: NPC death prose is regenerated without death assertions. Existing bounded correction path retained. Native tests pending.

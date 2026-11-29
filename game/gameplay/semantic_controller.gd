@@ -612,24 +612,48 @@ func receive(identity: Dictionary,result: Dictionary) -> Dictionary:
 # Ambiguous death wording is regenerated rather than treated as a mechanic.
 func death_narration_conflict(text: String) -> String:
 	var pattern=RegEx.new()
-	if pattern.compile("(?i)\\b(dead|dies|died|slain|killed|lifeless|last breath|no longer breathing|death)\\b")!=OK:
+	if pattern.compile("(?i)\\b(dead|dies|died|die|slain|killed|lifeless|last breath|no longer breathing|death|deceased|perished)\\b")!=OK:
 		return "Death wording validation unavailable."
-	if pattern.search(text)==null:
+	var matches_found=pattern.search_all(text)
+	if matches_found.is_empty():
 		return ""
-	var encounter=registry.session._encounter_read(data["state"])
-	if not encounter.get("ok",false):
-		return "Death state unavailable. Do not assert death."
-	var deaths=encounter["encounter"].get("death_states",{})
-	# Do not infer a death from zero HP or from narrative wording. Even when
-	# one actor is dead, ambiguous prose must not assign that death to another.
-	var player_dead=deaths.get(actor_id,{}).get("state")=="dead"
-	var player_pattern=RegEx.new()
-	player_pattern.compile("(?i)\\b(you (are|were|have been) (dead|killed|slain)|you (die|died)|your (death|last breath))\\b")
-	if not player_dead and player_pattern.search(text)!=null:
-		return "Player death is not confirmed by Godot. Describe the verified HP and condition instead."
-	if not deaths.values().any(func(row): return row.get("state")=="dead"):
-		return "No current encounter death is confirmed by Godot. Rewrite without death assertions or ambiguous death wording; zero HP alone is not death."
-	return ""
+	var state=data["state"]
+	var current=registry.session._encounter_read(state)
+	if not current.get("ok",false):
+		return "Death state unavailable. Avoid death assertions."
+	var deaths: Dictionary=current["encounter"].get("death_states",{})
+	var q=registry.session.read(state,[SQL.stmt("SELECT id,payload FROM actors WHERE location_id=? OR id=?",[state["location_id"],actor_id])])
+	if not q.get("ok",false):
+		return "Actor HP unavailable. Avoid death assertions."
+	var confirmed: Dictionary={}
+	for row in q["sets"][0]:
+		var actor=JSON.parse_string(row["payload"])
+		if not actor is Dictionary:
+			continue
+		var hp=actor.get("combat",{}).get("hp_current")
+		if hp==0 and deaths.get(row["id"],{}).get("state")=="dead":
+			confirmed[row["id"]]=true
+	# Retired NPCs are no longer local. Their durable death record is authoritative.
+	var table=registry.session.read(state,[SQL.stmt("SELECT name FROM sqlite_master WHERE type='table' AND name='npc_deaths'")])
+	if not table.get("ok",false):
+		return "Death archive unavailable. Avoid death assertions."
+	if not table["sets"][0].is_empty():
+		var retired=registry.session.read(state,[SQL.stmt("SELECT d.actor_id,a.payload FROM npc_deaths d JOIN actors a ON a.id=d.actor_id WHERE d.location_id=?",[state["location_id"]])])
+		if not retired.get("ok",false):
+			return "Death archive unavailable. Avoid death assertions."
+		for row in retired["sets"][0]:
+			var actor=JSON.parse_string(row["payload"])
+			if actor is Dictionary and actor.get("combat",{}).get("hp_current")==0:
+				confirmed[row["actor_id"]]=true
+	# Explicit player death can be validated locally. Other death prose is
+	# conservatively regenerated: a dead actor elsewhere is not authorization
+	# for an ambiguous pronoun or a different NPC's death.
+	var player_phrase=RegEx.new()
+	player_phrase.compile("(?i)\\b(you (are|were|have been) (dead|killed|slain)|you (die|died)|your (death|last breath))\\b")
+	var player_matches=player_phrase.search_all(text)
+	if confirmed.has(actor_id) and player_matches.size()==matches_found.size():
+		return ""
+	return "Death wording is not safely attributable to a confirmed actor. Rewrite using verified damage and conditions, without asserting death for any NPC or ambiguous subject. Godot displays confirmed deaths separately."
 
 func accept_combined(job: Dictionary,result: Dictionary,attempt: String) -> Dictionary:
 	var verified=outcome(job)
