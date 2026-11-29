@@ -706,3 +706,7 @@ Post-loot acknowledgement records a narrative projection of verified outcome, na
 
 ## 0.0.39 retrieval objective foundation
 Trusted local story-store binding accepts an established single physical item instance and objective ID. Central standalone transaction evaluates active bound retrieval objectives after ownership writes, records completion and history atomically, and leaves parent quest/reward unchanged. Post-loot prompt includes public completed objective records. No name matching or discovery completion. Binding caller/UI/provider integration, boss objectives, reward claim and adopted-turn acquisition paths remain outstanding. No native tests or release; source anchors checked. Lazy additive table preserves existing saves.
+
+
+## 0.0.39 quest lifecycle local foundation
+Added local trusted kill-target and gold reward binding methods, atomic kill objective progression from persisted NPC deaths, and single-claim gold reward transaction checking local issuer, funds and all objectives. Quest completion on claim is distinct from objective completion. These are persistence methods only: Adventure DM authoring and player claim dispatch are not yet connected; reward carrying-capacity and issuer eligibility checks require further integration. Gold-only reward slice is interim, not full item/XP rewards. No runtime/SQL tests or release. Source anchors checked.

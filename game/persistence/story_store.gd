@@ -119,3 +119,51 @@ func bind_retrieval_objective(id: String,request: Dictionary,local_review: bool=
 	if not known.get("ok",false) or known["sets"][0].size()!=1 or known["sets"][1].size()!=1:
 		return fail("Objective or unique physical item unavailable.")
 	return _commit(ctx,[objective_binding_schema(),SQL.stmt("INSERT INTO objective_item_bindings(objective_id,instance_id,actor_id) VALUES(?,?,?)",[a["objective_id"],a["instance_id"],ctx["state"]["actor_id"]])],{"objective_id":a["objective_id"]},"Retrieval objective bound.","private")
+
+# Local quest authoring binds established identities, not prose guesses.
+func bind_kill_objective(id: String,request: Dictionary,local_review: bool=false) -> Dictionary:
+	var ctx=begin(id,request,"objective_bind_kill",["objective_id","target_actor_id"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	if not local_review:
+		return fail("Trusted objective binding required.")
+	var a: Dictionary=request["args"]
+	var known=read(ctx["state"],[SQL.stmt("SELECT o.id FROM story_records o JOIN story_records q ON q.id=o.parent_id WHERE o.id=? AND o.kind='objective' AND o.status IN ('offered','active') AND q.status IN ('offered','active') AND (o.progress_max IS NULL OR o.progress_max=1)",[a["objective_id"]]),SQL.stmt("SELECT id FROM actors WHERE id=? AND kind IN ('npc','enemy')",[a["target_actor_id"]])])
+	if not known.get("ok",false) or known["sets"][0].size()!=1 or known["sets"][1].size()!=1:
+		return fail("Objective or target unavailable.")
+	return _commit(ctx,[kill_binding_schema(),SQL.stmt("INSERT INTO objective_kill_bindings(objective_id,target_actor_id) VALUES(?,?)",[a["objective_id"],a["target_actor_id"]])],{"objective_id":a["objective_id"]},"Kill objective bound.","private")
+
+func bind_quest_reward(id: String,request: Dictionary,local_review: bool=false) -> Dictionary:
+	var ctx=begin(id,request,"quest_bind_reward",["quest_id","issuer_id","gp"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	if not local_review or not DTO.whole(request["args"]["gp"],1,1000000):
+		return fail("Trusted positive gold reward required.")
+	var a: Dictionary=request["args"]
+	var known=read(ctx["state"],[SQL.stmt("SELECT id FROM story_records WHERE id=? AND kind='quest' AND status IN ('offered','active')",[a["quest_id"]]),SQL.stmt("SELECT id FROM actors WHERE id=? AND kind='npc'",[a["issuer_id"]])])
+	if not known.get("ok",false) or known["sets"][0].size()!=1 or known["sets"][1].size()!=1:
+		return fail("Quest or reward issuer unavailable.")
+	return _commit(ctx,[reward_binding_schema(),SQL.stmt("INSERT INTO quest_reward_bindings(quest_id,issuer_id,gp) VALUES(?,?,?)",[a["quest_id"],a["issuer_id"],int(a["gp"])])],{"quest_id":a["quest_id"]},"Quest reward established.","private")
+
+func claim_quest_reward(id: String,request: Dictionary,local_review: bool=false) -> Dictionary:
+	var ctx=begin(id,request,"quest_claim_reward",["quest_id"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	if not local_review:
+		return fail("Verified player reward request required.")
+	var state: Dictionary=ctx["state"]
+	var qid=request["args"]["quest_id"]
+	var known=read(state,[SQL.stmt("SELECT b.*,a.payload AS issuer_payload FROM quest_reward_bindings b JOIN story_records q ON q.id=b.quest_id JOIN actors a ON a.id=b.issuer_id WHERE b.quest_id=? AND b.claimed_event_id IS NULL AND q.status IN ('active','completed') AND a.location_id=? AND EXISTS(SELECT 1 FROM story_records o WHERE o.parent_id=q.id AND o.kind='objective') AND NOT EXISTS(SELECT 1 FROM story_records o WHERE o.parent_id=q.id AND o.kind='objective' AND o.status<>'completed')",[qid,state["location_id"]])])
+	if not known.get("ok",false) or known["sets"][0].size()!=1:
+		return fail("Reward unavailable, already claimed or objectives incomplete.")
+	var row: Dictionary=known["sets"][0][0]
+	var issuer=JSON.parse_string(row["issuer_payload"])
+	var player: Dictionary=state["actor"].duplicate(true)
+	var gp=DTO.sql_int(row["gp"])
+	if not issuer is Dictionary or not issuer.get("coins") is Dictionary or not player.get("coins") is Dictionary or gp==null or not DTO.whole(issuer["coins"].get("gp")) or not DTO.whole(player["coins"].get("gp")) or issuer["coins"]["gp"]<gp or not DTO.whole(int(player["coins"]["gp"])+gp):
+		return fail("Reward funds unavailable.")
+	issuer["coins"]["gp"]-=gp
+	player["coins"]["gp"]+=gp
+	var rid=request["request_id"]
+	var commands=[SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(issuer),row["issuer_id"]]),SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(player),state["actor_id"]]),SQL.stmt("UPDATE quest_reward_bindings SET claimed_event_id="+EVENT+" WHERE quest_id=? AND claimed_event_id IS NULL",[rid,qid]),SQL.stmt("UPDATE story_records SET status='completed',updated_event_id="+EVENT+" WHERE id=?",[rid,qid]),SQL.stmt("UPDATE quests SET status='completed' WHERE id=?",[qid]),SQL.stmt("INSERT INTO story_history(record_id,event_id,request_id,snapshot) VALUES(?,"+EVENT+",?,?)",[qid,rid,rid,JSON.stringify({"status":"completed","reward_claimed":true,"gp":gp})])]
+	return _commit(ctx,commands,{"quest_id":qid,"reward_claimed":true,"gp":gp},"Quest reward collected.")

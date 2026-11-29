@@ -185,6 +185,7 @@ func _commit(context: Dictionary,commands: Array,result_data: Dictionary,message
 	batch.append(SQL.stmt("INSERT INTO gameplay_requests(request_id,actor_id,kind,expected_revision,status,request_payload,result_payload,settled_revision,event_id) VALUES(?,?,?,?,'committed',?,?,?,last_insert_rowid())",[rid,state["actor_id"],request["kind"],state["revision"],JSON.stringify(request,"",true,true),JSON.stringify(result_data,"",true,true),state["revision"]+1]))
 	batch.append_array(commands)
 	batch.append_array(objective_progress_commands(state,rid))
+	batch.append_array(kill_progress_commands(rid))
 	batch.append(SQL.stmt("UPDATE world_state SET revision=revision+1,elapsed_seconds=? WHERE campaign_id=?",[elapsed,id]))
 	batch.append(SQL.stmt("DELETE FROM meta WHERE key='c2_request_guard'"))
 	batch.append(SQL.stmt("DELETE FROM meta WHERE key='turn_write_guard'"))
@@ -846,3 +847,15 @@ func objective_progress_commands(state: Dictionary,rid: String) -> Array:
 		SQL.stmt("UPDATE objective_item_bindings SET completed_event_id="+EVENT+" WHERE objective_id IN ("+eligible+")",[rid,state["actor_id"]]),
 		SQL.stmt("UPDATE story_records SET status='completed',progress_current=progress_max,updated_event_id="+EVENT+" WHERE id IN (SELECT objective_id FROM objective_item_bindings WHERE completed_event_id="+EVENT+")",[rid,rid]),
 		SQL.stmt("INSERT INTO story_history(record_id,event_id,request_id,snapshot) SELECT o.id,o.updated_event_id,?,json_object('kind','objective','status','completed','title',o.title,'description',o.description,'progress_current',o.progress_current,'progress_max',o.progress_max,'instance_id',b.instance_id) FROM story_records o JOIN objective_item_bindings b ON b.objective_id=o.id WHERE b.completed_event_id="+EVENT,[rid,rid])]
+
+func kill_binding_schema() -> Dictionary:
+	return SQL.stmt("CREATE TABLE IF NOT EXISTS objective_kill_bindings(objective_id TEXT PRIMARY KEY REFERENCES story_records(id),target_actor_id TEXT NOT NULL,completed_event_id INTEGER REFERENCES events(id))")
+
+func kill_progress_commands(rid: String) -> Array:
+	return [kill_binding_schema(),
+		SQL.stmt("CREATE TABLE IF NOT EXISTS npc_deaths(actor_id TEXT PRIMARY KEY NOT NULL,encounter_id TEXT NOT NULL,location_id TEXT NOT NULL,actor_snapshot TEXT NOT NULL,outcome TEXT NOT NULL)"),
+		SQL.stmt("UPDATE objective_kill_bindings SET completed_event_id="+EVENT+" WHERE completed_event_id IS NULL AND EXISTS(SELECT 1 FROM npc_deaths d WHERE d.actor_id=target_actor_id) AND objective_id IN (SELECT o.id FROM story_records o JOIN story_records q ON q.id=o.parent_id WHERE o.kind='objective' AND o.status='active' AND q.status='active')",[rid]),
+		SQL.stmt("UPDATE story_records SET status='completed',progress_current=progress_max,updated_event_id="+EVENT+" WHERE id IN (SELECT objective_id FROM objective_kill_bindings WHERE completed_event_id="+EVENT+")",[rid,rid]),
+		SQL.stmt("INSERT INTO story_history(record_id,event_id,request_id,snapshot) SELECT o.id,o.updated_event_id,?,json_object('kind','objective','status','completed','title',o.title,'target_actor_id',b.target_actor_id) FROM story_records o JOIN objective_kill_bindings b ON b.objective_id=o.id WHERE b.completed_event_id="+EVENT,[rid,rid])]
+func reward_binding_schema() -> Dictionary:
+	return SQL.stmt("CREATE TABLE IF NOT EXISTS quest_reward_bindings(quest_id TEXT PRIMARY KEY REFERENCES story_records(id),issuer_id TEXT NOT NULL,gp INTEGER NOT NULL CHECK(gp>0),claimed_event_id INTEGER REFERENCES events(id))")
