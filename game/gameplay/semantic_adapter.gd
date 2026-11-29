@@ -125,24 +125,13 @@ static func narration_prompt(payload: Dictionary,identity: Dictionary) -> String
 	if payload.get("settlement",{}).get("action")=="outcome_acknowledge":
 		return aftermath_prompt(payload,identity)
 	var scene=payload.get("scene",{})
-	var context={"PACKET BINDING":payload["binding"],"SCENE":scene,"ACTION THIS TURN":{"original":payload.get("player_text",""),"interpreted":payload.get("interpreted",{})},"OUTCOME":payload.get("receipt",payload.get("settlement",{})),"MEMORY":{"overview":payload.get("overview",{}),"persistent_factors":payload.get("story",[]),"narrative_recap":payload.get("narrative_recap",{})},"CAMPAIGN LOG":payload.get("recent_moves",[]),"PLOT HOOKS":payload.get("public_quests",[]),"CAMPAIGN":payload.get("campaign_context",{}),"SITUATIONAL CONTEXT":payload.get("situational_context",{}),"LOCAL LOOT":payload.get("local_loot",[]),"COMBAT":payload.get("combat",{"active":false}),"RECENT OUTCOMES":payload.get("recent_outcomes",[]),"CHARACTER":payload.get("character",{}),"NPCS":payload.get("public_actors",[]),"RULES":payload.get("rules",[]),"LOOKUP RESULTS":payload.get("selected_context",[]),"CORRECTION":payload.get("correction",""),"PRIOR OUTCOME":payload.get("prior_outcome",{}),"PENDING CONSEQUENCE":payload.get("pending_for_narrator",{})}
-	context["NPC STATE"]=payload.get("npc_state",[])
-	if not payload.get("unresolved_intent",false):
-		context["ACTION THIS TURN"]={"original":payload.get("player_text","")}
-		context["OUTCOME"]=payload.get("concise_outcome",{})
-		context.erase("CHARACTER")
-		context.erase("LOCAL LOOT")
-		context.erase("COMBAT")
-		context.erase("RECENT OUTCOMES")
-		context.erase("PRIOR OUTCOME")
-		context["NPCS"]=payload.get("npc_state",[])
+	var context={"PACKET BINDING":payload["binding"],"SCENE":scene,"ACTION THIS TURN":{"original":payload.get("player_text","")},"OUTCOME":payload.get("concise_outcome",{}),"MEMORY":{"overview":payload.get("overview",{}),"persistent_factors":payload.get("story",[]),"narrative_recap":payload.get("narrative_recap",{})},"RECENT MOVES":payload.get("recent_moves",[]),"PLOT HOOKS":payload.get("public_quests",[]),"NPCS":payload.get("npc_state",[]),"RULES":payload.get("rules",[]),"LOOKUP RESULTS":payload.get("selected_context",[]),"CORRECTION":payload.get("correction",""),"PENDING CONSEQUENCE":payload.get("pending_for_narrator",{})}
 	var stage_requirements = ""
-	if not payload.get("combat_aftermath",{}).is_empty():
-		context["VERIFIED LAST COMPLETED COMBAT"]=payload["combat_aftermath"]
-		stage_requirements+=" The last completed encounter is historical fact. Continue the adventure from current character and world state; do not replay the fight or award additional loot."
-
-	if not payload.get("chronicle",[]).is_empty():
-		context["NOVEL EXCERPTS (literary retelling; established game facts take precedence)"]=payload["chronicle"]
+	if payload.get("unresolved_intent",false):
+		context["OUTCOME"]={}
+		context["NPCS"]=payload.get("public_actors",[])
+		context["SITUATIONAL CONTEXT"]=payload.get("situational_context",{})
+		context["LOCAL LOOT"]=payload.get("local_loot",[])
 	if not payload.get("lookup_facts",[]).is_empty():
 		context["VERIFIED LOOKUP FACTS"]=payload["lookup_facts"]
 	if payload.get("unresolved_intent",false):
@@ -172,7 +161,7 @@ static func aftermath_prompt(payload: Dictionary,identity: Dictionary) -> String
 static func combat_prompt(payload: Dictionary) -> String:
 	var combat: Dictionary = payload["combat"]
 	var scene: Dictionary = payload.get("scene",{})
-	var packet = {"encounter_id":combat.get("encounter_id"),"active_actor_id":combat.get("active_actor_id"),"initiative_order":combat.get("order",[]),"round":combat.get("round"),"action":payload.get("player_text",""),"location":scene.get("name",scene.get("location_name","")),"verified_outcome":payload.get("settlement",payload.get("receipt",{}))}
+	var packet = {"encounter_id":combat.get("encounter_id"),"active_actor_id":combat.get("active_actor_id"),"initiative_order":combat.get("order",[]),"round":combat.get("round"),"action":payload.get("player_text",""),"location":scene.get("name",scene.get("location_name","")),"verified_outcome":payload.get("concise_outcome",{})}
 	if payload.get("unresolved_intent",false):
 		packet["lookup_facts"]=payload.get("lookup_facts",[])
 		packet["rules"]=payload.get("rules",[])
