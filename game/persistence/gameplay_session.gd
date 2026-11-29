@@ -481,6 +481,8 @@ func encounter_advance(id: String, request: Dictionary) -> Dictionary:
 			commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM actors WHERE id=? AND payload=?))",[actor_id,raw]))
 			commands.append(SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(actor),actor_id]))
 			commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
+			if next["state"]=="dead" and actor_id!=ctx["state"]["actor_id"]:
+				commands.append_array(_retire_dead_npc(actor_id,e["id"],ctx["state"]["location_id"],next))
 			death=next
 		if death["state"]!="alive":
 			resources["action"]=false
@@ -640,7 +642,14 @@ func encounter_resolved_attack(id: String,request: Dictionary,spec: Dictionary) 
 	combat["hp_current"]=damage["hp_after"]
 	combat["hp_temp"]=damage["temporary_hp_after"]
 	commands.append(SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(victim),target]))
+	if death.get("state")=="dead" and target!=state["actor_id"]:
+		commands.append_array(_retire_dead_npc(target,e["id"],state["location_id"],death))
 	commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]))
 	commands.append(SQL.stmt("UPDATE encounters SET payload=? WHERE id=?",[JSON.stringify(e),e["id"]]))
 	commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
 	return _commit(ctx,commands,{"encounter":e,"attacker_id":attacker,"target_id":target,"attack_result":result,"damage":damage,"death":death},"Combat attack resolved.","private")
+
+# Preserve foreign-key identity for historical records; remove from active location.
+# A later schema migration can separate historical identities from living actors.
+func _retire_dead_npc(actor_id: String,encounter_id: String,location_id: String,death: Dictionary) -> Array:
+	return [SQL.stmt("CREATE TABLE IF NOT EXISTS npc_deaths(actor_id TEXT PRIMARY KEY NOT NULL,encounter_id TEXT NOT NULL,location_id TEXT NOT NULL,actor_snapshot TEXT NOT NULL,outcome TEXT NOT NULL)"),SQL.stmt("INSERT INTO npc_deaths(actor_id,encounter_id,location_id,actor_snapshot,outcome) SELECT id,?,?,payload,? FROM actors WHERE id=? AND kind IN ('npc','enemy') AND location_id=?",[encounter_id,location_id,JSON.stringify(death),actor_id,location_id]),SQL.stmt("INSERT INTO meta(key,value) VALUES('npc_death_guard',(SELECT 'ok' FROM npc_deaths WHERE actor_id=? AND encounter_id=?))",[actor_id,encounter_id]),SQL.stmt("UPDATE party_members SET status='departed' WHERE actor_id=?",[actor_id]),SQL.stmt("UPDATE actors SET location_id=NULL WHERE id=? AND kind IN ('npc','enemy')",[actor_id]),SQL.stmt("CREATE TRIGGER IF NOT EXISTS npc_death_no_relocation BEFORE UPDATE OF location_id ON actors WHEN NEW.location_id IS NOT NULL AND EXISTS(SELECT 1 FROM npc_deaths WHERE actor_id=OLD.id) BEGIN SELECT RAISE(ABORT,'Dead NPC cannot return to active world'); END"),SQL.stmt("DELETE FROM meta WHERE key='npc_death_guard'")]

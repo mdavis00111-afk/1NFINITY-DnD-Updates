@@ -1,3 +1,7 @@
+## Unpublished NPC death retirement checkpoint
+
+Both lethal attack and death-save settlement atomically record NPC death snapshot in npc_deaths, remove location, mark party membership departed and install a database relocation guard. Existing actor identity row is retained because campaign, gameplay and world schemas reference actors from historical receipts, story participants, relationships, transfers and other tables. This is interim retirement, not owner-requested physical deletion. Corpse loot transfer, generation identity checks and historical identity schema migration remain outstanding. Native tests and SQL adapter trigger execution unverified; no publication.
+
 ## Unpublished development death screen mounting checkpoint
 
 Development controller mounts native death screen on committed player_dead projection, blocks ordinary submissions after death, and emits typed respawn/final_chapter choice signals. Choice consumers, artwork import and production manager integration remain outstanding. Owner confirmed NPC death is permanent: remove active actor record, retain immutable historical death/identity and corpse/loot separately; prevent regeneration. NPC deletion requires schema/foreign-key review and is not implemented. Native tests not run; no publication.
