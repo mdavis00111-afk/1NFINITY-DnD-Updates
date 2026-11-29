@@ -91,8 +91,12 @@ func trace_identity(intent: Dictionary={}, encounter: String="") -> Dictionary:
 		intent=job.get("intent",{})
 	if encounter.is_empty():
 		encounter=str(intent.get("args",{}).get("encounter_id",""))
-	if encounter.is_empty():
-		encounter=str(job.get("dm_reply_conversation",""))
+	if encounter.is_empty() and job.get("intent",{}).get("request_id")==intent.get("request_id"):
+		encounter=str(job.get("tool",{}).get("args",{}).get("encounter_id",""))
+		if encounter.is_empty():
+			var conversation=job.get("dm_reply_conversation","adventure")
+			if conversation!="adventure":
+				encounter=conversation
 	if encounter.is_empty():
 		encounter=trace_encounter
 	return {"request_id":intent.get("request_id",""),"turn":data.get("state",{}).get("turn","unavailable"),"encounter":encounter if not encounter.is_empty() else "unavailable"}
@@ -116,8 +120,16 @@ func reload() -> bool:
 	return true
 
 func persist(work: Dictionary) -> bool:
+	var incoming=work.get("active",{})
+	var activates_turn=active().is_empty() and not incoming.is_empty()
+	if activates_turn:
+		sync_trace_context(incoming)
+		trace_stage("Godot","Godot","Scheduled or accepted turn",incoming["intent"])
 	var saved=journal.write(campaign_id,data,work)
 	if not saved.get("ok",false):
+		trace_stage("Godot","Godot","Journal write failed",saved)
+		if activates_turn and turn_trace!=null:
+			turn_trace.set_context({})
 		status="Work not confirmed. Recover before retrying."
 		return false
 	data=saved

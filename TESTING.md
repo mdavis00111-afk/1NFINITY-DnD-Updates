@@ -16,9 +16,18 @@ Godot 4.7.2 headless Linux with disposable SQLite and scripted Gemini replies. A
 
 Live Gemini and native Windows remain open. Historic command-envelope fixtures still require migration. Engine limitations include range/ammunition, tactical movement and opportunity attacks, complex reactions, fixed or bespoke damage without a verified roll, contextual modifiers and unsupported components/spell effects. Explicit contextual adjudication still supplies applicable command parameters; Godot executes the supported rules and checks durable state.
 
-## Clipboard diagnostics checkpoint
+## Clipboard diagnostics review
 
-Godot 4.7.2 Linux disposable SQLite and scripted transport: `python3 design/tools/run_linux_smoke.py --semantic-mode clipboard-diagnostics semantic_integration` passed. Tested the two adjacent menu actions, original transcript text and labels, direct potion success and failure, Adventure and inbound roles, reward write, retry, redaction, campaign isolation and truncation. Headless menu dispatch was tested. Native clipboard and broader regressions are pending.
+Godot 4.7.2 Linux with disposable SQLite and scripted provider transport.
+
+- `python3 design/tools/run_linux_smoke.py --semantic-mode clipboard-diagnostics semantic_integration` passed. Tested verbatim chat and speakers, menu dispatch, successful and rejected potion use, actual request/reply directions, SQLite request/result, Adventure reply, inbound retry, gold award and displayed text. A sibling database read did not enter the trace. Fixture API key and Bearer/Basic credentials were redacted and entry clipping was disclosed.
+- The same clipboard fixture passed with a disposable Xorg dummy display and GPU software rendering. For the test invocation only, the runner's Godot command replaced `--headless` with `--display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy`. The test read the native clipboard back and compared both menu exports to the expected full text. The X11 driver emitted a V-Sync warning.
+- `python3 design/tools/run_linux_smoke.py --semantic-mode menu-shortcuts semantic_integration` passed. It verified the existing Copy Log source, bounded tail, menu dispatch and compact toolbar.
+- `python3 design/tools/run_linux_smoke.py --semantic-mode shared-adventure semantic_integration` passed during initial instrumentation. `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map world semantic_integration` passed at the diagnostics checkpoint.
+- `python3 design/tools/run_linux_smoke.py --semantic-mode shared-combat gameplay semantic_integration` passed after verifying Combat role and encounter labels, including the encounter ID on the Adventure aftermath, alongside its two-encounter regression.
+- `python3 design/tools/run_linux_smoke.py --semantic-mode escape-outcome sqlite campaign semantic_integration` passed under diagnostics.
+
+Trace limits: current controller session and campaign only. Historical pipeline stages cannot be reconstructed. The record includes actual request bodies and the reply text delivered to gameplay, never HTTP credentials or provider response envelopes. The diagnostic scope includes current-campaign SQLite work during active turns and the explicitly linked gameplay worker. Entry and buffer limits are disclosed in the export. Live Gemini transport, native Windows clipboard and the owner's original map case remain open.
 
 ## Shared Adventure translator review
 

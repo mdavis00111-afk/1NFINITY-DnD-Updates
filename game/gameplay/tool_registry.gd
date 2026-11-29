@@ -364,9 +364,9 @@ func missing_custom_attributes_valid(result: Dictionary,req: Dictionary) -> bool
 
 func execute(id: String,req: Dictionary,review: Callable,attribute: Dictionary={}) -> Dictionary:
 	var captured=TRACE.context_for_database(session.path(id))
-	TRACE.sql_entry(captured,"Godot","Godot","Registry command",req)
+	TRACE.captured_entry(captured,"Godot","Godot","Registry command",req)
 	var result=execute_command(id,req,review,attribute)
-	TRACE.sql_entry(captured,"Godot","Godot","Registry execution result",result)
+	TRACE.captured_entry(captured,"Godot","Godot","Registry execution result",result)
 	return result
 
 func execute_command(id: String,req: Dictionary,review: Callable,attribute: Dictionary) -> Dictionary:

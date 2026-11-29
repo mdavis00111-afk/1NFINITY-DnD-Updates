@@ -2,7 +2,7 @@
 Published 0.0.40. Binding final architecture in PROJECT_BRAIN; status in current-work. No new engine or GUI.
 
 ## Current priority — architecture restoration
-Review the combined Adventure and Combat pipeline on `fix/shared-combat-dm`, based on the corrected Adventure checkpoint. Native Windows and live Gemini acceptance are next, including repeated encounters and the original map report. Review remaining mechanical and test coverage gaps before extending the supported catalogue. No publication until owner approved.
+Review the combined Adventure and Combat pipeline on `fix/shared-combat-dm` and the clipboard diagnostics on `fix/clipboard-turn-diagnostics`. Native Windows and live Gemini acceptance are next, including repeated encounters, the three copy actions and the original map report. The exports support owner-led prompt tuning. Review the existing mechanics and test limits in TESTING.md. No publication until owner approved.
 
 ## Corrective 0.0.39
 

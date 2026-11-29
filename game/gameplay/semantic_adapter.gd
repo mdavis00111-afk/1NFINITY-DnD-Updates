@@ -182,8 +182,8 @@ func trace_role() -> String:
 func trace_provider(stage: String,body: Variant,request_sent: bool=false) -> void:
 	if not is_instance_valid(controller) or controller.turn_trace==null:
 		return
-	var encounter=str(payload.get("combat",{}).get("encounter_id",""))
-	var context=controller.trace_identity({},encounter)
+	var encounter=payload.get("combat",{}).get("encounter_id")
+	var context=controller.trace_identity({},encounter if encounter is String else "")
 	context["attempt"]=identity.get("attempt_id","")
 	var peer=trace_role()
 	controller.turn_trace.record("Godot" if request_sent else peer,peer if request_sent else "Godot",stage,body,context,trace_model)
@@ -300,7 +300,7 @@ func deliver(value: Dictionary) -> void:
 	var id=identity.duplicate(true)
 	var context=controller.trace_identity()
 	context["attempt"]=id["attempt_id"]
-	if id["stage"]=="inbound" and value.is_empty():
+	if id["stage"]=="inbound" and value.values().all(func(field): return (field is Array or field is Dictionary) and field.is_empty()):
 		controller.trace_stage("Godot","Godot","Inbound translation no-op",value)
 	var result: Dictionary
 	if id["stage"]=="interpret":

@@ -40,13 +40,13 @@ static func start_worker() -> Dictionary:
 static func run(database: String, statements: Array, readonly: bool = false) -> Dictionary:
 	var captured = TRACE.context_for_database(database)
 	worker_lock.lock()
-	TRACE.sql_entry(captured,"Godot","SQLite","Request",{"readonly":readonly,"statements":statements})
+	TRACE.captured_entry(captured,"Godot","SQLite","Request",{"readonly":readonly,"statements":statements})
 	var started = Time.get_ticks_msec()
 	var response = exchange(database, statements, readonly)
 	bridge_calls += 1
 	statement_count += statements.size()
 	bridge_elapsed_ms += Time.get_ticks_msec() - started
-	TRACE.sql_entry(captured,"SQLite","Godot","Result",response)
+	TRACE.captured_entry(captured,"SQLite","Godot","Result",response)
 	worker_lock.unlock()
 	return response
 

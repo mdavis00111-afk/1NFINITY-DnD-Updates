@@ -1190,6 +1190,8 @@ func shared_combat_case(id: String,npc: String) -> void:
 		expect(aftermath.contains("VERIFIED AFTERMATH") and aftermath.contains("Adventure steering fixture") and aftermath.contains("blue ledger") and not aftermath.contains("Combat opening") and not aftermath.contains("tries to dash"),"Aftermath returns to original Adventure memory without combat transcript")
 		if not await return_prose("The inn falls quiet after the "+label+" encounter.",{}) or not await pump("idle"):
 			return
+		var handoff_trace: String=workspace.turn_log_for_clipboard()
+		expect(handoff_trace.contains("Encounter "+str(e["id"])+" | Godot -> Adventure DM") and handoff_trace.contains("Encounter "+str(e["id"])+" | Inbound Translator AI -> Godot"),"Aftermath capture preserves its encounter ID across the return to Adventure")
 	expect(ctrl.submit(pipeline_intent(id,"Return to the ledger.")).get("ok",false),"Adventure continues after two encounters")
 	if not await pump("interpret"):
 		return
@@ -1249,7 +1251,7 @@ Is it ready?"
 	var secret="fixture-local-key-not-shared"
 	var forbidden="other-campaign-only-clipboard-marker"
 	SQL.run(base.path_for(sibling_id),[SQL.stmt("SELECT ? AS marker",[forbidden])],true)
-	SQL.run(base.path_for(id),[SQL.stmt("SELECT ? AS marker",[secret+" Authorization: Bearer fake-token-for-clipboard"])],true)
+	SQL.run(base.path_for(id),[SQL.stmt("SELECT ? AS marker",[secret+" Authorization: Bearer fake-token-for-clipboard\nAuthorization: Basic Zml4dHVyZTphdXRo"])],true)
 	var grant={"kind":"loot_discover","award":true,"evidence":prose,"args":{"location_id":session.token(id)["location_id"],"name":"Mara’s reward","items":[],"coins":money(2)}}
 	reply({"discoveries":[grant]})
 	if not await pump("idle"):
@@ -1260,7 +1262,7 @@ Is it ready?"
 	var log: String=workspace.turn_log_for_clipboard()
 	expect(log.contains("Godot -> Adventure DM") and log.contains("Adventure DM -> Godot") and log.contains("Godot -> Inbound Translator AI") and log.contains("Inbound Translator AI -> Godot"),"Adventure and inbound boundaries have separate directions")
 	expect(log.contains(prose) and log.contains("Displayed transcript entry") and log.contains("loot_take_all") and log.contains("Fixture connection interrupted") and log.contains("Retry requested"),"Trace contains original reply, displayed output, awarded gold command and retry")
-	expect(not log.contains(forbidden) and not log.contains(secret) and not log.contains("fake-token-for-clipboard") and log.contains("[REDACTED]"),"Sibling campaign and credentials are excluded")
+	expect(not log.contains(forbidden) and not log.contains(secret) and not log.contains("fake-token-for-clipboard") and not log.contains("Zml4dHVyZTphdXRo") and log.contains("[REDACTED]"),"Sibling campaign and credentials are excluded")
 	expect(session.token(id)["actor"]["coins"]["gp"]==7,"Tracing adds no duplicate award")
 
 	var popup: PopupMenu=workspace.menu_button.get_popup()

@@ -20,7 +20,7 @@ var credential = RegEx.new()
 
 func _init(path: String) -> void:
 	database = ProjectSettings.globalize_path(path)
-	credential.compile("(?i)AIza[A-Za-z0-9_-]{30,}|((?:authorization|x-goog-api-key|api[_ -]?key|access[_ -]?token|password|credentials?)\\s*[\"']?\\s*[:=]\\s*[\"']?)(?:bearer\\s+)?[^\\s\\\\\"',;}]+")
+	credential.compile("(?i)AIza[A-Za-z0-9_-]{30,}|((?:authorization|x-goog-api-key|api[_ -]?key|access[_ -]?token|password|credentials?)\\s*[\"']?\\s*[:=]\\s*[\"']?)(?:(?:bearer|basic)\\s+)?[^\\s\\\\\"',;}]+")
 	refresh_secret()
 	mutex.lock()
 	sessions[database] = self
@@ -67,7 +67,7 @@ static func set_worker_context(captured: Dictionary) -> void:
 		workers[OS.get_thread_caller_id()]=captured
 	mutex.unlock()
 
-static func sql_entry(captured: Dictionary,sender: String,recipient: String,stage: String,value: Variant) -> void:
+static func captured_entry(captured: Dictionary,sender: String,recipient: String,stage: String,value: Variant) -> void:
 	if not captured.is_empty():
 		captured["trace"].record(sender,recipient,stage,value,captured["context"])
 
