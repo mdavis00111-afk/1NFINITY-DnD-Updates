@@ -1,3 +1,7 @@
+## Runtime checkpoint C — typed inscription and reward requests
+
+Removed literal inscription and quest reward phrase gates from the AI pathway; typed outbound requests now retain owned item and public quest validation. Direct catalogue available outside combat. Existing handlers retained. No runtime tests or publication. Generic spell/effect execution and continuation remain outstanding.
+
 ## Runtime checkpoint B — packet projection and source review
 
 Corrected indentation in outbound catalogue injection; ordinary settled narration now uses compact NPC state and original input rather than full receipt, character, loot and combat dumps. This is partial: concise action outcomes beyond NPC state, historical bookkeeping in memory, retired NPC state, generic spell effects, actor scope and continuation remain unverified or incomplete. No runtime tests. Feature branch corrective-ai-039.

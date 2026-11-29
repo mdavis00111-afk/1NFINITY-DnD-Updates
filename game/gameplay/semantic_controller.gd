@@ -81,7 +81,7 @@ func interpreter_context(state: Dictionary,job: Dictionary) -> Dictionary:
 		var encounter: Dictionary = current["encounter"]
 		if not encounter.is_empty():
 			packet["combat"]={"status":encounter.get("status"),"encounter_id":encounter.get("id"),"active_actor_id":encounter.get("active_actor_id"),"participant_ids":encounter.get("order",[]),"automatic_combat":job.get("automatic_combat",false)}
-			packet["direct_operations"]=command_catalogue()["tools"].filter(func(row): return row["id"] in ["encounter_attack","encounter_advance"])
+		packet["direct_operations"]=command_catalogue()["tools"].filter(func(row): return row["id"] in ["encounter_attack","encounter_advance","inspect_inscription","quest_claim_reward"])
 	sample("interpreter_context_build",Time.get_ticks_msec()-clock)
 	return packet
 
@@ -270,29 +270,13 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 		stop("retry","Invalid direct operation.")
 		return failure(status)
 	if not direct.is_empty():
-		if job.get("automatic_combat",false) or not registry.interpreter_action_valid(direct) or not direct["kind"] in ["encounter_attack","encounter_advance"]:
+		if job.get("automatic_combat",false) or not registry.interpreter_action_valid(direct) or not direct["kind"] in ["encounter_attack","encounter_advance","inspect_inscription","quest_claim_reward"]:
 			stop("retry","Invalid outbound mechanical request.")
 			return failure(status)
 		job["tool"]=tool_for(job["intent"],state,direct["kind"],direct["args"])
 		job["outbound_direct"]=true
 		job["stage"]="execute"
 		job["attempt"]={}
-	var lower = text.strip_edges().to_lower()
-	if lower.begins_with("read the inscription on ") or lower.begins_with("inspect the inscription on "):
-		var target = lower.trim_prefix("read the inscription on ").trim_prefix("inspect the inscription on ").trim_suffix(".").trim_suffix("?").strip_edges()
-		var ids: Array = []
-		for fact in lookup["facts"]:
-			if fact["category"]=="items":
-				for item in fact.get("owned",[]):
-					if registry.subject_matches_name(target, item["instance_id"]) or registry.subject_matches_name(target,fact["subject"]):
-						if not item["instance_id"] in ids:
-							ids.append(item["instance_id"])
-		if ids.size()!=1:
-			finish("rejected","Use an exact, unique owned item name or instance ID.")
-			return failure(status)
-		job["tool"]=tool_for(job["intent"],state,"inspect_inscription",{"instance_id":ids[0]})
-		job["stage"]="execute"
-	job["attempt"]={}
 	retire_attempt()
 	if not update_active(job):
 		block_view(status)
