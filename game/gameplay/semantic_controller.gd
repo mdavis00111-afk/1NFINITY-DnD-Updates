@@ -332,7 +332,7 @@ func receive_unresolved_dm(identity: Dictionary,result: Dictionary,job: Dictiona
 	if not combat_read.get("ok",false):
 		stop("retry","Combat state unavailable.")
 		return failure(status)
-	if not combat_read["encounter"].is_empty() and (not DTO.exact_keys(result,["mechanics"]) or not operation is Dictionary or not operation.get("kind") in ["encounter_attack","encounter_action","spell_cast","item_use"]):
+	if not combat_read["encounter"].is_empty() and (not DTO.exact_keys(result,["mechanics"]) or not operation is Dictionary or not operation.get("kind") in ["roll_dice","encounter_attack","encounter_action","spell_cast","item_use"]):
 		stop("clarification","Combat requires one supported mechanical action before narration.")
 		return failure(status)
 	if DTO.exact_keys(result,["check"]) or DTO.exact_keys(result,["check","branches"]):

@@ -125,6 +125,22 @@ func settlement(id: String,request_id: String) -> Dictionary:
 
 # All mutations are only called with locally validated, already adjudicated
 # requests. Merely constructing an envelope does not establish authorization.
+func roll_requested_dice(id: String,request: Dictionary) -> Dictionary:
+	var ctx=begin(id,request,"roll_dice",["count","sides","modifier"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	var a=request["args"]
+	if not DTO.whole(a["count"],1,100) or not a["sides"] in [4,6,8,10,12,20,100] or not DTO.whole(a["modifier"],-1000,1000):
+		return fail("Invalid requested dice.")
+	var values: Array=[]
+	var total=int(a["modifier"])
+	for i in range(int(a["count"])):
+		var value=randi_range(1,int(a["sides"]))
+		values.append(value)
+		total+=value
+	action_seconds=0
+	return _commit(ctx,[],{"kind":"roll_dice","rolls":[{"roll_id":make_id(),"sides":a["sides"],"values":values,"modifier":a["modifier"],"total":total}]},"Requested dice rolled.")
+
 func begin(id: String,request: Dictionary,kind: String,fields: Array) -> Dictionary:
 	if not request_valid(request) or request["campaign_id"]!=id or request["kind"]!=kind or not DTO.exact_keys(request["args"],fields):
 		return fail("Invalid C2 request envelope.")

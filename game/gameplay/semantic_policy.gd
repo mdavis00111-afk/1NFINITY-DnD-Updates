@@ -57,6 +57,8 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 	var kind=req["kind"]
 	var args=req["args"]
 	var nc=controller.registry.noncombat
+	if kind=="roll_dice":
+		return {"ok":true,"ruling":{}} if job["intent"]["kind"]=="chat" and controller.registry.session.same_request(req,job.get("tool")) else {"ok":false,"error":"Dice request must match current DM action."}
 	if kind in ["encounter_order","encounter_advance","encounter_action","encounter_attack"]:
 		if job["intent"]["kind"]!="chat" or not controller.registry.session.same_request(req,job.get("tool")):
 			return {"ok":false,"error":"Combat action requires the current DM chat request."}

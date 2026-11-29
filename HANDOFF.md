@@ -785,3 +785,7 @@ Every valid natural-language action goes to the DM with original input and appli
 
 ## 0.0.39 pre-DM eligibility gate
 Rules-Check now separately identifies required possessed items and spells for actual requested use, not mere mentions. Godot validates those against retrieved ownership/access facts before player DM dispatch. Existing execution guards retained; automatic NPC jobs excluded until actor-specific lookup is implemented. Ritual intent, material components, resource eligibility and interpreter omission handling remain incomplete. Generic mechanical effects remain unimplemented; existing spell handler limited to self-healing. Source anchors checked; no runtime/SQL tests or publication.
+
+
+## Generic dice command checkpoint
+Added roll_dice to the shared DM registry, exploration/combat catalogues, current-request authorization and durable gameplay_session transaction. AI chooses dice count/sides/modifier; Godot rolls and records values without selecting a rule or effect. Existing settled narration path still ends the action; multi-step continuation and generic state mutations remain outstanding. No native/SQL tests or publication; source replacement anchors checked. Direct godot checkpoint, not a feature-branch merge.
