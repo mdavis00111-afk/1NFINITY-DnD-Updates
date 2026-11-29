@@ -1,3 +1,7 @@
+## Unpublished atomic attack settlement checkpoint
+
+Source commit d9884bae6e2cc39e2a8e19f6af491ed93c8e7a00 adds trusted encounter_resolved_attack in gameplay_session.gd. Binds resolved specification to durable request, checks active actor/local target, reads authoritative AC/HP/temp HP, consumes action and commits actor HP, encounter resources and roll result atomically with payload/revision guards. Rejects conditions, active effects and zero-HP outcomes; not exposed to provider or controller. Weapon ownership/proficiency/range and damage flags must be derived by future trusted handlers. Rejected zero-HP rolls are not persisted; do not expose until lethal resolution is implemented. Native tests not run; no publication.
+
 ## Unpublished attack calculation checkpoint
 
 Source commit 42c5fadafed2f14d1035318a138dc324d1763395 adds game/turns/combat_attack.gd. Reuses RAW d20 selection and receipt generation, applies natural 1/20 attack rules, advantage cancellation, critical damage dice, nonnegative damage, resistance/vulnerability/immunity and temporary HP projection. Trusted resolved inputs only; weapon ownership, proficiency, range, cover, conditions, mixed damage dice, special critical effects, atomic HP/resource settlement, death and controller integration remain outstanding. No runtime tests or publication.
