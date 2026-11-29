@@ -57,7 +57,7 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 	var kind=req["kind"]
 	var args=req["args"]
 	var nc=controller.registry.noncombat
-	if kind in ["encounter_order","encounter_advance","encounter_action"]:
+	if kind in ["encounter_order","encounter_advance","encounter_action","encounter_attack"]:
 		if job["intent"]["kind"]!="chat" or not controller.registry.session.same_request(req,job.get("tool")):
 			return {"ok":false,"error":"Combat action requires the current DM chat request."}
 		var current = controller.registry.session._encounter_read(state)
@@ -68,7 +68,7 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 			return {"ok":false,"error":"Encounter changed."}
 		if kind=="encounter_order":
 			return {"ok":true,"ruling":{}} if e.get("status")=="initiative_pending" else {"ok":false,"error":"Initiative already resolved."}
-		if e.get("status")!="active" or e.get("active_actor_id")!=args.get("actor_id",args.get("active_actor_id")):
+		if e.get("status")!="active" or e.get("active_actor_id")!=args.get("actor_id",args.get("active_actor_id",args.get("attacker_id"))):
 			return {"ok":false,"error":"It is not that combatant’s turn."}
 		if e["active_actor_id"]==state["actor_id"] and kind=="encounter_advance" and not str(job["intent"]["args"].get("text","")).strip_edges().to_lower().trim_suffix(".") in ["end turn","end my turn","i end my turn","pass turn"]:
 			return {"ok":false,"error":"Only the player may explicitly end their turn."}

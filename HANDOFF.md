@@ -714,3 +714,7 @@ Added local trusted kill-target and gold reward binding methods, atomic kill obj
 
 ## 0.0.39 quest dispatch links
 Existing reviewed story_update now binds retrieval/kill objectives via structured identity keys and gold promises via issuer participant role, atomically with new story records. Registered quest_claim_reward in Adventure DM catalogue, local policy and verified narration dispatch. Claim currently requires explicit exact quest title wording; authoring requires already established IDs and existing parent quest. No new UI. Native/SQL tests and publication pending. Remaining limitations: natural-language claim breadth, acceptance flow, bound-objective anti-override validation, reward capacity/issuer eligibility and item/XP rewards. Source anchors checked.
+
+
+## 0.0.39 attack command integration
+Registered encounter_attack in DM catalogue, active combat policy, registry and verified narration. Godot reads equipped official main-hand melee weapon, pinned damage dice, ability modifiers and proficiencies, then reuses existing transactional attack resolver. No provider numerical inputs. Initial slice excludes ranged/ammunition, unarmed, special weapons, complex effects and damage traits; NPCs need compatible persisted equipment/statistics. Theatre-of-mind reach and feature handling still need audit. No native or SQL tests, no publication. Source anchors checked.
