@@ -1,9 +1,50 @@
 extends RefCounted
 ## Shared, presentation-only portrait fallback, cropped from the approved sheet art.
 const SAMPLE = preload("res://art/sheet_reference.jpg")
+const ROOT = "res://assets/portraits/"
+const RACES = ["human","elf","dwarf","halfling","gnome","half_elf","half_orc","tiefling","dragonborn"]
+const OCCUPATIONS = {"guard":"city_guard","captain":"guard_captain","shopkeeper":"merchant","fisher":"fisherman","stablehand":"stable_master"}
+const FRAME_RATIO = 216.0 / 468.0
 static var default_texture: Texture2D
 
+static func slug(value: Variant) -> String:
+	return str(value).to_lower().strip_edges().replace("-","_").replace(" ","_")
+
+static func path_for(record: Dictionary, template: Dictionary = {}) -> String:
+	var data=record.get("draft",record)
+	var explicit=str(record.get("portrait",data.get("portrait","")))
+	if not explicit.is_empty():
+		return explicit
+	var race=slug(data.get("race_id",data.get("race","")))
+	var profession=slug(data.get("class_id",""))
+	var gender=slug(data.get("sex",data.get("gender","")))
+	var occupation=slug(data.get("occupation",""))
+	var creature=slug(template.get("index",data.get("creature_id","")))
+	var candidates: Array[String]=[]
+	if race in RACES and gender in ["female","male"] and not profession.is_empty():
+		candidates.append("player/"+race+"_"+profession+"_"+gender)
+	if not creature.is_empty():
+		candidates.append(creature)
+	if not occupation.is_empty():
+		candidates.append(OCCUPATIONS.get(occupation,occupation))
+	if race in RACES:
+		candidates.append(race)
+	var creature_race=slug(template.get("subtype",""))
+	if creature_race in RACES:
+		candidates.append(creature_race)
+	if creature in ["commoner","bandit","guard","veteran"] or slug(template.get("type",""))=="humanoid" and creature_race=="human":
+		candidates.append("human")
+	for candidate in candidates:
+		if candidate.contains("..") or candidate.count("/")>int(candidate.begins_with("player/")):
+			continue
+		var path=ROOT+candidate+".webp"
+		if ResourceLoader.exists(path,"Texture2D"):
+			return path
+	return "res://themes/parts/portrait_empty.png" if not template.is_empty() else ""
+
 static func texture_for(path: String = "") -> Texture2D:
+	if path.begins_with("res://") and ResourceLoader.exists(path,"Texture2D"):
+		return load(path)
 	if not path.is_empty() and FileAccess.file_exists(path):
 		var image = Image.load_from_file(path)
 		if not image.is_empty():

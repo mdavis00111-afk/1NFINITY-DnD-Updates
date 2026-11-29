@@ -16,6 +16,10 @@ Godot 4.7.2 headless Linux with disposable SQLite and scripted Gemini replies. A
 
 Live Gemini and native Windows remain open. Historic command-envelope fixtures still require migration. Engine limitations include range/ammunition, tactical movement and opportunity attacks, complex reactions, fixed or bespoke damage without a verified roll, contextual modifiers and unsupported components/spell effects. Explicit contextual adjudication still supplies applicable command parameters; Godot executes the supported rules and checks durable state.
 
+## Approved outcomes and portraits checkpoint
+
+Initial `python3 design/tools/run_linux_smoke.py --semantic-mode shared-combat semantic_integration` passed with the revised outcome layout. The first portrait regression caught an obsolete Choose Portrait label assertion and a test-only PackedStringArray filter; both fixtures were corrected for the next run. Native screenshots and final crop/escape regressions are in progress.
+
 ## Clipboard diagnostics review
 
 Godot 4.7.2 Linux with disposable SQLite and scripted provider transport.

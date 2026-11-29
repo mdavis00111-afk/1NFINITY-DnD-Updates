@@ -56,6 +56,8 @@ var detail_text: String = ""
 var pending_render: bool = false
 var identity_editors: Dictionary = {}
 var picker_overlay: Control
+var pending_crop: Rect2i
+var pending_portrait_digest=""
 
 class TipButton extends Button:
 	func _make_custom_tooltip(value: String) -> Object:
@@ -406,7 +408,11 @@ func portrait_column(parent: Container) -> void:
 	image.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	p.add_child(image)
 	var path = str(draft.get("portrait",""))
-	var picture = PORTRAIT_ART.texture_for(path)
+	var picture = PORTRAIT_ART.texture_for(PORTRAIT_ART.path_for(draft))
+	if not pending_portrait_digest.is_empty() and FileAccess.get_sha256(path)==pending_portrait_digest:
+		var source=Image.load_from_file(path)
+		if not source.is_empty():
+			picture=ImageTexture.create_from_image(source.get_region(pending_crop))
 	var shader = Shader.new()
 	shader.code = PORTRAIT_SHADER
 	var material = ShaderMaterial.new()
@@ -415,9 +421,9 @@ func portrait_column(parent: Container) -> void:
 	material.set_shader_parameter("photo_size",Vector2(picture.get_size()))
 	image.material = material
 	if step==1 and not quick:
-		action(p,"Choose Portrait",choose_portrait,true,18)
+		action(p,"Add Portrait",choose_portrait,true,18)
 		if not path.is_empty():
-			action(p,"Clear",func(): draft["portrait"]=""; queue_render(),false,17)
+			action(p,"Clear",func(): draft["portrait"]=""; pending_portrait_digest=""; queue_render(),false,17)
 	else:
 		var name_label = heading(str(draft.get("name","")),20)
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -431,7 +437,20 @@ func choose_portrait() -> void:
 	picker.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	picker.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp ; Portrait images"])
 	add_child(picker)
-	picker.file_selected.connect(func(path: String): draft["portrait"]=path; picker.queue_free(); queue_render())
+	picker.file_selected.connect(func(path: String):
+		picker.queue_free()
+		var crop=preload("res://players/portrait_crop.gd").new()
+		if not crop.configure(path,PORTRAIT_SHADER):
+			crop.free()
+			note.text="That image could not be opened for cropping."
+			return
+		add_child(crop)
+		crop.crop_applied.connect(func(selected: String,area: Rect2i,digest: String):
+			draft["portrait"]=selected
+			pending_crop=area
+			pending_portrait_digest=digest
+			queue_render())
+		crop.popup_centered(Vector2i(660,510)))
 	picker.canceled.connect(picker.queue_free)
 	picker.popup_centered_ratio(0.8)
 
@@ -1312,11 +1331,12 @@ func save(finalize: bool) -> void:
 	var id = str(existing.get("id",store.make_id()))
 	var path = str(draft.get("portrait",""))
 	if not path.is_empty():
-		var saved_portrait = store.save_portrait(id,path)
+		var saved_portrait = store.save_portrait(id,path) if pending_portrait_digest.is_empty() else store.save_portrait_crop(id,path,pending_crop,pending_portrait_digest)
 		if saved_portrait.is_empty():
 			note.text="Portrait could not be saved. Choose a valid image or clear it."
 			return
 		draft["portrait"]=saved_portrait
+		pending_portrait_digest=""
 	var record: Dictionary = rules.full_record(draft) if finalize else {"name":draft.get("name",""),"race_id":draft.get("race_id",""),"class_id":draft.get("class_id",""),"ruleset":"5e-2014-2018","catalog_revision":"srd51-2018-r2","draft":draft.duplicate(true)}
 	record["id"]=id
 	record["status"]="draft" if not finalize else ("ready" if record.get("review_required",[]).is_empty() else "needs_review")

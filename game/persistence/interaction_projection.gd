@@ -128,14 +128,15 @@ func public_actor(row: Dictionary,disclosures: Array) -> Dictionary:
 				break
 		if source_id==null:
 			return {}
+	var parsed = JSON.parse_string(str(row["sheet"])) if row["sheet"] is String else null
+	var template = parsed.get("stat_block",{}) if parsed is Dictionary else {}
 	var sheet: Variant = null
 	if row["sheet_visibility"]=="public":
-		var parsed = JSON.parse_string(str(row["sheet"]))
 		if parsed is Dictionary and parsed.get("stat_block") is Dictionary:
 			sheet=parsed.duplicate(true)
 			# Current authoritative actor HP/resources, not frozen template HP.
 			sheet["combat"]=data.get("combat")
-	return {"current_hp":data.get("combat",{}).get("hp_current"),"death_status":data.get("combat",{}).get("death_state",{}).get("state"),"conditions":data.get("combat",{}).get("conditions",[]),"active_effects":data.get("combat",{}).get("active_effects",[]),"actor_id":row["id"],"kind":row["kind"],"name":data["name"],"occupation":str(data.get("occupation","")),"attitude":data.get("attitude"),"location_id":row["location_id"],"source_event_id":source_id,"sheet":sheet,"sheet_status":"disclosed" if sheet!=null else ("descriptive_only" if data.get("descriptive_only")==true else "not_disclosed")}
+	return {"portrait":preload("res://players/portrait_art.gd").path_for(data,template),"current_hp":data.get("combat",{}).get("hp_current"),"death_status":data.get("combat",{}).get("death_state",{}).get("state"),"conditions":data.get("combat",{}).get("conditions",[]),"active_effects":data.get("combat",{}).get("active_effects",[]),"actor_id":row["id"],"kind":row["kind"],"name":data["name"],"occupation":str(data.get("occupation","")),"attitude":data.get("attitude"),"location_id":row["location_id"],"source_event_id":source_id,"sheet":sheet,"sheet_status":"disclosed" if sheet!=null else ("descriptive_only" if data.get("descriptive_only")==true else "not_disclosed")}
 
 func spell_offers(actor: Dictionary) -> Dictionary:
 	var casting: Dictionary = actor.get("spellcasting",{})
@@ -305,7 +306,7 @@ func project(snapshot: Dictionary,sets: Array) -> Dictionary:
 		var combat = data.get("combat",{})
 		if not combat is Dictionary:
 			combat={}
-		party.append({"actor_id":row["id"],"name":data["name"],"portrait":str(data.get("portrait","")),"level":data.get("level") if DTO.whole(data.get("level")) else null,"hp_current":combat.get("hp_current") if DTO.whole(combat.get("hp_current")) else null,"hp_max":combat.get("hp_max") if DTO.whole(combat.get("hp_max")) else null})
+		party.append({"actor_id":row["id"],"name":data["name"],"portrait":preload("res://players/portrait_art.gd").path_for(data),"level":data.get("level") if DTO.whole(data.get("level")) else null,"hp_current":combat.get("hp_current") if DTO.whole(combat.get("hp_current")) else null,"hp_max":combat.get("hp_max") if DTO.whole(combat.get("hp_max")) else null})
 	var loot: Array = []
 	var containers: Dictionary = {}
 	for row in sets[12]:

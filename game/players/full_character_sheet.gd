@@ -180,7 +180,7 @@ func portrait(parent: Container) -> void:
 	t.custom_minimum_size = Vector2(244,316)
 	v.add_child(t)
 	var actual = TextureRect.new()
-	actual.texture = PORTRAIT_ART.texture_for(str(field("portrait")))
+	actual.texture = PORTRAIT_ART.texture_for(PORTRAIT_ART.path_for(data))
 	actual.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	actual.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var mask = Shader.new()

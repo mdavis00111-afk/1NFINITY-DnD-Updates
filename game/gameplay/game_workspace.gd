@@ -476,7 +476,7 @@ func title_for(table: String, id: Variant) -> String:
 func actor_portrait() -> Texture2D:
 	if actor.is_empty():
 		return EMPTY_PARTY
-	var path = str(actor.get("portrait", ""))
+	var path = PORTRAIT.path_for(actor)
 	if portrait_texture == null or path != portrait_path:
 		portrait_texture = PORTRAIT.texture_for(path)
 		portrait_path = path
@@ -1918,15 +1918,20 @@ func popup_base(caption: String) -> AcceptDialog:
 	add_child(popup)
 	return popup
 
-func popup_text(caption: String, content: String) -> void:
+func popup_text(caption: String, content: String, portrait: Texture2D=null) -> void:
 	var popup = popup_base(caption)
 	var text = TextEdit.new()
 	text.editable = false
 	text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	text.text = content
 	text.custom_minimum_size = Vector2(620,350)
-	popup.add_child(text)
-	popup.popup_centered(Vector2i(660,420))
+	if portrait!=null:
+		var row=hbox(popup,10)
+		picture(row,portrait,Vector2(120,220))
+		row.add_child(text)
+	else:
+		popup.add_child(text)
+	popup.popup_centered(Vector2i(795,420) if portrait!=null else Vector2i(660,420))
 
 func inspect(table: String, id: String) -> void:
 	if not id.is_empty():
@@ -2203,7 +2208,9 @@ func show_public_actors() -> void:
 	var list=vbox(scroll(col,270),4)
 	for individual in extension().get("public_actors",[]):
 		var row=individual
-		button(list,str(row["name"])+" · "+str(row["kind"]).capitalize()+" · "+str(row["occupation"]),func():
+		var card=hbox(list,8)
+		picture(card,PORTRAIT.texture_for(PORTRAIT.path_for(row)),Vector2(38,58),true)
+		button(card,str(row["name"])+" · "+str(row["kind"]).capitalize()+" · "+str(row["occupation"]),func():
 			var response=development_controller.enquiry("actor_sheet",{"actor_id":row["actor_id"]})
 			if not response.get("ok",false):
 				popup_text("Sheet unavailable",str(response.get("error","Not disclosed.")))
@@ -2213,7 +2220,7 @@ func show_public_actors() -> void:
 				popup_text("Sheet unavailable","No disclosed sheet.")
 				return
 			var sheet=actors[0]
-			popup_text(str(sheet.get("name","Actor")),str(sheet.get("occupation",""))+"\n"+("Disclosed sheet:\n"+readable(sheet["sheet"]) if sheet.get("sheet") is Dictionary else "Descriptive identity only; mechanics not disclosed."))
+			popup_text(str(sheet.get("name","Actor")),str(sheet.get("occupation",""))+"\n"+("Disclosed sheet:\n"+readable(sheet["sheet"]) if sheet.get("sheet") is Dictionary else "Descriptive identity only; mechanics not disclosed."),PORTRAIT.texture_for(PORTRAIT.path_for(row)))
 		,16)
 	if extension().get("public_actors",[]).is_empty():
 		label(list,"No disclosed local actors in this projection.")
@@ -2227,28 +2234,38 @@ func show_victory_loot() -> void:
 	var popup=popup_base("Victory — collect loot")
 	victory_dialog=popup
 	popup.set_meta("combat_outcome_id",view.get("combat_presentation",{}).get("outcome_id",""))
-	var art=StyleBoxTexture.new()
-	art.texture=preload("res://themes/combat_outcomes/victory_scene.png")
-	art.modulate_color=Color(0.22,0.22,0.22,1.0)
-	popup.add_theme_stylebox_override("panel",art)
-	var col=vbox(popup,6)
-	col.custom_minimum_size.x=820
-	label(col,"VICTORY",32,GOLD)
-	label(col,"Choose the possessions you wish to recover.",18,GOLD)
-	var body=hbox(col,12)
-	var left=vbox(body,5)
-	left.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	var list=vbox(scroll(left,360),5)
-	var preview=vbox(body,6)
-	preview.custom_minimum_size.x=260
-	label(preview,"Item details",22,GOLD)
-	var details=Label.new()
+	var stage=preload("res://gameplay/outcome_art.gd").mount(popup,preload("res://themes/combat_outcomes/victory_scene.png"))
+	popup.get_ok_button().hide()
+	# Cover the mock inventory and totals with their authoritative live counterparts.
+	var inventory_panel=ColorRect.new()
+	inventory_panel.color=Color("#151415")
+	stage.place(inventory_panel,Vector4(0.212,0.347,0.690,0.792))
+	var list_scroll=ScrollContainer.new()
+	stage.place(list_scroll,Vector4(0.216,0.347,0.689,0.790))
+	var list=vbox(list_scroll,5)
+	list.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var preview_panel=ColorRect.new()
+	preview_panel.color=Color("#181514")
+	stage.place(preview_panel,Vector4(0.722,0.347,0.956,0.788))
+	var preview_scroll=ScrollContainer.new()
+	stage.place(preview_scroll,Vector4(0.730,0.350,0.950,0.786))
+	var preview=vbox(preview_scroll,8)
+	preview.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var item_art=TextureRect.new()
+	item_art.custom_minimum_size.y=120
+	item_art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	item_art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	preview.add_child(item_art)
+	var details=label(preview,"Select an item to inspect it.",25,GOLD)
 	details.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	details.text="Select an item to inspect it."
-	preview.add_child(details)
+	var total_panel=ColorRect.new()
+	total_panel.color=Color("#171412")
+	stage.place(total_panel,Vector4(0.035,0.889,0.506,0.956))
 	var selected_summary=Label.new()
 	selected_summary.text="Selected units: 0"
-	preview.add_child(selected_summary)
+	selected_summary.add_theme_font_override("font",preload("res://themes/fonts/EBGaramond.ttf"))
+	selected_summary.add_theme_font_size_override("font_size",27)
+	stage.place(selected_summary,Vector4(0.040,0.884,0.509,0.962))
 	var amounts: Array=[]
 	var update_selection=func(_value):
 		var total=0
@@ -2271,7 +2288,9 @@ func show_victory_loot() -> void:
 		for item in container.get("items",[]):
 			var row=hbox(list,5)
 			var description=item_name(item)+"\nAvailable: "+number(item["quantity"])+"\n"+item_description(item)
-			button(row,item_name(item)+" · "+number(item["quantity"]),func(): details.text=description,15,item_icon(item_definition(item)))
+			var icon=item_icon(item_definition(item))
+			var entry_button=button(row,item_name(item)+" · "+number(item["quantity"]),func(): details.text=description; item_art.texture=icon,26,icon)
+			entry_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 			var amount=SpinBox.new()
 			amount.max_value=int(item["quantity"])
 			amount.step=1
@@ -2295,7 +2314,7 @@ func show_victory_loot() -> void:
 		groups.append(group)
 	if groups.is_empty():
 		label(list,"No disclosed corpse loot remains.")
-	var take=button(col,"Take selected & continue",func():
+	var take=stage.action("Take selected & continue",Vector4(0.708,0.877,0.984,0.978),func():
 		var requests: Array=[]
 		for group in groups:
 			var picks: Array=[]
@@ -2313,8 +2332,8 @@ func show_victory_loot() -> void:
 		_submit_next_victory_pickup(popup)
 	)
 	take.disabled=not can_choice("loot_pickup") or groups.is_empty()
-	label(col,"Each corpse transfer is committed separately. If one fails, remaining selections stop.",14,GOLD)
-	popup.get_ok_button().text="Leave All / Continue"
+	take.tooltip_text="Each corpse transfer is committed separately. If one fails, remaining selections stop."
+	stage.action("Leave All / Continue",Vector4(0.522,0.877,0.698,0.978),func(): popup.confirmed.emit())
 	popup.confirmed.connect(func():
 		popup.hide()
 		if not development_controller.acknowledge_current_outcome():
@@ -2323,7 +2342,7 @@ func show_victory_loot() -> void:
 	popup.canceled.connect(func():
 		popup.hide()
 		show_victory_loot.call_deferred())
-	popup.popup_centered(Vector2i(900,600))
+	popup.popup_centered(Vector2i(1100,619))
 
 func _submit_next_victory_pickup(popup: Window=null) -> void:
 	if victory_batch.is_empty():

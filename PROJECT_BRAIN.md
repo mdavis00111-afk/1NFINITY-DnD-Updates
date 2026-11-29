@@ -40,6 +40,12 @@ Current status: published 0.0.40. The Combat DM review branch `fix/shared-combat
 
 Clipboard review branch `fix/clipboard-turn-diagnostics` builds on verified Combat checkpoint `ab279e2`. The in-game dropdown includes Copy Log, Copy Chat and Copy Turn Log. Chat copies the current transcript projection. The turn trace records the actual request and reply boundaries, Godot and SQLite work, and displayed text for the current gameplay session. It is campaign-scoped, bounded and redacted. See HANDOFF.md and TESTING.md for Linux/X11 clipboard validation, regressions and native Windows and live Gemini limits.
 
+## Ordered Tasks 3 and 4 — approved outcome art and portraits
+
+Review branch `fix/approved-outcomes-portraits` extends the verified clipboard checkpoint. Game Over, Victory/Recovered Loot and Retreat are mounted with the owner-uploaded artwork at its native proportions. Live quantities, valuation, item details and outcome statistics replace the mock data in the matching regions. Existing recovery, loot and travel commands remain authoritative. The uploaded art contains a combined Victory/Recovered Loot design.
+
+Portrait defaults resolve local player race/class/gender artwork or NPC occupation and creature metadata, with matching racial fallbacks and explicit portrait precedence. Add Portrait now opens a local crop editor with drag, zoom, framed preview, Apply, Reset and Cancel. Existing save handling references a permanent cropped PNG and retains the original bytes. No AI requests are involved. See TESTING.md for validation and outstanding acceptance.
+
 ## Baseline and history
 Historical sections below describe earlier implementations and evidence only; no historical statement authorizes deviation from the final owner directive above. Published version is 0.0.40; historical release labels are not current status.
 Corrective source branch: corrective-ai-039. Published 0.0.39 on godot. Prior release 0.0.38 used source 4b9a019f716154a316e3278f9c4c1ead51fee4e5. Godot 4.7.2, original 2014 D&D 5e RAW supplemented by 2018 Basic Rules; no Python runtime. Full historical records: godot 4311081cc77874f5c2349b55eeec749ba074c18e; corrective-ai-039 c7968d0623da3ecf0850a870f781c2439325bd48. Older archive docs/brain/history-through-cbd76fa.md retained. Historical conflicting instructions superseded.

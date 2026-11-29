@@ -1122,33 +1122,32 @@ func _sync_outcome_screen() -> void:
 		return
 	outcome_dialog=AcceptDialog.new()
 	outcome_dialog.set_meta("combat_outcome_id",outcome_id)
-	var art=StyleBoxTexture.new()
-	art.texture=preload("res://themes/combat_outcomes/escape_scene.png")
-	art.modulate_color=Color(0.22,0.22,0.22,1.0)
-	outcome_dialog.add_theme_stylebox_override("panel",art)
-	outcome_dialog.title="Victory" if outcome.get("victory",false) else "Escaped"
-	outcome_dialog.dialog_text="Rounds: %s\nEnemies defeated: %s\nAllies fallen: %s" % [outcome.get("round",0),outcome.get("defeated_actor_ids",[]).size(),outcome.get("fallen_allied_ids",[]).size()]
-	outcome_dialog.ok_button_text="Leave loot / Continue" if outcome.get("victory",false) else "Continue on your way"
+	outcome_dialog.title="Escaped"
 	workspace.add_child(outcome_dialog)
-	if outcome.get("victory",false):
-		outcome_dialog.add_button("Review loot",true,"loot")
-		outcome_dialog.custom_action.connect(func(action):
-			if action=="loot":
-				outcome_dialog.hide()
-				workspace.show_victory_loot()
-		)
-	if outcome.get("escaped",false):
-		outcome_dialog.dialog_text+="\nSurviving enemies remain in the world. No loot, healing or resources are granted by escape."
-		outcome_dialog.add_button("Return to a known location",true,"return")
-		outcome_dialog.custom_action.connect(func(action):
-			if action=="return":
-				if acknowledge_current_outcome(true):
-					if is_instance_valid(outcome_dialog):
-						outcome_dialog.hide()
-						outcome_dialog.queue_free()
-				else:
-					status="Escape acknowledgement not confirmed. Retry before travel."
-		)
+	var stage=preload("res://gameplay/outcome_art.gd").mount(outcome_dialog,preload("res://themes/combat_outcomes/escape_scene.png"))
+	outcome_dialog.get_ok_button().hide()
+	stage.action("Continue on your way",Vector4(0.116,0.864,0.481,0.969),func(): outcome_dialog.confirmed.emit())
+	stage.action("Return to a known location",Vector4(0.515,0.864,0.882,0.969),func(): outcome_dialog.custom_action.emit("return"))
+	var result_panel=ColorRect.new()
+	result_panel.color=Color("#ddbb81")
+	result_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	stage.place(result_panel,Vector4(0.523,0.568,0.655,0.755))
+	var results=Label.new()
+	results.text="Retreated\n%d\n%s\nNone" % [outcome.get("defeated_actor_ids",[]).size(),"Survived" if outcome.get("fallen_allied_ids",[]).is_empty() else "Allies fallen: "+str(outcome["fallen_allied_ids"].size())]
+	results.tooltip_text="Rounds: %s · Allies fallen: %s" % [outcome.get("round",0),outcome.get("fallen_allied_ids",[]).size()]
+	results.add_theme_font_override("font",preload("res://themes/fonts/EBGaramond.ttf"))
+	results.add_theme_font_size_override("font_size",28)
+	results.add_theme_color_override("font_color",Color("#322010"))
+	stage.place(results,Vector4(0.523,0.568,0.655,0.755))
+	outcome_dialog.custom_action.connect(func(action):
+		if action=="return":
+			if acknowledge_current_outcome(true):
+				if is_instance_valid(outcome_dialog):
+					outcome_dialog.hide()
+					outcome_dialog.queue_free()
+			else:
+				status="Escape acknowledgement not confirmed. Retry before travel."
+	)
 	outcome_dialog.confirmed.connect(func():
 		if acknowledge_current_outcome():
 			if is_instance_valid(outcome_dialog): outcome_dialog.queue_free()
@@ -1160,7 +1159,7 @@ func _sync_outcome_screen() -> void:
 		shown_outcomes.erase(outcome_id)
 		if is_instance_valid(outcome_dialog): outcome_dialog.queue_free()
 		_sync_outcome_screen.call_deferred())
-	outcome_dialog.popup_centered(Vector2i(760,420))
+	outcome_dialog.popup_centered(Vector2i(1000,563))
 
 func _open_escape_map_when_ready() -> void:
 	if closed or escape_return_request_id.is_empty() or death_workspace==null:

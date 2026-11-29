@@ -141,7 +141,7 @@ func exercise_creator(base: Control, role: String) -> Dictionary:
 		creator.description_editor.text_changed.emit()
 		creator.description_received(false, "Example error from a test double.")
 		expect(creator.description_editor.text == long_prose and not creator.ai_button.disabled, "AI failure changed the draft or left its button disabled")
-	check_action(creator, "Choose Portrait", viewport, context + " identity")
+	check_action(creator, "Add Portrait", viewport, context + " identity")
 	check_action(creator, "Save Draft", viewport, context + " identity")
 	var next = check_action(creator, "Next", viewport, context + " identity")
 	if next != null:

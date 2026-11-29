@@ -321,6 +321,13 @@ func run() -> void:
 		ctrl.queue_free()
 		finish()
 		return
+	if "--portraits-and-loss" in OS.get_cmdline_user_args():
+		await portraits_and_loss_case(id,mara)
+		ctrl.close_session()
+		workspace.queue_free()
+		ctrl.queue_free()
+		finish()
+		return
 	if "--clipboard-diagnostics" in OS.get_cmdline_user_args():
 		await clipboard_diagnostics_case(id,b["id"])
 		ctrl.close_session()
@@ -1022,6 +1029,60 @@ func pipeline_inscription_case(id: String) -> void:
 			return
 		expect(outbound.size()-calls==(1 if already_saved else 2) and ctrl.status.contains("Morning tide"),"Inscription uses one bounded proposal only on first read and no narration")
 
+func capture_outcome(name: String) -> void:
+	var directory=OS.get_environment("INFINITY_OUTCOME_SCREENSHOTS")
+	if directory.is_empty() or DisplayServer.get_name()=="headless":
+		return
+	await RenderingServer.frame_post_draw
+	var frame=root.get_texture().get_image()
+	expect(frame.save_png(directory.path_join(name+".png"))==OK,"Save visual comparison "+name)
+
+func portraits_and_loss_case(id: String,npc: String) -> void:
+	var art=preload("res://players/portrait_art.gd")
+	expect(art.path_for({"race_id":"half-elf","class_id":"druid","sex":"Female"}).ends_with("half_elf_druid_female.webp"),"Specific player artwork resolves")
+	expect(art.path_for({"race_id":"halfling","class_id":"warlock","sex":"Female"}).ends_with("/halfling.webp"),"Missing specific artwork falls back to race")
+	expect(art.path_for({"occupation":"Innkeeper"}).ends_with("/innkeeper.webp"),"NPC occupation artwork resolves")
+	expect(art.path_for({"portrait":"user://custom.png","race_id":"elf"})=="user://custom.png","Explicit portrait wins")
+	var actor=session.token(id)
+	var npc_portrait=base.gameplay_view(id)["interaction_extension"]["public_actors"].filter(func(row):return row["actor_id"]==npc)
+	expect(npc_portrait.size()==1 and npc_portrait[0]["portrait"].ends_with("innkeeper.webp"),"Reopened projection returns the persisted NPC portrait")
+	var file="user://crop-input.png"
+	var image=Image.create(400,600,false,Image.FORMAT_RGB8)
+	image.fill_rect(Rect2i(0,0,200,600),Color.RED)
+	image.fill_rect(Rect2i(200,0,200,600),Color.BLUE)
+	expect(image.save_png(file)==OK,"Write disposable crop source")
+	var editor=preload("res://players/portrait_crop.gd").new()
+	var shader=preload("res://players/character_creator.gd").PORTRAIT_SHADER
+	if not expect(editor.configure(file,shader),"Source image opens in crop editor"):
+		editor.free()
+		return
+	root.add_child(editor)
+	editor.popup_centered(Vector2i(660,510))
+	var centered=editor.crop_rect()
+	editor.zoom.value=2
+	editor.center=Vector2(0.9,0.5)
+	editor.refresh_crop()
+	var selection=editor.crop_rect()
+	expect(selection.size.y<centered.size.y and selection.position.x>centered.position.x and selection.size.x*13==selection.size.y*6,"Zoom and positioning preserve frame proportions")
+	await capture_outcome("portrait-crop")
+	var digest=FileAccess.get_sha256(file)
+	var stored=PLAYER.new().save_portrait_crop(actor["actor_id"],file,selection,digest)
+	var saved=Image.load_from_file(stored)
+	expect(not saved.is_empty() and saved.get_pixel(0,0)==Color.BLUE and FileAccess.get_sha256(file)==digest,"Saved crop uses chosen pixels and preserves source")
+	var originals=DirAccess.get_files_at(stored.get_base_dir())
+	expect(digest+".png" in originals and FileAccess.get_sha256(stored.get_base_dir().path_join(digest+".png"))==digest,"Original image is retained byte for byte")
+	editor.custom_action.emit("reset")
+	expect(editor.crop_rect()==centered,"Reset restores centered crop")
+	editor.canceled.emit()
+	await process_frame
+	var overlay=preload("res://campaigns/death_screen.gd").new()
+	overlay.recovery_context={"available":true,"description":"Return to your last confirmed settlement, Oak Inn."}
+	root.add_child(overlay)
+	await capture_outcome("game-over")
+	overlay.recovery_button.pressed.emit()
+	expect(overlay.locked,"Approved Game Over choice retains duplicate-click guard")
+	overlay.queue_free()
+
 func return_prose(text: String, translation: Dictionary) -> bool:
 	if not expect(ctrl.adapter.transport.supplied_schema.is_empty(),"DM receives a plain-prose request"):
 		return false
@@ -1183,6 +1244,7 @@ func shared_combat_case(id: String,npc: String) -> void:
 			if not expect(not selections.is_empty() and is_instance_valid(take) and not take.disabled,"Victory still offers guarded corpse-loot selection"):
 				return
 			selections[0].value=1
+			await capture_outcome("victory-loot")
 			take.pressed.emit()
 		if not await pump("narrate"):
 			return
@@ -2869,6 +2931,7 @@ func escape_outcome_case(id: String,npc_id: String) -> void:
 		print("Escape fixture projection: ",ctrl.view.get("combat_presentation",{})," dialog=",escape," active=",ctrl.active().get("stage","idle"))
 		return
 	expect(outcome_button(escape,"Return to a known location")!=null,"Escape offers known location")
+	await capture_outcome("retreat")
 	escape.custom_action.emit("return")
 	if not await pump("narrate"):
 		return

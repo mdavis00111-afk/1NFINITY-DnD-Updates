@@ -231,7 +231,7 @@ func rebuild_roster() -> void:
 		var entry = button(roster,str(rec.get("name","Unnamed"))+suffix,func(): select_record(index))
 		entry.toggle_mode = true
 		entry.button_group = group
-		entry.icon = PORTRAIT_ART.texture_for(str(rec.get("portrait",rec.get("draft",{}).get("portrait",""))))
+		entry.icon = PORTRAIT_ART.texture_for(PORTRAIT_ART.path_for(rec))
 		entry.expand_icon = true
 		entry.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		entry.alignment = HORIZONTAL_ALIGNMENT_LEFT

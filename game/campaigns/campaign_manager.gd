@@ -484,7 +484,7 @@ func build_new(parent: Container) -> void:
 	if not valid_selected: selected_player=""
 	for player in players:
 		var id = str(player["id"])
-		var portrait_path = str(player.get("portrait",player.get("draft",{}).get("portrait","")))
+		var portrait_path = PORTRAIT.path_for(player)
 		var entry = art_entry(roster,str(player.get("name","Unnamed")),PORTRAIT.texture_for(portrait_path),func(): selected_player=id)
 		entry.button_group = player_group
 		if selected_player.is_empty():

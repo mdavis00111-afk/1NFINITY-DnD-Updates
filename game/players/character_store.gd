@@ -117,6 +117,34 @@ func save_portrait(id: String, source: String) -> String:
 		return ""
 	return path
 
+func save_portrait_crop(id: String, source: String, area: Rect2i, digest: String) -> String:
+	if not valid_id(id) or digest.length()!=64 or FileAccess.get_sha256(source)!=digest:
+		return ""
+	var image=Image.load_from_file(source)
+	if image.is_empty() or area.size.x<=0 or area.size.y<=0 or not Rect2i(Vector2i.ZERO,image.get_size()).encloses(area):
+		return ""
+	var directory=ROOT.path_join("portraits").path_join(id)
+	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))!=OK:
+		return ""
+	var original=directory.path_join(digest+"."+source.get_extension().to_lower())
+	if not FileAccess.file_exists(original):
+		var pending=original+".tmp"
+		if DirAccess.copy_absolute(ProjectSettings.globalize_path(source),ProjectSettings.globalize_path(pending))!=OK or FileAccess.get_sha256(pending)!=digest:
+			return ""
+		if DirAccess.rename_absolute(ProjectSettings.globalize_path(pending),ProjectSettings.globalize_path(original))!=OK:
+			return ""
+	var key=(digest+str(area)).sha256_text()
+	var path=directory.path_join(key+".png")
+	if FileAccess.file_exists(path):
+		return path
+	var crop=image.get_region(area)
+	if crop.get_height()>1024:
+		crop.resize(maxi(1,roundi(crop.get_width()*1024.0/crop.get_height())),1024,Image.INTERPOLATE_LANCZOS)
+	var pending_crop=path+".tmp"
+	if crop.save_png(pending_crop)!=OK or DirAccess.rename_absolute(ProjectSettings.globalize_path(pending_crop),ProjectSettings.globalize_path(path))!=OK:
+		return ""
+	return path
+
 func archive(id: String) -> String:
 	if not valid_id(id) or not ensure():
 		return "Cannot access player."
