@@ -502,6 +502,9 @@ func encounter_advance(id: String, request: Dictionary) -> Dictionary:
 
 func _encounter_save(ctx: Dictionary,current: Dictionary,e: Dictionary,message: String) -> Dictionary:
 	var commands = [SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]),SQL.stmt("UPDATE encounters SET status=?,payload=? WHERE id=?",[e["status"],JSON.stringify(e),e["id"]]),SQL.stmt("DELETE FROM meta WHERE key='combat_guard'")]
+	if e.get("completion",{}).get("victory",false):
+		for defeated_id in e["completion"]["defeated_actor_ids"]:
+			commands.insert(1,SQL.stmt("UPDATE loot_containers SET visibility='player' WHERE source_kind='encounter_outcome' AND source_actor_id=? AND location_id=? AND status='available'",[defeated_id,ctx["state"]["location_id"]]))
 	return _commit(ctx,commands,{"encounter":e},message,"private")
 
 # Resources are budgets, not permission to perform an arbitrary action.

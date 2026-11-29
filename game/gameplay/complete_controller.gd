@@ -5,6 +5,9 @@ signal view_changed(snapshot: Dictionary)
 signal death_choice_requested(choice: String)
 const DEATH_SCREEN=preload("res://campaigns/death_screen.gd")
 var death_overlay: Control
+var outcome_dialog: AcceptDialog
+var shown_outcomes: Dictionary={}
+var observed_encounter_id: String=""
 var death_workspace: WeakRef
 signal semantic_requested(stage: String, packet: Dictionary)
 signal semantic_cancelled(identity: Dictionary)
@@ -143,6 +146,13 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 		# Public presentation only; do not export private participant records.
 		fresh["combat_presentation"]={"active":not encounter.is_empty(),"status":encounter.get("status","none"),"round":encounter.get("round",0)}
 		fresh["combat_presentation"]["player_dead"]=encounter.get("death_states",{}).get(actor_id,{}).get("state")=="dead"
+		if not encounter.is_empty():
+			observed_encounter_id=str(encounter.get("id",""))
+		elif not observed_encounter_id.is_empty():
+			var completed=registry.session.encounter_completed_read(campaign_id,observed_encounter_id)
+			if completed.get("ok",false):
+				fresh["combat_presentation"]["outcome"]=completed["encounter"]["completion"].duplicate(true)
+				fresh["combat_presentation"]["outcome_id"]=observed_encounter_id
 		committed_view=fresh.duplicate(true)
 		committed_view_key=projection_key
 	var job=active()
@@ -222,6 +232,7 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 	view_changed.emit(fresh.duplicate(true))
 	notifying=false
 	_sync_death_screen.call_deferred()
+	_sync_outcome_screen.call_deferred()
 
 func acknowledge(intent: Dictionary,ok: bool,message: String) -> Dictionary:
 	return {"ok":ok,"request_id":intent.get("request_id",""),"message":message}
@@ -850,6 +861,7 @@ func mount_workspace(workspace: Node,leave: Callable,settings: Callable) -> Dict
 	view_changed.connect(workspace.apply_authoritative_view,CONNECT_DEFERRED)
 	death_workspace=weakref(workspace)
 	_sync_death_screen.call_deferred()
+	_sync_outcome_screen.call_deferred()
 	return {"ok":true}
 
 func _sync_death_screen() -> void:
@@ -967,3 +979,31 @@ func combat_lifecycle(request: Dictionary) -> Dictionary:
 		# Refresh only from confirmed durable state, never the proposed request.
 		refresh()
 	return result
+
+func _sync_outcome_screen() -> void:
+	if closed or death_workspace==null:
+		return
+	var workspace=death_workspace.get_ref()
+	if not is_instance_valid(workspace) or not workspace.is_inside_tree():
+		return
+	var presentation: Dictionary=view.get("combat_presentation",{})
+	var outcome: Dictionary=presentation.get("outcome",{})
+	var outcome_id: String=presentation.get("outcome_id","")
+	if outcome_id.is_empty() or shown_outcomes.has(outcome_id) or presentation.get("player_dead",false):
+		return
+	if not outcome.get("victory",false) and not outcome.get("escaped",false):
+		return
+	shown_outcomes[outcome_id]=true
+	outcome_dialog=AcceptDialog.new()
+	outcome_dialog.title="Victory" if outcome.get("victory",false) else "Escaped"
+	outcome_dialog.dialog_text="Rounds: %s\nEnemies defeated: %s\nAllies fallen: %s" % [outcome.get("round",0),outcome.get("defeated_actor_ids",[]).size(),outcome.get("fallen_allied_ids",[]).size()]
+	outcome_dialog.ok_button_text="Leave loot / Continue" if outcome.get("victory",false) else "Continue on your way"
+	workspace.add_child(outcome_dialog)
+	if outcome.get("victory",false):
+		outcome_dialog.add_button("Review loot",true,"loot")
+		outcome_dialog.custom_action.connect(func(action):
+			if action=="loot":
+				outcome_dialog.hide()
+				workspace.show_loot()
+		)
+	outcome_dialog.popup_centered(Vector2i(560,320))
