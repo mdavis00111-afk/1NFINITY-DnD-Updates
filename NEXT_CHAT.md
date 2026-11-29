@@ -197,3 +197,7 @@ Idle Godot scheduler resolves pending initiative ties, advances nonplayer turns 
 
 ## 0.0.39 post-loot continuation checkpoint
 Existing victory loot UI already acknowledges after the last selected transfer or Leave All / Continue. Acknowledgement now journals a standalone continuation before committing, executes the existing outcome transaction, and reuses verified settlement narration with the Adventure DM. Escape acknowledgement uses the same path. Committed outcome receipt includes casualties, participants, completion and location; current character packet provides post-loot state. No new loot awards or fight replay. Retry uses the existing request identity. Explicit per-encounter collected-loot delta not added; native tests and publication outstanding. Source anchors checked.
+
+
+## 0.0.39 narrative-only aftermath checkpoint
+Post-loot acknowledgement records a narrative projection of verified outcome, named casualties where actor name exists, location and finished loot selection. Dedicated Adventure DM continuation prompt omits full inventory, character sheet, combat resources, dice, local loot and raw settlement. Includes established public objective title/status/description and narrative recap; prohibits new persistent writes. Older settlements retain a minimal fallback. Automatic quest-item recovery recognition and bounty/objective completion are not implemented by this slice; only already committed objective status is supplied, never inferred by narrator. Native tests and publication pending. Source anchors checked.

@@ -669,7 +669,19 @@ func acknowledge_outcome(id: String,request: Dictionary) -> Dictionary:
 	if not e is Dictionary or e.get("outcome_pending")!=true:
 		return fail("Outcome already acknowledged or unavailable.")
 	var commands=[SQL.stmt("INSERT INTO meta(key,value) VALUES('outcome_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[eid,raw]),SQL.stmt("UPDATE encounters SET payload=json_set(payload,'$.outcome_pending',json('false')) WHERE id=?",[eid]),SQL.stmt("DELETE FROM meta WHERE key='outcome_guard'")]
-	return _commit(ctx,commands,{"encounter_id":eid,"completion":e["completion"],"participant_ids":e.get("order",[]),"death_states":e.get("death_states",{}),"location_id":ctx["state"]["location_id"]},"Combat and loot selection completed.","player")
+	var completion: Dictionary = e["completion"]
+	var facts: Array = []
+	var casualties: Array = completion.get("defeated_actor_ids",[])+completion.get("fallen_allied_ids",[])
+	for casualty in casualties:
+		var person = read(ctx["state"],[SQL.stmt("SELECT payload FROM actors WHERE id=?",[casualty])])
+		if not person.get("ok",false) or person["sets"][0].size()!=1:
+			return fail("Combat casualty identity unavailable.")
+		var actor = JSON.parse_string(person["sets"][0][0]["payload"])
+		if not actor is Dictionary:
+			return fail("Combat casualty record invalid.")
+		facts.append({"event":"death","actor_id":casualty,"name":str(actor.get("name",""))})
+	var narrative = {"result":"victory" if completion.get("victory",false) else ("escape" if completion.get("escaped",false) else "combat ended"),"facts":facts,"loot_selection_finished":true,"location_id":ctx["state"]["location_id"]}
+	return _commit(ctx,commands,{"encounter_id":eid,"completion":completion,"participant_ids":e.get("order",[]),"death_states":e.get("death_states",{}),"location_id":ctx["state"]["location_id"],"narrative_aftermath":narrative},"Combat and loot selection completed.","player")
 
 # Read a specific completed encounter without reopening it or changing state.
 func encounter_completed_read(id: String, encounter_id: String) -> Dictionary:

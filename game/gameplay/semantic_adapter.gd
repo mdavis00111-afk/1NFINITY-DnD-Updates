@@ -119,14 +119,15 @@ func prompt() -> String:
 static func narration_prompt(payload: Dictionary,identity: Dictionary) -> String:
 	if payload.get("combat",{}).get("active",false):
 		return combat_prompt(payload)
+	if payload.get("settlement",{}).get("action")=="outcome_acknowledge":
+		return aftermath_prompt(payload,identity)
 	var scene=payload.get("scene",{})
 	var context={"PACKET BINDING":payload["binding"],"SCENE":scene,"ACTION THIS TURN":{"original":payload.get("player_text",""),"interpreted":payload.get("interpreted",{})},"OUTCOME":payload.get("receipt",payload.get("settlement",{})),"MEMORY":{"overview":payload.get("overview",{}),"persistent_factors":payload.get("story",[]),"narrative_recap":payload.get("narrative_recap",{})},"CAMPAIGN LOG":payload.get("recent_moves",[]),"PLOT HOOKS":payload.get("public_quests",[]),"CAMPAIGN":payload.get("campaign_context",{}),"SITUATIONAL CONTEXT":payload.get("situational_context",{}),"LOCAL LOOT":payload.get("local_loot",[]),"COMBAT":payload.get("combat",{"active":false}),"RECENT OUTCOMES":payload.get("recent_outcomes",[]),"CHARACTER":payload.get("character",{}),"NPCS":payload.get("public_actors",[]),"RULES":payload.get("rules",[]),"LOOKUP RESULTS":payload.get("selected_context",[]),"CORRECTION":payload.get("correction",""),"PRIOR OUTCOME":payload.get("prior_outcome",{}),"PENDING CONSEQUENCE":payload.get("pending_for_narrator",{})}
 	var stage_requirements = ""
 	if not payload.get("combat_aftermath",{}).is_empty():
 		context["VERIFIED LAST COMPLETED COMBAT"]=payload["combat_aftermath"]
 		stage_requirements+=" The last completed encounter is historical fact. Continue the adventure from current character and world state; do not replay the fight or award additional loot."
-	if payload.get("settlement",{}).get("action")=="outcome_acknowledge":
-		stage_requirements+=" Combat and loot selection are now committed. This is the automatic Adventure DM continuation. Describe the immediate aftermath and return control to the player. Use current inventory and resources; do not infer additional loot, healing or actions."
+
 	if not payload.get("chronicle",[]).is_empty():
 		context["NOVEL EXCERPTS (literary retelling; established game facts take precedence)"]=payload["chronicle"]
 	if not payload.get("lookup_facts",[]).is_empty():
@@ -139,6 +140,21 @@ static func narration_prompt(payload: Dictionary,identity: Dictionary) -> String
 	context["WORLD UPDATE SCHEMA"]=PACK.geo_schema(expected)
 	context["WORLD TOOL CATALOGUE"]=payload.get("world_catalogue",{})
 	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"For narration return a JSON object with nonempty text. Optional recap preserves significant people, relationships, facts and unresolved threads in at most 3000 characters. Include geography, story and discoveries only when needed. Set requires_world_update to true if the prose depends on an accompanying persistent proposal being committed. The recap is memory only, not permission to change mechanics or canon. "+world_contract()+" Extract from your own text. Narrate only verified outcomes. Follow any correction in the context. Pending consequence is not yet completed. For a settled continuation narrate the new outcome without repeating the original turn or granting another effect. If proposing a new consequential effect, leave it unresolved for adjudication."+stage_requirements)
+
+static func aftermath_prompt(payload: Dictionary,identity: Dictionary) -> String:
+	var result: Dictionary = payload.get("settlement",{}).get("result",{})
+	var aftermath: Dictionary = result.get("narrative_aftermath",{})
+	# Older acknowledged settlements may be recovered after an update.
+	if aftermath.is_empty():
+		var completion: Dictionary = result.get("completion",{})
+		aftermath={"result":"victory" if completion.get("victory",false) else ("escape" if completion.get("escaped",false) else "combat ended"),"fallen_enemies":completion.get("defeated_actor_ids",[]),"fallen_allies":completion.get("fallen_allied_ids",[]),"loot_selection_finished":true,"location_id":result.get("location_id")}
+	var objectives: Array = []
+	for quest in payload.get("public_quests",[]):
+		if quest is Dictionary:
+			objectives.append({"title":quest.get("title",""),"status":quest.get("status",""),"description":quest.get("description","")})
+	var scene: Dictionary = payload.get("scene",{})
+	var context = {"PACKET BINDING":payload["binding"],"LOCATION":{"id":scene.get("location_id"),"name":scene.get("name",scene.get("location_name",""))},"VERIFIED AFTERMATH":aftermath,"ESTABLISHED OBJECTIVES":objectives,"NARRATIVE RECAP":payload.get("narrative_recap",{}),"CORRECTION":payload.get("correction","")}
+	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"You are the Adventure DM resuming after combat and loot selection. Narrate only committed story consequences, then return control to the player. Objective status is authoritative; do not infer completion, recovered quest items, rewards, healing or new actions. No combat replay. Return JSON with nonempty text and optional narrative recap. Do not propose geography, story or discovery writes in this continuation.")
 
 static func combat_prompt(payload: Dictionary) -> String:
 	var combat: Dictionary = payload["combat"]
