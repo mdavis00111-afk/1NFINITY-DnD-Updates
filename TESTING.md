@@ -1,8 +1,16 @@
 # Validation and release evidence
 
-Published 0.0.39. Native Windows acceptance pending. Godot 4.7.2 Linux: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map sqlite campaign gameplay ai_profile semantic_integration` passed on disposable SQLite. Captured dialogue prompt serialized through Gemini's request builder as one user message (18,496 characters). Live Gemini, native Windows, combat and return-visit packet cases remain pending.
+Historical 0.0.39 evidence follows. Current published version 0.0.40; native Windows acceptance pending. Godot 4.7.2 Linux: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map sqlite campaign gameplay ai_profile semantic_integration` passed on disposable SQLite. Captured dialogue prompt serialized through Gemini's request builder as one user message (18,496 characters). Live Gemini, native Windows, combat and return-visit packet cases remain pending.
 
-## Current acceptance
+## Required acceptance — final architecture (not yet executed)
+
+- Verify every gameplay input reaches outbound translator, every active-DM response reaches independent inbound translator, including dialogue/no-op; both use actual applicable registry schemas. Assert plain-English DM response, unchanged visible narration, Godot-generated packet containing verbatim player input and written applicable rules. No DM JSON operation envelope or gameplay English parser.
+- Verify potion ownership/healing/removal, spell access/slot/rule lookup, agreed transfers, rewards, dice, HP/death and conditions using actual Godot/SQLite state; death follows RAW. Distinguish offers and prior committed operations, verify retry/reopen and exactly-once updates. No fabricated roll results.
+- Map: reproduce owner-reported failure; verify DM-disclosed new/existing location and NPC, canonical IDs, coordinate/route persistence, movement, fog/discovery, committed red path and actual rendered GUI across reopen. No invented coordinates or player-asserted canon.
+- Adventure works independently before combat changes. Then verify separate Combat DM history, Godot-generated entry and result briefs, initiative/actor authority, shared mechanics and return to original Adventure conversation without combat-only restrictions leaking.
+- Run syntax, dependencies, SQLite transactions/recovery and targeted Godot suites; distinguish scripted transports from live Gemini and native Windows GUI/updater acceptance. Preserve saves/portraits/settings and existing UI. Check release hashes only on approved publication. Prior tests do not certify the new architecture. No tests run for the documentation-only checkpoint.
+
+## Historical 0.0.39 acceptance
 
 Alpha 0.0.39 is live on godot through publication commit `a79339933b81c8be9e7e7bb97f38cd6c9646b587`. The public updater manifest pins source `34a157f48df66d8c1bf6ad177c88f92906d6f046`. Verified all 410 Git blobs, both served version stamps and the manifest at the updater URL. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46247384653)
 

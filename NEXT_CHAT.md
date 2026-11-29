@@ -1,7 +1,10 @@
-# Next task — Windows owner acceptance
+# Next task — restore final owner architecture
 
-Alpha 0.0.39 is live on godot through publication commit `a79339933b81c8be9e7e7bb97f38cd6c9646b587`. The public updater manifest pins source `34a157f48df66d8c1bf6ad177c88f92906d6f046`. Verified all 410 Git blobs, both served version stamps and the manifest at the updater URL. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46247384653)
+Read PROJECT_BRAIN.md, AGENTS.md, HANDOFF.md, docs/brain/architecture.md and current-work.md, ROADMAP.md and TESTING.md from live godot. The FINAL ARCHITECTURE directive is binding regardless of historical instructions. Current published 0.0.40; no new release authorized.
 
-Windows owner acceptance covers upgrading from 0.0.38 and rollback with saved data intact, live Gemini spell resolution and retry, campaign reopen with NPC death persisted, independent DM prompts, automatic combat turns and Adventure aftermath, and the approved 1280×720 layout. Known coverage limits are priced or consumed casting components, triggered reactions and the full level-up choice workflow.
+1. Trace the actual Adventure pipeline and registered Godot command catalogue. Restore independent outbound/inbound translators using all applicable supported commands. Godot builds the packet with original input, rules and verified state; DM outputs plain English; show its response unchanged while inbound translates and Godot updates. No English keyword parsing, no DM operation envelopes, no unnecessary AI packet generation. Preserve existing mechanical/SQL handlers and transaction/recovery guards.
+2. Verify Adventure independently: dialogue/no-op, potion, spell eligibility and written rules, transactions, rewards, HP/death, retry/replay, persistence and map. Trace reported map failure through disclosure, inbound, SQL coordinates/routes, projection and rendering. Report actual gaps; do not invent RAW.
+3. Only after Adventure is verified, address separate Combat DM entry brief, encounter conversation and factual results brief back to Adventure. Shared Godot engine/translators, isolated orchestration. Preserve current combat code during Adventure correction.
+4. Record scoped branch, files, tests and blockers; review with owner before publication. Keep existing GUI, campaigns, saves, portraits, settings and updater. No version bump/channel change without approval.
 
-Historical tasks and logs preserved at godot 4311081cc77874f5c2349b55eeec749ba074c18e and corrective-ai-039 c7968d0623da3ecf0850a870f781c2439325bd48. Do not restart obsolete assignments.
+Prior 0.0.39/0.0.40 evidence is historical, not certification of this architecture. Native Windows and live Gemini acceptance outstanding. See TESTING.md.

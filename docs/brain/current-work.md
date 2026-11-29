@@ -1,8 +1,10 @@
-# Current implementation status
+# Current work and evidence
 
-Published 0.0.39 on godot after integration from corrective-ai-039. Binding requirements and existing outcome functionality in PROJECT_BRAIN.md; architecture in architecture.md. Status below is source checkpoint evidence, not runtime acceptance.
+Published 0.0.40 (manifest source 62cd07a8e5cdd9ca8d86eac6fc1c05b6b4968732). Final owner architecture directive dated 30 November 2026 supersedes all historical designs. Current source audit: independent inbound translator missing, DM required to issue typed envelopes, outbound direct execution limited, lexical death guard present. Owner reports map non-functional; cause not yet verified. Documentation correction only; no code or runtime tests. Next: restore Adventure interfaces and Godot-owned packets, trace map, validate, then separately address Combat DM. See NEXT_CHAT.md.
 
-## Implemented / partial
+## Historical implementation evidence (not current compliance)
+
+### Implemented / partial before final directive
 
 The release candidate adds DM-adjudicated travel on verified routes, including exact selection guards for map requests. The same packet loop refreshes local history on arrival, return, significant local changes and every 15 Adventure requests. Combat can end through adjudicated retreat or surrender using the same aftermath handoff. Exploration zero HP uses the existing death transitions, NPC archive and player recovery flow. Spell and damage effects can reference committed operation numbers so Godot derives damage totals and halves them on a verified save.
 

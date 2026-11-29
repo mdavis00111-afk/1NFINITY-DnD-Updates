@@ -1,6 +1,12 @@
 # Active development handoff
 
-Published alpha 0.0.39 on godot. Corrective candidate a5f7b0903055d64cab476f8bf7917c79a64984b2 on corrective-ai-039. Base 9e9c0ab5543b0d934900070cb76687ef544ad15c includes the separate composer workstream coordination. Corrective release ownership has been handed back for owner acceptance.
+## Current task — final owner architecture correction
+
+Owner explicitly authorized documentation amendments on 30 November 2026. ChatGPT Project lead, GitHub connector; base 8d227dda72980870da84e6204ae664ba7a8662d1; coordination branch godot; scope: PROJECT_BRAIN.md, docs/brain/architecture.md, AGENTS.md, HANDOFF.md, NEXT_CHAT.md, docs/brain/current-work.md, ROADMAP.md, TESTING.md only. This documentation checkpoint establishes the final owner directive; no gameplay changes, version bump or publication. Next implementation owner: Codex/lead to be assigned under normal scoped-branch handoff; no overlapping code edits authorized by this checkpoint.
+
+Published version 0.0.40; manifest source 62cd07a8e5cdd9ca8d86eac6fc1c05b6b4968732. Source audit found no independent inbound AI stage, DM structured-command envelopes, restricted outbound direct dispatch and lexical death narration checks. Owner reports map non-functional; root cause unverified. These are deviations/defects, not approved architecture. Preserve unrelated inventory/portrait work and saves. Restore Adventure translators and Godot packet ownership first, trace map end to end, test, then separately address Combat DM isolation. See NEXT_CHAT.md and TESTING.md. No new runtime tests executed in this documentation task.
+
+## Historical checkpoints — not active assignments
 
 ## Current checkpoint
 
@@ -8,7 +14,7 @@ Alpha 0.0.39 is live on godot through publication commit `a79339933b81c8be9e7e7b
 
 The corrective changes cover the gameplay semantic controller, adapter, policy, context and tool catalogue, the existing persistence and recovery services, DM prompt settings, and the semantic smoke fixture. All 14 Linux suites and eight focused semantic scenarios passed. The locally packaged 0.0.39 also passed the corrective scenario. Exact commands and evidence are in TESTING.md.
 
-## Next implementation
+## Previous implementation
 
 Ordered improvement 1 is complete on `feature/dm-authority-profiles`. Combat DM packets carry the committed initiative order and active combatant throughout the encounter. Godot resolves ties before new AI-led encounter entry, advances turns, and indicates whether the DM should choose an NPC action or adjudicate a player input. Godot Linux gameplay and corrective-build smoke tests passed. Files: semantic_adapter.gd, semantic_controller.gd, tool_registry.gd, gameplay_session.gd and semantic_integration_smoke.gd. Improvement 2 is complete. The standing Adventure prompt carries the owner’s exact world-authority rule and limits world proposals to facts disclosed by DM narration. World, campaign, and dm-map suites passed, including a player-declared landmark staying out of committed records. Files: narrator_prompt.gd, semantic_adapter.gd and semantic_integration_smoke.gd. Item 4 completed at source level. Item 4: updated the existing three independently editable campaign audience profiles, retaining family/standard/mature IDs and custom guidance. Junior (12–14), Standard and Mature guidance is selected by campaign ID for both DM roles through the existing narrator builder. Old unedited defaults migrate on read; duplicate default guidance omitted. Provider safeguards unchanged. Source review only; native profile, settings migration and both-role packet tests pending. Item 3 NPC attitude redesign CANCELLED by owner. Existing behavior retained.
 
@@ -26,7 +32,7 @@ Historical processing stall showed saved reply on reopen; committed transcript r
 
 ## Historical evidence and coordination
 Complete original handoff, all specialist checkpoints, source references, map/cartography, campaign, QA and release history remain in Git: godot 4311081cc77874f5c2349b55eeec749ba074c18e; corrective-ai-039 c7968d0623da3ecf0850a870f781c2439325bd48. Consult targeted historical sections for related work; old assignments/releases do not supersede current directive. Native Windows gameplay/visual acceptance by owner. No release or gameplay changes in consolidation.
-Documentation consolidation complete; next Action 1 on corrective-ai-039. Update this section in place.
+Documentation consolidation complete; historical Action 1 superseded by the current task above.
 
 ## 0.0.40 integration checkpoint
 Owner authorized merge into godot and waived full regression suite for alpha owner testing. ChatGPT project lead owns integration and release preparation; no concurrent Codex edits authorized. Base godot 7b494ece84cc27b55c6826802da3da1428fac118; feature 7ddde52a3f04d866e04ae1a13a4834592fd847df. Scope: items 1, 2, 4, existing combat outcome fix, composer padding and release documentation. Item 3 cancelled. Essential syntax/dependency and updater manifest/hash checks remain pending; no new runtime tests claimed. Published updater remains 0.0.39 until release publication.
