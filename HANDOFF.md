@@ -670,3 +670,7 @@ See TESTING.md for candidate validation. Windows installation and live acceptanc
 
 ### Alpha 0.0.38 packaging
 See TESTING.md for candidate validation. Windows installation and live acceptance remain owner tests.
+
+
+## Alpha 0.0.39 — owner-approved combat mode integration
+Current published alpha 0.0.38. Owner authorizes implementation and publication of text-only combat mode: Gemini initiates encounter; Godot activates existing combat GUI and combat prompt, persists initiative and encounter state, resolves player/enemy actions using existing mechanics, and returns verified outcomes for narration. Existing victory/loot, escape, death/respawn and final chapter interfaces are retained. Restore normal prompt and GUI after outcome acknowledgement where applicable. No tactical mapping, geometry, new interface or exhaustive RAW simulation. Reuse existing spells, skills and resources; add only essential missing handlers. This supersedes older tactical roadmap scope. Native Windows acceptance by owner. Coordination checkpoint only; no runtime changes or release. Base 2fd1d41541159839593b06f3200bbc1e99bb08f9. Lead ChatGPT owns integration; no overlapping writer authorized.

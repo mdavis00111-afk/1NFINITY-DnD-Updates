@@ -169,3 +169,7 @@ Owner prioritizes game-side AI lookup interpretation and Godot hard logic before
 
 ## v0.0.28 scoped lookup bridge
 Enabled bounded read-only lookup list alongside existing typed action; local registry executes once, forwards successful results via existing selected_context, no interpreter follow-up. Existing contextual assessment safety remains; pure lookup-only protocol, automatic rejection turn completion, owned-item missing attribute exception and full combat remain outstanding. No DM changes. Native/live tests not executed. Owner alpha publication requested.
+
+
+## Alpha 0.0.39 — owner-approved combat mode integration
+Current published alpha 0.0.38. Owner authorizes implementation and publication of text-only combat mode: Gemini initiates encounter; Godot activates existing combat GUI and combat prompt, persists initiative and encounter state, resolves player/enemy actions using existing mechanics, and returns verified outcomes for narration. Existing victory/loot, escape, death/respawn and final chapter interfaces are retained. Restore normal prompt and GUI after outcome acknowledgement where applicable. No tactical mapping, geometry, new interface or exhaustive RAW simulation. Reuse existing spells, skills and resources; add only essential missing handlers. This supersedes older tactical roadmap scope. Native Windows acceptance by owner. Coordination checkpoint only; no runtime changes or release. Base 2fd1d41541159839593b06f3200bbc1e99bb08f9. Lead ChatGPT owns integration; no overlapping writer authorized.
