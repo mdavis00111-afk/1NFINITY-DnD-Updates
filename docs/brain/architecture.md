@@ -1,3 +1,7 @@
+## Owner clarification — generic spell execution
+
+Outbound AI identifies spell and targets; Godot looks up SQL rule and confirms caster access and slot availability. DM receives original input and written rule, interprets spell and contextual effects, and requests generic mechanical operations. Godot rolls, consumes resources, applies damage and persists HP, death and conditions; return concise resulting NPC state. Unambiguous defined attack mechanics may resolve before narration; contextual or undefined effects are adjudicated by DM, never per-spell GDScript. Rolls determine applicable outcomes, not narration. No individual spell-effect implementation. This supersedes any instruction requiring Godot to interpret spell effects independently. Documentation clarification only; generic runtime operations remain incomplete.
+
 # Architecture and guardrails
 
 ## BINDING OWNER CLARIFICATION — execution and minimal DM packet (0.0.39)
