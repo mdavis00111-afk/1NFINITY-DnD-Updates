@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.40",
-  "source_commit": "62cd07a8e5cdd9ca8d86eac6fc1c05b6b4968732",
-  "notes": "Combat initiative, Adventure DM world authority, maturity profiles, combat outcome fixes and composer padding. Owner-testing alpha; full regression waived, native acceptance pending.",
+  "version": "0.0.41",
+  "source_commit": "24b55eec122adc696492b3fe6d4a034ddd29e829",
+  "notes": "Owner playtest: approved combat outcome artwork, default and cropped portraits, shared Adventure and Combat DM flow, and in-game clipboard diagnostics. Linux Godot and X11 checks passed. Native Windows and live Gemini acceptance pending.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -37,8 +37,732 @@
       "blob": "cf3481a79028208802de57859be2602b9ea8c24e"
     },
     {
+      "path": "assets/portraits/alchemist.webp",
+      "blob": "3cac1f6b243f169ef6864a22b2bb66699c04fcae"
+    },
+    {
+      "path": "assets/portraits/bard.webp",
+      "blob": "c28cc1a6926849d8d96dda462eb468b364836021"
+    },
+    {
+      "path": "assets/portraits/barkeep.webp",
+      "blob": "bbbc419df32a2b5a6158186257b209b3d7aa856b"
+    },
+    {
+      "path": "assets/portraits/blacksmith.webp",
+      "blob": "fc501d59eaba5d20171967064e02ccd2da5fceb5"
+    },
+    {
+      "path": "assets/portraits/bounty_hunter.webp",
+      "blob": "875c074bc3550d99e1768cf846ea158dc03d0714"
+    },
+    {
+      "path": "assets/portraits/city_guard.webp",
+      "blob": "18afe7538745f46d9594a005fb02158c77010fab"
+    },
+    {
+      "path": "assets/portraits/cleric.webp",
+      "blob": "f696f6490515f6940aaf3788ac393a37ddadc713"
+    },
+    {
+      "path": "assets/portraits/dragonborn.webp",
+      "blob": "526956c44710a67d394d3d0cc9f29d768e14bf99"
+    },
+    {
+      "path": "assets/portraits/druid.webp",
+      "blob": "93fed46cbee0ff985ad9555adff4e1efc382a242"
+    },
+    {
+      "path": "assets/portraits/dwarf.webp",
+      "blob": "cfd7f2d437e0bdd7dd20e0ef47b445e45bc46770"
+    },
+    {
+      "path": "assets/portraits/elf.webp",
+      "blob": "5ae8433f819ad337c1d759f093623a55572f58be"
+    },
+    {
+      "path": "assets/portraits/explorer.webp",
+      "blob": "1ec91e36770f9d9b9f29ae280d06ddb87d48a125"
+    },
+    {
+      "path": "assets/portraits/farmer.webp",
+      "blob": "006afa2b7206d9b6ea456cb70f55c9986920afdc"
+    },
+    {
+      "path": "assets/portraits/fisherman.webp",
+      "blob": "2d3e66b4c2e69b46539840376b8258ea3bd19ab4"
+    },
+    {
+      "path": "assets/portraits/gnome.webp",
+      "blob": "01beeeb36edb4e2437c40a72475fa56868ecf6bc"
+    },
+    {
+      "path": "assets/portraits/guard_captain.webp",
+      "blob": "39aae65202953209904df8beae4793bfb2a18284"
+    },
+    {
+      "path": "assets/portraits/half_elf.webp",
+      "blob": "0025d682833c58db609534a7ba8e71276e83142b"
+    },
+    {
+      "path": "assets/portraits/half_orc.webp",
+      "blob": "98c24aa3c072a010a6bf0d55766ea21d588466e7"
+    },
+    {
+      "path": "assets/portraits/halfling.webp",
+      "blob": "766cf488e2854c154cef017bb3cee885f89e1783"
+    },
+    {
+      "path": "assets/portraits/healer.webp",
+      "blob": "a901da0e65ee24897c683a77e9fa170de1629c37"
+    },
+    {
+      "path": "assets/portraits/hermit.webp",
+      "blob": "907536192868582d2d3216b036a2d6e22b26050e"
+    },
+    {
+      "path": "assets/portraits/human.webp",
+      "blob": "914caecc9b75cff46e66e5fe0b41978e36a9976b"
+    },
+    {
+      "path": "assets/portraits/hunter.webp",
+      "blob": "b98ab63d2fa94eb3317d4b1a844d464487ae47d5"
+    },
+    {
+      "path": "assets/portraits/innkeeper.webp",
+      "blob": "f2db7960bb9205d4da76e034017e0d6d7101aa29"
+    },
+    {
+      "path": "assets/portraits/merchant.webp",
+      "blob": "654ef518d6bfd22d2980c75f93e5aea575590da7"
+    },
+    {
+      "path": "assets/portraits/miner.webp",
+      "blob": "2d6b92a9b361ce7c32d9bcdc54e513edae5567c3"
+    },
+    {
+      "path": "assets/portraits/paladin.webp",
+      "blob": "4af055aa0e33b35daa7912627b5a62c99c90724f"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_barbarian_female.webp",
+      "blob": "0b2445a9af20f287a92d52f2c456c84c701f5a74"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_barbarian_male.webp",
+      "blob": "ca0bb3b58bea04f5ab38f2c11d6a680b8dbc6cd8"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_bard_female.webp",
+      "blob": "c365f24c34a4365f4b2ef71158987067cbcebe06"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_bard_male.webp",
+      "blob": "e6814bdb709c20380e2905621ded7c666e514584"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_cleric_female.webp",
+      "blob": "ba5e09beea20c1a950764b5e92aafac452858fe6"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_cleric_male.webp",
+      "blob": "8d904ff274b649c07d838d1d2bc6aecc53cadc78"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_druid_female.webp",
+      "blob": "e48effa2e4621908b738dda31924e421c560fb9e"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_druid_male.webp",
+      "blob": "70d2b4624becea6d72b6ff037f05cfd6956d989d"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_fighter_female.webp",
+      "blob": "ce7bc8d2382fd68a2d090aff51e125ccba9d6be4"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_fighter_male.webp",
+      "blob": "12e466b2dbb2d1613e1c24ebc5bb7de096539482"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_monk_female.webp",
+      "blob": "53abfc5bcff22a57a98d7b719547b708dee07e4b"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_monk_male.webp",
+      "blob": "8b8c9506858f60a47364db02ae1fdd3b59194ef5"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_paladin_female.webp",
+      "blob": "aa708f35ffdbc555464d2255a2974c15e57cce9a"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_paladin_male.webp",
+      "blob": "551f0e4b35eb3ed364b80716eb98cb7f04497b38"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_ranger_female.webp",
+      "blob": "cd388d788af63171ffd06d232c96175ec60411cc"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_ranger_male.webp",
+      "blob": "163bfc5c2c69724b7bd13197e02a729fc8cde745"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_rogue_female.webp",
+      "blob": "45f8b14de250bba5d36e7adf28c4f4de81e1b514"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_rogue_male.webp",
+      "blob": "623cc379bae7f3bc3844f096c7d4174e8495c8d7"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_sorcerer_female.webp",
+      "blob": "7ae8ba156ddf94f0f00887f524a516f7f069574e"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_sorcerer_male.webp",
+      "blob": "e8c115c430f91ddeb09a8d9b2a798e45e73a31b5"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_warlock_female.webp",
+      "blob": "0a0f20e379022277659dd611ad18c44fb90774eb"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_warlock_male.webp",
+      "blob": "7fd11dfd49b86f7873c17318e793b3fd18cd6b90"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_wizard_female.webp",
+      "blob": "c4f0e327565a6f73bcf7b96ec0ba0e6c15380079"
+    },
+    {
+      "path": "assets/portraits/player/dwarf_wizard_male.webp",
+      "blob": "6719caf9f8f7967641f522eba939b2c638368239"
+    },
+    {
+      "path": "assets/portraits/player/elf_barbarian_female.webp",
+      "blob": "02ab4e621266ba6ed2c3928237e7cf4f303dc6f6"
+    },
+    {
+      "path": "assets/portraits/player/elf_barbarian_male.webp",
+      "blob": "54819272d873f9e2121109c0f79813cd655f2f6a"
+    },
+    {
+      "path": "assets/portraits/player/elf_bard_female.webp",
+      "blob": "cf319852533c02fb32d5717c9ae260b2ec52e7d7"
+    },
+    {
+      "path": "assets/portraits/player/elf_bard_male.webp",
+      "blob": "9a92b42eba9667f2c04a2446882fa9f2bd54c4b0"
+    },
+    {
+      "path": "assets/portraits/player/elf_cleric_female.webp",
+      "blob": "68e0455d40bd0f99f261755573b40d33dd437310"
+    },
+    {
+      "path": "assets/portraits/player/elf_cleric_male.webp",
+      "blob": "fc26889e01ed3881684a21cb5a827293396f6557"
+    },
+    {
+      "path": "assets/portraits/player/elf_druid_female.webp",
+      "blob": "0ac8c8fa02dc1dd3c3f26d327a017f72e84ae5ec"
+    },
+    {
+      "path": "assets/portraits/player/elf_druid_male.webp",
+      "blob": "6ae9f1f259056f7697dd012c29cf7e67a673efa3"
+    },
+    {
+      "path": "assets/portraits/player/elf_fighter_female.webp",
+      "blob": "888bb82f1a1c6321a201cd448d6314693fdab14b"
+    },
+    {
+      "path": "assets/portraits/player/elf_fighter_male.webp",
+      "blob": "1203c1329fac937956cd2eb1621f8177d5a080d4"
+    },
+    {
+      "path": "assets/portraits/player/elf_monk_female.webp",
+      "blob": "04fc2e512812e9dc92e686faad6c696f2a88622f"
+    },
+    {
+      "path": "assets/portraits/player/elf_monk_male.webp",
+      "blob": "195f24afced5bbe907005a67459024db65d6918b"
+    },
+    {
+      "path": "assets/portraits/player/elf_paladin_female.webp",
+      "blob": "8bdb7dca50011261ddb0cc0eb1fb13bb4d1b9891"
+    },
+    {
+      "path": "assets/portraits/player/elf_paladin_male.webp",
+      "blob": "527ed2489438b7e74b731d0445ddcb768afebcd5"
+    },
+    {
+      "path": "assets/portraits/player/elf_ranger_female.webp",
+      "blob": "79eab952974b1dcdbcf5742afb698d40be03f71a"
+    },
+    {
+      "path": "assets/portraits/player/elf_ranger_male.webp",
+      "blob": "e60cb2c73c032e01eb1a325b040d6fe1e3fd4e29"
+    },
+    {
+      "path": "assets/portraits/player/elf_rogue_female.webp",
+      "blob": "c657dc6dee23b554adb08a38756641c1bb499d76"
+    },
+    {
+      "path": "assets/portraits/player/elf_rogue_male.webp",
+      "blob": "224baca0b465cc97dbd7d5fd8686789d7694cc20"
+    },
+    {
+      "path": "assets/portraits/player/elf_sorcerer_female.webp",
+      "blob": "38e46ded179bda19697ee4947503027ed3185c69"
+    },
+    {
+      "path": "assets/portraits/player/elf_sorcerer_male.webp",
+      "blob": "0f9ef3ac3a4c3fd6877b06753ba78b1a7e72ca17"
+    },
+    {
+      "path": "assets/portraits/player/elf_warlock_female.webp",
+      "blob": "92c4e0e40ca15c77ba4155f1a3314d3a8555229e"
+    },
+    {
+      "path": "assets/portraits/player/elf_warlock_male.webp",
+      "blob": "b2cfe01e59d763e9ded190aed68d156b73935f2e"
+    },
+    {
+      "path": "assets/portraits/player/elf_wizard_female.webp",
+      "blob": "62ed3d38e93e4310858f4e23fe4c6e0f630fae9b"
+    },
+    {
+      "path": "assets/portraits/player/elf_wizard_male.webp",
+      "blob": "dd60853d4603731a1b24665b700fa64c99edbb58"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_barbarian_female.webp",
+      "blob": "3b7454fefe29f1b1cf53a2ac537b066a95d7db89"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_barbarian_male.webp",
+      "blob": "c30769f1059d7491b0b3c109571d463f6f7fae94"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_bard_female.webp",
+      "blob": "65a95272a97955d1681f84543d22b89beafad081"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_bard_male.webp",
+      "blob": "1d0f840db6c1a0c432e76fa3c19af952bfdafa6d"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_cleric_female.webp",
+      "blob": "0887e9361752087f4da4e8713700dd643c299c21"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_cleric_male.webp",
+      "blob": "41b216ca07dd741933e8b317240963a26804e621"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_druid_female.webp",
+      "blob": "441b4dd54d7c910f0a04fc84a97fca9c33869e37"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_druid_male.webp",
+      "blob": "9ae8f089857dd31c16208c17a3942b08b6295594"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_fighter_female.webp",
+      "blob": "020aadc3780844559918eb84d0e7d1cb8abdab4e"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_fighter_male.webp",
+      "blob": "1a57f594622c0e4d848317125fdf320c1ea41adf"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_monk_female.webp",
+      "blob": "08b6b0c45bbd8c98fbe6a4bd652293e1ccac8f7b"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_monk_male.webp",
+      "blob": "1de57d069def725d11c2d319aafb75753c0dc077"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_paladin_female.webp",
+      "blob": "53223eef446f6fac052b94bbb3f50c2683d266c1"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_paladin_male.webp",
+      "blob": "4f419f6ed6a8ed8e4dc8cbf5760149263103599d"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_ranger_female.webp",
+      "blob": "a2e2abb09f68576fc886c8e6362797c787c76e61"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_ranger_male.webp",
+      "blob": "54ccdfb76ba067ede847cf28033447e175a91923"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_rogue_female.webp",
+      "blob": "5c5bf2de4dfc10893a904377ce39cacd1f3a90b5"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_rogue_male.webp",
+      "blob": "9d4b8a10141e7a9e25215d652373bccc65aea133"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_sorcerer_female.webp",
+      "blob": "9c530120fc9463d62ea1f4dd89d482752ee2fbf3"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_sorcerer_male.webp",
+      "blob": "f414c31f81f9be8f9185db1d4ab9bf15a969aa1e"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_warlock_female.webp",
+      "blob": "b2d79d7d130d6e02e28aa8e07ed13aeca60cf434"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_warlock_male.webp",
+      "blob": "f7bda05b11fd946098f121e9f25983e2e0fbca19"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_wizard_female.webp",
+      "blob": "5767893fc0b929a69b6754f397d415f163207c26"
+    },
+    {
+      "path": "assets/portraits/player/half_elf_wizard_male.webp",
+      "blob": "32136a324de27ff2f3556f3ccd5c1fd6d5989fcf"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_barbarian_female.webp",
+      "blob": "ad0e7b434b9755884f8c6b5105ff6a78e515fefe"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_barbarian_male.webp",
+      "blob": "9ec87220ae0af92ea057ee81923cb4518d0478f3"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_bard_female.webp",
+      "blob": "090574ca940e22e0b3214e10a7ff27eabb51f07f"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_bard_male.webp",
+      "blob": "0e22768952a57fbb222cfedea4bb85e209358794"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_cleric_female.webp",
+      "blob": "8e55b712080b3ecc202ae2431d1b9ee2e8ebd1c4"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_cleric_male.webp",
+      "blob": "687d6db2f9627303fb0e15a4af6df0028eff2656"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_druid_female.webp",
+      "blob": "14622b75de2d04cb47fdcb29363da0481d93fdef"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_druid_male.webp",
+      "blob": "578cc07d1cfc4524e9cb61817c2c2ddff2d5a74d"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_fighter_female.webp",
+      "blob": "873e335a6c78376dd84cca0d8e83d63b0779aac0"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_fighter_male.webp",
+      "blob": "21b454b2de32b22737edb634ccabea64c70b591e"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_monk_female.webp",
+      "blob": "da9a5a0871f9878ccf99b1c575df607955a826a5"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_monk_male.webp",
+      "blob": "50f2b1299a8b6ec4fa5264a32ecb4e08ad1fb830"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_paladin_female.webp",
+      "blob": "f05e2678604e72965919f966ff36694bbdafa816"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_paladin_male.webp",
+      "blob": "4e68c801cb1cd2c17c29b02b47c955d17923f9ba"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_ranger_female.webp",
+      "blob": "0f61a0fd98cd57d6a1c668bc3b0d676ad2f23f8b"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_ranger_male.webp",
+      "blob": "ca90affe310a6410d38c558f8ed8345ed983681b"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_rogue_female.webp",
+      "blob": "b5346403c0d0ebe8a640bdbe2808a1263965e9cd"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_rogue_male.webp",
+      "blob": "bcacd1322a3f50b7045d6cc6d2de3bed247cf690"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_sorcerer_female.webp",
+      "blob": "56fd598d29bf04f7933d217e145e1d862be40581"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_sorcerer_male.webp",
+      "blob": "012c47b6aa25bba8239a60fc59845e6004772f5d"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_warlock_female.webp",
+      "blob": "d8828ec9859b076892147640e29e63e37af6dffb"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_warlock_male.webp",
+      "blob": "7b732c78d282dd910cbf09b914c2e58152c2e08d"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_wizard_female.webp",
+      "blob": "8e25543a717e790e4773b187b4ef3f4a13b73b4c"
+    },
+    {
+      "path": "assets/portraits/player/half_orc_wizard_male.webp",
+      "blob": "27121709ed2ac08bb5ede69be1466b2b61108c02"
+    },
+    {
+      "path": "assets/portraits/player/halfling_barbarian_female.webp",
+      "blob": "07d5edd684b0f32949e1e16d304b71b33ce6c1fc"
+    },
+    {
+      "path": "assets/portraits/player/halfling_barbarian_male.webp",
+      "blob": "7f396eb5e13f2ae355ba979379334ac1c6e98c18"
+    },
+    {
+      "path": "assets/portraits/player/halfling_bard_female.webp",
+      "blob": "6ef2093fe7528684f05628d3aac3000731ca86a8"
+    },
+    {
+      "path": "assets/portraits/player/halfling_bard_male.webp",
+      "blob": "7f303017c831c3d129f8c9c898166650953fb744"
+    },
+    {
+      "path": "assets/portraits/player/halfling_cleric_female.webp",
+      "blob": "0d2c7290e14ef175e2f6fce4f80cebac15eed661"
+    },
+    {
+      "path": "assets/portraits/player/halfling_cleric_male.webp",
+      "blob": "df0507262b90fb02baea6c0c22af34bcf9e76783"
+    },
+    {
+      "path": "assets/portraits/player/halfling_druid_female.webp",
+      "blob": "d6d0684d957f79ff540087bde2b9c6d3591c89b3"
+    },
+    {
+      "path": "assets/portraits/player/halfling_druid_male.webp",
+      "blob": "d265d511e2fa5c5d700d8e290d8462d7401c40de"
+    },
+    {
+      "path": "assets/portraits/player/halfling_fighter_female.webp",
+      "blob": "5f1eb2fdbbeebb533ca5b77c09e436d9d85b7080"
+    },
+    {
+      "path": "assets/portraits/player/halfling_fighter_male.webp",
+      "blob": "9ac9e956d5f4b9ddac1e3d90a3e2b5bd334800e2"
+    },
+    {
+      "path": "assets/portraits/player/halfling_monk_female.webp",
+      "blob": "3d0d444d8ca21223d60c16274ce6465ee2f8077a"
+    },
+    {
+      "path": "assets/portraits/player/halfling_monk_male.webp",
+      "blob": "51fab73d0b78e4264e5b9b984ba95e14ffe0f343"
+    },
+    {
+      "path": "assets/portraits/player/halfling_paladin_female.webp",
+      "blob": "a42e0252c308eaab66060e769e9f9a86abe6076b"
+    },
+    {
+      "path": "assets/portraits/player/halfling_paladin_male.webp",
+      "blob": "1e006f353f8385435c1567f0667b5ebb19942a08"
+    },
+    {
+      "path": "assets/portraits/player/halfling_ranger_female.webp",
+      "blob": "18da2103ed3ac91f27d00b11e38a941e1cf76e3e"
+    },
+    {
+      "path": "assets/portraits/player/halfling_ranger_male.webp",
+      "blob": "4316cfb73800dfbad7c23a8f018588cf3e33ece5"
+    },
+    {
+      "path": "assets/portraits/player/halfling_rogue_female.webp",
+      "blob": "9cf965065f1ab50564672cec0cd8d1217b30b9c7"
+    },
+    {
+      "path": "assets/portraits/player/halfling_sorcerer_female.webp",
+      "blob": "2f19efc04aa1a6f7d94fad98e6274c9c4a844865"
+    },
+    {
+      "path": "assets/portraits/player/halfling_sorcerer_male.webp",
+      "blob": "7eab351ec341583ad373806b2a213985c36416b9"
+    },
+    {
+      "path": "assets/portraits/player/halfling_warlock_male.webp",
+      "blob": "4e5c6e53f16b389af1747d81692b0588bfeb340d"
+    },
+    {
+      "path": "assets/portraits/player/halfling_wizard_female.webp",
+      "blob": "66e707d5cc13336df94f18e49e8b9903eaa16d18"
+    },
+    {
+      "path": "assets/portraits/player/halfling_wizard_male.webp",
+      "blob": "cc1fa075a8f6730a0da89221127667abd23f157a"
+    },
+    {
+      "path": "assets/portraits/player/human_barbarian_female.webp",
+      "blob": "edff79ee19e8d86ea21f0875f89a85bd15b9ec1d"
+    },
+    {
+      "path": "assets/portraits/player/human_barbarian_male.webp",
+      "blob": "968f1560416f24a58595d5cbdc41fd3948f30c82"
+    },
+    {
+      "path": "assets/portraits/player/human_bard_female.webp",
+      "blob": "73652df1964ad1781256d5a22b22cf418b586f3e"
+    },
+    {
+      "path": "assets/portraits/player/human_bard_male.webp",
+      "blob": "07d31459574f54ab3a8b25ea151505fdc2817703"
+    },
+    {
+      "path": "assets/portraits/player/human_cleric_female.webp",
+      "blob": "716b08c4a6ceffb1b3d584478ac29d9c8cf9f3f6"
+    },
+    {
+      "path": "assets/portraits/player/human_cleric_male.webp",
+      "blob": "32fd612ca8e175903697e5d6f79f9571df7d342a"
+    },
+    {
+      "path": "assets/portraits/player/human_druid_female.webp",
+      "blob": "11973ac3beb8950b1cc881fd4097997b181f84a8"
+    },
+    {
+      "path": "assets/portraits/player/human_druid_male.webp",
+      "blob": "5103613a0b3513d27bd658d9905b84d7ed52561f"
+    },
+    {
+      "path": "assets/portraits/player/human_fighter_female.webp",
+      "blob": "272256ffc394dde167a5ebf023fdb3c60967337d"
+    },
+    {
+      "path": "assets/portraits/player/human_fighter_male.webp",
+      "blob": "daac8e414c1fdee7b9604f6c5763081cdf0fb896"
+    },
+    {
+      "path": "assets/portraits/player/human_monk_female.webp",
+      "blob": "4ba5c711ef5eddc7125538188e93dcea673b6e49"
+    },
+    {
+      "path": "assets/portraits/player/human_monk_male.webp",
+      "blob": "a9414c5a11ae7e224f12b2b71e1245d880119b9b"
+    },
+    {
+      "path": "assets/portraits/player/human_paladin_female.webp",
+      "blob": "15dda6a300551135ed3785f4a95f36b175c170f5"
+    },
+    {
+      "path": "assets/portraits/player/human_paladin_male.webp",
+      "blob": "02bf7092cd0ef760cd5e923f6bb846246f1e54fd"
+    },
+    {
+      "path": "assets/portraits/player/human_ranger_female.webp",
+      "blob": "f26a394671115760f1363c85b765ec4d8e8677f8"
+    },
+    {
+      "path": "assets/portraits/player/human_ranger_male.webp",
+      "blob": "15fe296b594139e0593da415e3c0b63511dccf7a"
+    },
+    {
+      "path": "assets/portraits/player/human_rogue_female.webp",
+      "blob": "045e1f0478ad6f73780dcdafc9e6d02e850f04a7"
+    },
+    {
+      "path": "assets/portraits/player/human_rogue_male.webp",
+      "blob": "231ba7c05bb0b78fd74b0a00a86583581d79e63f"
+    },
+    {
+      "path": "assets/portraits/player/human_sorcerer_female.webp",
+      "blob": "d352108c8fcbfdf5e88721372d9747cc6d3e0c4a"
+    },
+    {
+      "path": "assets/portraits/player/human_sorcerer_male.webp",
+      "blob": "6fd471998bf9a1996d2d49f14d0b3810982c730a"
+    },
+    {
+      "path": "assets/portraits/player/human_warlock_female.webp",
+      "blob": "70fdb7ccfbbf854b7a02be9b676cfc0a8b681eea"
+    },
+    {
+      "path": "assets/portraits/player/human_warlock_male.webp",
+      "blob": "bd511978f9827dd807fba61644e07447fa279d61"
+    },
+    {
+      "path": "assets/portraits/player/human_wizard_female.webp",
+      "blob": "b05f9500a5c70cae679dba0adec899ccef3c24e1"
+    },
+    {
+      "path": "assets/portraits/player/human_wizard_male.webp",
+      "blob": "8150bcb877e395ffaa61e445e77a7957df91551e"
+    },
+    {
+      "path": "assets/portraits/ranger.webp",
+      "blob": "ccf905336638f88e7cc172988b7f47fe725472fa"
+    },
+    {
+      "path": "assets/portraits/rogue.webp",
+      "blob": "e030f2eb6af7d0adb1684b1801ba4c18dacf5592"
+    },
+    {
+      "path": "assets/portraits/sailor.webp",
+      "blob": "70e062d2381acddee215ae258ddd982cc59877d8"
+    },
+    {
+      "path": "assets/portraits/scholar.webp",
+      "blob": "5cba079ec525df4e1ae5128b034283f8c4894dec"
+    },
+    {
+      "path": "assets/portraits/scribe.webp",
+      "blob": "ad40a0b1c4485674638f5f2134d70d19deff0c0b"
+    },
+    {
+      "path": "assets/portraits/sorcerer.webp",
+      "blob": "57d93a65caf61d57c90c3ab50a34d3f893b8fb47"
+    },
+    {
+      "path": "assets/portraits/stable_master.webp",
+      "blob": "f3428ad0ce57f6335e8d51920c3df5ceb6ab8706"
+    },
+    {
+      "path": "assets/portraits/thief.webp",
+      "blob": "ffc520cc74269d3c52d6ec19a0349ef8a2c32dae"
+    },
+    {
+      "path": "assets/portraits/tiefling.webp",
+      "blob": "fde2eae741f06c5acfa94653d3b2e97d26a8d970"
+    },
+    {
+      "path": "assets/portraits/town_mayor.webp",
+      "blob": "1a4a3a1665ebf31eef4a71c4f3e476de6e0432c5"
+    },
+    {
+      "path": "assets/portraits/village_elder.webp",
+      "blob": "aefae4b664f9f2c96e87d7adb275c90046322694"
+    },
+    {
+      "path": "assets/portraits/wizard.webp",
+      "blob": "d878ebee3ef1d129018bbf01641b931ccdeb1a09"
+    },
+    {
       "path": "campaigns/campaign_manager.gd",
-      "blob": "423a32dc426214e69c64b691becd035514387fb1"
+      "blob": "c9dbe3276a0d1540d988db214264dda59d029c94"
     },
     {
       "path": "campaigns/campaign_starts.gd",
@@ -50,7 +774,7 @@
     },
     {
       "path": "campaigns/death_screen.gd",
-      "blob": "1720029a5e5912b5c373a0f0ab6ceff7aa88a6cf"
+      "blob": "c3af58318c7e31b478e9afaba90ccb33d0c088f7"
     },
     {
       "path": "campaigns/maturity_profiles.gd",
@@ -58,7 +782,7 @@
     },
     {
       "path": "campaigns/narrator_prompt.gd",
-      "blob": "8ab280c76a6f5106bc761256b5c3defaac2859fd"
+      "blob": "55180246d9a4da7b6bb84bc5c28771ca7a607784"
     },
     {
       "path": "campaigns/novel_store.gd",
@@ -1094,7 +1818,7 @@
     },
     {
       "path": "cartography/map_canvas.gd",
-      "blob": "d9a7f5e491ae8c287bebc39aa2ccaa4efd35cea9"
+      "blob": "cd4fbcfa7005fa4d015cedc8be63bc3007199687"
     },
     {
       "path": "cartography/map_model.gd",
@@ -1102,7 +1826,7 @@
     },
     {
       "path": "cartography/map_window.gd",
-      "blob": "3df769c45bfe2a2d3a21d1912a4cf5f25623d2b9"
+      "blob": "89c7b32545b23366791f08ebc0be4d968fe6e966"
     },
     {
       "path": "data/2014/ATTRIBUTION.txt",
@@ -1206,7 +1930,7 @@
     },
     {
       "path": "gameplay/complete_controller.gd",
-      "blob": "cac83d1e907aa18470cdf069e6651573b0a3eca3"
+      "blob": "512ff03dec16754a015129e6504f9fb0b4d30342"
     },
     {
       "path": "gameplay/display_values.gd",
@@ -1214,7 +1938,7 @@
     },
     {
       "path": "gameplay/game_workspace.gd",
-      "blob": "81bada2d21af366dc24712c190dbbac3d48052ec"
+      "blob": "8d312d3b313aeaa5d00a9678a02292ffc2561ca9"
     },
     {
       "path": "gameplay/independent_review.gd",
@@ -1223,6 +1947,10 @@
     {
       "path": "gameplay/manual_dice.gd",
       "blob": "325d72b59ab3d65f9f8b1115cd8a969cacfd05c2"
+    },
+    {
+      "path": "gameplay/outcome_art.gd",
+      "blob": "b03c3f0b10eec0d4c17d45e52d54f76a093257d9"
     },
     {
       "path": "gameplay/paper_doll.svg",
@@ -1250,23 +1978,23 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "dfa611be75c6059147ecd7fbc7a512ccaa4ae907"
+      "blob": "c776979903c47109f0005a5513f10c72cc7536b8"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "745cc178b95f01ec52eec2eaa03379315d8a4d0d"
+      "blob": "726d13f1103d5dbb9e4059c2296a0bc4177cad12"
     },
     {
       "path": "gameplay/semantic_policy.gd",
-      "blob": "0a4ea892c229708acddea8334c700326988f15e0"
+      "blob": "bb1dd7faa252d1a48c5f8b7cc49a874290f617a2"
     },
     {
       "path": "gameplay/tool_registry.gd",
-      "blob": "83e6159bcdf522ca4fd4742fa8adddf95f586e19"
+      "blob": "f1a63972afdde0058565bbde79af705eb6f5025a"
     },
     {
       "path": "gameplay/turn_context.gd",
-      "blob": "057805971bf105499aea5275f4922b7f71fbd742"
+      "blob": "5edda49f072691e3edd51dc76c54c6a78ab37453"
     },
     {
       "path": "gameplay/ui_intents.gd",
@@ -1274,11 +2002,11 @@
     },
     {
       "path": "gameplay/work_journal.gd",
-      "blob": "7340ab9fdf94ddc76f1031c39d82fac4b228f5ea"
+      "blob": "caf970a5656ae931ab38f51c9338d61c41f08ecd"
     },
     {
       "path": "main.gd",
-      "blob": "c402deaa4e4692e5b7796c190c02bfa1c5b081e7"
+      "blob": "d4b5ea0a7e8249cd3fbe87c9b95cbafad04965e1"
     },
     {
       "path": "main.tscn",
@@ -1286,7 +2014,7 @@
     },
     {
       "path": "persistence/actor_generation.gd",
-      "blob": "0622b3f1b95115ee81ccd01db162b6f921e1ce29"
+      "blob": "12fb82ecac260867fa9e3c280893cf3641112a80"
     },
     {
       "path": "persistence/equipment_store.gd",
@@ -1306,11 +2034,11 @@
     },
     {
       "path": "persistence/gameplay_session.gd",
-      "blob": "21c6a47935b234e0cec94559e7f7622fce6267c6"
+      "blob": "813e525708565129009d4c729207be3b7d4e7089"
     },
     {
       "path": "persistence/interaction_projection.gd",
-      "blob": "9b91a489686f10b026c3cdcaa3803d624fec38f6"
+      "blob": "0ff24c77f299a952978d47ba35ac47558556c5d0"
     },
     {
       "path": "persistence/item_catalog.gd",
@@ -1334,11 +2062,11 @@
     },
     {
       "path": "players/character_creator.gd",
-      "blob": "f8292c4e7287c71e21a90471e816fbf1fca60a8d"
+      "blob": "4b00f2086ec203944e509d25f5ba25225fc85489"
     },
     {
       "path": "players/character_manager.gd",
-      "blob": "f5294a1fdcd9f8c8ed44b33c18fdf936834c7312"
+      "blob": "44183b2d74501f37afbab46e3d9266dcfdc84e3d"
     },
     {
       "path": "players/character_sheet.gd",
@@ -1346,19 +2074,23 @@
     },
     {
       "path": "players/character_store.gd",
-      "blob": "f019ec85291aa47ad0609f07dd091d79ec6c6abf"
+      "blob": "49fc57071addb152a0e52c6f1f57ffffb5654e08"
     },
     {
       "path": "players/full_character_sheet.gd",
-      "blob": "9524e38914323bbc094f9cdf70910292fd7de1e5"
+      "blob": "00b3ab72e5e5da3b107d15f7599a3a01c830af3f"
     },
     {
       "path": "players/portrait_art.gd",
-      "blob": "7933cf7093e828e78de0e17c25750cf94aebda5a"
+      "blob": "b5b81b802d6f403cfbb91e40b70d29a6897417c6"
+    },
+    {
+      "path": "players/portrait_crop.gd",
+      "blob": "19cf42418f0b4c0d0cf32ac376b58352a03152f1"
     },
     {
       "path": "project.godot",
-      "blob": "02d623c6ae2e1b68cfb4cb6fa270bd0385e3c0c5"
+      "blob": "19dbd611702566a818feedefe2bd3fe29393d84b"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -1410,7 +2142,7 @@
     },
     {
       "path": "systems/background_job.gd",
-      "blob": "c711027e17cf2a94cf742c9cc44127265731b0ae"
+      "blob": "cf8b3aaefd160497dc0f8136e7bdda262909068f"
     },
     {
       "path": "systems/campaign_schema.sql",
@@ -1418,7 +2150,7 @@
     },
     {
       "path": "systems/gemini.gd",
-      "blob": "ba6e424d487d99eb824db94390f09f9141b8532f"
+      "blob": "16bde452cadc3e166103145c8a0bc5672194e74b"
     },
     {
       "path": "systems/performance_log.gd",
@@ -1430,7 +2162,7 @@
     },
     {
       "path": "systems/sqlite.gd",
-      "blob": "4032c7ca8007c9f7f5f547e8ba2da920a4523855"
+      "blob": "9b098d86adc679142c882871d0c5b0ef8ec4ebac"
     },
     {
       "path": "systems/sqlite_bridge.cs",
@@ -1439,6 +2171,10 @@
     {
       "path": "systems/sqlite_bridge.ps1",
       "blob": "f3318a3e2ecef1a5e99b844f1c5f57d1689dddc4"
+    },
+    {
+      "path": "systems/turn_trace.gd",
+      "blob": "2cc615798cc423740c000f650ccfd9f1b212a1e2"
     },
     {
       "path": "tests/ai_profile_smoke.gd",
@@ -1474,11 +2210,11 @@
     },
     {
       "path": "tests/gameplay_smoke.gd",
-      "blob": "a476a253300755b142fdb3a327ff43fb116e79d3"
+      "blob": "e265ddb76492f8703df745da3ea8f4686ceca85e"
     },
     {
       "path": "tests/layout_smoke.gd",
-      "blob": "532e635bffe59c8ae1156139974bb098b3c0e39d"
+      "blob": "89f1282712045228afce5aeb4cb2319ebf5af08b"
     },
     {
       "path": "tests/noncombat_smoke.gd",
@@ -1490,7 +2226,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "4dc4d97197e8866368d6fc2aacd538d63626f6a6"
+      "blob": "d3f80c2888e1671dc40951c75f72cdc28b8d0884"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -1622,7 +2358,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "4fe2fe843d9bb23244799246789f0d8ba43c7293"
+      "blob": "89a67e8cd24fc8a8bb57b9ed7875b7510d064a0d"
     },
     {
       "path": "world/geography_reconciler.gd",
