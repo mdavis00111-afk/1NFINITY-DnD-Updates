@@ -2,9 +2,17 @@
 
 Historical 0.0.39 evidence follows. Current published version 0.0.40; native Windows acceptance pending. Godot 4.7.2 Linux: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map sqlite campaign gameplay ai_profile semantic_integration` passed on disposable SQLite. Captured dialogue prompt serialized through Gemini's request builder as one user message (18,496 characters). Live Gemini, native Windows, combat and return-visit packet cases remain pending.
 
-## Shared Combat DM checkpoint
+## Shared Combat DM review
 
-Godot 4.7.2 on Linux, disposable SQLite and scripted provider replies. Initial `python3 design/tools/run_linux_smoke.py --semantic-mode shared-combat semantic_integration` passed two isolated encounters, NPC Dash and player turns, save/roll/effect settlement, reopen, victory and Adventure continuation. The initial `--semantic-mode shared-adventure semantic_integration` passed. Extended recovery, escape and map checks are in progress.
+Godot 4.7.2 headless Linux with disposable SQLite and scripted Gemini replies. Actual controller, scheduler, registry, persistence, workspace and outcome controls ran.
+
+- `python3 design/tools/run_linux_smoke.py --semantic-mode shared-combat semantic_integration` passed. Two encounters in the same campaign verified plain entry and return, committed initiative and rules, independent guidance and histories, NPC Dash, player pass and standalone roll, wrong-actor rejection, persisted saving throw and reopen, rule lookup after the save, real damage dice, one spell-slot debit and saved save-adjusted damage, verified victory and the existing corpse-loot selector. Both aftermath replies used the shared return translator. Subsequent Adventure context retained the two aftermaths and its earlier story with combat excerpts excluded.
+- `python3 design/tools/run_linux_smoke.py --semantic-mode shared-combat sqlite campaign gameplay semantic_integration` passed before the final fixture added the wrong-actor, direct-roll and corpse-loot assertions.
+- `python3 design/tools/run_linux_smoke.py --semantic-mode shared-adventure sqlite campaign gameplay semantic_integration` passed the Adventure regression.
+- `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map world semantic_integration` passed. Adventure translation still discloses and persists locations, connects the route, commits movement and draws from the stored map projection.
+- `python3 design/tools/run_linux_smoke.py --semantic-mode escape-outcome semantic_integration` passed. The original Escape control sends a factual Adventure brief and opens the map after the return translation settles.
+
+Live Gemini and native Windows remain open. Historic command-envelope fixtures still require migration. Engine limitations include range/ammunition, tactical movement and opportunity attacks, complex reactions, fixed or bespoke damage without a verified roll, contextual modifiers and unsupported components/spell effects. Explicit contextual adjudication still supplies applicable command parameters; Godot executes the supported rules and checks durable state.
 
 ## Shared Adventure translator review
 

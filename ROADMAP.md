@@ -2,7 +2,7 @@
 Published 0.0.40. Binding final architecture in PROJECT_BRAIN; status in current-work. No new engine or GUI.
 
 ## Current priority — architecture restoration
-The scoped Adventure branch connects the shared translator in both directions, settles applicable standalone actions locally, and builds packets from Godot state. Review the scripted validation, then perform live Gemini and Windows acceptance, including the owner's original map report. Review remaining contextual mechanics and durable award identity for repeated cross-turn narration. After Adventure acceptance, address Combat DM and combat aftermath in their own scope. No publication until owner approved.
+Review the combined Adventure and Combat pipeline on `fix/shared-combat-dm`, based on the corrected Adventure checkpoint. Native Windows and live Gemini acceptance are next, including repeated encounters and the original map report. Review remaining mechanical and test coverage gaps before extending the supported catalogue. No publication until owner approved.
 
 ## Corrective 0.0.39
 

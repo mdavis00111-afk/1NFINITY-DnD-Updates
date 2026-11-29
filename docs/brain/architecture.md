@@ -50,7 +50,7 @@ Adventure DM narrates dialogue, story, circumstances and world events in natural
 
 ## Combat handover
 
-Separate Adventure and Combat conversations and independently editable steering prompts. Godot builds the entry brief from existing location, circumstances, participants, stats, equipment and rules; hands the encounter to the Combat DM. The same shared translator and mechanical engine serve combat input/output, with real encounter authorization. Godot handles initiative, active actor, scheduling, HP and verified outcomes. At encounter conclusion Godot builds the factual results brief and returns it to the original Adventure DM; no fight replay. Combat-specific orchestration must not restrict Adventure. Restore and test Adventure first; retain existing combat systems until separately corrected. Text-only theatre-of-mind and existing GUI.
+Separate Adventure and Combat conversations and independently editable steering prompts. Godot builds an opening brief from the location, encounter circumstances, participants, stats, equipment, committed initiative and applicable written rules. The scheduler uses the encounter ID for Combat history and the campaign's original Adventure identity for Adventure history. Both DM roles send plain prose through the same return translator. Godot schedules NPC turns, checks active actor authority and executes applicable operations with the shared registry. Follow-up queries or rolls use the same journal and verified prior results. On verified conclusion and acknowledgement, Godot returns only the factual encounter result and relevant current context to the original Adventure DM. Combat transcript stays in its encounter history and the player log. Text-only theatre-of-mind and existing GUI.
 
 ## World and map
 

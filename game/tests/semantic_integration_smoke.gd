@@ -1091,6 +1091,24 @@ func shared_combat_case(id: String,npc: String) -> void:
 			return
 		var e: Dictionary=session.encounter_read(id)["encounter"]
 		if label=="first":
+			var bad=pipeline_intent(id,"I wait and watch Mara.")
+			var before=session.token(id)
+			expect(ctrl.submit(bad).get("ok",false),"Player intent reaches translation")
+			if not await pump("interpret"):
+				return
+			reply({"direct_operation":{"kind":"encounter_action","args":{"encounter_id":e["id"],"actor_id":npc,"action":"dash"}}})
+			if not await pump("idle"):
+				return
+			expect(not session.settlement(id,bad["request_id"]).get("found",false) and session.token(id)["revision"]==before["revision"],"Player translation cannot act for the NPC")
+			var roll_request=pipeline_intent(id,"Roll a d20 for me.")
+			var calls=outbound.size()
+			expect(ctrl.submit(roll_request).get("ok",false),"Player direct roll accepted during combat")
+			if not await pump("interpret"):
+				return
+			reply({"direct_operation":{"kind":"roll_dice","args":{"count":1,"sides":20,"modifier":0}}})
+			if not await pump("idle"):
+				return
+			expect(outbound.size()-calls==1 and session.settlement(id,roll_request["request_id"]).get("status")=="committed","Self-contained combat roll uses one translator call")
 			expect(ctrl.submit(pipeline_intent(id,"I ask Mara to stop fighting.")).get("ok",false),"Player can seek to end hostilities")
 			if not await pump("interpret"):
 				return
@@ -1145,7 +1163,16 @@ func shared_combat_case(id: String,npc: String) -> void:
 			var state=session.token(id)
 			expect(state["actor"]["spellcasting"]["slots"]["3"]["spent"]==1 and session.encounter_read(id)["encounter"].is_empty(),"Godot applies one slot debit, real save-adjusted damage and verified victory")
 			expect(not session.pending_outcome(state)["encounter"].is_empty(),"Victory uses the existing outcome acknowledgement")
-			expect(ctrl.acknowledge_current_outcome(),"Acknowledge existing victory controls")
+			await process_frame
+			var victory: AcceptDialog=workspace.victory_dialog
+			if not expect(is_instance_valid(victory) and victory.visible,"Existing Victory selector opens"):
+				return
+			var selections=victory.find_children("*","SpinBox",true,false)
+			var take=outcome_button(victory,"Take selected & continue")
+			if not expect(not selections.is_empty() and is_instance_valid(take) and not take.disabled,"Victory still offers guarded corpse-loot selection"):
+				return
+			selections[0].value=1
+			take.pressed.emit()
 		if not await pump("narrate"):
 			return
 		var aftermath: String=outbound.back()["prompt"]
@@ -2757,11 +2784,10 @@ func escape_outcome_case(id: String,npc_id: String) -> void:
 		return
 	var aftermath: String=outbound.back()["prompt"]
 	expect(aftermath.contains("VERIFIED AFTERMATH") and aftermath.contains('"result":"escape"'),"Escape hands a factual brief to Adventure")
-	reply({"text":"The party reaches a quiet stretch of road."})
-	if not await pump("idle"):
+	if not await return_prose("The party reaches a quiet stretch of road.",{}) or not await pump("idle"):
 		return
 	var after=session.token(id)
-	expect(session.pending_outcome(after)["encounter"].is_empty() and outbound.size()==1,"Escape settles one Adventure brief and clears the pending outcome")
+	expect(session.pending_outcome(after)["encounter"].is_empty() and outbound.size()==2,"Escape settles one Adventure brief plus shared return translation and clears the pending outcome")
 	expect(after["location_id"]==before["location_id"] and after["actor"]==before["actor"],"Escape grants no travel, healing or items")
 	var maps=workspace.find_children("*","Window",true,false).filter(func(window): return window.has_method("request_travel"))
 	if expect(maps.size()==1,"Return button opens the map"):
