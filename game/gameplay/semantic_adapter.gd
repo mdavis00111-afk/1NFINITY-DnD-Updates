@@ -133,7 +133,7 @@ static func narration_prompt(payload: Dictionary,_identity: Dictionary) -> Strin
 	for key in ["lookup_facts","selected_travel","verified_steps","recent_outcomes","correction","pending_for_narrator","local_loot"]:
 		if not payload.get(key,[]).is_empty():
 			context[key]=payload[key]
-	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"Respond in plain English, with natural dialogue and narration. Use the verified outcomes as given. Do not repeat settled awards. Describe unresolved attempts as pending. For a straightforward uncertain task, state the applicable ability or skill and difficulty in natural prose, leaving the result open for Godot. An NPC can consent to transfers or give an explicit item or coin award. Name the giver, recipient, item or denomination and quantity. Distinguish completed gifts from offers and previous awards. For selected travel, describe whether the supplied route is clear and its terrain, preserving the selected destination and pace. Godot resolves movement. Disclose new places and connections in prose, stating any known direction and distance explicitly. Stop at the next decision.")
+	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"For uncertain attempts, name the ability or skill and difficulty. Distinguish offers from completed gifts, with participants and amounts. For chosen travel, describe whether the route is clear and what the terrain is like. Give known directions and distances for new places.")
 
 static func aftermath_prompt(payload: Dictionary) -> String:
 	var result: Dictionary = payload.get("settlement",{}).get("result",{})
@@ -150,7 +150,7 @@ static func aftermath_prompt(payload: Dictionary) -> String:
 	var character = payload.get("character",{})
 	var vitals = character.get("combat",{})
 	var context = {"LOCATION":{"id":scene.get("id"),"name":scene.get("name","")},"VERIFIED AFTERMATH":aftermath,"CURRENT ADVENTURER":{"name":character.get("name",""),"hp":vitals.get("hp_current"),"conditions":vitals.get("conditions",[])},"ESTABLISHED OBJECTIVES":objectives,"NARRATIVE RECAP":payload.get("narrative_recap",""),"RECENT ADVENTURE MOVES":payload.get("recent_moves",[]),"CORRECTION":payload.get("correction","")}
-	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"You are the Adventure DM resuming after combat and loot selection. Narrate only committed story consequences, then return control to the player. Objective status is authoritative; do not infer completion, recovered quest items, rewards, healing or new actions. No combat replay. Respond in plain English. Do not propose geography, story or discovery writes in this continuation.")
+	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"Resume the adventure from the confirmed aftermath and existing story. Describe its immediate consequences without replaying the fight or introducing new rewards or changes.")
 
 static func combat_prompt(payload: Dictionary) -> String:
 	var combat: Dictionary = payload["combat"]
@@ -169,7 +169,7 @@ static func combat_prompt(payload: Dictionary) -> String:
 		"equipment":payload.get("combat_equipment",[]),
 		"capabilities":payload.get("combat_capabilities",[]),
 	}
-	var instructions = "Respond in plain English. On opening, set the scene briefly from the briefing and leave the first action to its scheduled turn. On an NPC turn, describe one intended action for that combatant, or say in prose that they pass. On the player's turn, preserve their action and agency. Describe unresolved attempts as pending, specifying who acts, the target, and any applicable written rule. Let Godot resolve dice, hit, damage, saves, resources, movement and death. Use the verified outcomes when supplied. If a step still requires a roll or a written rule, explain what is needed in plain language. Stop after this action. Do not send JSON, game commands or world updates."
+	var instructions = "Set the scene briefly on entry. On an NPC turn, describe one intended action or a pass. On a player turn, follow their stated intent. Name the actor and target when a roll or rule is needed."
 	return NARRATOR.build(str(payload.get("maturity_id","standard")),packet,{},instructions,NARRATOR.COMBAT_KEY)
 
 func trace_role() -> String:

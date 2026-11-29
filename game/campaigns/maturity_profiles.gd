@@ -121,13 +121,18 @@ static func resolve_for_narration(id: String) -> Dictionary:
 static func needs_adult_confirmation(id: String) -> bool:
 	return id == "mature"
 
-static func guidance(id: String) -> String:
+static func guidance(id: String, single_line: bool = false) -> String:
 	var profile = resolve_for_narration(id)
 	var index = IDS.find(profile["id"])
 	if index < 0:
 		index = IDS.find(DEFAULT_ID)
 	# An editable instruction may refine, not weaken the audience baseline.
 	var baseline: String = DEFAULTS[index]["instructions"]
+	if single_line:
+		var audience = "Audience (%s): %s" % [profile["name"], baseline.trim_prefix("Audience: ")]
+		if profile["instructions"] != baseline:
+			audience += " Additional guidance within this audience level: " + profile["instructions"]
+		return audience.replace("\r\n"," ").replace("\n"," ").replace("\r"," ").replace("\t"," ")
 	var result = "[CONTENT LEVEL: %s]\nAudience baseline: %s" % [profile["name"], baseline]
 	if profile["instructions"] != baseline:
 		result += "\nEditable guidance: " + profile["instructions"]

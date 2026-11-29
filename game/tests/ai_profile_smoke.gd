@@ -58,10 +58,15 @@ func run() -> void:
 	provider.free()
 
 	var prompt = NARRATOR.build("family",{"outcome":"MISS"},{"type":"object"})
-	expect(prompt.contains(NARRATOR.AUTHORITY) and prompt.contains("Custom story guidance") and prompt.contains("Custom family guidance") and prompt.contains("MISS") and prompt.contains("ENGINE RESPONSE SCHEMA"),"Prompt composition")
-	expect(NARRATOR.build("unknown",{}).contains("[CONTENT LEVEL: Standard]"),"Unknown fallback in prompt")
+	expect(prompt.contains(NARRATOR.AUTHORITY) and prompt.contains("Custom story guidance") and prompt.contains("Custom family guidance") and prompt.contains("MISS") and prompt.contains("RESPONSE FORMAT"),"Prompt composition")
+	expect(NARRATOR.build("unknown",{}).contains("Audience (Standard):"),"Unknown fallback in prompt")
 	expect(MATURITY.reset_guidance("family").is_empty() and MATURITY.resolve("family")["instructions"]==defaults[0]["instructions"],"Profile reset")
 	expect(NARRATOR.reset_prompt().is_empty() and NARRATOR.load_prompt()==NARRATOR.DEFAULT_PROMPT,"Narrator reset")
+	expect(prompt.count("Audience (")==1 and not prompt.contains("Godot") and not prompt.contains("Audience baseline:"),"Narrator uses one audience line and table-side language")
+	expect(NARRATOR.save_prompt(NARRATOR.PREVIOUS_PROMPT).is_empty() and NARRATOR.load_prompt()==NARRATOR.DEFAULT_PROMPT,"Exact previous Adventure default migrates")
+	expect(NARRATOR.save_prompt(NARRATOR.PREVIOUS_COMBAT_PROMPT,NARRATOR.COMBAT_KEY).is_empty() and NARRATOR.load_prompt(NARRATOR.COMBAT_KEY)==NARRATOR.DEFAULT_COMBAT_PROMPT,"Exact previous Combat default migrates")
+	expect(NARRATOR.save_prompt("Custom combat guidance",NARRATOR.COMBAT_KEY).is_empty() and NARRATOR.load_prompt(NARRATOR.COMBAT_KEY)=="Custom combat guidance","Custom Combat guidance preserved")
+
 	expect(config.load(MATURITY.PATH)==OK and config.get_value("fixture","keep")=="unchanged" and config.get_value("prompts","NPC")=="NPC fixture","Unrelated settings preserved")
 	for role in ["Scene","Interpreter","Brief","Write-back","NPC"]:
 		expect(config.get_value("prompts",role,"")==role+" fixture","Prompt setting lost: "+role)
@@ -76,7 +81,7 @@ func run() -> void:
 		expect(schema["required"]==OPENING.KEYS and not schema["additionalProperties"] and properties["start_id"]["enum"]==[start_id],"Opening schema scope "+start_id)
 		expect(properties["npcs"]["minItems"]==(1 if start_id in OPENING.POPULATED else 0),"Opening schema NPC bounds "+start_id)
 		expect(packet["generationConfig"].get("responseMimeType")=="application/json" and packet["generationConfig"].get("responseJsonSchema")==schema and not packet.has("safetySettings"),"Structured request config "+start_id)
-		expect(str(packet["contents"][0]["parts"][0]["text"]).contains("ENGINE PHASE REQUIREMENTS") and str(packet["contents"][0]["parts"][0]["text"]).contains(OPENING.PHASE_RULES),"Opening phase not trusted instruction "+start_id)
+		expect(str(packet["contents"][0]["parts"][0]["text"]).contains("FOR THIS SCENE:") and str(packet["contents"][0]["parts"][0]["text"]).contains(OPENING.PHASE_RULES),"Opening phase not trusted instruction "+start_id)
 	expect(OPENING.response_schema("invalid").is_empty() and OPENING.prompt({"start_id":"invalid"}).is_empty(),"Invalid start built a request")
 	# Preserve the entire pre-existing legacy capacity after introducing the built-ins.
 	var legacy_profiles: Array = []
