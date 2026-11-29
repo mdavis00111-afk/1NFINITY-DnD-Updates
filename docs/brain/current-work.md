@@ -29,3 +29,6 @@ Escape outcome now offers Return to a known location, acknowledges through the e
 
 ## Death recovery safety checkpoint
 Death overlay now accepts recovery context before mounting and disables Return to village unless a trusted recovery destination is available. Current controller explicitly supplies unavailable context; no resurrection or relocation implemented. Existing final chapter signal unchanged. Need authoritative settlement selection and recovery transaction, including explicit house-rule HP/resource policy. Native validation pending.
+
+## Death narration fail-safe checkpoint
+Mandatory narrator authority now explicitly forbids unconfirmed actor death. Combined narration and recap are checked before candidate persistence; direct player death phrases without confirmed death and death wording when no current encounter death is confirmed trigger existing bounded correction/re-prompt, not a reroll. This conservative lexical gate may reject harmless historical wording and does not yet resolve individual NPC references when another actor is confirmed dead. Native tests pending; no release.

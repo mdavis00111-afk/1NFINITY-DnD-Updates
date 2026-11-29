@@ -608,11 +608,37 @@ func receive(identity: Dictionary,result: Dictionary) -> Dictionary:
 	return super.receive(identity,result)
 
 
+# Conservative lexical fail-safe before any combined narration is published.
+# Ambiguous death wording is regenerated rather than treated as a mechanic.
+func death_narration_conflict(text: String) -> String:
+	var pattern=RegEx.new()
+	if pattern.compile("(?i)\\b(dead|dies|died|slain|killed|lifeless|last breath|no longer breathing|death)\\b")!=OK:
+		return "Death wording validation unavailable."
+	if pattern.search(text)==null:
+		return ""
+	var encounter=registry.session._encounter_read(data["state"])
+	if not encounter.get("ok",false):
+		return "Death state unavailable. Do not assert death."
+	var deaths=encounter["encounter"].get("death_states",{})
+	# Do not infer a death from zero HP or from narrative wording. Even when
+	# one actor is dead, ambiguous prose must not assign that death to another.
+	var player_dead=deaths.get(actor_id,{}).get("state")=="dead"
+	var player_pattern=RegEx.new()
+	player_pattern.compile("(?i)\\b(you (are|were|have been) (dead|killed|slain)|you (die|died)|your (death|last breath))\\b")
+	if not player_dead and player_pattern.search(text)!=null:
+		return "Player death is not confirmed by Godot. Describe the verified HP and condition instead."
+	if not deaths.values().any(func(row): return row.get("state")=="dead"):
+		return "No current encounter death is confirmed by Godot. Rewrite without death assertions or ambiguous death wording; zero HP alone is not death."
+	return ""
+
 func accept_combined(job: Dictionary,result: Dictionary,attempt: String) -> Dictionary:
 	var verified=outcome(job)
 	if verified.is_empty():
 		stop("retry","Verified outcome unavailable.")
 		return failure(status)
+	var conflict=death_narration_conflict(result["text"]+"\n"+result.get("recap",""))
+	if not conflict.is_empty():
+		return correction(job,conflict)
 	job["candidate"]=PACK.identity(data["state"],job["turn_id"],attempt)
 	job["candidate"]["text"]=result["text"]
 	if result["recap"].is_empty():
