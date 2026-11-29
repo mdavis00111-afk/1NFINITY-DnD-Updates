@@ -1,3 +1,7 @@
+## Unpublished corpse item custody checkpoint
+
+NPC retirement now creates a private recoverable container at the death location in the same transaction, removes equipment assignments/review, ends attunement on death and transfers existing item instances without regenerating definitions, then removes normalized inventory. Currency, actor payload reconciliation, historical physical deletion, container visibility/access, legacy deaths and transfer receipts remain outstanding. Container ID uses the deceased actor ID in the separate container namespace. SQL adapter and native tests not run; no publication.
+
 ## Approved escape screen and unpublished outcome data
 
 Owner approved ESCAPED! mockup 07CFC618-E058-4F0E-9A61-6C7BB4D747F2.jpeg. Preserve gold frame, fleeing adventurer art, parchment outcome panels and Continue on Your Way / Return to a Known Location controls. Native controls must show actual defeated enemies and party casualties. Escape grants no automatic loot, healing or resource reset; living enemies persist and dead actors stay dead. Return uses ordinary verified movement, never teleportation. Encounter completion now records escaped, fallen enemy/allied IDs and loot eligibility independently of victory, and rejects independent retreat by nonliving/incapacitated controlled actor as represented by death state. Actual escape/pursuit adjudication, artwork import, native screen activation and movement wiring remain outstanding. No native tests or publication.
