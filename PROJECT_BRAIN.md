@@ -1,3 +1,7 @@
+## Approved end-of-battle loot screen and workflow
+
+Owner approved the supplied VICTORY! battlefield mockup (B2AE4071-E8D7-4B93-A7A6-733FFED2B402.jpeg) as the visual reference. Preserve gold ornate frames, battlefield backdrop, Recovered Loot list with selection checkboxes, quantities, item detail pane, selected summary, Leave All and Take Selected & Continue. Native Godot controls must populate actual authoritative loot, never baked sample items or values. On confirmed encounter victory, expose recovered corpse/encounter loot from SQLite; allow selecting items and quantities, validate capacity and ownership, atomically transfer selected instances and currency with replay protection, retain unselected loot at its location, then resume adventure. No AI-generated arbitrary rewards or hidden unidentified properties. Distinguish survival without victory from victory; do not grant loot merely for fleeing. Player death instead opens death workflow. Artwork asset preparation/import and implementation remain outstanding. No publication.
+
 ## Unpublished damage-at-zero attack settlement
 
 Trusted resolved attacks now accept a dying/stable unconscious zero-HP target and apply damage-at-zero transitions after temporary HP. Existing death counters survive misses and absorbed damage. Range-dependent automatic criticals and advantage still require trusted attack context integration; healing, NPC physical deletion, loot, respawn, artwork and final novel remain outstanding. Native tests not run; no publication.
