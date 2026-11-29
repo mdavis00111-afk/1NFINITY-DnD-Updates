@@ -486,7 +486,7 @@ func execute_sequence(id: String,requests: Array,review: Callable) -> Dictionary
 	return {"ok":true,"status":"completed","results":results,"next_index":results.size()}
 
 const SUBJECT_CATEGORIES = {"spells":["spells"],"items":["equipment","magic-items"],"skills":["skills"],"abilities":["ability-scores"],"features":["features","traits"],"resources":[],"rules":["rule-sections"],"world":[]}
-const DM_OPERATIONS = ["item_use","spell_cast","encounter_start","encounter_order","encounter_advance","encounter_action"]
+const DM_OPERATIONS = ["item_use","spell_cast","encounter_start","encounter_action"]
 
 func lookup_subjects_valid(value: Dictionary) -> bool:
 	var count = 0

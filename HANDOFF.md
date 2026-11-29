@@ -686,3 +686,7 @@ Narration packet now reads authoritative encounter state at the current revision
 
 ## 0.0.39 turn enforcement checkpoint
 Exposed existing initiative tie ordering, turn advancement and Dash/Disengage through journal-bound DM tools. Local policy verifies encounter ID, active actor and phase; player turn advancement requires explicit end-turn wording. Godot retains cursor and resource authority. Active combat catalogue excludes ordinary actions and duplicate start. Existing settlement narration connected for these operations. No automatic enemy loop or attack/spell handler yet; player end-turn currently exact phrases. Source anchors checked, no native tests or release.
+
+
+## 0.0.39 revised owner combat architecture — first implementation slice
+Dedicated Combat DM prompt now branches before Adventure DM prompt construction, with a bounded encounter/action/outcome packet and one-action narration instructions. Same Gemini transport/model, separate role prompt. Removed initiative order and advance from provider-selectable operations; local controller handles explicit player end turn and deterministic tie ordering (stable actor ID order, interim choice). Existing journal and verified settlement narration reused. Automatic enemy scheduling, attacks/spells, automatic completion and authoritative aftermath handover remain unimplemented. Native runtime tests and publication pending. This supersedes provider-controlled turn advancement.

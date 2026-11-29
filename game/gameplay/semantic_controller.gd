@@ -81,6 +81,29 @@ func interpreter_context(state: Dictionary,job: Dictionary) -> Dictionary:
 # resolved as a reference. Send the exact input straight to the DM.
 func ask_interpreter(state: Dictionary,job: Dictionary) -> void:
 	var text = str(job["intent"]["args"].get("text","")).strip_edges().to_lower().trim_suffix(".").trim_suffix("!").trim_suffix("?")
+	var combat_read = registry.session._encounter_read(state)
+	if not combat_read.get("ok",false):
+		stop("retry","Combat state unavailable.")
+		return
+	var e: Dictionary = combat_read["encounter"]
+	if job["intent"]["kind"]=="chat" and not e.is_empty():
+		var operation: Dictionary = {}
+		if e.get("status")=="initiative_pending":
+			var order: Array = []
+			for group in e["groups"]:
+				var tied: Array = group["actor_ids"].duplicate()
+				tied.sort()
+				order.append_array(tied)
+			operation={"kind":"encounter_order","args":{"encounter_id":e["id"],"order":order}}
+		elif e.get("active_actor_id")==state["actor_id"] and text in ["end turn","end my turn","i end my turn","pass turn"]:
+			operation={"kind":"encounter_advance","args":{"encounter_id":e["id"],"active_actor_id":state["actor_id"]}}
+		if not operation.is_empty():
+			job["tool"]=tool_for(job["intent"],state,operation["kind"],operation["args"])
+			job["stage"]="execute"
+			job["attempt"]={}
+			if update_active(job):
+				execute_active()
+			return
 	var prefix = "i invite " if text.begins_with("i invite ") else "invite "
 	if job["intent"]["kind"]!="chat" or not text.begins_with(prefix):
 		super.ask_interpreter(state,job)

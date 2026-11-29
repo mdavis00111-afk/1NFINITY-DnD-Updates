@@ -316,6 +316,6 @@ func unresolved_packet(state: Dictionary,job: Dictionary,payload: Dictionary,reg
 	var combat: Dictionary = packet.get("combat",{})
 	var allowed: Array = ["item_use","spell_cast","encounter_start"]
 	if combat.get("active",false):
-		allowed=["encounter_order"] if combat.get("status")=="initiative_pending" else ["encounter_advance","encounter_action"]
+		allowed=["encounter_action"] if combat.get("status")=="active" else []
 	packet["mechanical_catalogue"]=catalogue(registry)["tools"].filter(func(row): return row["id"] in allowed)
 	return packet
