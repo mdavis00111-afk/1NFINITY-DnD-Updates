@@ -321,6 +321,13 @@ func run() -> void:
 		ctrl.queue_free()
 		finish()
 		return
+	if "--clipboard-diagnostics" in OS.get_cmdline_user_args():
+		await clipboard_diagnostics_case(id,b["id"])
+		ctrl.close_session()
+		workspace.queue_free()
+		ctrl.queue_free()
+		finish()
+		return
 	if "--shared-combat" in OS.get_cmdline_user_args():
 		await shared_combat_case(id,mara)
 		ctrl.close_session()
@@ -415,7 +422,7 @@ func menu_shortcuts_case(id: String) -> void:
 	var toolbar = current.nav_bar.get_global_rect()
 	expect(toolbar.end.x<=game.size.x and not game.copy_log_button.visible,"Compact menu replaces top-right Copy log button")
 	var menu = current.menu_button.get_popup()
-	menu.id_pressed.emit(current.MENU_ITEMS.find("Copy log"))
+	menu.id_pressed.emit(current.MENU_ITEMS.find("Copy Log"))
 	expect(game.copy_log_button.text=="Copied","Copy log remains callable through the compact menu")
 	var enter = InputEventKey.new()
 	enter.pressed=true
@@ -1048,7 +1055,11 @@ func start_shared_encounter(id: String,npc: String,label: String) -> bool:
 	expect(packet["recent_moves"].is_empty(),"New encounter starts with its own empty history")
 	var prompt: String=outbound.back()["prompt"]
 	expect(prompt.contains("Combat steering fixture") and not prompt.contains("Adventure steering fixture") and not prompt.contains("blue ledger"),"Combat gets its editable guidance and scoped context")
-	return await return_prose("Combat opening "+label+".",{})
+	if not await return_prose("Combat opening "+label+".",{}):
+		return false
+	var trace: String=workspace.turn_log_for_clipboard()
+	expect(trace.contains("Godot -> Combat DM") and trace.contains("Combat DM -> Godot") and trace.contains("Encounter "+str(packet["combat"]["encounter_id"])),"Combat trace has actual role and encounter")
+	return true
 
 func combat_player_turn(id: String,npc: String,label: String) -> bool:
 	for frame in range(110):
@@ -1189,6 +1200,83 @@ func shared_combat_case(id: String,npc: String) -> void:
 	expect(resumed.contains("blue ledger") and resumed.contains("first encounter") and resumed.contains("second encounter") and not resumed.contains("Combat opening"),"Adventure history retains both factual handoffs and excludes both fight transcripts")
 	if await return_prose("You are back at the open ledger.",{}):
 		await pump("idle")
+
+func clipboard_diagnostics_case(id: String,sibling_id: String) -> void:
+	var potion: Array=ctrl.view["interaction_extension"]["inventory_instances"].filter(func(row): return row["definition_id"]=="magic:potion-of-healing-common")
+	if not expect(potion.size()==1,"Fixture healing potion exists"):
+		return
+	var direct=pipeline_intent(id,"I drink my healing potion.")
+	expect(ctrl.submit(direct).get("ok",false),"Direct intent accepted")
+	if not await pump("interpret"):
+		return
+	reply({"items":["Potion of Healing"],"required_items":["Potion of Healing"],"direct_operation":{"kind":"item_use","args":{"instance_id":potion[0]["instance_id"],"quantity":1,"target_id":ctrl.actor_id}}})
+	if not await pump("idle"):
+		return
+	var direct_trace: String=workspace.turn_log_for_clipboard()
+	expect(direct_trace.contains("Outbound Translator AI -> Godot") and direct_trace.contains("Godot -> SQLite") and direct_trace.contains("SQLite -> Godot") and direct_trace.contains("Skipped stages") and direct_trace.contains("Registry execution result"),"Direct action traces actual request, response, validation, storage and result")
+	expect(not direct_trace.contains("Godot -> Adventure DM") and not direct_trace.contains("Inbound Translator AI -> Godot"),"Direct action fabricates no absent AI calls")
+
+	expect(ctrl.submit(pipeline_intent(id,"I drink another healing potion.")).get("ok",false),"Missing potion intent accepted")
+	if not await pump("interpret"):
+		return
+	reply({"items":["Potion of Healing"],"required_items":["Potion of Healing"]})
+	if not await pump("idle"):
+		return
+	expect(workspace.turn_log_for_clipboard().contains("do not have"),"Failed possession check is captured")
+
+	var input="Ask Mara about my reward.
+Is it ready?"
+	var prose="Mara smiles.
+
+“Two gold pieces, as promised.” Mara hands you both coins."
+	expect(ctrl.submit(pipeline_intent(id,input)).get("ok",false),"Dialogue intent accepted")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate"):
+		return
+	reply(prose)
+	if not await pump("inbound"):
+		return
+	var serial=ctrl.adapter.serial
+	ctrl.adapter.transport.completed.emit(false,"Fixture connection interrupted")
+	await process_frame
+	await process_frame
+	if not expect(ctrl.retry().get("ok",false),"Retry saved inbound transport"):
+		return
+	if not await pump("inbound",serial):
+		return
+	var secret="fixture-local-key-not-shared"
+	var forbidden="other-campaign-only-clipboard-marker"
+	SQL.run(base.path_for(sibling_id),[SQL.stmt("SELECT ? AS marker",[forbidden])],true)
+	SQL.run(base.path_for(id),[SQL.stmt("SELECT ? AS marker",[secret+" Authorization: Bearer fake-token-for-clipboard"])],true)
+	var grant={"kind":"loot_discover","award":true,"evidence":prose,"args":{"location_id":session.token(id)["location_id"],"name":"Mara’s reward","items":[],"coins":money(2)}}
+	reply({"discoveries":[grant]})
+	if not await pump("idle"):
+		return
+
+	var chat: String=workspace.chat_for_clipboard()
+	expect(chat.contains("Player · Turn") and chat.contains("DM · Turn") and chat.contains("System · Turn") and chat.contains(input) and chat.contains(prose),"Chat export preserves visible speakers, original wording, and blank lines")
+	var log: String=workspace.turn_log_for_clipboard()
+	expect(log.contains("Godot -> Adventure DM") and log.contains("Adventure DM -> Godot") and log.contains("Godot -> Inbound Translator AI") and log.contains("Inbound Translator AI -> Godot"),"Adventure and inbound boundaries have separate directions")
+	expect(log.contains(prose) and log.contains("Displayed transcript entry") and log.contains("loot_take_all") and log.contains("Fixture connection interrupted") and log.contains("Retry requested"),"Trace contains original reply, displayed output, awarded gold command and retry")
+	expect(not log.contains(forbidden) and not log.contains(secret) and not log.contains("fake-token-for-clipboard") and log.contains("[REDACTED]"),"Sibling campaign and credentials are excluded")
+	expect(session.token(id)["actor"]["coins"]["gp"]==7,"Tracing adds no duplicate award")
+
+	var popup: PopupMenu=workspace.menu_button.get_popup()
+	expect(workspace.MENU_ITEMS.slice(4,7)==["Copy Log","Copy Chat","Copy Turn Log"],"Three adjacent menu actions")
+	popup.id_pressed.emit(workspace.MENU_ITEMS.find("Copy Chat"))
+	expect(workspace.status.text=="Chat copied.","Copy Chat menu action invokes the clipboard path")
+	if DisplayServer.get_name()!="headless":
+		expect(DisplayServer.clipboard_get()==chat,"Native clipboard roundtrip preserves the Chat payload")
+	popup.id_pressed.emit(workspace.MENU_ITEMS.find("Copy Turn Log"))
+	expect(workspace.status.text=="Turn log copied.","Copy Turn Log menu action invokes the clipboard path")
+	if DisplayServer.get_name()!="headless":
+		expect(DisplayServer.clipboard_get()==log,"Native clipboard roundtrip preserves the Turn Log payload")
+
+	var context=ctrl.trace_identity(direct)
+	ctrl.turn_trace.record("Godot","Godot","Size limit fixture","x".repeat(132*1024),context)
+	expect(workspace.turn_log_for_clipboard().contains("Entry truncated") and workspace.turn_log_for_clipboard().contains("Oversized entries clipped during this session: 1"),"Truncation is disclosed")
 
 func shared_adventure_case(id: String) -> void:
 	var state = session.token(id)

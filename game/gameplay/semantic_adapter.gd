@@ -23,6 +23,7 @@ var response_transport: Dictionary={}
 var response_elapsed_ms: Variant=null
 var deadline: Timer
 var dispatched_at: int=0
+var trace_model=""
 
 func attach(value: Node,transport_factory: Callable=Callable()) -> bool:
 	if not is_inside_tree() or is_instance_valid(controller) or not is_instance_valid(value):
@@ -61,6 +62,7 @@ func start(stage: String,packet: Dictionary) -> void:
 	retire()
 	response_transport={}
 	response_elapsed_ms=null
+	trace_model=""
 	identity=packet["identity"].duplicate(true)
 	payload=packet["data"].duplicate(true)
 	if stage!=identity.get("stage") or not current():
@@ -170,6 +172,22 @@ static func combat_prompt(payload: Dictionary) -> String:
 	var instructions = "Respond in plain English. On opening, set the scene briefly from the briefing and leave the first action to its scheduled turn. On an NPC turn, describe one intended action for that combatant, or say in prose that they pass. On the player's turn, preserve their action and agency. Describe unresolved attempts as pending, specifying who acts, the target, and any applicable written rule. Let Godot resolve dice, hit, damage, saves, resources, movement and death. Use the verified outcomes when supplied. If a step still requires a roll or a written rule, explain what is needed in plain language. Stop after this action. Do not send JSON, game commands or world updates."
 	return NARRATOR.build(str(payload.get("maturity_id","standard")),packet,{},instructions,NARRATOR.COMBAT_KEY)
 
+func trace_role() -> String:
+	match identity.get("stage"):
+		"interpret": return "Outbound Translator AI"
+		"inbound": return "Inbound Translator AI"
+		"narrate": return "Combat DM" if payload.get("combat",{}).get("active",false) else "Adventure DM"
+	return "Item Attribute AI"
+
+func trace_provider(stage: String,body: Variant,request_sent: bool=false) -> void:
+	if not is_instance_valid(controller) or controller.turn_trace==null:
+		return
+	var encounter=str(payload.get("combat",{}).get("encounter_id",""))
+	var context=controller.trace_identity({},encounter)
+	context["attempt"]=identity.get("attempt_id","")
+	var peer=trace_role()
+	controller.turn_trace.record("Godot" if request_sent else peer,peer if request_sent else "Godot",stage,body,context,trace_model)
+
 func send(attempt_id: String) -> void:
 	if not current() or identity["attempt_id"]!=attempt_id or is_instance_valid(transport):
 		return
@@ -200,8 +218,19 @@ func send(attempt_id: String) -> void:
 	metrics=metrics.slice(maxi(0,metrics.size()-64))
 	if transport.has_method("set_campaign_maturity"):
 		transport.set_campaign_maturity(str(controller.data["state"]["campaign"].get("maturity_id","standard")))
+	var response_schema=schema()
+	var tokens=8192 if prose else 4096
+	var temperature=0.8 if prose else 0.2
+	if controller.turn_trace!=null:
+		controller.turn_trace.refresh_secret()
+		if source.has_signal("generation_request"):
+			source.generation_request.connect(func(model: String,body: String):
+				trace_model=model
+				trace_provider("Actual provider request",body,true))
+		else:
+			trace_provider("Transport request",{"prompt":input,"response_schema":response_schema,"require_complete":true,"max_chars":65536,"output_tokens":tokens,"temperature":temperature},true)
 	deadline.start(RESPONSE_DEADLINE)
-	transport.generate(input,"","",true,schema(),65536,8192 if prose else 4096,0.8 if prose else 0.2)
+	transport.generate(input,"","",true,response_schema,65536,tokens,temperature)
 
 func response_timed_out() -> void:
 	received(serial,dispatched_at,false,"The AI request timed out.",{"category":"response_deadline"})
@@ -243,9 +272,11 @@ func received(epoch: int,clock: int,ok: bool,message: String,details: Dictionary
 	metrics=metrics.slice(maxi(0,metrics.size()-64))
 	retire()
 	if not ok:
+		controller.trace_stage("Godot","Godot","Provider error",{"role":trace_role(),"model":trace_model,"message":message,"details":details})
 		boundary("provider_transport","complete provider response",TYPE_NIL)
 		failed(message)
 		return
+	trace_provider("Actual reply",message)
 	if identity.get("stage")=="narrate":
 		deliver({"text":message})
 		return
@@ -267,11 +298,17 @@ func deliver(value: Dictionary) -> void:
 	if not current():
 		return
 	var id=identity.duplicate(true)
+	var context=controller.trace_identity()
+	context["attempt"]=id["attempt_id"]
+	if id["stage"]=="inbound" and value.is_empty():
+		controller.trace_stage("Godot","Godot","Inbound translation no-op",value)
 	var result: Dictionary
 	if id["stage"]=="interpret":
 		result=controller.receive_interpreter_envelope(id,value)
 	else:
 		result=controller.receive(id,value)
+	if controller.turn_trace!=null:
+		controller.turn_trace.record("Godot","Godot","Response handling result",result,context)
 	diagnostic(str(id["stage"])+("_accepted" if result.get("ok",false) else "_rejected"))
 	# A stale or unreadable journal can reject the current reply before the
 	# controller retires it. This transport has already ended.

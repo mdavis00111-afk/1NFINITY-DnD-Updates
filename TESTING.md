@@ -16,6 +16,10 @@ Godot 4.7.2 headless Linux with disposable SQLite and scripted Gemini replies. A
 
 Live Gemini and native Windows remain open. Historic command-envelope fixtures still require migration. Engine limitations include range/ammunition, tactical movement and opportunity attacks, complex reactions, fixed or bespoke damage without a verified roll, contextual modifiers and unsupported components/spell effects. Explicit contextual adjudication still supplies applicable command parameters; Godot executes the supported rules and checks durable state.
 
+## Clipboard diagnostics checkpoint
+
+Godot 4.7.2 Linux disposable SQLite and scripted transport: `python3 design/tools/run_linux_smoke.py --semantic-mode clipboard-diagnostics semantic_integration` passed. Tested the two adjacent menu actions, original transcript text and labels, direct potion success and failure, Adventure and inbound roles, reward write, retry, redaction, campaign isolation and truncation. Headless menu dispatch was tested. Native clipboard and broader regressions are pending.
+
 ## Shared Adventure translator review
 
 Godot 4.7.2 headless Linux, disposable SQLite with the repository's test worker. Provider results were scripted. The workspace, controller, registry, resolver, SQL and map projection ran in Godot.

@@ -295,6 +295,7 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 	expanded["situational_context"]=context_builder.situational(expanded["player_text"],rule_action,scene,ext)
 	expanded["local_loot"]=ext.get("loot_containers",[]).slice(0,16)
 	var rules = context_builder.rules(expanded,rule_action)
+	trace_stage("Godot","Godot","Narrator rules selected",rules)
 	if not rules.get("ok",false):
 		stop("retry","Pinned narration rule records unavailable.")
 		return
@@ -368,7 +369,9 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 			stop("retry","Active combatant unavailable for lookup.")
 			return failure(status)
 		active_id=active_encounter["encounter"]["active_actor_id"]
+	trace_stage("Godot","Godot","Rule and reference lookup",{"subjects":envelope,"actor_id":active_id})
 	var lookup = registry.lookup_subjects(state,envelope,text,active_id)
+	trace_stage("Godot","Godot","Rule and reference lookup result",lookup)
 	sample("interpreter_lookups",Time.get_ticks_msec()-clock,lookup.get("facts",[]).size())
 	if not lookup.get("ok",false):
 		if lookup.get("code") in REG.ITEM_REJECTIONS:
@@ -378,8 +381,10 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 		return failure(status)
 	if not required["items"].is_empty() or not required["spells"].is_empty():
 		var eligibility=registry.required_access(required,lookup["facts"])
+		trace_stage("Godot","Godot","Required access validation",{"required":required,"verdict":eligibility})
 		if not eligibility.get("ok",false):
 			if not adventure or not narrative:
+				trace_stage("Godot","Godot","Skipped stages","Required access failed before a command, narrator call or inbound translation.")
 				finish("rejected",eligibility["error"])
 				return {"ok":true}
 			direct={}
@@ -450,7 +455,9 @@ func receive_dm_lookup(job: Dictionary, subjects: Variant) -> Dictionary:
 	if not DTO.id_valid(acting_id):
 		stop("retry","Active actor is unavailable for rule lookup.")
 		return failure(status)
+	trace_stage("Godot","Godot","Additional rule lookup",{"subjects":subjects,"actor_id":acting_id})
 	var searched=registry.lookup_subjects(state,subjects,"",acting_id)
+	trace_stage("Godot","Godot","Additional rule lookup result",searched)
 	if not searched.get("ok",false):
 		stop("retry",str(searched.get("error","Additional rules lookup unavailable.")))
 		return failure(status)
@@ -1187,7 +1194,7 @@ func reconcile(job: Dictionary,receipt: Dictionary,known: Array) -> void:
 			job["intent"]["args"].get("text", ""), job.get("critical_verified", false),
 			str(job.get("narrative_recap", "")),str(job.get("dm_conversation","adventure")))
 		running = true
-		BACKGROUND_JOB.start(get_tree(), work, reconciler, standalone_narration_saved.bind(job, Time.get_ticks_usec()))
+		BACKGROUND_JOB.start(get_tree(), work, reconciler, standalone_narration_saved.bind(job, Time.get_ticks_usec()), TRACE.context_for_database(registry.session.path(campaign_id)))
 		return
 	# The C4 default can replace conflicted prose. C5 already displayed a
 	# reviewed preview; instead hold on conflict rather than silently replace.
@@ -1766,6 +1773,7 @@ func prepare_review(req: Dictionary,resume_stage: String) -> bool:
 	if not reload():
 		return false
 	var checked=policy.local_decision(req,active(),data["state"])
+	trace_stage("Godot","Godot","Local command validation",{"request":req,"verdict":checked})
 	if checked.get("ok",false):
 		return true
 	var message=str(checked.get("error","Local contextual authorization unavailable."))
@@ -1878,6 +1886,7 @@ func retry() -> Dictionary:
 			return resume_queue()
 		return failure("No recoverable request.")
 	var job=active().duplicate(true)
+	trace_stage("Player / GUI","Godot","Retry requested",{"stage":job["stage"],"attempt":job["attempt"]})
 	retire_attempt()
 	job["attempt"]={}
 	if job.get("stage")=="critical_blocked":

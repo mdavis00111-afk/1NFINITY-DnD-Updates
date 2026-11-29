@@ -1,6 +1,7 @@
 extends Node
 const SETTINGS_CACHE = preload("res://systems/settings_cache.gd")
 ## The caller chooses a model; discovery never spends generation quota or changes saved settings.
+signal generation_request(model: String, body: String)
 signal completed(ok: bool, message: String)
 signal models_completed(ok: bool, models: Array, message: String)
 const MATURITY = preload("res://campaigns/maturity_profiles.gd")
@@ -97,7 +98,9 @@ func generate(prompt: String, key_override: String = "", model_override: String 
 	current_key = key
 	current_model = model
 	complete_response_required = require_complete or not response_schema.is_empty()
-	var err = request.request(BASE+"models/"+model+":generateContent",PackedStringArray(["Content-Type: application/json","x-goog-api-key: "+key]),HTTPClient.METHOD_POST,JSON.stringify(payload))
+	var body=JSON.stringify(payload)
+	generation_request.emit(model,body)
+	var err = request.request(BASE+"models/"+model+":generateContent",PackedStringArray(["Content-Type: application/json","x-goog-api-key: "+key]),HTTPClient.METHOD_POST,body)
 	if err != OK:
 		last_response_diagnostic={"category":"request_start_failed","godot_error":err}
 		fail("Could not start Gemini request.")

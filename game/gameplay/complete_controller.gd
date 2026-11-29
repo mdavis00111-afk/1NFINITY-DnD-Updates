@@ -23,6 +23,7 @@ const DTO=preload("res://world/world_dto.gd")
 const PACK=preload("res://turns/agent_packets.gd")
 const WORLD=preload("res://world/world_store.gd")
 const RECON=preload("res://world/geography_reconciler.gd")
+const TRACE=preload("res://systems/turn_trace.gd")
 const SQL=preload("res://systems/sqlite.gd")
 const RAW=preload("res://turns/raw_mechanics.gd")
 const DIRECT=["equip","swap","unequip","attune","unattune","item_use","item_drop","spell_cast"]
@@ -31,6 +32,8 @@ const SEMANTIC=["chat","skill_check","ability_check","saving_throw","quest_inter
 var registry=REG.new()
 var context_builder=CONTEXT.new()
 var journal=JOURNAL.new()
+var turn_trace: RefCounted
+var trace_encounter=""
 var campaign_id=""
 var actor_id=""
 var local_review: Callable
@@ -66,6 +69,8 @@ func bind_campaign(id: String, reviewer: Callable, prose_reviewer: Callable) -> 
 	critical_review=prose_reviewer
 	data=found
 	bindings[id]=weakref(self)
+	turn_trace=TRACE.new(registry.session.path(id))
+	sync_trace_context(active())
 	# An old adopted turn without a C4 journal needs explicit recovery rather
 	# than a new action. Never silently adopt another controller's work.
 	var pending=registry.session.read(found["state"],[SQL.stmt("SELECT request_id FROM gameplay_requests WHERE status='accepted_pending'")])
@@ -79,6 +84,28 @@ func bind_campaign(id: String, reviewer: Callable, prose_reviewer: Callable) -> 
 	refresh_confirmed()
 	advance.call_deferred()
 	return {"ok":true}
+
+func trace_identity(intent: Dictionary={}, encounter: String="") -> Dictionary:
+	var job=active()
+	if intent.is_empty():
+		intent=job.get("intent",{})
+	if encounter.is_empty():
+		encounter=str(intent.get("args",{}).get("encounter_id",""))
+	if encounter.is_empty():
+		encounter=str(job.get("dm_reply_conversation",""))
+	if encounter.is_empty():
+		encounter=trace_encounter
+	return {"request_id":intent.get("request_id",""),"turn":data.get("state",{}).get("turn","unavailable"),"encounter":encounter if not encounter.is_empty() else "unavailable"}
+
+func sync_trace_context(job: Dictionary) -> void:
+	if turn_trace!=null and not job.is_empty():
+		var context=trace_identity(job["intent"],str(job.get("tool",{}).get("args",{}).get("encounter_id","")))
+		context["attempt"]=job.get("attempt",{}).get("attempt_id","")
+		turn_trace.set_context(context)
+
+func trace_stage(sender: String,recipient: String,stage: String,value: Variant) -> void:
+	if turn_trace!=null:
+		turn_trace.record(sender,recipient,stage,value)
 
 func reload() -> bool:
 	var latest=journal.read(campaign_id)
@@ -94,6 +121,7 @@ func persist(work: Dictionary) -> bool:
 		status="Work not confirmed. Recover before retrying."
 		return false
 	data=saved
+	sync_trace_context(active())
 	return true
 
 func active() -> Dictionary:
@@ -144,6 +172,7 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 			return
 		var encounter: Dictionary = encounter_result["encounter"]
 		# Public presentation only; do not export private participant records.
+		trace_encounter=str(encounter.get("id",""))
 		fresh["combat_presentation"]={"active":not encounter.is_empty(),"status":encounter.get("status","none"),"round":encounter.get("round",0)}
 		fresh["combat_presentation"]["player_dead"]=registry.session.player_death_state(state,encounter)=="dead"
 		if not encounter.is_empty():
@@ -153,9 +182,11 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 			if completed.get("ok",false) and not completed["encounter"].is_empty():
 				fresh["combat_presentation"]["outcome"]=completed["encounter"]["completion"].duplicate(true)
 				fresh["combat_presentation"]["outcome_id"]=completed["encounter"]["id"]
+				trace_encounter=completed["encounter"]["id"]
 		committed_view=fresh.duplicate(true)
 		committed_view_key=projection_key
 	var job=active()
+	sync_trace_context(job)
 	var work=data["work"]
 	var busy=not job.is_empty()
 	var queue_wait=not busy and not work["queued"].is_empty()
@@ -240,6 +271,20 @@ func acknowledge(intent: Dictionary,ok: bool,message: String) -> Dictionary:
 	return {"ok":ok,"request_id":intent.get("request_id",""),"message":message}
 
 func submit(intent: Dictionary) -> Dictionary:
+	if turn_trace==null or intent.get("campaign_id")!=campaign_id:
+		return submit_intent(intent)
+	turn_trace.refresh_secret()
+	var context=trace_identity(intent)
+	if active().is_empty():
+		turn_trace.set_context(context)
+	turn_trace.record("Player / GUI","Godot","Original input",intent,context)
+	var result=submit_intent(intent)
+	turn_trace.record("Godot","Player / GUI","Input acknowledgement",result,context)
+	if active().is_empty():
+		turn_trace.set_context({})
+	return result
+
+func submit_intent(intent: Dictionary) -> Dictionary:
 	if closed or running or notifying or not reload():
 		return acknowledge(intent,false,"Controller busy or unavailable.")
 	var state=data["state"]
@@ -286,6 +331,10 @@ func submit(intent: Dictionary) -> Dictionary:
 	return acknowledge(intent,true,"Saved for processing, not yet resolved.")
 
 func finish(status_code: String,message: String) -> void:
+	trace_stage("Godot","Player / GUI","Terminal result",{"status":status_code,"message":message})
+	var finishing=active()
+	if finishing.get("outbound_direct",false) and not finishing.get("direct_narrative",false):
+		trace_stage("Godot","Godot","Skipped stages","Direct operation ended this request without a narrator call or inbound translation.")
 	retire_attempt()
 	var work=data["work"].duplicate(true)
 	var job=work["active"]
@@ -297,11 +346,14 @@ func finish(status_code: String,message: String) -> void:
 	if persist(work):
 		status=message
 		refresh_confirmed(true)
+		if turn_trace!=null:
+			turn_trace.set_context({})
 	else:
 		block_view(status)
 	advance.call_deferred()
 
 func stop(stage: String,message: String) -> void:
+	trace_stage("Godot","Player / GUI","Pipeline "+stage,message)
 	var job=active().duplicate(true)
 	job["stage"]=stage
 	job["message"]=message
@@ -438,6 +490,7 @@ func execute_active() -> void:
 	if req.is_empty():
 		stop("retry","No validated tool request.")
 		return
+	trace_stage("Godot","Godot","Command selected",req)
 	var prior=registry.session.settlement(campaign_id,req["request_id"])
 	if not prior.get("ok",false):
 		stop("retry","Settlement lookup unavailable.")
@@ -469,6 +522,7 @@ func execute_active() -> void:
 	if req["kind"]=="combat_observe":
 		running=true
 		var observed=registry.session.combat_observe(campaign_id,req)
+		trace_stage("Godot","Godot","Execution result",observed)
 		running=false
 		if observed.get("ok",false):
 			finish("committed","Combat conversation recorded.")
@@ -478,6 +532,7 @@ func execute_active() -> void:
 	if req["kind"]=="outcome_acknowledge":
 		running=true
 		var acknowledged=registry.session.acknowledge_outcome(campaign_id,req)
+		trace_stage("Godot","Godot","Execution result",acknowledged)
 		running=false
 		if not acknowledged.get("ok",false):
 			stop("retry",str(acknowledged.get("error","Outcome acknowledgement not confirmed.")))
@@ -490,6 +545,7 @@ func execute_active() -> void:
 	if req["kind"]=="death_recovery":
 		running=true
 		var recovery=registry.session.recover_player(campaign_id,req)
+		trace_stage("Godot","Godot","Execution result",recovery)
 		running=false
 		if not recovery.get("ok",false):
 			stop("retry",str(recovery.get("error","Recovery not confirmed.")))
@@ -719,6 +775,8 @@ func cancel() -> Dictionary:
 
 func close_session() -> void:
 	closed=true
+	if turn_trace!=null:
+		turn_trace.close()
 	retire_attempt()
 	# All accepted work is durable. No callback can mutate after closure.
 	var existing=bindings.get(campaign_id)
@@ -733,7 +791,9 @@ func review_tool(req: Dictionary,scope: Dictionary) -> Dictionary:
 	var job=active()
 	if job.is_empty() or not local_review.is_valid():
 		return {}
-	return local_review.call(req.duplicate(true),scope.duplicate(true),job["intent"].duplicate(true))
+	var verdict: Dictionary=local_review.call(req.duplicate(true),scope.duplicate(true),job["intent"].duplicate(true))
+	trace_stage("Godot","Godot","Registry validation",{"request":req,"scope":scope,"verdict":verdict})
+	return verdict
 
 # Untrusted bidirectional output DTO. A new effect may not be committed
 # inside adopted narration: C5 must request a supported continuation or
@@ -995,6 +1055,16 @@ func prepare_review(_request: Dictionary,_resume_stage: String) -> bool:
 # Trusted local lifecycle bridge, deliberately not registered as an AI tool or
 # ordinary player intent. Future combat handlers must establish legal transitions.
 func combat_lifecycle(request: Dictionary) -> Dictionary:
+	if turn_trace==null or request.get("campaign_id")!=campaign_id or not active().is_empty():
+		return execute_combat_lifecycle(request)
+	turn_trace.set_context(trace_identity(request))
+	trace_stage("Godot","Godot","Encounter lifecycle command",request)
+	var result=execute_combat_lifecycle(request)
+	trace_stage("Godot","Godot","Encounter lifecycle result",result)
+	turn_trace.set_context({})
+	return result
+
+func execute_combat_lifecycle(request: Dictionary) -> Dictionary:
 	if closed or running or notifying or campaign_id.is_empty() or not reload():
 		return failure("Combat controller unavailable.")
 	if not active().is_empty() or not inflight.is_empty() or data["state"]["pending_turn_id"]!=null or not idle_database():

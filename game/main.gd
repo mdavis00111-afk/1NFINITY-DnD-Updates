@@ -727,7 +727,7 @@ func toggle_game_fullscreen() -> void:
 func gameplay_menu_action(destination: String, workspace: Control) -> void:
 	match destination:
 		"Main Menu": return_to_main(screen)
-		"Copy log":
+		"Copy Log":
 			copy_game_log()
 			workspace.show_status("Log copied." if copy_log_button.text=="Copied" else "No log available.")
 		"Check for updates":

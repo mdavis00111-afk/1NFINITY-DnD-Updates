@@ -31,7 +31,7 @@ const GOLD = Color("#ffd989")
 const IVORY = Color("#fff0cf")
 const ABILITIES = ["str","dex","con","int","wis","cha"]
 const TABS = ["Inventory","Spells","Skills","Features","Character","Quest Log","Map","Notes","Rules"]
-const MENU_ITEMS = ["Main Menu","Campaign","Settings","Turn / Retry","Copy log","Check for updates","Full Screen / Windowed","Save & Exit"]
+const MENU_ITEMS = ["Main Menu","Campaign","Settings","Turn / Retry","Copy Log","Copy Chat","Copy Turn Log","Check for updates","Full Screen / Windowed","Save & Exit"]
 const MAP_MODEL = preload("res://cartography/map_model.gd")
 const MAP_CANVAS = preload("res://cartography/map_canvas.gd")
 const CHAT_LIMIT = 2000
@@ -527,7 +527,13 @@ func navigate(destination: String) -> void:
 		"Campaign","Save & Exit": request_leave()
 		"Settings": request_settings()
 		"Turn / Retry": show_turn_controls()
-		"Main Menu","Copy log","Check for updates","Full Screen / Windowed":
+		"Copy Chat":
+			DisplayServer.clipboard_set(chat_for_clipboard())
+			show_status("Chat copied.")
+		"Copy Turn Log":
+			DisplayServer.clipboard_set(turn_log_for_clipboard())
+			show_status("Turn log copied.")
+		"Main Menu","Copy Log","Check for updates","Full Screen / Windowed":
 			var host = main_host()
 			if host != null:
 				host.gameplay_menu_action(destination,self)
@@ -966,6 +972,8 @@ func build_center(parent: VBoxContainer) -> void:
 	send_button.disabled = true
 	send_button.tooltip_text = "Enter to send · Shift+Enter for a new line"
 
+var traced_preview=""
+
 func refresh_transcript() -> void:
 	var started = Time.get_ticks_usec()
 	var events: Array = view.get("events", []).filter(func(event):
@@ -989,18 +997,51 @@ func refresh_transcript() -> void:
 	clear_children(transcript_extras)
 	if view.get("events", []).is_empty():
 		label(transcript_extras, "No committed adventure events available.", 16)
-	if is_instance_valid(development_controller) and not str(extension().get("reviewed_preview", "")).is_empty():
+	var preview=str(extension().get("reviewed_preview","")) if is_instance_valid(development_controller) else ""
+	if not preview.is_empty():
 		label(transcript_extras, "DM · State updates pending", 15, GOLD)
-		label(transcript_extras, str(extension()["reviewed_preview"]), 17, IVORY)
+		label(transcript_extras, preview, 17, IVORY)
+		if preview!=traced_preview:
+			trace_display("Displayed DM preview",preview)
+	traced_preview=preview
 	if not data_error.is_empty():
 		label(transcript_extras, data_error, 16, GOLD)
 	transcript_extras.visible = transcript_extras.get_child_count() > 0
 	log_scroll.set_deferred("scroll_vertical", 2147483647)
 	PERF.record("transcript_update", started)
 
+func transcript_role(event: Dictionary) -> String:
+	match event.get("kind"):
+		"campaign_created","mechanical_summary": return "System"
+		"player_action": return "Player"
+	return "DM"
+
+func chat_for_clipboard() -> String:
+	var lines: PackedStringArray=[]
+	for event in transcript_events:
+		lines.append(transcript_role(event)+" · Turn "+number(event.get("turn"))+"
+"+event["text"])
+	if is_instance_valid(transcript_extras):
+		for item in transcript_extras.get_children():
+			if item is Label:
+				lines.append(item.text)
+	return "
+
+".join(lines)
+
+func turn_log_for_clipboard() -> String:
+	if is_instance_valid(development_controller) and development_controller.turn_trace!=null:
+		return development_controller.turn_trace.export()
+	return "1NFINITY D&D · Turn Log
+Scope: no captured gameplay session is available in this workspace."
+
+func trace_display(stage: String,value: Variant) -> void:
+	if is_instance_valid(development_controller):
+		development_controller.trace_stage("Godot","Player / GUI",stage,value)
+
 func append_transcript_entry(event: Dictionary) -> VBoxContainer:
 	var block = vbox(log_list, 6)
-	var role = "System" if event.get("kind") in ["campaign_created","mechanical_summary"] else ("Player" if event.get("kind")=="player_action" else "DM")
+	var role = transcript_role(event)
 	var entry = hbox(block,6)
 	picture(entry,actor_portrait() if role=="Player" else glyph("diamond" if role=="System" else "initiative"),Vector2(30,30))
 	var words = vbox(entry,2)
@@ -1010,6 +1051,7 @@ func append_transcript_entry(event: Dictionary) -> VBoxContainer:
 		while prose.contains("\n\n"):
 			prose=prose.replace("\n\n","\n")
 	var event_label=label(words,prose,17,IVORY)
+	trace_display("Displayed transcript entry",{"speaker":role,"turn":event.get("turn"),"text":event_label.text})
 	event_label.add_theme_constant_override("line_spacing",0)
 	var divider = HSeparator.new()
 	block.add_child(divider)
@@ -1026,6 +1068,8 @@ func dice_tool(target: String) -> void:
 
 func show_status(message: String) -> void:
 	if is_instance_valid(status):
+		if status.text!=message:
+			trace_display("Displayed status",message)
 		status.text = message
 
 func can_intent(kind: String) -> bool:

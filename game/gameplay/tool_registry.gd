@@ -1,5 +1,6 @@
 extends RefCounted
 ## Local C3 registry. Provider receives only catalogue and permitted queries.
+const TRACE = preload("res://systems/turn_trace.gd")
 const SESSION = preload("res://persistence/gameplay_session.gd")
 const NONCOMBAT = preload("res://persistence/noncombat_store.gd")
 const LOOT = preload("res://persistence/loot_store.gd")
@@ -362,6 +363,13 @@ func missing_custom_attributes_valid(result: Dictionary,req: Dictionary) -> bool
 	return true
 
 func execute(id: String,req: Dictionary,review: Callable,attribute: Dictionary={}) -> Dictionary:
+	var captured=TRACE.context_for_database(session.path(id))
+	TRACE.sql_entry(captured,"Godot","Godot","Registry command",req)
+	var result=execute_command(id,req,review,attribute)
+	TRACE.sql_entry(captured,"Godot","Godot","Registry execution result",result)
+	return result
+
+func execute_command(id: String,req: Dictionary,review: Callable,attribute: Dictionary) -> Dictionary:
 	var result=_execute(id,req,review,attribute)
 	if result.get("code")==MISSING_CUSTOM_ATTRIBUTES:
 		if not missing_custom_attributes_valid(result,req):
