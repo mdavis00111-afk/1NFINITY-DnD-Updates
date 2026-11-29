@@ -2,6 +2,7 @@ extends RefCounted
 ## Trusted local persistence service. No provider-facing generic SQL endpoint.
 ## All C2 writes use one canonical world revision and durable request settlement.
 const SQL = preload("res://systems/sqlite.gd")
+const COMBAT_ATTACK = preload("res://turns/combat_attack.gd")
 const BASE = preload("res://campaigns/campaign_store.gd")
 const TURN = preload("res://turns/turn_store.gd")
 const WORLD = preload("res://world/world_store.gd")
@@ -513,3 +514,67 @@ func encounter_completed_read(id: String, encounter_id: String) -> Dictionary:
 	if not e is Dictionary or e.get("version")!="combat-1" or e.get("id")!=encounter_id or e.get("status")!="completed" or not e.get("completion") is Dictionary or not e.get("entries") is Array or not _encounter_resources_valid(e):
 		return fail("Invalid completed encounter record.")
 	return {"ok":true,"encounter":e}
+
+# Trusted resolved attack specification only. Not a registry or AI operation.
+# Future weapon/spell handlers must derive every spec field from owned gear,
+# rules and verified context. Reject unsupported zero-HP transitions for now.
+func encounter_resolved_attack(id: String,request: Dictionary,spec: Dictionary) -> Dictionary:
+	var ctx = begin(id,request,"encounter_resolved_attack",["encounter_id","attacker_id","target_id","spec"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	var args: Dictionary = request["args"]
+	if not typed_equal(args["spec"],spec) or not DTO.exact_keys(spec,["modifier","advantage","disadvantage","count","sides","damage_modifier","damage_type","resistant","vulnerable","immune"]):
+		return fail("Attack specification is not bound to request.")
+	for key in ["advantage","disadvantage","resistant","vulnerable","immune"]:
+		if not spec[key] is bool:
+			return fail("Invalid attack flags.")
+	for key in ["modifier","count","sides","damage_modifier"]:
+		if not DTO.whole(spec[key],-30,100):
+			return fail("Invalid attack number.")
+	if not spec["damage_type"] is String:
+		return fail("Invalid damage type.")
+	var current = _encounter_read(ctx["state"])
+	if not current.get("ok",false):
+		return current
+	var e: Dictionary = current["encounter"]
+	var attacker = args["attacker_id"]
+	var target = args["target_id"]
+	if not DTO.id_valid(attacker) or not DTO.id_valid(target) or attacker==target or e.get("id")!=args["encounter_id"] or e.get("status")!="active" or e.get("active_actor_id")!=attacker or not e["resources"].has(target):
+		return fail("Invalid combat participants or turn.")
+	var state: Dictionary = ctx["state"]
+	var q = read(state,[SQL.stmt("SELECT id,payload FROM actors WHERE id=? AND location_id=?",[attacker,state["location_id"]]),SQL.stmt("SELECT id,payload FROM actors WHERE id=? AND location_id=?",[target,state["location_id"]])])
+	if not q.get("ok",false):
+		return q
+	var actors: Array = []
+	var commands: Array = []
+	for rows in q["sets"]:
+		if rows.size()!=1:
+			return fail("Combat participant is not local.")
+		var row: Dictionary = rows[0]
+		var actor = JSON.parse_string(row["payload"])
+		if not actor is Dictionary or not actor.get("combat") is Dictionary:
+			return fail("Invalid combat actor.")
+		var combat: Dictionary = actor["combat"]
+		if not DTO.whole(combat.get("hp_max"),1) or not DTO.whole(combat.get("hp_current"),1,int(combat["hp_max"])) or not DTO.whole(combat.get("hp_temp"),0) or not combat.get("conditions") is Array or not combat.get("active_effects") is Array or not combat["conditions"].is_empty() or not combat["active_effects"].is_empty():
+			return fail("Actor effects or HP require a dedicated combat handler.")
+		actors.append(actor)
+		commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM actors WHERE id=? AND location_id=? AND payload=?))",[row["id"],state["location_id"],row["payload"]]))
+		commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
+	var victim: Dictionary = actors[1]
+	var combat: Dictionary = victim["combat"]
+	if not DTO.whole(combat.get("armor_class"),0,100) or not encounter_spend_resource(e,attacker,"action"):
+		return fail("Attack action or target AC unavailable.")
+	var result = COMBAT_ATTACK.resolve(int(spec["modifier"]),int(combat["armor_class"]),spec["advantage"],spec["disadvantage"],int(spec["count"]),int(spec["sides"]),int(spec["damage_modifier"]),spec["damage_type"])
+	if not result.get("ok",false):
+		return result
+	var amount = int(result["damage"].get("total",0))
+	var damage = COMBAT_ATTACK.damage_projection(amount,int(combat["hp_current"]),int(combat["hp_max"]),int(combat["hp_temp"]),spec["resistant"],spec["vulnerable"],spec["immune"])
+	if not damage.get("ok",false) or damage["hp_after"]==0:
+		return fail("Zero-HP resolution requires a dedicated combat handler; no changes committed.")
+	combat["hp_current"]=damage["hp_after"]
+	combat["hp_temp"]=damage["temporary_hp_after"]
+	commands.append(SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(victim),target]))
+	commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]))
+	commands.append(SQL.stmt("UPDATE encounters SET payload=? WHERE id=?",[JSON.stringify(e),e["id"]]))
+	commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
+	return _commit(ctx,commands,{"encounter":e,"attacker_id":attacker,"target_id":target,"attack_result":result,"damage":damage},"Combat attack resolved.","private")
