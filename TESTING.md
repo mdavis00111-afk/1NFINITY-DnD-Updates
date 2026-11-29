@@ -10,6 +10,10 @@ Godot 4.7.2 Linux import and all 14 suites passed using disposable SQLite with `
 
 Windows owner acceptance covers upgrading from 0.0.38 and rollback with saved data intact, live Gemini spell resolution and retry, campaign reopen with NPC death persisted, independent DM prompts, automatic combat turns and Adventure aftermath, and the approved 1280×720 layout. Known coverage limits are priced or consumed casting components, triggered reactions and the full level-up choice workflow.
 
+## Combat outcome follow-up
+
+Published-source audit reproduced rejected corpse-loot selections, competing Victory popups, and an Escape popup discarded during a workspace refresh. Godot 4.7.2 Linux with disposable SQLite passed all 14 suites under `python3 design/tools/run_linux_smoke.py --semantic-mode corrective-build`, and `python3 design/tools/run_linux_smoke.py --semantic-mode escape-outcome semantic_integration` passed. Menu shortcuts and transport retry focused suites passed during the outcome work. A separate fixture on published source 34a157f verified that the background novelist drains successive committed scenes, keeps campaign and sibling data isolated, retries a failed final chapter, and persists the ending once. All AI replies in these checks were scripted. The fix branch still needs native Windows visual and live Gemini acceptance.
+
 ## Historical evidence (not current corrective certification)
 0.0.38 packaged source 4b9a019f716154a316e3278f9c4c1ead51fee4e5, 410 verified blobs; live acceptance outstanding.
 0.0.37 Godot 4.7.2 Linux disposable SQLite: python3 design/tools/run_linux_smoke.py --semantic-mode dm-map sqlite campaign gameplay semantic_integration passed. Novel fixture tested legacy storage, malformed passage rejection, idempotency, chronological continuation, sibling/gameplay isolation, excerpt, reader and Markdown export. No live Gemini/Windows.

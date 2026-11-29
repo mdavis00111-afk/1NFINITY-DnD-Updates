@@ -5,6 +5,7 @@ signal view_changed(snapshot: Dictionary)
 signal death_choice_requested(choice: String)
 const DEATH_SCREEN=preload("res://campaigns/death_screen.gd")
 var death_overlay: Control
+var escape_return_request_id=""
 var outcome_dialog: AcceptDialog
 var shown_outcomes: Dictionary={}
 var observed_encounter_id: String=""
@@ -232,6 +233,8 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 	notifying=false
 	_sync_death_screen.call_deferred()
 	_sync_outcome_screen.call_deferred()
+	if not escape_return_request_id.is_empty():
+		_open_escape_map_when_ready.call_deferred()
 
 func acknowledge(intent: Dictionary,ok: bool,message: String) -> Dictionary:
 	return {"ok":ok,"request_id":intent.get("request_id",""),"message":message}
@@ -890,7 +893,7 @@ func mount_workspace(workspace: Node,leave: Callable,settings: Callable) -> Dict
 	return {"ok":true}
 
 func _sync_death_screen() -> void:
-	if closed or death_workspace==null or not view.get("combat_presentation",{}).get("player_dead",false):
+	if closed or death_workspace==null or not active().is_empty() or not view.get("combat_presentation",{}).get("player_dead",false):
 		return
 	var workspace=death_workspace.get_ref()
 	if not is_instance_valid(workspace) or not workspace.is_inside_tree() or is_instance_valid(death_overlay):
@@ -1027,6 +1030,7 @@ func _sync_outcome_screen() -> void:
 		workspace.show_victory_loot()
 		return
 	outcome_dialog=AcceptDialog.new()
+	outcome_dialog.set_meta("combat_outcome_id",outcome_id)
 	var art=StyleBoxTexture.new()
 	art.texture=preload("res://themes/combat_outcomes/escape_scene.png")
 	art.modulate_color=Color(0.22,0.22,0.22,1.0)
@@ -1047,10 +1051,10 @@ func _sync_outcome_screen() -> void:
 		outcome_dialog.add_button("Return to a known location",true,"return")
 		outcome_dialog.custom_action.connect(func(action):
 			if action=="return":
-				if acknowledge_current_outcome():
+				if acknowledge_current_outcome(true):
 					if is_instance_valid(outcome_dialog):
+						outcome_dialog.hide()
 						outcome_dialog.queue_free()
-					workspace.show_map.call_deferred()
 				else:
 					status="Escape acknowledgement not confirmed. Retry before travel."
 		)
@@ -1067,7 +1071,18 @@ func _sync_outcome_screen() -> void:
 		_sync_outcome_screen.call_deferred())
 	outcome_dialog.popup_centered(Vector2i(760,420))
 
-func acknowledge_current_outcome() -> bool:
+func _open_escape_map_when_ready() -> void:
+	if closed or escape_return_request_id.is_empty() or death_workspace==null:
+		return
+	var settled: Dictionary = data["work"]["last"]
+	if settled.get("request_id")!=escape_return_request_id or settled.get("status")!="committed" or not active().is_empty():
+		return
+	var workspace=death_workspace.get_ref()
+	if is_instance_valid(workspace) and workspace.is_inside_tree() and workspace.can_intent("travel"):
+		escape_return_request_id=""
+		workspace.show_map()
+
+func acknowledge_current_outcome(open_return_map: bool=false) -> bool:
 	if closed or running or not reload() or not active().is_empty() or not idle_database():
 		return false
 	var eid=str(view.get("combat_presentation",{}).get("outcome_id",""))
@@ -1079,6 +1094,8 @@ func acknowledge_current_outcome() -> bool:
 	work["active"]={"intent":intent,"tool":request,"stage":"execute","attempt":{},"turn_id":request["request_id"]}
 	if not persist(work):
 		return false
+	if open_return_map:
+		escape_return_request_id=request["request_id"]
 	execute_active.call_deferred()
 	return true
 
