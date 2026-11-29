@@ -32,3 +32,6 @@ Documentation consolidation complete; next Action 1 on corrective-ai-039. Update
 Owner authorized merge into godot and waived full regression suite for alpha owner testing. ChatGPT project lead owns integration and release preparation; no concurrent Codex edits authorized. Base godot 7b494ece84cc27b55c6826802da3da1428fac118; feature 7ddde52a3f04d866e04ae1a13a4834592fd847df. Scope: items 1, 2, 4, existing combat outcome fix, composer padding and release documentation. Item 3 cancelled. Essential syntax/dependency and updater manifest/hash checks remain pending; no new runtime tests claimed. Published updater remains 0.0.39 until release publication.
 
 0.0.40 source version prepared for owner testing. Full regression waived; essential release validation and publication pending. No new runtime tests claimed.
+
+## 0.0.40 owner-testing publication
+Manifest pins 62cd07a8e5cdd9ca8d86eac6fc1c05b6b4968732. Verified 14 changed Git blob IDs directly and 396 unchanged entries by complete Git comparison against verified 0.0.39 baseline; 410 unique paths, no discrepancies. Static dependency references and version stamps checked. Full regression waived by owner; native syntax/startup, SQLite runtime and Windows acceptance not executed. Publication via existing channel.json updater mechanism; packaging workflow not run.
