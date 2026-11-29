@@ -644,7 +644,7 @@ func encounter_complete(id: String, request: Dictionary) -> Dictionary:
 	e["status"]="completed"
 	e["completion"]={"reason":args["reason"],"round":e["round"],"last_active_actor_id":e["active_actor_id"],"victory":victory,"escaped":escaped,"defeated_actor_ids":fallen_enemies,"fallen_allied_ids":fallen_allies,"loot_eligible":victory}
 	e["active_actor_id"]=null
-	e["outcome_pending"]=victory or escaped
+	e["outcome_pending"]=true
 	return _encounter_save(ctx,current,e,"Encounter completed.")
 
 # Read-only aftermath for Adventure DM; no inferred loot, time or casualties.
@@ -696,7 +696,7 @@ func acknowledge_outcome(id: String,request: Dictionary) -> Dictionary:
 		if not actor is Dictionary:
 			return fail("Combat casualty record invalid.")
 		facts.append({"event":"death","actor_id":casualty,"name":str(actor.get("name",""))})
-	var narrative = {"result":"victory" if completion.get("victory",false) else ("escape" if completion.get("escaped",false) else "combat ended"),"facts":facts,"loot_selection_finished":true,"location_id":ctx["state"]["location_id"]}
+	var narrative = {"result":"victory" if completion.get("victory",false) else ("escape" if completion.get("escaped",false) else "combat ended"),"facts":facts,"reason":completion.get("reason",""),"loot_selection_finished":true,"location_id":ctx["state"]["location_id"]}
 	return _commit(ctx,commands,{"encounter_id":eid,"completion":completion,"participant_ids":e.get("order",[]),"death_states":e.get("death_states",{}),"location_id":ctx["state"]["location_id"],"narrative_aftermath":narrative},"Combat and loot selection completed.","player")
 
 # Read a specific completed encounter without reopening it or changing state.
@@ -892,6 +892,11 @@ func _retire_dead_npc(actor_id: String,encounter_id: String,location_id: String,
 	return [SQL.stmt("CREATE TABLE IF NOT EXISTS npc_deaths(actor_id TEXT PRIMARY KEY NOT NULL,encounter_id TEXT NOT NULL,location_id TEXT NOT NULL,actor_snapshot TEXT NOT NULL,outcome TEXT NOT NULL)"),SQL.stmt("INSERT INTO npc_deaths(actor_id,encounter_id,location_id,actor_snapshot,outcome) SELECT id,?,?,payload,? FROM actors WHERE id=? AND kind IN ('npc','enemy') AND location_id=?",[encounter_id,location_id,JSON.stringify(death),actor_id,location_id]),SQL.stmt("INSERT INTO meta(key,value) VALUES('npc_death_guard',(SELECT 'ok' FROM npc_deaths WHERE actor_id=? AND encounter_id=?))",[actor_id,encounter_id]),SQL.stmt("UPDATE party_members SET status='departed' WHERE actor_id=?",[actor_id]),SQL.stmt("INSERT INTO loot_containers(id,location_id,source_kind,source_key,source_actor_id,source_event_id,name,visibility,status) SELECT ?,?,'encounter_outcome',id,id,(SELECT max(id) FROM events),'Recoverable possessions','private','available' FROM actors WHERE id=?",[actor_id,location_id,actor_id]),SQL.stmt("DELETE FROM equipment_assignments WHERE actor_id=?",[actor_id]),SQL.stmt("DELETE FROM equipment_review WHERE actor_id=?",[actor_id]),SQL.stmt("UPDATE item_instances SET actor_id=NULL,container_id=?,attunement=CASE WHEN attunement='attuned' THEN 'unattuned' ELSE attunement END WHERE actor_id=?",[actor_id,actor_id]),SQL.stmt("DELETE FROM inventory WHERE actor_id=?",[actor_id]),SQL.stmt("INSERT INTO loot_currency(container_id,denomination,quantity) SELECT ?,d.denom,COALESCE(json_extract(a.payload,'$.coins.'||d.denom),0) FROM actors a CROSS JOIN (SELECT 'cp' AS denom UNION ALL SELECT 'sp' UNION ALL SELECT 'ep' UNION ALL SELECT 'gp' UNION ALL SELECT 'pp') d WHERE a.id=?",[actor_id,actor_id]),SQL.stmt("UPDATE actors SET payload=json_set(payload,'$.inventory',json('[]'),'$.equipment',json('{}'),'$.coins',json_object('cp',0,'sp',0,'ep',0,'gp',0,'pp',0)) WHERE id=?",[actor_id]),SQL.stmt("UPDATE actors SET location_id=NULL WHERE id=? AND kind IN ('npc','enemy')",[actor_id]),SQL.stmt("CREATE TRIGGER IF NOT EXISTS npc_death_no_relocation BEFORE UPDATE OF location_id ON actors WHEN NEW.location_id IS NOT NULL AND EXISTS(SELECT 1 FROM npc_deaths WHERE actor_id=OLD.id) BEGIN SELECT RAISE(ABORT,'Dead NPC cannot return to active world'); END"),SQL.stmt("DELETE FROM meta WHERE key='npc_death_guard'")]
 
 # Owner-approved local recovery; never exposed as an AI tool.
+static func player_death_state(state: Dictionary, encounter: Dictionary) -> String:
+	var on_sheet = state.get("actor",{}).get("combat",{}).get("death_state",{})
+	var death = encounter.get("death_states",{}).get(state.get("actor_id"),on_sheet)
+	return death["state"] if death is Dictionary and COMBAT_DEATH.valid(death) else "alive"
+
 func recovery_destination(state: Dictionary) -> Dictionary:
 	var q=read(state,[SQL.stmt("SELECT l.id,l.name FROM locations l JOIN world_discovery d ON d.location_id=l.id WHERE lower(l.kind) IN ('village','town','city') AND d.visibility='player' AND d.last_visit_event_id IS NOT NULL ORDER BY d.last_visit_event_id DESC,l.id LIMIT 1")])
 	if not q.get("ok",false) or q["sets"][0].is_empty():
@@ -907,7 +912,7 @@ func recover_player(id: String,request: Dictionary) -> Dictionary:
 	if not current.get("ok",false):
 		return current
 	var e=current["encounter"]
-	if e.is_empty() or e.get("death_states",{}).get(state["actor_id"],{}).get("state")!="dead":
+	if player_death_state(state,e)!="dead":
 		return fail("Player death not confirmed.")
 	var destination=recovery_destination(state)
 	if not destination.get("ok",false) or destination["destination"]["id"]!=request["args"]["destination_id"]:
@@ -924,14 +929,17 @@ func recover_player(id: String,request: Dictionary) -> Dictionary:
 	if not combat.get("conditions") is Array:
 		return fail("Invalid recovery conditions.")
 	combat["conditions"]=combat["conditions"].filter(func(condition): return not condition in ["unconscious","dead"])
-	e["death_states"].erase(state["actor_id"])
+	combat.erase("death_state")
 	actor["location_id"]=place["id"]
 	record["location_id"]=place["id"]
-	e["status"]="completed"
-	e["active_actor_id"]=null
-	e["outcome_pending"]=false
-	e["completion"]={"reason":"death_recovery","victory":false,"escaped":false}
-	var commands=[SQL.stmt("INSERT INTO meta(key,value) VALUES('recovery_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]),SQL.stmt("UPDATE encounters SET status='completed',payload=? WHERE id=?",[JSON.stringify(e),e["id"]]),SQL.stmt("UPDATE actors SET location_id=?,payload=? WHERE id=?",[place["id"],JSON.stringify(actor),state["actor_id"]]),SQL.stmt("UPDATE meta SET value=? WHERE key='campaign'",[JSON.stringify(record)]),SQL.stmt("DELETE FROM meta WHERE key='recovery_guard'")]
+	var commands=[SQL.stmt("UPDATE actors SET location_id=?,payload=? WHERE id=?",[place["id"],JSON.stringify(actor),state["actor_id"]]),SQL.stmt("UPDATE meta SET value=? WHERE key='campaign'",[JSON.stringify(record)])]
+	if not e.is_empty():
+		e["death_states"].erase(state["actor_id"])
+		e["status"]="completed"
+		e["active_actor_id"]=null
+		e["outcome_pending"]=false
+		e["completion"]={"reason":"death_recovery","victory":false,"escaped":false}
+		commands.append_array([SQL.stmt("INSERT INTO meta(key,value) VALUES('recovery_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]),SQL.stmt("UPDATE encounters SET status='completed',payload=? WHERE id=?",[JSON.stringify(e),e["id"]]),SQL.stmt("DELETE FROM meta WHERE key='recovery_guard'")])
 	return _commit(ctx,commands,{"destination":place},"Recovered at "+str(place["name"])+".")
 
 # Explicit instance bindings, never item-name matching. Run after ownership

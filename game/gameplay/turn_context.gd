@@ -101,7 +101,11 @@ func catalogue(registry) -> Dictionary:
 		for row in source["tools"]:
 			if row["mode"]=="query" or row["id"] in ["define_official","define_custom","actor_generate","loot_discover","story_update","party_membership","reconcile_legacy_slots"]:
 				continue
-			tools.append({"id":row["id"],"arguments":row["arguments"],"purpose":row["purpose"],"rules":row["rules"],"details":row["supported_slice"]})
+			var arguments: Dictionary=row["arguments"].duplicate()
+			if row["id"]=="travel":
+				arguments.erase("text")
+				arguments["difficult"]="bool"
+			tools.append({"id":row["id"],"arguments":arguments,"purpose":row["purpose"],"rules":row["rules"],"details":row["supported_slice"]})
 		cached_catalogue={"schema_version":source["schema_version"],"ruleset":source["ruleset"],"catalog_revision":source["catalog_revision"],"tools":tools,"unsupported":source["unsupported"]}
 	return cached_catalogue.duplicate(true)
 
@@ -236,7 +240,7 @@ func concise_outcome(kind: String, payload: Dictionary) -> Dictionary:
 		return {}
 	var result = {"action":kind}
 	var data = payload.get("settlement",{}).get("result",{})
-	for key in ["attacker_id","target_id","hp_restored","hp_current","consumed","inscription","object_id","status","reward_claimed","member_actor_id"]:
+	for key in ["attacker_id","target_id","hp_restored","hp_current","consumed","inscription","object_id","status","reward_claimed","member_actor_id","spell_id","instance_id","definition_id","quest_id","container_id"]:
 		if data.has(key):
 			result[key]=data[key]
 	if data.has("attack_result"):
@@ -258,7 +262,10 @@ func concise_outcome(kind: String, payload: Dictionary) -> Dictionary:
 	var outcomes: Array = []
 	for entry in payload.get("receipt",{}).get("results",[]):
 		if entry is Dictionary and entry.has("outcome"):
-			outcomes.append({"kind":entry.get("kind",""),"outcome":entry["outcome"]})
+			var compact={"kind":entry.get("kind",""),"outcome":entry["outcome"]}
+			if entry.has("destination_id"):
+				compact["destination_id"]=entry["destination_id"]
+			outcomes.append(compact)
 	if not outcomes.is_empty():
 		result["results"]=outcomes
 	return result
@@ -277,7 +284,9 @@ func dm_step_outcomes(state: Dictionary, job: Dictionary, session) -> Dictionary
 		var settled = session.settlement(state["campaign_id"],request["request_id"])
 		if not settled.get("found",false) or settled["status"]!="committed" or settled["logical_turn_id"]!=null or settled["revision"]!=next_revision or not session.same_request(settled["request"],request):
 			return {"ok":false}
-		outcomes.push_front(concise_outcome(request["kind"],{"settlement":{"result":settled["result"]}}))
+		var impact=concise_outcome(request["kind"],{"settlement":{"result":settled["result"]}})
+		impact["operation_number"]=index+1
+		outcomes.push_front(impact)
 		next_revision=int(request["expected_revision"])
 		seen.append(request["request_id"])
 	return {"ok":true,"outcomes":outcomes}
@@ -365,7 +374,7 @@ func dm_packet(state: Dictionary,job: Dictionary,payload: Dictionary,registry) -
 func unresolved_packet(state: Dictionary,job: Dictionary,payload: Dictionary,registry) -> Dictionary:
 	var intent = job["intent"]
 	var session = registry.session
-	if state["pending_turn_id"]!=null or job["lookup_revision"]!=state["revision"] or not session.request_valid(intent,"1") or intent["kind"]!="chat" or intent["campaign_id"]!=state["campaign_id"] or intent["actor_id"]!=state["actor_id"] or payload["turn_id"]!=intent["request_id"]:
+	if state["pending_turn_id"]!=null or job["lookup_revision"]!=state["revision"] or not session.request_valid(intent,intent.get("schema_version","")) or not intent["kind"] in ["chat","travel"] or intent["campaign_id"]!=state["campaign_id"] or intent["actor_id"]!=state["actor_id"] or payload["turn_id"]!=intent["request_id"]:
 		return {}
 	var prior = session.settlement(state["campaign_id"],intent["request_id"])
 	var current = session.token(state["campaign_id"])

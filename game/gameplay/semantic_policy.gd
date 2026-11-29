@@ -46,7 +46,7 @@ func direct_safe(req: Dictionary,job: Dictionary,state: Dictionary) -> bool:
 		return false
 	var intent=job["intent"]
 	var exact=intent["kind"]==req["kind"] and controller.registry.session.typed_equal(intent["args"],req["args"])
-	if req["kind"] in ROUTINE and intent["kind"]=="chat" and req["args"]["text"]==intent["args"]["text"] and RAW.actor_ready(state["actor"],false):
+	if req["kind"] in ROUTINE and intent["kind"] in ["chat","travel"] and req["args"]["text"]==intent["args"]["text"] and RAW.actor_ready(state["actor"],false):
 		return true
 	return exact and req["kind"] in DIRECT_SAFE and controller.registry.noncombat.safe_actor(state)
 
@@ -69,7 +69,7 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 		if not DTO.id_valid(acting_id) or (acting_id!=state["actor_id"])!=job.get("automatic_combat",false) or (kind=="apply_mechanics" and args["actor_id"]!=acting_id):
 			return {"ok":false,"error":"Active combatant authority changed."}
 		return {"ok":true,"ruling":{}}
-	if kind in ["encounter_order","encounter_advance","encounter_action","encounter_attack"]:
+	if kind in ["encounter_order","encounter_advance","encounter_action","encounter_attack","encounter_complete"]:
 		if job["intent"]["kind"]!="chat" or not controller.registry.session.same_request(req,job.get("tool")):
 			return {"ok":false,"error":"Combat action requires the current DM chat request."}
 		var current = controller.registry.session._encounter_read(state)
@@ -86,6 +86,8 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 			return {"ok":false,"error":"Combatant authority does not match the journaled turn."}
 		if e["active_actor_id"]==state["actor_id"] and kind=="encounter_advance" and not job.get("outbound_direct",false):
 			return {"ok":false,"error":"Only the player may explicitly end their turn."}
+		if kind=="encounter_complete" and (not dm_selected or (args["reason"]=="retreat" and e["active_actor_id"]!=state["actor_id"])):
+			return {"ok":false,"error":"Encounter completion needs the current DM adjudication and matching combatant."}
 		return {"ok":true,"ruling":{}}
 	if not nc.quiet_context(state):
 		if not kind in ["spell_cast","item_use","resource_use"] or job.get("automatic_combat",false) or nc.shared_combat_budget({"request":req,"state":state}).is_empty():
@@ -144,7 +146,9 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 				return {"ok":false,"error":"Pinned skill is unavailable."}
 		ruling={"seconds":0,"establish_clock":false,"optional_features_resolved":true,"verified_circumstances":[],"effect_dc":null}
 	elif kind in ROUTES:
-		return {"ok":false,"error":"Route terrain, hazards and supplies are not established by a local clearance record."}
+		if not dm_selected or not job.get("adjudicated_difficult_terrain") is bool:
+			return {"ok":false,"error":"Route and hazards need contextual adjudication."}
+		ruling={"difficult":job["adjudicated_difficult_terrain"],"clearance":"verified_unobstructed_supplied_foot_travel","establish_clock":false}
 	elif kind in ["rest","attune","unattune"]:
 		if not dm_selected:
 			return {"ok":false,"error":"Uninterrupted rest or attunement needs contextual adjudication."}

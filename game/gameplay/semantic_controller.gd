@@ -160,7 +160,7 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 	expanded.erase("loot")
 	expanded.erase("recent_events")
 	expanded["public_actors"]=ext.get("public_actors",[]).slice(0,32)
-	expanded["npc_state"]=expanded["public_actors"].map(func(row): return {"id":row["actor_id"],"name":row["name"],"hp":row.get("current_hp"),"occupation":row.get("occupation",""),"attitude":row.get("attitude"),"conditions":row.get("conditions",[]),"effects":row.get("active_effects",[])})
+	expanded["npc_state"]=expanded["public_actors"].map(func(row): return {"id":row["actor_id"],"name":row["name"],"hp":row.get("current_hp"),"occupation":row.get("occupation",""),"attitude":row.get("attitude"),"status":row.get("death_status"),"conditions":row.get("conditions",[]),"effects":row.get("active_effects",[])})
 	var combat_read = registry.session._encounter_read(state)
 	if not combat_read.get("ok",false):
 		stop("retry","Authoritative combat context unavailable.")
@@ -194,13 +194,14 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 		if not death.is_empty():
 			npc["status"]=death
 	expanded["concise_outcome"]=context_builder.concise_outcome(job.get("tool",{}).get("kind",""),payload)
-	if job.get("dm_resolution",false):
+	if job.get("dm_resolution",false) or not job.get("dm_steps",[]).is_empty():
 		var earlier = context_builder.dm_step_outcomes(state,job,registry.session)
 		if not earlier.get("ok",false):
 			stop("retry","Mechanical continuation could not verify earlier settlements.")
 			return
 		expanded["verified_steps"]=earlier["outcomes"]
-		expanded["continue_mechanics"]=earlier["outcomes"].size()<MAX_DM_OPERATIONS-1
+		expanded["concise_outcome"]["operation_number"]=earlier["outcomes"].size()+1
+		expanded["continue_mechanics"]=job.get("dm_resolution",false) and earlier["outcomes"].size()<MAX_DM_OPERATIONS-1
 		if expanded["continue_mechanics"]:
 			expanded["mechanical_catalogue"]=command_catalogue()["tools"].filter(func(row): return row["id"] in REG.DM_OPERATIONS and row["id"]!="encounter_start")
 
@@ -266,6 +267,8 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 		expanded["chronicle"]=job["chronicle"]
 	expanded["interpreted"]=job.get("tool",{})
 	expanded["remaining_intents"]=job.get("remaining",[])
+	if job["intent"]["kind"]=="travel":
+		expanded["selected_travel"]=job["intent"]["args"]
 	expanded["player_text"]=job["intent"]["args"].get("text",payload.get("player_text",""))
 	expanded["campaign_context"]={"id":campaign_id,"title":state["campaign"].get("title",""),"maturity_id":state["campaign"].get("maturity_id","standard"),"elapsed_seconds":state["elapsed_seconds"]}
 	expanded["situational_context"]=context_builder.situational(expanded["player_text"],job["tool"].get("kind",""),scene,ext)
@@ -470,6 +473,11 @@ func receive_dm_lookup(job: Dictionary, subjects: Variant) -> Dictionary:
 
 func queue_dm_operation(job: Dictionary, operation: Variant) -> Dictionary:
 	var state = data["state"]
+	if operation is Dictionary and operation.get("kind")=="travel" and DTO.exact_keys(operation.get("args"),["route_id","destination_id","pace","fast_travel","difficult"]) and operation["args"]["difficult"] is bool:
+		operation=operation.duplicate(true)
+		job["adjudicated_difficult_terrain"]=operation["args"]["difficult"]
+		operation["args"].erase("difficult")
+		operation["args"]["text"]=job["intent"]["args"]["text"]
 	if not registry.interpreter_action_valid(operation) or not operation["kind"] in REG.DM_OPERATIONS or not registry.dm_operation_bound(operation,job["lookup_facts"],""):
 		stop("clarification","Requested mechanics have no supported local operation.")
 		return failure(status)
@@ -501,6 +509,43 @@ func queue_dm_operation(job: Dictionary, operation: Variant) -> Dictionary:
 	execute_active()
 	return {"ok":true}
 
+func committed_action_roll(state: Dictionary, request: Dictionary, expected_kind: String) -> Dictionary:
+	if not registry.session.request_valid(request) or request["kind"]!=expected_kind or request["actor_id"]!=state["actor_id"] or request["campaign_id"]!=state["campaign_id"]:
+		return {}
+	var prior=registry.session.settlement(campaign_id,request["request_id"])
+	if not prior.get("found",false) or prior["status"]!="committed" or prior["revision"]>state["revision"] or not registry.session.same_request(prior["request"],request):
+		return {}
+	return prior["result"]
+
+# A DM may choose which committed roll and save govern damage. Godot resolves
+# the actual total and any half-on-success rounding before storing the write.
+func resolve_roll_amounts(state: Dictionary, job: Dictionary, changes: Variant) -> bool:
+	if not changes is Array:
+		return false
+	var requests: Array=job.get("dm_steps",[]).duplicate()
+	if not job["tool"].is_empty():
+		requests.append(job["tool"])
+	for change in changes:
+		if not change is Dictionary or not change.get("amount") is Dictionary:
+			continue
+		var amount: Dictionary=change["amount"]
+		if change.get("kind") not in ["damage","heal","temporary_hp"] or not DTO.exact_keys(amount,["roll","half_on_save"]) or not DTO.whole(amount["roll"],1,requests.size()):
+			return false
+		var roll=committed_action_roll(state,requests[int(amount["roll"])-1],"roll_dice")
+		if roll.get("rolls",[]).size()!=1 or not DTO.whole(roll["rolls"][0].get("total"),-1000,11000):
+			return false
+		var total=maxi(0,int(roll["rolls"][0]["total"]))
+		if amount["half_on_save"]!=null:
+			if change["kind"]!="damage" or not DTO.whole(amount["half_on_save"],1,requests.size()):
+				return false
+			var save=committed_action_roll(state,requests[int(amount["half_on_save"])-1],"roll_save")
+			if save.get("actor_id")!=change.get("target_id") or not save.get("success") is bool:
+				return false
+			if save["success"]:
+				total=floori(total/2.0)
+		change["amount"]=total
+	return true
+
 func combined_valid(result: Dictionary,state: Dictionary,turn_id: String,attempt: String,known: Array) -> bool:
 	return DTO.exact_keys(result,["text","recap","geography","story","discoveries"]) and (result["recap"]=="" or DTO.bounded_text(result["recap"],3000)) and DTO.bounded_text(result["text"],12000) and PACK.valid_geography(result["geography"],PACK.identity(state,turn_id,attempt),result["text"],known) and valid_story(result["story"],result["text"]) and valid_discoveries(result["discoveries"],result["text"])
 
@@ -530,7 +575,8 @@ func normalize_narration(result: Dictionary,state: Dictionary,turn_id: String,at
 	var dropped: Array = []
 	if result.has("geography"):
 		var original = result["geography"]
-		if original is Dictionary and PACK.identity_matches(original,expected) and original.has("source_event_id") and original["source_event_id"]==null and original.get("facts") is Array and original["facts"].size()<=32:
+		var bound = DTO.exact_keys(original,["facts"]) or (original is Dictionary and PACK.identity_matches(original,expected) and original.has("source_event_id") and original["source_event_id"]==null)
+		if bound and original.get("facts") is Array and original["facts"].size()<=32:
 			for fact in original["facts"]:
 				var single = geo.duplicate(true)
 				single["facts"]=[fact]
@@ -826,7 +872,7 @@ func death_narration_conflict(text: String) -> String:
 		if not actor is Dictionary:
 			continue
 		var hp=actor.get("combat",{}).get("hp_current")
-		if hp==0 and deaths.get(row["id"],{}).get("state")=="dead":
+		if hp==0 and deaths.get(row["id"],actor.get("combat",{}).get("death_state",{})).get("state")=="dead":
 			confirmed[row["id"]]=true
 	# Retired NPCs are no longer local. Their durable death record is authoritative.
 	var table=registry.session.read(state,[SQL.stmt("SELECT name FROM sqlite_master WHERE type='table' AND name='npc_deaths'")])
@@ -1479,6 +1525,17 @@ func advance() -> void:
 	if not inflight.is_empty() and registry.session.typed_equal(inflight,active().get("attempt")):
 		return
 	var job=active().duplicate(true)
+	if job.get("stage")=="new" and job.get("intent",{}).get("kind")=="travel" and job["intent"]["schema_version"]=="2":
+		if job["intent"]["expected_revision"]!=data["state"]["revision"]:
+			stop("clarification","Travel selection changed. Choose the route again.")
+			return
+		job["lookup_revision"]=data["state"]["revision"]
+		job["lookup_facts"]=[]
+		job["turn_id"]=job["intent"]["request_id"]
+		job["stage"]="narrate"
+		if update_active(job):
+			ask_unresolved_dm(job)
+		return
 	if job.get("stage")=="attribute":
 		stop("retry","Inscription proposal interrupted. Retry to check settlement or cancel.")
 		return
@@ -1491,6 +1548,12 @@ func advance() -> void:
 		var current = registry.session._encounter_read(state)
 		if current.get("ok",false):
 			var e: Dictionary = current["encounter"]
+			if e.is_empty():
+				var pending = registry.session.pending_outcome(state)
+				var completion = pending.get("encounter",{}).get("completion",{})
+				if not completion.is_empty() and not completion.get("victory",false) and not completion.get("escaped",false):
+					acknowledge_current_outcome()
+					return
 			if e.get("status")=="initiative_pending":
 				var order: Array = []
 				for group in e["groups"]:

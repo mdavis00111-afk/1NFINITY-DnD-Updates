@@ -66,7 +66,7 @@ static func narration_schema(expected: Dictionary) -> Dictionary:
 	fields["text"]=str_schema()
 	return obj(fields)
 
-static func geo_schema(expected: Dictionary) -> Dictionary:
+static func geography_facts_schema() -> Dictionary:
 	var text = str_schema()
 	var nt = nullable(text)
 	var num = nullable({"type":"number"})
@@ -88,9 +88,12 @@ static func geo_schema(expected: Dictionary) -> Dictionary:
 		shape["visibility"]=enum_text(["player"])
 		shape["evidence"]=text
 		variants.append(obj(shape))
+	return arr({"anyOf":variants},32)
+
+static func geo_schema(expected: Dictionary) -> Dictionary:
 	var fields = envelope(expected)
 	fields["source_event_id"]={"type":"null"}
-	fields["facts"]=arr({"anyOf":variants},32)
+	fields["facts"]=geography_facts_schema()
 	return obj(fields)
 
 static func rule_context(token: Dictionary, cat) -> Dictionary:

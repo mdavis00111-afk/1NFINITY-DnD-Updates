@@ -144,7 +144,7 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 		var encounter: Dictionary = encounter_result["encounter"]
 		# Public presentation only; do not export private participant records.
 		fresh["combat_presentation"]={"active":not encounter.is_empty(),"status":encounter.get("status","none"),"round":encounter.get("round",0)}
-		fresh["combat_presentation"]["player_dead"]=encounter.get("death_states",{}).get(actor_id,{}).get("state")=="dead"
+		fresh["combat_presentation"]["player_dead"]=registry.session.player_death_state(state,encounter)=="dead"
 		if not encounter.is_empty():
 			observed_encounter_id=str(encounter.get("id",""))
 		else:
@@ -241,7 +241,7 @@ func submit(intent: Dictionary) -> Dictionary:
 		return acknowledge(intent,false,"Controller busy or unavailable.")
 	var state=data["state"]
 	var death_read=registry.session._encounter_read(state)
-	if not death_read.get("ok",false) or death_read["encounter"].get("death_states",{}).get(actor_id,{}).get("state")=="dead":
+	if not death_read.get("ok",false) or registry.session.player_death_state(state,death_read["encounter"])=="dead":
 		return acknowledge(intent,false,"Player death or encounter state unavailable.")
 	if not (registry.session.request_valid(intent,"1") or registry.session.request_valid(intent,"2")) or intent["campaign_id"]!=campaign_id or intent["actor_id"]!=actor_id or intent["expected_revision"]!=state["revision"]:
 		return acknowledge(intent,false,"Stale or invalid intention.")
@@ -1076,8 +1076,6 @@ func acknowledge_current_outcome() -> bool:
 	var request={"schema_version":"2","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":data["state"]["revision"],"request_id":registry.session.make_id(),"kind":"outcome_acknowledge","args":{"encounter_id":eid}}
 	var intent={"schema_version":"1","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":data["state"]["revision"],"request_id":request["request_id"],"kind":"chat","args":{"text":"Combat and loot selection are finished. Continue the adventure from the verified aftermath and current character state. Do not replay the fight or grant loot again."}}
 	var work=data["work"].duplicate(true)
-	if not work["queued"].is_empty():
-		return false
 	work["active"]={"intent":intent,"tool":request,"stage":"execute","attempt":{},"turn_id":request["request_id"]}
 	if not persist(work):
 		return false

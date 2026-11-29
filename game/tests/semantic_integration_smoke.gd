@@ -127,6 +127,8 @@ func bind(id: String) -> bool:
 func pump(stage: String,after_serial: int=-1) -> bool:
 	for i in range(60):
 		await process_frame
+		if stage=="settled" and ctrl.active().is_empty():
+			return true
 		if stage=="idle" and ctrl.active().is_empty() and ctrl.view.get("interaction_extension",{}).get("phase")=="idle":
 			return true
 		if stage!="idle" and ctrl.inflight.get("stage")==stage and is_instance_valid(ctrl.adapter.transport) and not ctrl.adapter.transport.prompt.is_empty() and ctrl.adapter.serial>after_serial:
@@ -1026,6 +1028,8 @@ func persistent_npc_location(id: String) -> void:
 		var village = {"id":null,"local_key":"willowfen"}
 		response["geography"]["facts"].append({"kind":"relationship","from":origin,"to":village,"relation_kind":"relative","direction":"north","distance_miles":null,"precision":"provisional","visibility":"player","evidence":"Willowfen lies north of Oak Inn."})
 		response["geography"]["facts"].append({"kind":"route","subject":{"id":null,"local_key":"willow-road"},"from":origin,"to":village,"name":"Willow Road","route_kind":"road","precision":"provisional","distance_miles":null,"points":[],"visibility":"player","evidence":"The Willow Road connects Oak Inn and Willowfen."})
+	if "--dm-map" in OS.get_cmdline_user_args():
+		response["geography"]={"facts":response["geography"]["facts"]}
 	reply(response)
 	if not await pump("idle"):
 		return
@@ -2145,14 +2149,10 @@ func corrective_build_case(id: String, npc_id: String) -> void:
 	reply({"mechanics":{"kind":"roll_dice","args":{"count":8,"sides":6,"modifier":0}}})
 	if not await pump("narrate",serial):
 		return
-	var roll_id: String=ctrl.active()["tool"]["request_id"]
-	var damage: int=int(session.settlement(id,roll_id)["result"]["rolls"][0]["total"])
-	if save["success"]:
-		damage=floori(damage/2.0)
 	serial=ctrl.adapter.serial
 	reply({"mechanics":{"kind":"apply_mechanics","args":{"actor_id":actor_id,"cost":"action","changes":[
 		{"kind":"cast","spell_id":"fireball","source":"prepared","slot_level":3},
-		{"kind":"damage","target_id":npc_id,"amount":damage,"resistant":false,"vulnerable":false,"immune":false,"critical":false,"ordinary_monster":true,"knockout":false}
+		{"kind":"damage","target_id":npc_id,"amount":{"roll":2,"half_on_save":1},"resistant":false,"vulnerable":false,"immune":false,"critical":false,"ordinary_monster":true,"knockout":false}
 	]}}})
 	if not await pump("narrate",serial):
 		return
@@ -2184,4 +2184,91 @@ func corrective_build_case(id: String, npc_id: String) -> void:
 		return
 	expect(ctrl.inspect_dm_packet().get("npc_state",[]).any(func(row): return row["id"]==npc_id and row.get("status")=="dead"),"Adventure packet retains the retired NPC identity and death")
 	reply({"text":"The fireplace still glows."})
+	await pump("idle")
+	if not failures.is_empty():
+		return
+	await corrective_location_case(id,npc_id)
+
+func corrective_location_case(id: String, retired_id: String) -> void:
+	var at: Dictionary=session.token(id)
+	var here: String=at["location_id"]
+	var village: String=session.make_id()
+	var route: String=session.make_id()
+	var seed = SQL.run(base.path_for(id),[
+		SQL.stmt("INSERT INTO locations(id,kind,name,payload) VALUES(?,'village','Bramblewick','{}')",[village]),
+		SQL.stmt("INSERT INTO world_places(location_id,precision,public_description) VALUES(?,'provisional','A quiet village along the old lane.')",[village]),
+		SQL.stmt("INSERT INTO world_discovery(id,location_id,status,visibility,first_event_id) VALUES(?,?,'reported','player',1)",[session.make_id(),village]),
+		SQL.stmt("INSERT INTO world_routes(id,from_id,to_id,name,kind,precision,distance_miles,source_event_id) VALUES(?,?,?,'The Old Lane','road','provisional',1,1)",[route,here,village]),
+		SQL.stmt("INSERT INTO world_discovery(id,route_id,status,visibility,first_event_id) VALUES(?,?,'reported','player',1)",[session.make_id(),route])
+	])
+	if not expect(seed.get("ok",false),"Seed disclosed location and traversable route in disposable save"):
+		return
+	var remove_effects = pipeline_intent(id,"I let the ring of sparks go out.")
+	expect(ctrl.submit(remove_effects).get("ok",false),"Submit contextual end of effect")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate"):
+		return
+	var serial: int=ctrl.adapter.serial
+	reply({"mechanics":{"kind":"apply_mechanics","args":{"actor_id":at["actor_id"],"cost":"none","changes":[{"kind":"effect","target_id":at["actor_id"],"effect_id":"spark-ring","description":"Ring of sparks","add":false}]}}})
+	if not await pump("narrate",serial):
+		return
+	reply({"text":"The sparks go out."})
+	if not await pump("idle"):
+		return
+	for destination in [village,here]:
+		var walk=pipeline_intent(id,"I follow the Old Lane out." if destination==village else "I return to Oak Inn along the Old Lane.")
+		expect(ctrl.submit(walk).get("ok",false),"Submit ordinary travel")
+		if not await pump("interpret"):
+			return
+		reply({})
+		if not await pump("narrate"):
+			return
+		serial=ctrl.adapter.serial
+		reply({"mechanics":{"kind":"travel","args":{"route_id":route,"destination_id":destination,"pace":"normal","fast_travel":false,"difficult":false}}})
+		if not await pump("narrate",serial):
+			return
+		var dm: Dictionary=ctrl.inspect_dm_packet()
+		expect(session.token(id)["location_id"]==destination and dm["location_brief"]["id"]==destination and ctrl.local_turns==0,"Arrival refreshes the live location memory from the committed destination")
+		var has_retired: bool=dm["npc_state"].any(func(row): return row["id"]==retired_id and row.get("status")=="dead")
+		expect(has_retired==(destination==here),"Return retrieves the relevant archived NPC without leaking it into another location")
+		reply({"text":"The lane opens ahead."})
+		if not await pump("idle"):
+			return
+	var before_refresh: Array=ctrl.local_memory["history"].duplicate(true)
+	var calls: int=outbound.size()
+	for turn in range(15):
+		var wait_intent=pipeline_intent(id,"I look at the rafters again.")
+		expect(ctrl.submit(wait_intent).get("ok",false),"Submit a normal Adventure turn")
+		if not await pump("interpret"):
+			return
+		reply({})
+		if not await pump("narrate"):
+			return
+		reply({"text":"An old beam creaks."})
+		if not await pump("idle"):
+			return
+	expect(outbound.size()-calls==30 and ctrl.local_turns==0 and ctrl.local_memory["history"]!=before_refresh,"Fifteen normal requests refresh local history without extra provider calls")
+	var hazard=pipeline_intent(id,"I jump down the crumbling well.")
+	expect(ctrl.submit(hazard).get("ok",false),"Submit an exploration hazard")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate"):
+		return
+	serial=ctrl.adapter.serial
+	reply({"mechanics":{"kind":"apply_mechanics","args":{"actor_id":at["actor_id"],"cost":"none","changes":[{"kind":"damage","target_id":at["actor_id"],"amount":50,"resistant":false,"vulnerable":false,"immune":false,"critical":false,"ordinary_monster":false,"knockout":false}]}}})
+	if not await pump("narrate",serial):
+		return
+	expect(SESSION.player_death_state(session.token(id),{})=="dead","Fatal exploration damage commits the same verified death state")
+	reply({"text":"You die at the foot of the well."})
+	if not await pump("settled"):
+		return
+	ctrl.recover_from_death()
+	if not await pump("narrate"):
+		return
+	var recovered = session.token(id)
+	expect(recovered["location_id"]==village and recovered["actor"]["combat"]["hp_current"]==recovered["actor"]["combat"]["hp_max"] and SESSION.player_death_state(recovered,{})=="alive","Existing recovery returns to the last visited settlement and clears off-encounter death")
+	reply({"text":"You wake in the village inn."})
 	await pump("idle")

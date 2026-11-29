@@ -14,7 +14,7 @@ var catalogue = ITEMS.new()
 
 func safe_actor(state: Dictionary) -> bool:
 	var a = state["actor"]
-	return RAW.actor_ready(a) and a["combat"]["conditions"].is_empty() and a["combat"]["exhaustion"]==0 and a.get("level")==1 and a.get("review_required",[]).is_empty()
+	return RAW.actor_ready(a) and a["combat"]["conditions"].is_empty() and a["combat"]["exhaustion"]==0 and a.get("review_required",[]).is_empty()
 
 func quiet_context(state: Dictionary) -> bool:
 	var q = read(state,[SQL.stmt("SELECT count(*) AS n FROM encounters WHERE status NOT IN ('resolved','completed','closed','defeated')")])
@@ -195,12 +195,12 @@ func protection(pack: Dictionary) -> Variant:
 			return null
 	return value if value<=2 else null
 
-# Only validated level-one PC equipment formulas. No combat is executed.
+# The equipment projection uses verified class, ancestry and proficiency statistics.
 func gear_stats(pack: Dictionary,actor: Dictionary) -> Dictionary:
 	var mods = actor.get("ability_modifiers")
 	var profs = actor.get("proficiency_ids")
 	var features = actor.get("class_feature_ids",[])
-	if not mods is Dictionary or not profs is Array or not features is Array or not DTO.whole(actor.get("proficiency_bonus"),2,2):
+	if not mods is Dictionary or not profs is Array or not features is Array or actor.get("proficiency_bonus")!=PROGRESSION.proficiency(int(actor.get("level",0))):
 		return {}
 	for ability in RAW.ABILITIES:
 		if not DTO.whole(mods.get(ability),-5,10):
@@ -1138,7 +1138,9 @@ func apply_mechanics(id: String, request: Dictionary) -> Dictionary:
 		var target_id = change.get("target_id",source_id)
 		var actor: Dictionary=actors[target_id]["actor"]
 		var vital: Dictionary=actor["combat"]
-		var death: Dictionary=deaths.get(target_id,{})
+		var death: Dictionary=deaths.get(target_id,vital.get("death_state",{}))
+		if not death.is_empty() and not COMBAT_DEATH.valid(death):
+			return fail("Invalid persisted death state.")
 		var effect = {"kind":change["kind"],"target_id":target_id}
 		if death.get("state")=="dead":
 			return fail("Target is already dead.")
@@ -1148,15 +1150,16 @@ func apply_mechanics(id: String, request: Dictionary) -> Dictionary:
 				if not damage.get("ok",false):
 					return damage
 				if damage["hp_after"]==0 and (damage["hp_before"]>0 or damage["overflow"]>0):
-					if encounter.is_empty():
-						return fail("Zero-HP resolution requires encounter death state.")
 					if damage["hp_before"]==0:
 						death=COMBAT_DEATH.damage_at_zero(death,int(damage["overflow"]),int(vital["hp_max"]),change["critical"])
 					else:
 						death=COMBAT_DEATH.at_zero(int(damage["overflow"]),int(vital["hp_max"]),change["ordinary_monster"] and target_id!=state["actor_id"],change["knockout"])
 					if not death.get("ok",false):
 						return fail("Invalid zero-HP transition.")
-					deaths[target_id]=death
+					if encounter.is_empty():
+						vital["death_state"]=death
+					else:
+						deaths[target_id]=death
 					if death["state"]!="dead" and not "unconscious" in vital["conditions"]:
 						vital["conditions"].append("unconscious")
 				vital["hp_current"]=damage["hp_after"]
@@ -1167,6 +1170,7 @@ func apply_mechanics(id: String, request: Dictionary) -> Dictionary:
 				effect["hp"]=vital["hp_current"]
 				if effect["restored"]>0 and death.get("state") in ["stable","dying"]:
 					deaths.erase(target_id)
+					vital.erase("death_state")
 					vital["conditions"].erase("unconscious")
 			"temporary_hp":
 				vital["hp_temp"]=maxi(int(vital["hp_temp"]),int(change["amount"]))
@@ -1254,9 +1258,11 @@ func apply_mechanics(id: String, request: Dictionary) -> Dictionary:
 		else:
 			commands.append(SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(row["actor"]),target_id]))
 		commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
-		var death: Dictionary=deaths.get(target_id,{})
+		var death: Dictionary=deaths.get(target_id,row["actor"]["combat"].get("death_state",{}))
 		if death.get("state")=="dead" and target_id!=state["actor_id"]:
-			commands.append_array(_retire_dead_npc(target_id,encounter["id"],state["location_id"],death))
+			commands.append_array(_retire_dead_npc(target_id,encounter.get("id",request["request_id"]),state["location_id"],death))
+			if encounter.is_empty():
+				commands.append(SQL.stmt("UPDATE loot_containers SET visibility='player' WHERE source_kind='encounter_outcome' AND source_actor_id=? AND location_id=?",[target_id,state["location_id"]]))
 	if not encounter.is_empty():
 		encounter["death_states"]=deaths
 		commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[encounter["id"],current["raw"]]))

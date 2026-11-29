@@ -4,9 +4,11 @@ Published 0.0.38; corrective 0.0.39 unpublished. Godot 4.7.2 Linux: `python3 des
 
 ## Current acceptance
 
+The release candidate adds DM-adjudicated travel on verified routes, including exact selection guards for map requests. The same packet loop refreshes local history on arrival, return, significant local changes and every 15 Adventure requests. Combat can end through adjudicated retreat or surrender using the same aftermath handoff. Exploration zero HP uses the existing death transitions, NPC archive and player recovery flow. Spell and damage effects can reference committed operation numbers so Godot derives damage totals and halves them on a verified save.
+
 Godot 4.7.2 Linux, disposable SQLite. `python3 design/tools/run_linux_smoke.py --semantic-mode corrective-build sqlite character layout campaign ai_profile gameplay world coordinator cartography_assets cartography_renderer persistence noncombat complete_gameplay semantic_integration` passed all 14 suites before the final item/charge and repair changes. The focused scenario verified serialized role separation, restart between operations, replay, atomic rollback, Fireball SQL/eligibility, saving throws, dice, slot debit, persistent NPC death, automatic bonus-only NPC turns and Adventure aftermath. Earlier `--semantic-mode dm-map sqlite campaign gameplay ai_profile semantic_integration` passed, including the real Gemini body builder. Native Windows and live Gemini remain owner acceptance.
 
-Next verify the final tree with the full Linux suite and additional focused semantic scenarios, confirm location return and periodic refresh, and verify release inventory against live godot. Priced/consumed components, reaction casting, full level-up choice application and off-encounter zero-HP/death are outstanding. Preserve existing narrow handlers until equivalent typed coverage exists.
+Next verify the final tree with the full Linux suite and additional focused semantic scenarios, verify the staged release inventory against live godot. Priced or consumed material components, triggered reactions and full level-up choice application remain outside the verified coverage. Preserve existing narrow handlers until equivalent typed coverage exists.
 
 Windows owner acceptance: updater install and rollback with user data preservation, independent prompt edits, actual Gemini play through a spell action, campaign reopen and NPC death, Adventure aftermath, and approved workspace/layout at 1280×720.
 

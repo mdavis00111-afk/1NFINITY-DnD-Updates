@@ -20,19 +20,14 @@ run("merge-base", "--is-ancestor", candidate, start)
 run("config", "user.name", "1NFINITY release bot")
 run("config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
 run("checkout", candidate, "--", "game", "design")
-# Retain live documentation and packaging script; candidate notes are archived below.
+# Keep the live packaging logic and release notes from the integration tip.
 run("checkout", start, "--", "design/tools/package_alpha.py")
-with open("PROJECT_BRAIN.md", "a", encoding="utf-8") as f:
-    f.write("\n\n### Candidate development record\n"+git("show", candidate+":PROJECT_BRAIN.md").decode().split("### Native run 46100906635 follow-up")[-1])
 project = pathlib.Path("game/project.godot").read_text()
 project, count = re.subn(r'^config/version="[^"]+"$', 'config/version="'+version+'"', project, flags=re.M)
 assert count == 1
 write("game/project.godot", project)
 write("game/version.txt", version+"\n")
-note = "\n\n### Alpha "+version+" packaging\nSee TESTING.md for candidate validation. Windows installation and live acceptance remain owner tests.\n"
-for path in ("PROJECT_BRAIN.md", "CHANGELOG.md", "TESTING.md", "HANDOFF.md"):
-    with open(path, "a", encoding="utf-8") as f: f.write(note)
-run("add", "game/project.godot", "game/version.txt", "PROJECT_BRAIN.md", "CHANGELOG.md", "TESTING.md", "HANDOFF.md")
+run("add", "game/project.godot", "game/version.txt")
 run("commit", "-m", "Prepare approved alpha "+version)
 source = git("rev-parse", "HEAD").decode().strip()
 entries = []
@@ -59,7 +54,12 @@ approved = set(request["approved_new_paths"])
 assert {e["path"] for e in entries} - {e["path"] for e in old["files"]} == approved
 manifest = {"channel":"godot","version":version,"source_commit":source,"notes":request["notes"],"files":entries}
 write("channel.json", json.dumps(manifest, indent=2)+"\n")
-with open("PROJECT_BRAIN.md","a",encoding="utf-8") as f: f.write("\nPackaged "+version+" source "+source+"; "+str(len(entries))+" verified Git blobs. Live acceptance outstanding.\n")
+brain = pathlib.Path("PROJECT_BRAIN.md").read_text(encoding="utf-8")
+release_summary = f"Latest packaged alpha {version}, source {source}, {len(entries)} verified Git blobs. See TESTING.md for acceptance."
+brain = re.sub(r"^Latest packaged alpha [^\n]*\n", "", brain, flags=re.M)
+heading = "## Development and release\n"
+assert brain.count(heading) == 1
+write("PROJECT_BRAIN.md", brain.replace(heading, heading + release_summary + "\n", 1))
 run("add","channel.json","PROJECT_BRAIN.md")
 run("commit","-m","Publish alpha "+version)
 run("push","origin","HEAD:godot")
