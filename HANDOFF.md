@@ -3,9 +3,8 @@
 Published alpha 0.0.38. Codex in the Cloud Linux workspace owns the authorized 0.0.39 corrective implementation on corrective-ai-039. Coordination base 0e017bf27acb12086d18a5bb6bab226a896cb5be and resumed checkpoint 05a1cf49cec3812b27fad28a89d4e92fc595598f. Write scope covers the four corrective AI integration actions, focused validation, handover and the completed updater release. Implementation active. Separate lead-developer GUI fix: fix/player-composer-padding, base 114e490e4368118008a6c7f7201b646f0e8686df, scope game/gameplay/game_workspace.gd composer padding only; no corrective AI changes or independent release. Codex retains release ownership.
 
 ## Current checkpoint
-Read PROJECT_BRAIN.md first (binding owner directive and preserved functionality), docs/brain/architecture.md (component contract), docs/brain/current-work.md (implementation evidence) and NEXT_CHAT.md (next task). Existing engine is not being rebuilt.
-Shared unpublished baseline only; feature-specific A–C work remains on corrective-ai-039.
-Shared baseline includes generic roll_dice, local initiative/NPC scheduling, encounter start, verified attack and limited spell/item handlers, quest binding/reward foundations, outcome acknowledgement and Adventure aftermath. See brain for limits. No native/SQL execution certified for corrective changes.
+
+Corrective checkpoint 53e04720a6d6368ca0fa57b2ad608f98d0e79948 is pushed. The Linux fixture verified the generic Fireball sequence, journal recovery, NPC death and automatic turns, and Adventure aftermath. Final regression and release review are in progress on corrective-ai-039. The updater serves 0.0.38.
 
 ## Next implementation
 Action 1 on corrective-ai-039: inspect actual serialization in semantic_adapter.gd, semantic_controller.gd, turn_context.gd, interaction_projection.gd and transport/settings dependencies. Correct live projection, not mechanical execution. Preserve literal input, written SQL rules, relevant current NPC state, concise verified impact and local continuity. Verify conversation retention and refresh behavior; record deeper lifecycle/transport defects separately. Inspect representative packets and measure before/after. Preserve receipts, identities, SQL, GUI, world updates and recovery. No new contextual logic or per-spell effects. Subsequent blocks in ROADMAP.
