@@ -2228,8 +2228,12 @@ func show_victory_loot() -> void:
 	take.disabled=not can_choice("loot_pickup") or groups.is_empty()
 	label(col,"Each corpse transfer is committed separately. If one fails, remaining selections stop.",14,GOLD)
 	popup.get_ok_button().text="Leave All / Continue"
-	popup.confirmed.connect(func(): development_controller.acknowledge_current_outcome())
-	popup.canceled.connect(func(): development_controller.acknowledge_current_outcome())
+	popup.confirmed.connect(func():
+		if not development_controller.acknowledge_current_outcome():
+			show_victory_loot.call_deferred()
+	)
+	# Closing is not consent to leave loot. Keep the pending outcome visible.
+	popup.canceled.connect(func(): show_victory_loot.call_deferred())
 	popup.popup_centered(Vector2i(900,600))
 
 func _submit_next_victory_pickup(popup: Window=null) -> void:
@@ -2239,6 +2243,8 @@ func _submit_next_victory_pickup(popup: Window=null) -> void:
 	_submit_victory_pickup("loot_pickup",args,popup)
 	if not victory_pickup_waiting:
 		victory_batch.clear()
+		if not is_instance_valid(popup):
+			show_victory_loot.call_deferred()
 
 
 func show_loot() -> void:

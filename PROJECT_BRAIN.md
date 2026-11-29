@@ -65,3 +65,6 @@ Victory item rows use existing icon resolver, item description preview, and sele
 
 ## Respawn source audit
 Verified TURN.snapshot supplies raw JSON metadata and actor_payload, request schema 2 accepts the local recovery kind, and _commit guards exact actor/metadata/revision/inventory. Recovery now rejects malformed conditions and explicitly clears the controlled actor death-state entry in the completed encounter. Native runtime and narration-only routing remain unverified. Artwork preparation is separate; no publication.
+
+## Victory settlement audit
+Closing the victory window no longer acknowledges Leave All; it reopens the pending selector. Explicit acknowledgement failure reopens it as well. Immediate rejection during a subsequent corpse transfer now restores the selector instead of stranding the batch. Existing committed transfers remain authoritative; batch is not atomic. Recovery wake-up currently routes through ordinary chat interpretation; narration-only routing still requires correction. Native tests not run; no artwork or release changes.
