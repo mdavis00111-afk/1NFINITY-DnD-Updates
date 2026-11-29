@@ -669,7 +669,7 @@ func acknowledge_outcome(id: String,request: Dictionary) -> Dictionary:
 	if not e is Dictionary or e.get("outcome_pending")!=true:
 		return fail("Outcome already acknowledged or unavailable.")
 	var commands=[SQL.stmt("INSERT INTO meta(key,value) VALUES('outcome_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[eid,raw]),SQL.stmt("UPDATE encounters SET payload=json_set(payload,'$.outcome_pending',json('false')) WHERE id=?",[eid]),SQL.stmt("DELETE FROM meta WHERE key='outcome_guard'")]
-	return _commit(ctx,commands,{"encounter_id":eid},"Outcome acknowledged.","private")
+	return _commit(ctx,commands,{"encounter_id":eid,"completion":e["completion"],"participant_ids":e.get("order",[]),"death_states":e.get("death_states",{}),"location_id":ctx["state"]["location_id"]},"Combat and loot selection completed.","player")
 
 # Read a specific completed encounter without reopening it or changing state.
 func encounter_completed_read(id: String, encounter_id: String) -> Dictionary:

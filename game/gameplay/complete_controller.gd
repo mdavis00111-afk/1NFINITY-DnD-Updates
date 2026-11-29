@@ -464,6 +464,18 @@ func execute_active() -> void:
 	if data["state"]["revision"]!=req["expected_revision"]:
 		stop("retry","Tool request is stale; no automatic rebase.")
 		return
+	if req["kind"]=="outcome_acknowledge":
+		running=true
+		var acknowledged=registry.session.acknowledge_outcome(campaign_id,req)
+		running=false
+		if not acknowledged.get("ok",false):
+			stop("retry",str(acknowledged.get("error","Outcome acknowledgement not confirmed.")))
+			return
+		if not reload():
+			block_view("Outcome committed; refresh required.")
+			return
+		recover_active()
+		return
 	if req["kind"]=="death_recovery":
 		running=true
 		var recovery=registry.session.recover_player(campaign_id,req)
@@ -1063,11 +1075,14 @@ func acknowledge_current_outcome() -> bool:
 	if eid.is_empty():
 		return false
 	var request={"schema_version":"2","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":data["state"]["revision"],"request_id":registry.session.make_id(),"kind":"outcome_acknowledge","args":{"encounter_id":eid}}
-	var result=registry.session.acknowledge_outcome(campaign_id,request)
-	if not result.get("ok",false):
-		shown_outcomes.erase(eid)
+	var intent={"schema_version":"1","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":data["state"]["revision"],"request_id":request["request_id"],"kind":"chat","args":{"text":"Combat and loot selection are finished. Continue the adventure from the verified aftermath and current character state. Do not replay the fight or grant loot again."}}
+	var work=data["work"].duplicate(true)
+	if not work["queued"].is_empty():
 		return false
-	refresh()
+	work["active"]={"intent":intent,"tool":request,"stage":"execute","attempt":{},"turn_id":request["request_id"]}
+	if not persist(work):
+		return false
+	execute_active.call_deferred()
 	return true
 
 func recover_from_death() -> void:

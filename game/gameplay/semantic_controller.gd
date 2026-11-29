@@ -12,7 +12,7 @@ var scene_cache: Dictionary={}
 var scene_reads=0
 var scene_hits=0
 const DISCOVERY=["define_official","define_custom","actor_generate","loot_discover"]
-const NARRATABLE=["encounter_order","encounter_advance","encounter_action","encounter_start","death_recovery","equip","quick_equip","swap","unequip","attune","unattune","item_use","item_drop","item_transfer","currency_transfer","loot_pickup","loot_take_all","spell_cast","spell_prepare","spell_unprepare","resource_use","rest","object_interact","reconcile_legacy_slots","party_membership"]
+const NARRATABLE=["outcome_acknowledge","encounter_order","encounter_advance","encounter_action","encounter_start","death_recovery","equip","quick_equip","swap","unequip","attune","unattune","item_use","item_drop","item_transfer","currency_transfer","loot_pickup","loot_take_all","spell_cast","spell_prepare","spell_unprepare","resource_use","rest","object_interact","reconcile_legacy_slots","party_membership"]
 var policy=POLICY.new()
 var independent=REVIEW.new()
 var adapter: Node

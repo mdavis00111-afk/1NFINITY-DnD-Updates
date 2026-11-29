@@ -193,3 +193,7 @@ Dedicated Combat DM prompt now branches before Adventure DM prompt construction,
 
 ## 0.0.39 local scheduler and aftermath checkpoint
 Idle Godot scheduler resolves pending initiative ties, advances nonplayer turns after their action budget is spent, and completes verified all-enemies-dead victories. Adventure DM receives latest acknowledged completed encounter summary from SQLite with participant IDs, casualties and completion reason; current character state remains in normal packet. Historical summary repeats as context, not a new event. No inferred loot or duration. Automatic enemy action generation, attacks/spells, escape and immediate aftermath narration remain outstanding. No native tests or release. Source anchors checked.
+
+
+## 0.0.39 post-loot continuation checkpoint
+Existing victory loot UI already acknowledges after the last selected transfer or Leave All / Continue. Acknowledgement now journals a standalone continuation before committing, executes the existing outcome transaction, and reuses verified settlement narration with the Adventure DM. Escape acknowledgement uses the same path. Committed outcome receipt includes casualties, participants, completion and location; current character packet provides post-loot state. No new loot awards or fight replay. Retry uses the existing request identity. Explicit per-encounter collected-loot delta not added; native tests and publication outstanding. Source anchors checked.

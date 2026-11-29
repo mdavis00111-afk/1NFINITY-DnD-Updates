@@ -125,6 +125,8 @@ static func narration_prompt(payload: Dictionary,identity: Dictionary) -> String
 	if not payload.get("combat_aftermath",{}).is_empty():
 		context["VERIFIED LAST COMPLETED COMBAT"]=payload["combat_aftermath"]
 		stage_requirements+=" The last completed encounter is historical fact. Continue the adventure from current character and world state; do not replay the fight or award additional loot."
+	if payload.get("settlement",{}).get("action")=="outcome_acknowledge":
+		stage_requirements+=" Combat and loot selection are now committed. This is the automatic Adventure DM continuation. Describe the immediate aftermath and return control to the player. Use current inventory and resources; do not infer additional loot, healing or actions."
 	if not payload.get("chronicle",[]).is_empty():
 		context["NOVEL EXCERPTS (literary retelling; established game facts take precedence)"]=payload["chronicle"]
 	if not payload.get("lookup_facts",[]).is_empty():
