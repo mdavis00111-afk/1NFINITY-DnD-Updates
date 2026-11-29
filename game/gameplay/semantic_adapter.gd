@@ -126,6 +126,16 @@ static func narration_prompt(payload: Dictionary,identity: Dictionary) -> String
 		return aftermath_prompt(payload,identity)
 	var scene=payload.get("scene",{})
 	var context={"PACKET BINDING":payload["binding"],"SCENE":scene,"ACTION THIS TURN":{"original":payload.get("player_text",""),"interpreted":payload.get("interpreted",{})},"OUTCOME":payload.get("receipt",payload.get("settlement",{})),"MEMORY":{"overview":payload.get("overview",{}),"persistent_factors":payload.get("story",[]),"narrative_recap":payload.get("narrative_recap",{})},"CAMPAIGN LOG":payload.get("recent_moves",[]),"PLOT HOOKS":payload.get("public_quests",[]),"CAMPAIGN":payload.get("campaign_context",{}),"SITUATIONAL CONTEXT":payload.get("situational_context",{}),"LOCAL LOOT":payload.get("local_loot",[]),"COMBAT":payload.get("combat",{"active":false}),"RECENT OUTCOMES":payload.get("recent_outcomes",[]),"CHARACTER":payload.get("character",{}),"NPCS":payload.get("public_actors",[]),"RULES":payload.get("rules",[]),"LOOKUP RESULTS":payload.get("selected_context",[]),"CORRECTION":payload.get("correction",""),"PRIOR OUTCOME":payload.get("prior_outcome",{}),"PENDING CONSEQUENCE":payload.get("pending_for_narrator",{})}
+	context["NPC STATE"]=payload.get("npc_state",[])
+	if not payload.get("unresolved_intent",false):
+		context["ACTION THIS TURN"]={"original":payload.get("player_text","")}
+		context["OUTCOME"]=payload.get("concise_outcome",{})
+		context.erase("CHARACTER")
+		context.erase("LOCAL LOOT")
+		context.erase("COMBAT")
+		context.erase("RECENT OUTCOMES")
+		context.erase("PRIOR OUTCOME")
+		context["NPCS"]=payload.get("npc_state",[])
 	var stage_requirements = ""
 	if not payload.get("combat_aftermath",{}).is_empty():
 		context["VERIFIED LAST COMPLETED COMBAT"]=payload["combat_aftermath"]

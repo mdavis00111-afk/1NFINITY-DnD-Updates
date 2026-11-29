@@ -81,12 +81,11 @@ func interpreter_context(state: Dictionary,job: Dictionary) -> Dictionary:
 		var encounter: Dictionary = current["encounter"]
 		if not encounter.is_empty():
 			packet["combat"]={"status":encounter.get("status"),"encounter_id":encounter.get("id"),"active_actor_id":encounter.get("active_actor_id"),"participant_ids":encounter.get("order",[]),"automatic_combat":job.get("automatic_combat",false)}
-				packet["direct_operations"]=command_catalogue()["tools"].filter(func(row): return row["id"] in ["encounter_attack","encounter_advance"])
+			packet["direct_operations"]=command_catalogue()["tools"].filter(func(row): return row["id"] in ["encounter_attack","encounter_advance"])
 	sample("interpreter_context_build",Time.get_ticks_msec()-clock)
 	return packet
 
-# A plainly worded invitation to a uniquely named visible NPC is already
-# resolved as a reference. Send the exact input straight to the DM.
+# Initiative ordering is deterministic; all natural language goes to AI.
 func ask_interpreter(state: Dictionary,job: Dictionary) -> void:
 	var combat_read = registry.session._encounter_read(state)
 	if not combat_read.get("ok",false):

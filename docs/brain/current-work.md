@@ -1,3 +1,7 @@
+## Runtime checkpoint B — packet projection and source review
+
+Corrected indentation in outbound catalogue injection; ordinary settled narration now uses compact NPC state and original input rather than full receipt, character, loot and combat dumps. This is partial: concise action outcomes beyond NPC state, historical bookkeeping in memory, retired NPC state, generic spell effects, actor scope and continuation remain unverified or incomplete. No runtime tests. Feature branch corrective-ai-039.
+
 ## Runtime checkpoint A — partial outbound direct execution
 
 Implemented typed outbound ordinary attack/end-turn dispatch, removed literal invitation and end-turn shortcuts, and added compact NPC HP/conditions projection and settled combat prompt. Existing attack transaction reused. Remaining: generic spell/effect operations, NPC actor scope, inscription and quest shortcuts, continuation, full packet minimization, death archive and validation. Source anchor checks only; no native tests or publication. Branch corrective-ai-039; base 550d8e4cbb66b48133c0693d156063ea1129da12.
