@@ -95,3 +95,6 @@ Closing escape dialog or failed Continue acknowledgement now disposes the old di
 
 ## Final chapter retry audit
 Progress dialog remains open on Retry Writing, disables retry during active provider generation, updates status and disposes on cancel or completed chapter. Durable final request and archived reader remain unchanged. Native dialog behavior not executed. No publication.
+
+## Alpha 0.0.38 release request
+Candidate ba194d3: 410 game paths, eight approved additions, no removals; checked case-insensitive path uniqueness and preload references in eight modified core scripts, no duplicate function declarations there. Full GDScript parse and SQL runtime tests not executed. Existing package workflow verifies all blob hashes before channel publication. Owner live acceptance pending.

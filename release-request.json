@@ -1,9 +1,15 @@
 {
-  "version": "0.0.37",
-  "source_commit": "dbf59c8ecc946ca37b285fe02c9ed4f732cb8c20",
+  "version": "0.0.38",
+  "source_commit": "ba194d347c799f0e801219068ebb943275b49369",
   "approved_new_paths": [
-    "campaigns/novel_store.gd",
-    "campaigns/novel_writer.gd"
+    "campaigns/death_screen.gd",
+    "themes/combat_outcomes/death_scene.jpeg",
+    "themes/combat_outcomes/escape_scene.png",
+    "themes/combat_outcomes/victory_scene.png",
+    "themes/loot/loot_atlas.jpeg",
+    "turns/combat_attack.gd",
+    "turns/combat_death.gd",
+    "turns/combat_initiative.gd"
   ],
-  "notes": "Campaign novel playtest: Where You Left Off, background Gemini writing, chapter reader, and Markdown export. Includes bounded literary excerpts for relevant DM lookups."
+  "notes": "Combat outcomes, corpse loot, settlement recovery, final chapter archive, and outcome artwork. Owner live acceptance pending."
 }
