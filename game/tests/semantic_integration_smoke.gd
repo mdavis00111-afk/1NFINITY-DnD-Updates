@@ -602,10 +602,10 @@ func provider_format_case(id: String) -> void:
 		expect(packet.get("player_text")==inputs[index] and packet["outbound"]["sha256"]==outbound.back()["prompt"].sha256_text() and packet["outbound"]["attempt_id"]==attempt["attempt_id"],"Exact command, prompt hash and attempt survive to DM")
 		var dm_schema: Dictionary = ctrl.adapter.transport.supplied_schema
 		var forms = dm_schema.get("anyOf",[])
-		if not expect(dm_schema.get("type")=="object" and forms.size()==3,"DM provider gets three distinct response forms"):
+		if not expect(dm_schema.get("type")=="object" and forms.size()==4,"DM provider exposes independent prose, check, mechanics and lookup forms"):
 			return
 		expect(forms[0]["required"]==["text"] and forms[0]["properties"]["geography"]=={"type":"object"} and not forms[0]["properties"].has("check"),"Narration form has only prose fields and shallow world proposals")
-		expect(forms[1]["required"]==["check"] and forms[1]["properties"].has("branches") and forms[2]["required"]==["mechanics"] and forms.all(func(form): return not form["additionalProperties"]),"Checks and operations are mutually exclusive with prose")
+		expect(forms[1]["required"]==["check"] and forms[1]["properties"].has("branches") and forms[2]["required"]==["mechanics"] and forms[3]["required"]==["lookup"] and forms.all(func(form): return not form["additionalProperties"]),"Checks and operations are mutually exclusive with prose")
 		var text = "The innkeeper turns toward the table."
 		var response = {"text":text}
 		if index==0:
@@ -675,23 +675,26 @@ func provider_format_case(id: String) -> void:
 	expect(ctrl.active().get("stage")=="retry" and session.token(id)["revision"]==before["revision"],"Invalid consequential proposal holds before any commit")
 
 func typed_invite_case(id: String,mara: String) -> void:
-	var original = "  I invite Mara to join my party.  "
+	var original = "  Mara, would you come along with me?  "
 	var before = session.token(id)
 	var calls = outbound.size()
 	workspace.composer.text=original
 	workspace.submit_chat()
+	if not await pump("interpret"):
+		return
+	reply({"world":["Mara"]})
 	if not await pump("narrate"):
 		return
 	var packet = ctrl.inspect_dm_packet()
-	expect(packet.get("player_text")==original and packet.get("lookup_facts",[])[0]["invited_npc"]["id"]==mara,"Typed invitation reaches DM with exact command and visible NPC")
-	expect(outbound.size()-calls==1 and outbound.back()["stage"]=="narrate","Invitation uses one provider call")
+	expect(packet.get("player_text")==original and packet.get("lookup_facts",[])[0]["actors"].any(func(row): return row["actor_id"]==mara),"Typed invitation reaches DM with exact command and visible NPC")
+	expect(outbound.size()-calls==2 and outbound.back()["stage"]=="narrate","Paraphrased invitation uses translation and narration")
 	reply(combined("Mara smiles. ‘Thanks, but I’m staying here tonight.’"))
 	if not await pump("idle"):
 		return
 	var after = session.token(id)
 	var rows = SQL.run(session.path(id),[SQL.stmt("SELECT actor_id FROM party_members WHERE actor_id=? AND status='member'",[mara])],true)
 	expect(after["actor"]==before["actor"] and rows.get("ok",false) and rows["results"][0].is_empty(),"Invitation settles without changing the actor or roster")
-	expect(outbound.size()-calls==1,"No second provider call after NPC responds")
+	expect(outbound.size()-calls==2,"No extra provider call after NPC responds")
 
 func conditional_check_case(id: String) -> void:
 	var intent = pipeline_intent(id,"I try to work out what the inn's carved emblem represents.")
