@@ -12,7 +12,7 @@ Published version 0.0.40; manifest source 62cd07a8e5cdd9ca8d86eac6fc1c05b6b49687
 
 ## Queued next task — clipboard diagnostics
 
-Owner requested two copy actions in the existing in-game dropdown alongside Copy log: Copy Chat and Copy Turn Log. See PROJECT_BRAIN.md, queued owner task, for the exact scope and pipeline trace. Wait for the completed shared Combat DM checkpoint before implementation; this is a queue entry only, not a transfer of active ownership or authorization to modify gameplay now. ChatGPT lead documentation-only coordination, base ffb24e792230bb14cc0d4a21c559ec83cf79f22d. No code or release changes.
+Owner requested two copy actions in the existing in-game dropdown alongside Copy log: Copy Chat and Copy Turn Log. See PROJECT_BRAIN.md, queued owner task, for the exact scope and pipeline trace. Owner clarification: every trace entry explicitly identifies sender, recipient, AI/system role and inbound/outbound direction; distinguish Adventure DM from Combat DM and the two uses of the shared translator. Wait for the completed shared Combat DM checkpoint before implementation; this is a queue entry only, not a transfer of active ownership or authorization to modify gameplay now. ChatGPT lead documentation-only coordination, base ffb24e792230bb14cc0d4a21c559ec83cf79f22d. No code or release changes.
 
 ## Historical checkpoints — not active assignments
 
