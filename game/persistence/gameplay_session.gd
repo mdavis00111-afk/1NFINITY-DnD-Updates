@@ -381,7 +381,14 @@ func encounter_start(id: String, request: Dictionary) -> Dictionary:
 	var groups = INITIATIVE.ordered_groups(entries)
 	if groups.is_empty():
 		return fail("Initiative ordering failed.")
-	var e = {"version":"combat-1","id":make_id(),"status":"initiative_pending","entries":entries,"groups":groups,"order":[],"round":0,"cursor":0,"active_actor_id":null,"resources":resources}
+	var party = read(state,[SQL.stmt("SELECT actor_id FROM party_members WHERE status='member'")])
+	if not party.get("ok",false):
+		return party
+	var allied_ids: Array = [state["actor_id"]]
+	for member in party["sets"][0]:
+		if member["actor_id"] in ids:
+			allied_ids.append(member["actor_id"])
+	var e = {"allied_ids":allied_ids,"version":"combat-1","id":make_id(),"status":"initiative_pending","entries":entries,"groups":groups,"order":[],"round":0,"cursor":0,"active_actor_id":null,"resources":resources}
 	var tied = false
 	for group in groups:
 		tied = tied or group["actor_ids"].size()>1
@@ -554,11 +561,18 @@ func encounter_complete(id: String, request: Dictionary) -> Dictionary:
 	var player_state: String = deaths.get(ctx["state"]["actor_id"],{}).get("state","alive")
 	if player_state=="dead":
 		return fail("Confirmed player death requires the death workflow.")
+	var allies = read(ctx["state"],[SQL.stmt("SELECT actor_id FROM party_members WHERE status='member'")])
+	if not allies.get("ok",false):
+		return allies
+	var allied_ids: Array = [ctx["state"]["actor_id"]]
+	for row in allies["sets"][0]:
+		allied_ids.append(row["actor_id"])
+	allied_ids=e.get("allied_ids",allied_ids)
 	var victory: bool = args["reason"]=="defeat" and player_state=="alive"
 	var defeated: Array = []
 	if victory:
 		for participant in e["order"]:
-			if participant==ctx["state"]["actor_id"]:
+			if participant in allied_ids:
 				continue
 			if deaths.get(participant,{}).get("state")!="dead":
 				victory=false

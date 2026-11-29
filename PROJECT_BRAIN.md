@@ -1,3 +1,7 @@
+## Unpublished allied victory and NPC generation guard
+
+New encounters snapshot controlled actor and current party membership as allied IDs; defeat victory excludes these allies even if they die and depart. Legacy encounters fall back to current party membership. Actor generation rejects existing dead actor IDs and generation keys using npc_deaths. Physical deletion still requires historical FK migration; same-name new-key identity matching, neutral factions, surrender, corpse loot and native validation remain outstanding. No publication.
+
 ## Unpublished conservative victory classification checkpoint
 
 Encounter completion now refuses confirmed player death and records victory only for defeat with a living controlled actor and all other initiative participants confirmed dead. Records defeated IDs for subsequent loot settlement. This deliberately conservative interim rule does not classify mixed allied/hostile encounters or surrender as victory; explicit allegiance and outcome handling remain required. No loot transfer or UI activation yet. Native tests not run; no publication.

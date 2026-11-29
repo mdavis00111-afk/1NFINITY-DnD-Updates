@@ -98,6 +98,15 @@ func generate(id: String,request: Dictionary,local_review: bool = false) -> Dict
 	var event = source(state,args["source_event_id"])
 	if event.is_empty() or (args["visibility"]=="player" and not public_source(event)):
 		return fail("Actor generation needs established source/disclosure.")
+	var retired = read(state,[SQL.stmt("SELECT name FROM sqlite_master WHERE type='table' AND name='npc_deaths'")])
+	if not retired.get("ok",false):
+		return retired
+	if not retired["sets"][0].is_empty():
+		var dead = read(state,[SQL.stmt("SELECT d.actor_id FROM npc_deaths d LEFT JOIN actor_instances i ON i.actor_id=d.actor_id WHERE d.actor_id=? OR i.generation_key=?",[args["existing_actor_id"],args["generation_key"]])])
+		if not dead.get("ok",false):
+			return dead
+		if not dead["sets"][0].is_empty():
+			return fail("Confirmed dead actor identity cannot be generated again.")
 	var lookup = read(state,[SQL.stmt("SELECT i.actor_id,a.kind,a.location_id,t.catalog_id,i.source_event_id FROM actor_instances i JOIN actors a ON a.id=i.actor_id LEFT JOIN actor_templates t ON t.id=i.template_id WHERE i.generation_key=?",[args["generation_key"]]),SQL.stmt("SELECT l.id,d.visibility,d.status FROM locations l LEFT JOIN world_discovery d ON d.location_id=l.id WHERE l.id=?",[args["location_id"]]),SQL.stmt("SELECT id,kind,location_id,payload,catalog_id FROM actors WHERE id=?",[args["existing_actor_id"]])])
 	if not lookup.get("ok",false):
 		return lookup
