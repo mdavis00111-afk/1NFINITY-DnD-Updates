@@ -1197,6 +1197,22 @@ func shared_combat_case(id: String,npc: String) -> void:
 			if not await pump("idle"):
 				return
 			expect(outbound.size()-calls==1 and session.settlement(id,roll_request["request_id"]).get("status")=="committed","Self-contained combat roll uses one translator call")
+			var shove = "I shove Mara away from the table."
+			var shove_prose = "Mara stumbles back against a chair and catches her balance."
+			var before_shove = session.encounter_read(id)["encounter"]
+			calls=outbound.size()
+			expect(ctrl.submit(pipeline_intent(id,shove)).get("ok",false),"Player can attempt a contextual shove during combat")
+			if not await pump("interpret"):
+				return
+			expect(outbound.back()["prompt"].contains("Leave contextual actions such as shoving to the DM"),"The translator prompt distinguishes contextual actions from weapon strikes")
+			reply({"narrative":true})
+			if not await pump("narrate"):
+				return
+			expect(ctrl.inspect_dm_packet()["player_text"]==shove,"Shove reaches the Combat DM verbatim")
+			if not await return_prose(shove_prose,{}) or not await pump("idle"):
+				return
+			expect(outbound.slice(calls).map(func(row): return row["stage"])==["interpret","narrate","inbound"],"A shove uses the normal narration pipeline")
+			expect(session.encounter_read(id)["encounter"]==before_shove and ctrl.view["events"].any(func(row): return row.get("text")==shove_prose),"Godot saves the narration and leaves encounter mechanics unchanged")
 			expect(ctrl.submit(pipeline_intent(id,"I ask Mara to stop fighting.")).get("ok",false),"Player can seek to end hostilities")
 			if not await pump("interpret"):
 				return

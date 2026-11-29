@@ -39,6 +39,7 @@ This is the intended simple standing instruction, not a mandated literal impleme
 - Drink a healing potion: translate item use; Godot checks ownership, applies item RAW healing and consumes it, or returns not-owned error. Direct response and GUI update; no DM or inbound call required.
 - Claim 500 gold without an identifiable source: forward the original request for narration. Collecting gold requires a verified local source or a new, explicit DM award that Godot can settle.
 - Cast a spell in a contextual scene: Godot retrieves the written spell and checks access/slots; builds the DM packet if needed. Godot, not the translator, resolves mechanical outcomes.
+- Shove during an encounter: forward the action for narration when no catalogue command matches. Any mechanical change still requires a valid Godot operation.
 - Ask an NPC a question: empty mechanical command list is valid; Godot sends original text and relevant context to DM.
 - DM confirms a reward or reveals a location: same translator requests the applicable operations; Godot persists them once and updates GUI/map. Offers or previously committed actions are not new awards.
 

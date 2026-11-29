@@ -4,7 +4,7 @@ Published 0.0.41 (manifest source 24b55eec122adc696492b3fe6d4a034ddd29e829). The
 
 ## Live owner testing — shared relay correction
 
-The 0.0.41 trace showed the Adventure reply `{"continue":false,"discoveries":[],"operations":[],"story":[]}` blocking a turn despite requesting no mechanics. The translator also received prior prose copied from SQLite even though each provider call already starts fresh. The scoped relay branch removes that history, narrows schemas by reply role and keeps valid narration if the translation is unusable. The separate hostile-action mechanics investigation remains open. See TESTING.md and [selected owner traces](../diagnostics/0.0.41/CODEX_REVIEW.md).
+The 0.0.41 trace showed the Adventure reply `{"continue":false,"discoveries":[],"operations":[],"story":[]}` blocking a turn despite requesting no mechanics. The translator also received prior prose copied from SQLite even though each provider call already starts fresh. The scoped relay branch removes that history, narrows schemas by reply role and keeps valid narration if the translation is unusable. A contextual shove follows the same relay to the active DM. The separate encounter-entry investigation remains open. See TESTING.md and [selected owner traces](../diagnostics/0.0.41/CODEX_REVIEW.md).
 
 ## Investigation and correction
 
