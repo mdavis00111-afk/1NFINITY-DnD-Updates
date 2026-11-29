@@ -304,6 +304,13 @@ func receive_unresolved_dm(identity: Dictionary,result: Dictionary,job: Dictiona
 			prose.erase(key)
 		result=prose
 	var operation = result.get("mechanics",{})
+	var combat_read=registry.session._encounter_read(state)
+	if not combat_read.get("ok",false):
+		stop("retry","Combat state unavailable.")
+		return failure(status)
+	if not combat_read["encounter"].is_empty() and (not DTO.exact_keys(result,["mechanics"]) or not operation is Dictionary or not operation.get("kind") in ["encounter_attack","encounter_action"]):
+		stop("clarification","Combat requires one supported mechanical action before narration.")
+		return failure(status)
 	if DTO.exact_keys(result,["check"]) or DTO.exact_keys(result,["check","branches"]):
 		var check = result["check"]
 		var branches = result.get("branches",{})
@@ -1294,13 +1301,21 @@ func advance() -> void:
 					combat_lifecycle(req)
 					return
 				var active_id: String = e["active_actor_id"]
-				if active_id!=actor_id and not e["resources"][active_id]["action"]:
+				if not e["resources"][active_id]["action"]:
 					var req = {"schema_version":"2","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":state["revision"],"request_id":registry.session.make_id(),"kind":"encounter_advance","args":{"encounter_id":e["id"],"active_actor_id":active_id}}
 					var settled = combat_lifecycle(req)
 					if settled.get("ok",false):
 						advance.call_deferred()
 					else:
 						status="Combat advancement could not be confirmed."
+					return
+				if active_id!=actor_id:
+					var rid=registry.session.make_id()
+					var intent={"schema_version":"1","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":state["revision"],"request_id":rid,"kind":"chat","args":{"text":"Choose one action for the active nonplayer combatant."}}
+					var work=data["work"].duplicate(true)
+					work["active"]={"intent":intent,"stage":"narrate","tool":{},"attempt":{},"lookup_facts":[],"lookup_revision":state["revision"],"turn_id":rid,"automatic_combat":true}
+					if persist(work):
+						ask_unresolved_dm(work["active"])
 					return
 	advance_loaded()
 

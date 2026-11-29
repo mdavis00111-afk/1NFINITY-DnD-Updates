@@ -57,6 +57,12 @@ func update_story(id: String,request: Dictionary,local_review: bool = false) -> 
 		var incomplete = read(state,[SQL.stmt("SELECT id FROM story_records WHERE parent_id=? AND kind='objective' AND status<>'completed' LIMIT 1",[record_id])])
 		if not incomplete.get("ok",false) or not incomplete["sets"][0].is_empty():
 			return fail("Quest still has unresolved objectives.")
+	if a["kind"]=="objective" and (a["identity_key"].begins_with("retrieve:") or a["identity_key"].begins_with("kill:")):
+		if old.is_empty():
+			if a["status"]=="completed" or (a["progress_current"]!=null and a["progress_current"]!=0):
+				return fail("Bound objective progress must come from Godot.")
+		elif a["status"]!=old["status"] or a["progress_current"]!=DTO.sql_int(old["progress_current"]) or a["progress_max"]!=DTO.sql_int(old["progress_max"]):
+			return fail("Bound objective progress is mechanically authoritative.")
 	if a["kind"]=="objective" and a["status"]=="completed" and a["progress_max"]!=null and a["progress_current"]!=a["progress_max"]:
 		return fail("Objective progress incomplete.")
 	var participants: Array = []
@@ -179,7 +185,7 @@ func claim_quest_reward(id: String,request: Dictionary,local_review: bool=false)
 		return fail("Verified player reward request required.")
 	var state: Dictionary=ctx["state"]
 	var qid=request["args"]["quest_id"]
-	var known=read(state,[SQL.stmt("SELECT b.*,a.payload AS issuer_payload FROM quest_reward_bindings b JOIN story_records q ON q.id=b.quest_id JOIN actors a ON a.id=b.issuer_id WHERE b.quest_id=? AND b.claimed_event_id IS NULL AND q.status IN ('active','completed') AND a.location_id=? AND EXISTS(SELECT 1 FROM story_records o WHERE o.parent_id=q.id AND o.kind='objective') AND NOT EXISTS(SELECT 1 FROM story_records o WHERE o.parent_id=q.id AND o.kind='objective' AND o.status<>'completed')",[qid,state["location_id"]])])
+	var known=read(state,[SQL.stmt("SELECT b.*,a.payload AS issuer_payload FROM quest_reward_bindings b JOIN story_records q ON q.id=b.quest_id JOIN actors a ON a.id=b.issuer_id WHERE b.quest_id=? AND b.claimed_event_id IS NULL AND q.status IN ('active','completed') AND a.kind IN ('npc','enemy') AND a.id<>? AND a.location_id=? AND EXISTS(SELECT 1 FROM story_records o WHERE o.parent_id=q.id AND o.kind='objective') AND NOT EXISTS(SELECT 1 FROM story_records o WHERE o.parent_id=q.id AND o.kind='objective' AND o.status<>'completed')",[qid,state["actor_id"],state["location_id"]])])
 	if not known.get("ok",false) or known["sets"][0].size()!=1:
 		return fail("Reward unavailable, already claimed or objectives incomplete.")
 	var row: Dictionary=known["sets"][0][0]
@@ -188,6 +194,19 @@ func claim_quest_reward(id: String,request: Dictionary,local_review: bool=false)
 	var gp=DTO.sql_int(row["gp"])
 	if not issuer is Dictionary or not issuer.get("coins") is Dictionary or not player.get("coins") is Dictionary or gp==null or not DTO.whole(issuer["coins"].get("gp")) or not DTO.whole(player["coins"].get("gp")) or issuer["coins"]["gp"]<gp or not DTO.whole(int(player["coins"]["gp"])+gp):
 		return fail("Reward funds unavailable.")
+	var load=read(state,[SQL.stmt("SELECT COALESCE(SUM(i.quantity*d.unit_weight_lb),0) AS weight,COALESCE(SUM(CASE WHEN d.unit_weight_lb IS NULL THEN 1 ELSE 0 END),0) AS unknown FROM item_instances i JOIN item_definitions d ON d.id=i.definition_id WHERE i.actor_id=?",[state["actor_id"]])])
+	if not load.get("ok",false) or load["sets"][0].size()!=1 or DTO.sql_int(load["sets"][0][0]["unknown"])!=0:
+		return fail("Reward carrying weight unavailable.")
+	var weight=DTO.sql_number(load["sets"][0][0]["weight"])
+	var capacity=player.get("carrying_capacity_lb")
+	if not DTO.number(weight,0,1000000000) or not DTO.number(capacity,0,1000000000):
+		return fail("Reward carrying capacity unavailable.")
+	for denomination in ["cp","sp","ep","gp","pp"]:
+		if not DTO.whole(player["coins"].get(denomination)):
+			return fail("Invalid carried currency.")
+		weight+=float(player["coins"][denomination])/50.0
+	if weight+float(gp)/50.0>float(capacity):
+		return fail("Reward exceeds carrying capacity.")
 	issuer["coins"]["gp"]-=gp
 	player["coins"]["gp"]+=gp
 	var rid=request["request_id"]

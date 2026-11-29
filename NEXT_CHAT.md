@@ -221,3 +221,7 @@ Registered encounter_attack in DM catalogue, active combat policy, registry and 
 
 ## 0.0.39 custom item attack dispatch
 Removed official-only restriction for validated custom item definitions. Attack reads persisted mechanical_attributes.damage, properties and applicable typed attack/damage bonuses, respecting attunement. No inferred custom proficiency (explicit definition ID only). Extra damage packets, ranged, official magic item effects and other unsupported mechanics remain outstanding; do not claim all items executable. No native/SQL tests or publication. Source anchors checked.
+
+
+## 0.0.39 corrective integration checkpoint
+Added automatic journaled NPC action dispatch and spent-action advancement for both sides; reject prose-only unresolved combat and enforce journaled actor authority. Guard structured quest objective status/progress from narration and check reward issuer identity and carrying capacity. One-action turn advancement is an interim theatre-of-mind decision; bonus actions, queue/death/retry edge cases, job schema and equipment context require validation. Combat spells, retreat, full item effects and quest acceptance remain open. No native/SQL tests or publication. Source anchors checked.
