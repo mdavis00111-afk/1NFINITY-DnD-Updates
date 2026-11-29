@@ -751,7 +751,7 @@ func recover_player(id: String,request: Dictionary) -> Dictionary:
 	if not current.get("ok",false):
 		return current
 	var e=current["encounter"]
-	if e.get("death_states",{}).get(state["actor_id"],{}).get("state")!="dead":
+	if e.is_empty() or e.get("death_states",{}).get(state["actor_id"],{}).get("state")!="dead":
 		return fail("Player death not confirmed.")
 	var destination=recovery_destination(state)
 	if not destination.get("ok",false) or destination["destination"]["id"]!=request["args"]["destination_id"]:
@@ -765,7 +765,10 @@ func recover_player(id: String,request: Dictionary) -> Dictionary:
 	if not DTO.whole(combat.get("hp_max"),1) or combat.get("hp_current")!=0:
 		return fail("Invalid recovery HP.")
 	combat["hp_current"]=combat["hp_max"]
-	combat["conditions"]=combat.get("conditions",[]).filter(func(condition): return not condition in ["unconscious","dead"])
+	if not combat.get("conditions") is Array:
+		return fail("Invalid recovery conditions.")
+	combat["conditions"]=combat["conditions"].filter(func(condition): return not condition in ["unconscious","dead"])
+	e["death_states"].erase(state["actor_id"])
 	actor["location_id"]=place["id"]
 	record["location_id"]=place["id"]
 	e["status"]="completed"

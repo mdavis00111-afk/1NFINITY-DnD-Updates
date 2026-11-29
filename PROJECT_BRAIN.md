@@ -62,3 +62,6 @@ Victory now opens the collection screen directly rather than requiring an interm
 
 ## Loot GUI presentation
 Victory item rows use existing icon resolver, item description preview, and selected known catalogue value including denomination conversion and ammunition lots; unknown prices marked partial. Resolver accepts optional exact definition-ID PNGs under themes/loot/by_id and retains existing glyphs if absent. No new art bytes uploaded or mapped; approved full-screen layouts remain incomplete. Native tests pending.
+
+## Respawn source audit
+Verified TURN.snapshot supplies raw JSON metadata and actor_payload, request schema 2 accepts the local recovery kind, and _commit guards exact actor/metadata/revision/inventory. Recovery now rejects malformed conditions and explicitly clears the controlled actor death-state entry in the completed encounter. Native runtime and narration-only routing remain unverified. Artwork preparation is separate; no publication.
