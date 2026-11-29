@@ -204,6 +204,14 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 			return
 		expanded["combat_aftermath"]=aftermath["aftermath"]
 	expanded["combat"]={"active":not encounter.is_empty(),"status":encounter.get("status","none"),"encounter_id":encounter.get("id"),"round":encounter.get("round",0),"order":encounter.get("order",[]),"initiative_groups":encounter.get("groups",[]),"active_actor_id":encounter.get("active_actor_id"),"allied_ids":encounter.get("allied_ids",[]),"resources":encounter.get("resources",{}),"death_states":encounter.get("death_states",{})}
+	if not encounter.is_empty():
+		var active_id = encounter.get("active_actor_id")
+		if active_id is String and not active_id.is_empty():
+			var equipped = registry.session.read(state,[SQL.stmt("SELECT e.slot,e.grip,i.id AS instance_id,d.name,d.id AS definition_id FROM equipment_assignments e JOIN item_instances i ON i.id=e.instance_id JOIN item_definitions d ON d.id=i.definition_id WHERE e.actor_id=? AND i.actor_id=? ORDER BY e.slot",[active_id,active_id])])
+			if not equipped.get("ok",false):
+				stop("retry","Active combatant equipment unavailable.")
+				return
+			expanded["active_equipment"]=equipped["sets"][0]
 	expanded["public_quests"]=ext.get("public_quests",[]).slice(0,32)
 	if job.get("tool",{}).get("kind")=="outcome_acknowledge":
 		expanded["verified_objectives"]=ext.get("story_records",[]).filter(func(row): return row.get("kind")=="objective" and row.get("visibility")=="player" and row.get("status")=="completed").slice(0,32)

@@ -158,7 +158,18 @@ static func aftermath_prompt(payload: Dictionary,identity: Dictionary) -> String
 
 static func combat_prompt(payload: Dictionary) -> String:
 	var combat: Dictionary = payload["combat"]
-	var packet = {"encounter":combat,"scene":payload.get("scene",{}),"character":payload.get("character",{}),"participants":payload.get("public_actors",[]),"action":payload.get("player_text",""),"lookup_facts":payload.get("lookup_facts",[]),"verified_outcome":payload.get("settlement",payload.get("receipt",{}))}
+	var scene: Dictionary = payload.get("scene",{})
+	var packet = {"encounter_id":combat.get("encounter_id"),"active_actor_id":combat.get("active_actor_id"),"round":combat.get("round"),"action":payload.get("player_text",""),"location":scene.get("name",scene.get("location_name","")),"verified_outcome":payload.get("settlement",payload.get("receipt",{}))}
+	if payload.get("unresolved_intent",false):
+		packet["turn_resources"]=combat.get("resources",{}).get(str(combat.get("active_actor_id")), {})
+		packet["participants"]=payload.get("public_actors",[]).filter(func(row): return row.get("actor_id",row.get("id")) in combat.get("order",[]))
+		packet["active_equipment"]=payload.get("active_equipment",[])
+		packet["lookup_facts"]=payload.get("lookup_facts",[])
+		packet["rules"]=payload.get("rules",[])
+		var character: Dictionary = payload.get("character",{})
+		packet["player"]={"id":character.get("id"),"name":character.get("name"),"combat":character.get("combat",{})}
+	else:
+		packet["participants"]=payload.get("public_actors",[]).filter(func(row): return row.get("actor_id",row.get("id")) in combat.get("order",[])).map(func(row): return {"id":row.get("actor_id",row.get("id")),"name":row.get("name")})
 	var instructions = "You are the dedicated Combat DM, not the Adventure DM. Handle only the current combatant and one action. Godot owns initiative, dice, damage, resources and death. Never advance initiative, invent results or take another turn. No world updates, quests or loot awards. "
 	if payload.get("unresolved_intent",false):
 		packet["available_actions"]=payload.get("mechanical_catalogue",[])

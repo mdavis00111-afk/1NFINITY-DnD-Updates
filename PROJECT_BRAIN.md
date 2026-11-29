@@ -271,3 +271,7 @@ Owner requires one Godot mechanics engine for exploration and combat. Existing s
 
 ## 0.0.39 Rules-Check routing correction
 Automatic NPC combat jobs now enter the existing journaled interpretation stage rather than constructing an empty verified lookup packet. Rules-Check receives encounter status, active actor and participant IDs and remains lookup-only; existing SQL lookup and revision-bound DM dispatch are reused. Player combat already uses this path for ordinary actions; local initiative/end-turn shortcuts retained pending semantic dispatch correction. NPC-specific ownership lookup and equipment context, negative lookup handling, queued-turn scheduling and broader mechanics remain to be reviewed. No native or SQL tests executed; unique source anchors checked. No publication.
+
+
+## 0.0.39 compact Combat DM brief
+Owner requires concise fact briefs, not full database dumps. Combat prompt now separates unresolved action facts (active equipment IDs from guarded SQL read, current action resources, participant context, lookup facts and applicable rules) from settled narration (verified outcome, participant names, action and location). Adventure DM continuity packet unchanged. NPC lookup ownership remains player-scoped and needs separate correction; no claim of complete NPC spell/item support. Source anchor checks only; native/SQL execution and publication pending.
