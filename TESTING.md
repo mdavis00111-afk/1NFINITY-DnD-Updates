@@ -4,6 +4,8 @@ Historical 0.0.39 evidence follows. Current published version 0.0.40; native Win
 
 ## Shared Combat DM review
 
+Ordered task 1 verification of `f61bff6`: `python3 design/tools/run_linux_smoke.py --semantic-mode shared-combat gameplay semantic_integration` passed. Source review confirmed that the serialized Combat DM packet contains the local encounter trigger and scoped history, with the Adventure campaign gist and backstory excluded. This checkpoint was verified before starting clipboard diagnostics.
+
 Godot 4.7.2 headless Linux with disposable SQLite and scripted Gemini replies. Actual controller, scheduler, registry, persistence, workspace and outcome controls ran.
 
 - `python3 design/tools/run_linux_smoke.py --semantic-mode shared-combat semantic_integration` passed. Two encounters in the same campaign verified plain entry and return, committed initiative and rules, independent guidance and histories, NPC Dash, player pass and standalone roll, wrong-actor rejection, persisted saving throw and reopen, rule lookup after the save, real damage dice, one spell-slot debit and saved save-adjusted damage, verified victory and the existing corpse-loot selector. Both aftermath replies used the shared return translator. Subsequent Adventure context retained the two aftermaths and its earlier story with combat excerpts excluded.
