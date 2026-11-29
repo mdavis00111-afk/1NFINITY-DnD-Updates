@@ -2,7 +2,7 @@
 
 ## Current task — final owner architecture correction
 
-Codex Cloud Linux owns Tasks 3 and 4 on `fix/approved-outcomes-portraits` from completed diagnostics `ee49ec4`. Scope: approved outcome presentation, local portrait selection and cropping, tests and release validation. Owner requested live publication after completion. No overlapping active implementation recorded.
+Codex Cloud Linux owns Tasks 3 and 4 on `fix/approved-outcomes-portraits` from completed diagnostics `ee49ec4`. Scope: approved outcome presentation, local portrait selection and cropping, tests and release validation. Review checkpoint `5c6f4d545926e2a9d2ae49a763a82005f07fc6ca` is pushed. Linux regressions and X11 comparisons are documented on the branch. Final Victory rerun precedes the owner-authorized 0.0.41 publication.
 
 Task 1: Codex Cloud Linux completed ordered verification at `ab279e2df0742c13d4fcfebedf4430663515e2bc` before task 2. Codex Cloud Linux owns Combat DM integration on `fix/shared-combat-dm`, ready for review from owner-pinned Adventure checkpoint `2e528fc2a176cd413794c66aecfa8cd52a67ccad`. Final checkpoint `f61bff6fe39588c30223dd0625844923675093b7` is pushed. Shared Combat, Adventure, map and escape checks passed in Godot Linux with scripted transport. Live Gemini and native Windows remain pending. See branch-local TESTING.md. Scope: shared translator routing, combat briefing/history/aftermath, focused fixtures and project documentation. No overlapping active implementation owner recorded. No merge or release.
 
