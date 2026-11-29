@@ -74,6 +74,13 @@ func inspect_dm_packet() -> Dictionary:
 func interpreter_context(state: Dictionary,job: Dictionary) -> Dictionary:
 	var clock = Time.get_ticks_msec()
 	var packet = super.interpreter_context(state,job)
+	if not packet.is_empty():
+		var current = registry.session._encounter_read(state)
+		if not current.get("ok",false):
+			return {}
+		var encounter: Dictionary = current["encounter"]
+		if not encounter.is_empty():
+			packet["combat"]={"status":encounter.get("status"),"active_actor_id":encounter.get("active_actor_id"),"participant_ids":encounter.get("order",[]),"automatic_combat":job.get("automatic_combat",false)}
 	sample("interpreter_context_build",Time.get_ticks_msec()-clock)
 	return packet
 
@@ -1313,9 +1320,9 @@ func advance() -> void:
 					var rid=registry.session.make_id()
 					var intent={"schema_version":"1","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":state["revision"],"request_id":rid,"kind":"chat","args":{"text":"Choose one action for the active nonplayer combatant."}}
 					var work=data["work"].duplicate(true)
-					work["active"]={"intent":intent,"stage":"narrate","tool":{},"attempt":{},"lookup_facts":[],"lookup_revision":state["revision"],"turn_id":rid,"automatic_combat":true}
+					work["active"]={"intent":intent,"stage":"new","tool":{},"attempt":{},"automatic_combat":true}
 					if persist(work):
-						ask_unresolved_dm(work["active"])
+						ask_interpreter(state,work["active"])
 					return
 	advance_loaded()
 
