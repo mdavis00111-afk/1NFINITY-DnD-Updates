@@ -168,3 +168,7 @@ Owner confirms simplified one-action theatre-of-mind turns, persistent opening i
 
 ## 0.0.39 semantic spell/item dispatch correction
 Lookup-only stage now returns spell access and owned item facts even when unavailable, instead of rejecting based on literal player phrases. DM spell/item operation binding uses exact verified spell/instance IDs rather than phrase templates; existing execution eligibility, ownership and resource guards remain. Combat prompt explicitly forbids inventing unavailable effects. Quest claim, invitation, inscription and legacy end-turn shortcuts remain separate outstanding dispatch work; NPC-specific lookup ownership and bonus-only turn completion remain outstanding. Source anchors checked; no native/SQL tests or publication.
+
+
+## 0.0.39 owner-confirmed Combat DM packet contract
+Both unresolved and settled combat prompts now carry original action, stored initiative order, active combatant, Godot-retrieved lookup facts and applicable written rules; settled prompt also carries verified outcome. No duplicate rule fields or AI initiative authority. Existing revision-bound lookup pipeline retained. This is a packet-contract change, not new mechanics. NPC ownership scope, unsupported action completion and runtime validation remain outstanding. Source anchors checked; no publication.

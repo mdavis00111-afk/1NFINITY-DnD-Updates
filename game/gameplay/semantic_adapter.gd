@@ -159,19 +159,19 @@ static func aftermath_prompt(payload: Dictionary,identity: Dictionary) -> String
 static func combat_prompt(payload: Dictionary) -> String:
 	var combat: Dictionary = payload["combat"]
 	var scene: Dictionary = payload.get("scene",{})
-	var packet = {"encounter_id":combat.get("encounter_id"),"active_actor_id":combat.get("active_actor_id"),"round":combat.get("round"),"action":payload.get("player_text",""),"location":scene.get("name",scene.get("location_name","")),"verified_outcome":payload.get("settlement",payload.get("receipt",{}))}
+	var packet = {"encounter_id":combat.get("encounter_id"),"active_actor_id":combat.get("active_actor_id"),"initiative_order":combat.get("order",[]),"round":combat.get("round"),"action":payload.get("player_text",""),"location":scene.get("name",scene.get("location_name","")),"verified_outcome":payload.get("settlement",payload.get("receipt",{}))}
+	packet["lookup_facts"]=payload.get("lookup_facts",[])
+	packet["rules"]=payload.get("rules",[])
 	if payload.get("unresolved_intent",false):
 		packet["turn_resources"]=combat.get("resources",{}).get(str(combat.get("active_actor_id")), {})
 		packet["turn_command"]="resolve_player_input" if combat.get("active_actor_id")==payload.get("character",{}).get("id") else "choose_npc_action"
 		packet["participants"]=payload.get("public_actors",[]).filter(func(row): return row.get("actor_id",row.get("id")) in combat.get("order",[]))
 		packet["active_equipment"]=payload.get("active_equipment",[])
-		packet["lookup_facts"]=payload.get("lookup_facts",[])
-		packet["rules"]=payload.get("rules",[])
 		var character: Dictionary = payload.get("character",{})
 		packet["player"]={"id":character.get("id"),"name":character.get("name"),"combat":character.get("combat",{})}
 	else:
 		packet["participants"]=payload.get("public_actors",[]).filter(func(row): return row.get("actor_id",row.get("id")) in combat.get("order",[])).map(func(row): return {"id":row.get("actor_id",row.get("id")),"name":row.get("name")})
-	var instructions = "You are the dedicated Combat DM, not the Adventure DM. Handle only the current combatant and one action. Godot owns initiative, dice, damage, resources and death. Never advance initiative, invent results or take another turn. No world updates, quests or loot awards. "
+	var instructions = "You are the dedicated Combat DM, not the Adventure DM. Handle only the current combatant and one action. Use the supplied original action, written rules and verified facts. Initiative order is read-only. Godot owns initiative, dice, damage, resources and death. Never advance initiative, invent results or take another turn. No world updates, quests or loot awards. "
 	if payload.get("unresolved_intent",false):
 		packet["available_actions"]=payload.get("mechanical_catalogue",[])
 		instructions+="Propose one supported action using the mechanics response envelope. Interpret the player action only on the player turn; otherwise choose an action for the active nonplayer combatant. For encounter_attack provide only encounter_id, attacker_id, target_id and the actual equipped weapon_instance_id. Never provide attack modifiers, dice or damage. Await Godot’s result before narrating. Treat missing ownership, unavailable spell access or resources as verified facts, not permission to invent an effect. If no supported action fits, leave it unresolved."
