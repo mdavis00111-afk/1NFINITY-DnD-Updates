@@ -36,6 +36,15 @@ func append_passage(id: String, source: Dictionary, passage: Dictionary) -> bool
 	return result.get("ok",false) and not result["results"][1].is_empty()
 
 func chapters(id: String, include_prose: bool = false) -> Dictionary:
+	var result=ordinary_chapters(id,include_prose)
+	if not result.get("ok",false): return result
+	var final=final_chapter(id)
+	if not final.is_empty():
+		final["event_id"]="final"
+		result["chapters"].append(final)
+	return result
+
+func ordinary_chapters(id: String, include_prose: bool = false) -> Dictionary:
 	var base = BASE.new()
 	if not base.db_exists(id):
 		return {"ok":false}
@@ -52,6 +61,7 @@ func chapters(id: String, include_prose: bool = false) -> Dictionary:
 	return {"ok":true,"chapters":result["results"][0]}
 
 func chapter_text(id: String, event_id: String) -> String:
+	if event_id=="final": return str(final_chapter(id).get("prose","Final chapter unavailable."))
 	var result = SQL.run(BASE.new().path_for(id),[SQL.stmt("SELECT prose FROM campaign_novel WHERE event_id=?",[event_id])],true)
 	if not result.get("ok",false) or result["results"][0].is_empty():
 		return "This passage could not be read."
@@ -68,6 +78,8 @@ func latest_synopsis(id: String) -> String:
 	return result["results"][0][0]["synopsis"]
 
 func resume_brief(id: String) -> String:
+	var final=final_chapter(id)
+	if not final.is_empty(): return "Campaign completed.\n\n"+str(final["synopsis"])
 	var base = BASE.new()
 	var record = base.load_campaign(id)
 	if record.is_empty():
@@ -123,3 +135,18 @@ func completion_status(id: String) -> Dictionary:
 	if not result.get("ok",false):
 		return {"ok":false}
 	return {"ok":true,"completed":not result["results"][0].is_empty()}
+
+func request_final(id: String) -> bool:
+	var result=SQL.run(BASE.new().path_for(id),[SQL.stmt("CREATE TABLE IF NOT EXISTS campaign_final_request(id INTEGER PRIMARY KEY CHECK(id=1))"),SQL.stmt("INSERT OR IGNORE INTO campaign_final_request(id) VALUES(1)")])
+	return result.get("ok",false) and final_request_status(id).get("pending",false)
+
+func final_request_status(id: String) -> Dictionary:
+	var path=BASE.new().path_for(id)
+	var completion=completion_status(id)
+	if not completion.get("ok",false): return {"ok":false}
+	if completion.get("completed",false): return {"ok":true,"pending":false}
+	var exists=SQL.run(path,[SQL.stmt("SELECT name FROM sqlite_master WHERE type='table' AND name='campaign_final_request'")],true)
+	if not exists.get("ok",false): return {"ok":false}
+	if exists["results"][0].is_empty(): return {"ok":true,"pending":false}
+	var result=SQL.run(path,[SQL.stmt("SELECT id FROM campaign_final_request WHERE id=1")],true)
+	return {"ok":true,"pending":not result["results"][0].is_empty()} if result.get("ok",false) else {"ok":false}

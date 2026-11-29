@@ -66,6 +66,15 @@ func write_next() -> void:
 		if not prepared:
 			pause("The novel could not open. Choose Retry Writing.")
 			return
+	var completion=store.completion_status(campaign_id)
+	var closing=store.final_request_status(campaign_id)
+	if not completion.get("ok",false) or not closing.get("ok",false):
+		pause("Campaign closure status unavailable. Retry Writing.")
+		return
+	if completion.get("completed",false):
+		set_status("Campaign complete.")
+		return
+	final_requested=closing.get("pending",false)
 	var source = store.next_passage(campaign_id)
 	if not source.get("ok",false):
 		pause("The campaign log could not be read. Choose Retry Writing.")
@@ -119,11 +128,14 @@ func request_final() -> void:
 	if not existing.is_empty():
 		final_ready.emit(existing)
 		return
+	if not store.request_final(campaign_id):
+		pause("Final chapter request could not be saved. Retry the final chapter choice.")
+		return
 	final_requested=true
 	retry()
 
 func write_final() -> void:
-	var book=store.chapters(campaign_id,true)
+	var book=store.ordinary_chapters(campaign_id,true)
 	if not book.get("ok",false):
 		pause("Campaign book unavailable. Retry Writing.")
 		return

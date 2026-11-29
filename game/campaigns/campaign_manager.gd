@@ -348,7 +348,7 @@ func update_library() -> void:
 	var completion=NOVEL.new().completion_status(id)
 	if completion.get("completed",false):
 		synopsis.text="Campaign completed — read the saved novel.\n\n"+synopsis.text
-	if is_instance_valid(resume_button): resume_button.disabled=not completion.get("ok",false) or completion.get("completed",false)
+	if is_instance_valid(resume_button): resume_button.disabled=not completion.get("ok",false) or completion.get("completed",false) or not NOVEL.new().final_request_status(id).get("ok",false) or NOVEL.new().final_request_status(id).get("pending",false)
 	if is_instance_valid(delete_button): delete_button.disabled=false
 
 func synopsis_loaded(text: String, id: String, heading: String, target: WeakRef, started: int) -> void:
@@ -404,6 +404,8 @@ func open_novel() -> void:
 	novel_selector.item_selected.connect(show_novel_chapter)
 	action(controls,"Export Markdown",export_novel)
 	action(controls,"Retry Writing",writer.retry)
+	if NOVEL.new().final_request_status(novel_campaign_id).get("pending",false):
+		action(controls,"Read Final Chapter when ready",func(): request_final_chapter(writer))
 	novel_status = text_label("",16)
 	content.add_child(novel_status)
 	novel_text = read_only_text(content,"")
@@ -617,7 +619,7 @@ func resume() -> void:
 		return
 	var id = str(active["id"])
 	var completion=NOVEL.new().completion_status(id)
-	if not completion.get("ok",false) or completion.get("completed",false):
+	if not completion.get("ok",false) or completion.get("completed",false) or not NOVEL.new().final_request_status(str(active["id"])).get("ok",false) or NOVEL.new().final_request_status(str(active["id"])).get("pending",false):
 		show_note("Campaign completed or completion status unavailable. Gameplay cannot resume.")
 		return
 	resume_in_progress = true
@@ -643,7 +645,7 @@ func resume_loaded(record: Dictionary, id: String, read_store: RefCounted, start
 
 func open_workspace() -> void:
 	var completion=NOVEL.new().completion_status(str(active["id"]))
-	if not completion.get("ok",false) or completion.get("completed",false):
+	if not completion.get("ok",false) or completion.get("completed",false) or not NOVEL.new().final_request_status(str(active["id"])).get("ok",false) or NOVEL.new().final_request_status(str(active["id"])).get("pending",false):
 		mode="library"
 		render()
 		show_note("Campaign completed or completion status unavailable. Gameplay cannot resume.")
@@ -730,6 +732,18 @@ func request_final_chapter(writer: Node) -> void:
 	if not writer.final_ready.is_connected(show_final_chapter):
 		writer.final_ready.connect(show_final_chapter)
 	writer.request_final()
+	if not NOVEL.new().final_chapter(writer.campaign_id).is_empty(): return
+	var progress=AcceptDialog.new()
+	progress.title="Final Chapter"
+	progress.dialog_text="Writing the conclusion. If generation fails, retry without losing the campaign."
+	progress.get_ok_button().text="Retry Writing"
+	add_child(progress)
+	progress.confirmed.connect(func(): writer.request_final())
+	writer.changed.connect(func(_id):
+		if is_instance_valid(progress): progress.dialog_text=writer.status)
+	writer.final_ready.connect(func(_passage):
+		if is_instance_valid(progress): progress.queue_free(),CONNECT_ONE_SHOT)
+	progress.popup_centered(Vector2i(520,180))
 
 func show_final_chapter(passage: Dictionary) -> void:
 	var dialog=AcceptDialog.new()

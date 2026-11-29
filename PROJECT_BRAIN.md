@@ -53,3 +53,6 @@ Existing novel writer drains pending passages then requests a final chapter from
 
 ## Completed campaign resume prevention
 Saved final chapter singleton is the durable completion marker. Library disables Resume; resume and workspace entry recheck marker; production semantic bind refuses completed or unreadable status. Legacy campaigns without final table remain playable. Existing book reading remains available; final chapter library/export integration and durable pending-final handling remain outstanding. Native tests not run.
+
+## Final chapter library and durable retry
+Chapter listing and Markdown export append saved final chapter using synthetic reader key final; ordinary manuscript query remains separate for generation. Completion synopsis is shown in library. Singleton durable final request survives restart and blocks gameplay resume while pending; novel reader Retry Writing resumes outstanding work, and death-screen request opens status/retry dialog. Completed writer stops generating. Existing final chapter remains idempotent. Source changes only; native validation and failure-dialog lifecycle audit pending.
