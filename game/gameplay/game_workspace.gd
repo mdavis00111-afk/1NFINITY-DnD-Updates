@@ -2134,6 +2134,30 @@ func show_public_actors() -> void:
 		label(list,"No disclosed local actors in this projection.")
 	popup.popup_centered(Vector2i(630,360))
 
+# Victory uses the same authoritative pickup service as ordinary loot.
+# Each container is a separate transaction; never imply accepted means committed.
+func show_victory_loot() -> void:
+	var popup=popup_base("Victory — collect loot")
+	var col=vbox(popup,6)
+	col.custom_minimum_size.x=580
+	label(col,"Select a corpse to inspect and collect its items.",16,GOLD)
+	var list=vbox(scroll(col,300),5)
+	var count=0
+	for container in extension().get("loot_containers",[]):
+		if container.get("source_kind")!="corpse":
+			continue
+		count+=1
+		var selected: Dictionary=container.duplicate(true)
+		button(list,str(selected.get("name","Corpse"))+" · "+str(selected.get("items",[]).size())+" item stacks",func():
+			popup.queue_free()
+			show_loot_container(selected)
+		)
+	if count==0:
+		label(list,"No disclosed corpse loot remains at this location.")
+	label(col,"Uncollected items remain in their original containers.",14,GOLD)
+	popup.get_ok_button().text="Leave remaining loot / Continue"
+	popup.popup_centered(Vector2i(620,430))
+
 func show_loot() -> void:
 	var popup=popup_base("Available loot")
 	var col=vbox(popup,5)

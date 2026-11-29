@@ -14,3 +14,6 @@ GitHub fetch_file with encoding=base64, strip whitespace, then create_blob with 
 
 ## New artwork chunk transfer checkpoint
 A 96-byte JPEG sample was reconstructed from two Base64 chunks and create_blob returned Git SHA 2124aedd03b4cea0ff06f3810077c1a8d9e7db84, matching the reported sample hash. Chunk concatenation is supported; full local-file bridging and full-image hash verification remain unresolved. Do not mark full artwork uploaded until verified tree entries exist. Direct Git DNS failure predates this work.
+
+## Victory selection checkpoint
+Added a native corpse-only victory loot entry point using existing per-container quantity and coin selection and authoritative pickup requests. This is interim: no multi-container atomic collection, approved artwork, persistent acknowledgement or native runtime validation. Ordinary loot UI unchanged.

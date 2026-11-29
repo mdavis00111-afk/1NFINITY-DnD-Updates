@@ -1004,6 +1004,6 @@ func _sync_outcome_screen() -> void:
 		outcome_dialog.custom_action.connect(func(action):
 			if action=="loot":
 				outcome_dialog.hide()
-				workspace.show_loot()
+				workspace.show_victory_loot()
 		)
 	outcome_dialog.popup_centered(Vector2i(560,320))
