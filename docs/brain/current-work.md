@@ -83,3 +83,6 @@ Workspace now uses AtlasTexture regions measured from the 1536x1024 supplied atl
 
 ## Recovery crash window safeguard
 Journal exact death_recovery request in existing execute stage before committing relocation. Execute path handles only this local recovery operation, then resumes verified narration; existing settlement replay routes committed chat recovery to standalone narration without repeating mechanics. A crash before or after settlement retains request identity. Source audit only; native restart/retry acceptance remains owner testing. No publication.
+
+## Escape acknowledgement audit
+Closing escape dialog or failed Continue acknowledgement now disposes the old dialog and reopens the still-pending authoritative outcome. Successful acknowledgement disposes the dialog. Return-to-known-location still uses existing map travel, not teleportation. No healing or loot changes. Final chapter source reviewed: durable request marker, singleton chapter and archive guards exist; progress dialog retry lifecycle still requires correction. No publication or native testing.

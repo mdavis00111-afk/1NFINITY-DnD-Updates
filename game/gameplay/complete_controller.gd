@@ -1041,8 +1041,17 @@ func _sync_outcome_screen() -> void:
 				else:
 					status="Escape acknowledgement not confirmed. Retry before travel."
 		)
-	outcome_dialog.confirmed.connect(func(): acknowledge_current_outcome())
-	outcome_dialog.canceled.connect(func(): shown_outcomes.erase(outcome_id))
+	outcome_dialog.confirmed.connect(func():
+		if acknowledge_current_outcome():
+			if is_instance_valid(outcome_dialog): outcome_dialog.queue_free()
+		else:
+			shown_outcomes.erase(outcome_id)
+			if is_instance_valid(outcome_dialog): outcome_dialog.queue_free()
+			_sync_outcome_screen.call_deferred())
+	outcome_dialog.canceled.connect(func():
+		shown_outcomes.erase(outcome_id)
+		if is_instance_valid(outcome_dialog): outcome_dialog.queue_free()
+		_sync_outcome_screen.call_deferred())
 	outcome_dialog.popup_centered(Vector2i(760,420))
 
 func acknowledge_current_outcome() -> bool:
