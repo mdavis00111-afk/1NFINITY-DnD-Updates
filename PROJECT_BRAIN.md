@@ -32,3 +32,6 @@ Corrected prior documentation: action_seconds is declared at class scope with de
 
 ## Escape return checkpoint
 Escape outcome now offers Return to a known location, acknowledges through the existing guarded transaction and opens the existing world map route selector. Travel still requires disclosed destination, current revision, established route and explicit pace; no teleport, loot, healing or resource reset. This is an interim map-based return, not the approved dedicated destination layout. Acknowledgement precedes travel selection, so cancelling map leaves escape acknowledged. Runtime untested.
+
+## Death recovery safety checkpoint
+Death overlay now accepts recovery context before mounting and disables Return to village unless a trusted recovery destination is available. Current controller explicitly supplies unavailable context; no resurrection or relocation implemented. Existing final chapter signal unchanged. Need authoritative settlement selection and recovery transaction, including explicit house-rule HP/resource policy. Native validation pending.

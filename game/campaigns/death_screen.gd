@@ -5,6 +5,9 @@ signal final_chapter_requested
 const ART = "res://themes/death_scene.png"
 const FONT = preload("res://themes/fonts/EBGaramond.ttf")
 var locked = false
+var recovery_context: Dictionary={}
+var recovery_button: Button
+var recovery_status: Label
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -28,7 +31,7 @@ func _ready() -> void:
 		heading.add_theme_font_size_override("font_size",36)
 		heading.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 		add_child(heading)
-	choice("Return to the village", "", Vector4(0.60,0.39,0.968,0.586),false)
+	choice("Return to the village", str(recovery_context.get("description","Recovery destination not yet confirmed.")), Vector4(0.60,0.39,0.968,0.586),false)
 	choice("The final chapter","Every adventurer's story must eventually come to an end. Discover how your story concludes, how your actions shaped the world and what becomes of those you leave behind.\n\nYour completed story will be preserved, available to revisit and read whenever you wish.",Vector4(0.60,0.635,0.968,0.88),true)
 
 func choice(title: String,description: String,rect: Vector4,final_chapter: bool) -> void:
@@ -50,6 +53,9 @@ func choice(title: String,description: String,rect: Vector4,final_chapter: bool)
 	button.add_theme_stylebox_override("hover",hover)
 	button.add_theme_stylebox_override("pressed",hover)
 	add_child(button)
+	if not final_chapter:
+		recovery_button=button
+		recovery_button.disabled=not recovery_context.get("available",false)
 	button.pressed.connect(func():
 		if locked:
 			return

@@ -872,6 +872,7 @@ func _sync_death_screen() -> void:
 		return
 	death_overlay=DEATH_SCREEN.new()
 	death_overlay.z_index=100
+	death_overlay.recovery_context={"available":false,"description":"Character death confirmed. Settlement recovery is not yet available."}
 	death_overlay.respawn_requested.connect(func(): death_choice_requested.emit("respawn"))
 	death_overlay.final_chapter_requested.connect(func(): death_choice_requested.emit("final_chapter"))
 	workspace.add_child(death_overlay)
