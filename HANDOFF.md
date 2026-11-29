@@ -2,7 +2,7 @@
 
 ## Current task — final owner architecture correction
 
-Codex Cloud Linux owns Combat DM integration on `fix/shared-combat-dm`, in progress from owner-pinned Adventure checkpoint `2e528fc2a176cd413794c66aecfa8cd52a67ccad`. First checkpoint `0fab742` is pushed. Initial Combat and Adventure integration passed in Godot Linux with scripted transport. Scope: shared translator routing, combat briefing/history/aftermath, focused fixtures and project documentation. No overlapping active implementation owner recorded. No merge or release.
+Task 1: Codex Cloud Linux owns Combat DM integration on `fix/shared-combat-dm`, in progress from owner-pinned Adventure checkpoint `2e528fc2a176cd413794c66aecfa8cd52a67ccad`. First checkpoint `0fab742` is pushed. Initial Combat and Adventure integration passed in Godot Linux with scripted transport. Scope: shared translator routing, combat briefing/history/aftermath, focused fixtures and project documentation. No overlapping active implementation owner recorded. No merge or release.
 
 Codex Cloud Linux owns the Adventure translator investigation and correction on `fix/shared-adventure-translator`. Starting source `7a4126185b827f6615bb3bbe9f2d9220a42b3b3c`; implementation branches from this coordination commit. Scope: gameplay translator, Adventure routing/packets and applicable world/map operations, focused tests and project Markdown. Status: ready for review at `2e528fc2a176cd413794c66aecfa8cd52a67ccad`. Focused Godot Linux Adventure and map suites passed with scripted provider responses. Branch-local TESTING.md records coverage and the incompatible legacy fixture. Live Gemini, Windows and the owner's original map scenario remain pending. Combat orchestration and release publication are outside scope.
 
@@ -10,9 +10,9 @@ Owner explicitly authorized documentation amendments on 30 November 2026. ChatGP
 
 Published version 0.0.40; manifest source 62cd07a8e5cdd9ca8d86eac6fc1c05b6b4968732. Source audit found no independent inbound AI stage, DM structured-command envelopes, restricted outbound direct dispatch and lexical death narration checks. Owner reports map non-functional; root cause unverified. These are deviations/defects, not approved architecture. Preserve unrelated inventory/portrait work and saves. Diagnose the existing translator and Adventure path first; prefer the smallest verified correction rather than a prescribed rebuild. Trace map end to end, test, then separately address Combat DM isolation. See NEXT_CHAT.md and TESTING.md. No new runtime tests executed in this documentation task.
 
-## Queued next task — clipboard diagnostics
+## Task 2 (queued) — clipboard diagnostics after task 1 (shared Combat DM integration)
 
-Owner requested two copy actions in the existing in-game dropdown alongside Copy log: Copy Chat and Copy Turn Log. See PROJECT_BRAIN.md, queued owner task, for the exact scope and pipeline trace. Owner clarification: every trace entry explicitly identifies sender, recipient, AI/system role and inbound/outbound direction; distinguish Adventure DM from Combat DM and the two uses of the shared translator. Wait for the completed shared Combat DM checkpoint before implementation; this is a queue entry only, not a transfer of active ownership or authorization to modify gameplay now. ChatGPT lead documentation-only coordination, base ffb24e792230bb14cc0d4a21c559ec83cf79f22d. No code or release changes.
+Owner requested two copy actions in the existing in-game dropdown alongside Copy log: Copy Chat and Copy Turn Log. See PROJECT_BRAIN.md, Codex task 2, for the exact scope and pipeline trace. Owner clarification: every trace entry explicitly identifies sender, recipient, AI/system role and inbound/outbound direction; distinguish Adventure DM from Combat DM and the two uses of the shared translator. Wait for the completed shared Combat DM checkpoint before implementation; this is a queue entry only, not a transfer of active ownership or authorization to modify gameplay now. ChatGPT lead documentation-only coordination, base ffb24e792230bb14cc0d4a21c559ec83cf79f22d. No code or release changes.
 
 ## Historical checkpoints — not active assignments
 
