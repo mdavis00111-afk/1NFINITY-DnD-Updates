@@ -74,3 +74,6 @@ After committed recovery, journal a narration-stage job bound to the exact exist
 
 ## Recovery narration side-effect guard
 Reject recovery narration proposals containing geography facts, story changes or discoveries before candidate persistence; use existing bounded correction. Recovery remains a verified standalone settlement. Crash gap between recovery commit and narration journal remains outstanding; native runtime and packet compatibility unverified. Checked development tree at 14af5d8: no expected outcome or loot artwork paths present. No publication.
+
+## Owner artwork arrival
+Four owner-uploaded root assets relocated by existing Git blob SHA, preserving uploaded bytes: escape_scene.png, victory_scene.png and death_scene.jpeg under game/themes/combat_outcomes; combat_interface_reference.png under docs/art. Source references visually identified by matching filenames to supplied project JPEGs; uploaded bytes not independently decoded. Loot atlas not yet present. No GUI layout or mechanics changed in this commit; no publication.
