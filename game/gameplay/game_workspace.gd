@@ -2148,7 +2148,7 @@ func show_victory_loot() -> void:
 	var list=vbox(scroll(col,300),5)
 	var count=0
 	for container in extension().get("loot_containers",[]):
-		if container.get("source_kind")!="corpse":
+		if container.get("source_kind")!="encounter_outcome":
 			continue
 		count+=1
 		var selected: Dictionary=container.duplicate(true)

@@ -20,3 +20,6 @@ Added a native corpse-only victory loot entry point using existing per-container
 
 ## Victory settlement checkpoint
 Victory per-container pickup now tracks request identity independently of UI acceptance, waits for idle and terminal authoritative request status, then reopens the remaining corpse selector. Rejected/cancelled requests are not reported as successful. Ordinary loot path unchanged. Multi-container selection, durable outcome acknowledgement, approved layout and runtime tests remain pending. Source review only.
+
+## Victory projection correction
+Source audit found the interim selector filtered for `corpse`, but NPC retirement and loot store actually persist `encounter_outcome`. Corrected selector to match authoritative source_kind. Persistent acknowledgement still pending; no native test or publication.
