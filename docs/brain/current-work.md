@@ -18,4 +18,4 @@ Outcome regression: sequential loot not atomic, interim art/layout, exhaustive i
 Performance: initial binding, remaining mechanical writes/reconciliation, revision-aware inventory/equipment/spell updates and owner latency acceptance; see HANDOFF for historical evidence. Preserve existing GUI, map and persistence.
 
 ## Evidence and next step
-No native or SQL execution certified for corrective changes; source anchor checks only. No publication. Finish documentation consolidation then Action 1 per NEXT_CHAT; subsequent blocks in ROADMAP. Historical full status preserved at godot 4311081cc77874f5c2349b55eeec749ba074c18e and corrective-ai-039 c7968d0623da3ecf0850a870f781c2439325bd48. Update existing sections in place.
+No native or SQL execution certified for corrective changes; source anchor checks only. No publication. Action 1 per NEXT_CHAT; subsequent blocks in ROADMAP. Historical full status preserved at godot 4311081cc77874f5c2349b55eeec749ba074c18e and corrective-ai-039 c7968d0623da3ecf0850a870f781c2439325bd48. Update existing sections in place.
