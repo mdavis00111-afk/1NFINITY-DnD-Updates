@@ -93,10 +93,13 @@ func schema() -> Dictionary:
 			var object = {"type":"object"}
 			var props = {"text":text,"recap":text,"geography":object,"story":PACK.arr(object,8),"discoveries":PACK.arr(object,8),"requires_world_update":{"type":"boolean"}}
 			var narration = {"type":"object","properties":props,"required":["text"],"additionalProperties":false}
+			var lookup = PACK.obj({"lookup":object})
+			if payload.get("continue_mechanics",false):
+				return {"type":"object","anyOf":[narration,PACK.obj({"mechanics":object}),lookup]}
 			if not payload.get("unresolved_intent",false):
 				return narration
 			var check = {"type":"object","properties":{"check":object,"branches":object},"required":["check"],"additionalProperties":false}
-			return {"type":"object","anyOf":[narration,check,PACK.obj({"mechanics":object})]}
+			return {"type":"object","anyOf":[narration,check,PACK.obj({"mechanics":object}),lookup]}
 	return {}
 
 func instruction(stage: String) -> String:
@@ -130,14 +133,19 @@ static func narration_prompt(payload: Dictionary,identity: Dictionary) -> String
 	if payload.get("unresolved_intent",false):
 		context["OUTCOME"]={}
 		context["NPCS"]=payload.get("npc_state",[])
-		context["LOCAL ACTOR DETAILS"]=payload.get("public_actors",[]).map(func(row): return {"id":row.get("actor_id"),"name":row.get("name"),"occupation":row.get("occupation"),"kind":row.get("kind")})
 		context["SITUATIONAL CONTEXT"]=payload.get("situational_context",{})
 		context["LOCAL LOOT"]=payload.get("local_loot",[])
 	if not payload.get("lookup_facts",[]).is_empty():
 		context["VERIFIED LOOKUP FACTS"]=payload["lookup_facts"]
 	if payload.get("unresolved_intent",false):
 		context["SUPPORTED MECHANICAL REQUESTS"]=payload["mechanical_catalogue"]
-		stage_requirements=" The player action is unresolved. Choose exactly one response form: narration with text, check with optional branches, or mechanics. Omit the fields for the forms you did not choose, including empty placeholders. If a listed operation is needed, return only {mechanics:{kind,args}} once. When hostilities begin, request encounter_start with participant_ids containing the controlled actor and established local combatants. Do not narrate attacks or damage before Godot resolves them. For a simple uncontested ability or skill check in a quiet scene, return {check:{ability,skill,difficulty},branches:{success,failure}} when both outcomes can be described in advance. Use str,dex,con,int,wis,cha, a pinned skill ID or null, and very_easy,easy,medium,hard,very_hard,nearly_impossible. Each branch is a short prose string without roll numbers, resource changes, or persistent world updates. The engine chooses exactly one branch. If the result must inform a later decision, return only {check:{ability,skill,difficulty}} and await the roll. Use only disclosed IDs and supported targets. Await the engine result before narrating an effect. Respond to spoken invitations as the NPC, using their established situation and agency. An invitation does not establish party membership. If no mechanical resolution is necessary, use the usual narration envelope. For an unsupported effect, describe the unresolved situation and leave its outcome open."
+		stage_requirements=" The player action is unresolved. Choose one response form: narration with text, check with optional branches, mechanics, or lookup. For additional written rules or actor availability return {lookup:{spells:[canonical_id]}} or use items, skills, abilities, features, resources, rules or world in the same lookup format. Omit the fields for the forms you did not choose, including empty placeholders. For mechanics return only {mechanics:{kind,args}} and wait for the verified outcome before deciding the next step. Use roll_save for a target’s saving throw and apply_mechanics for an atomic batch of typed effects and costs. Each change requires kind plus the fields listed in details. Use verified dice totals and save results. Include the cast change in the same batch as the spell effects when possible. When hostilities begin, request encounter_start with participant_ids containing the controlled actor and established local combatants. Do not narrate attacks or damage before Godot resolves them. For a simple uncontested ability or skill check in a quiet scene, return {check:{ability,skill,difficulty},branches:{success,failure}} when both outcomes can be described in advance. Use str,dex,con,int,wis,cha, a pinned skill ID or null, and very_easy,easy,medium,hard,very_hard,nearly_impossible. Each branch is a short prose string without roll numbers, resource changes, or persistent world updates. The engine chooses exactly one branch. If the result must inform a later decision, return only {check:{ability,skill,difficulty}} and await the roll. Use only supplied IDs. Distinguish what each NPC knows from facts known to the DM. Await the engine result before narrating an effect. Respond to spoken invitations as the NPC, using their established situation and agency. An invitation does not establish party membership. If no mechanical resolution is necessary, use the usual narration envelope. For an unsupported effect, describe the unresolved situation and leave its outcome open."
+
+	if payload.has("verified_steps"):
+		context["EARLIER VERIFIED OUTCOMES"]=payload["verified_steps"]
+	if payload.get("continue_mechanics",false):
+		context["SUPPORTED MECHANICAL REQUESTS"]=payload["mechanical_catalogue"]
+		stage_requirements=" This action can continue. Use the verified outcomes to decide whether more mechanics are needed. Return only {mechanics:{kind,args}} for the next operation, or final narration in the usual envelope once the action is resolved."
 
 	var expected={"schema_version":"1","campaign_id":identity["campaign_id"],"actor_id":identity["actor_id"],"turn_id":payload["turn_id"],"request_id":identity["attempt_id"],"expected_revision":identity["revision"]}
 	context["WORLD UPDATE SCHEMA"]=PACK.geo_schema(expected)
@@ -169,11 +177,15 @@ static func combat_prompt(payload: Dictionary) -> String:
 	if payload.get("concise_outcome",{}).get("action")=="encounter_start":
 		packet["initiative_order"]=combat.get("order",[])
 	var instructions = "You are the dedicated Combat DM. Handle only the current combatant and one action. You adjudicate the original action using the supplied written rules. Request the required mechanical operation; Godot executes and records it. Do not recheck confirmed ownership or ask the player to verify engine data. Initiative order is read-only. Godot owns initiative, dice, damage, resources and death. Never advance initiative, invent results or take another turn. No world updates, quests or loot awards. "
-	if payload.get("unresolved_intent",false):
+	if payload.get("unresolved_intent",false) or payload.get("continue_mechanics",false):
 		packet["available_actions"]=payload.get("mechanical_catalogue",[])
-		instructions+="Propose one supported action using the mechanics response envelope. Interpret the player action only on the player turn; otherwise choose an action for the active nonplayer combatant. For encounter_attack provide only encounter_id, attacker_id, target_id and the actual equipped weapon_instance_id. Never provide attack modifiers, dice or damage. Await Godot’s result before narrating. Treat missing ownership, unavailable spell access or resources as verified facts, not permission to invent an effect. If no supported action fits, leave it unresolved."
+		instructions+="Request the next operation with {mechanics:{kind,args}} and wait for its result. For a missing written rule or availability, return {lookup:{spells:[canonical_id]}} or use items, skills, abilities, features, resources, rules or world. Use roll_save for saving throws and apply_mechanics for an atomic batch of changes and applicable action cost. Each change requires kind plus the fields in details. Interpret the player action only on the player turn; otherwise choose an action for the active nonplayer combatant. For encounter_attack provide only encounter_id, attacker_id, target_id and the actual equipped weapon_instance_id. Never provide attack modifiers, dice or damage. Await Godot’s result before narrating. Treat missing ownership, unavailable spell access or resources as verified facts, not permission to invent an effect. If no supported action fits, leave it unresolved."
 	else:
 		instructions+="Narrate only the verified outcome of this action in a short natural passage. Return JSON with text only. Stop after narrating this action. Godot selects the next combatant; when it indicates the player turn, wait for player input."
+	if payload.has("verified_steps"):
+		packet["earlier_verified_outcomes"]=payload["verified_steps"]
+	if payload.get("continue_mechanics",false):
+		instructions+=" Return final narration with text once no more mechanics are needed."
 	return NARRATOR.build(str(payload.get("maturity_id","standard")),packet,{},instructions,NARRATOR.COMBAT_KEY)
 
 func send() -> void:

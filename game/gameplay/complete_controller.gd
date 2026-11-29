@@ -76,8 +76,7 @@ func bind_campaign(id: String, reviewer: Callable, prose_reviewer: Callable) -> 
 	else:
 		status="Development controller ready."
 	refresh_confirmed()
-	if not data["work"]["active"].is_empty() or not data["work"]["queued"].is_empty():
-		advance.call_deferred()
+	advance.call_deferred()
 	return {"ok":true}
 
 func reload() -> bool:
@@ -986,7 +985,7 @@ func prepare_review(_request: Dictionary,_resume_stage: String) -> bool:
 func combat_lifecycle(request: Dictionary) -> Dictionary:
 	if closed or running or notifying or campaign_id.is_empty() or not reload():
 		return failure("Combat controller unavailable.")
-	if not active().is_empty() or not data["work"]["queued"].is_empty() or not inflight.is_empty() or data["state"]["pending_turn_id"]!=null or not idle_database():
+	if not active().is_empty() or not inflight.is_empty() or data["state"]["pending_turn_id"]!=null or not idle_database():
 		return failure("Recover the pending turn before changing the encounter.")
 	var kind = request.get("kind")
 	if not kind in ["encounter_start","encounter_order","encounter_advance","encounter_complete","encounter_action"]:

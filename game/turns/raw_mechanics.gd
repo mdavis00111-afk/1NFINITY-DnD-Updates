@@ -54,13 +54,13 @@ static func valid_refs(refs: Variant, expected: Array, cat) -> bool:
 
 # Stored scores/proficiencies are the authority; inconsistent legacy derived
 # values or unimplemented feature effects must not produce an invented bonus.
-static func actor_ready(actor: Dictionary) -> bool:
+static func actor_ready(actor: Dictionary, requires_effect_review: bool = true) -> bool:
 	var combat = actor.get("combat")
 	if actor.get("ruleset")!=CAT.RULESET or actor.get("catalog_revision")!=CAT.REVISION or not combat is Dictionary or not DTO.whole(actor.get("level"),1,20) or not DTO.whole(combat.get("hp_current"),1) or not DTO.whole(combat.get("hp_max"),1) or combat["hp_current"]>combat["hp_max"]:
 		return false
 	if not combat.get("conditions") is Array or not combat.get("active_effects") is Array or not DTO.whole(combat.get("exhaustion"),0,5):
 		return false
-	if not combat["active_effects"].is_empty():
+	if requires_effect_review and not combat["active_effects"].is_empty():
 		return false
 	for condition in combat["conditions"]:
 		if not condition in CONDITIONS:
@@ -239,7 +239,7 @@ static func receipt_valid(receipt: Variant, current: Dictionary, cat) -> bool:
 		var roll = receipt["rolls"][0]
 		return roll_valid(roll,kind,context["mode"],mod["modifier"],int(result["dc"])) and result["roll_id"]==roll["roll_id"] and result["outcome"]==roll["result"]
 	if kind in ["observe","wait"]:
-		return actor_ready(current["actor"]) and not "unconscious" in current["actor"]["combat"]["conditions"] and DTO.exact_keys(result,["kind","outcome"]) and result["outcome"]=="completed" and receipt["rolls"].is_empty() and receipt["effects"].size()==1 and (kind!="wait" or (time["seconds"]!=null and time["seconds"]>0)) and valid_refs(receipt["rule_refs"],refs_for(kind),cat)
+		return actor_ready(current["actor"],kind=="wait") and not "unconscious" in current["actor"]["combat"]["conditions"] and DTO.exact_keys(result,["kind","outcome"]) and result["outcome"]=="completed" and receipt["rolls"].is_empty() and receipt["effects"].size()==1 and (kind!="wait" or (time["seconds"]!=null and time["seconds"]>0)) and valid_refs(receipt["rule_refs"],refs_for(kind),cat)
 	if kind in ["move","travel"]:
 		if not DTO.exact_keys(result,["kind","outcome","pace","difficult","fast_travel","passive_perception","route_id","destination_id"]) or result["outcome"]!="arrived" or not result["difficult"] is bool or not result["fast_travel"] is bool or not PACE.has(result["pace"]) or receipt["effects"].size()!=2 or not receipt["rolls"].is_empty() or not DTO.id_valid(result["route_id"]) or not DTO.id_valid(result["destination_id"]):
 			return false

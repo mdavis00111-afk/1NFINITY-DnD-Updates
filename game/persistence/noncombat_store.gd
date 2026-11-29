@@ -3,6 +3,7 @@ extends "res://persistence/loot_store.gd"
 ## C2 _commit is the only writer, with durable request/result + revision.
 const CAT = preload("res://rules/catalog.gd")
 const RAW = preload("res://turns/raw_mechanics.gd")
+const PROGRESSION = preload("res://rules/mechanics.gd")
 const PROJECTION = preload("res://persistence/interaction_projection.gd")
 const PROTECTION = ["ring-of-protection","cloak-of-protection"]
 const HEALING = {"potion-of-healing-common":[2,4,2],"potion-of-healing-greater":[4,4,4],"potion-of-healing-superior":[8,4,8],"potion-of-healing-supreme":[10,4,20]}
@@ -981,3 +982,363 @@ func inspect_inscription(id: String,req: Dictionary,permit: Dictionary,attribute
 	elif not attribute.is_empty() or not inscription_valid(inscription):
 		return {"ok":false,"code":"invalid_data","error":"Stored inscription is invalid or already established."}
 	return _commit(ctx,commands,{"instance_id":iid,"definition_id":definition["id"],"inscription":inscription},"Inspected a custom item inscription.")
+
+# Generic DM changes share the same revision, event, settlement and actor
+# records as existing equipment, spell and encounter operations.
+const CHANGE_FIELDS = {
+	"damage":["target_id","amount","resistant","vulnerable","immune","critical","ordinary_monster","knockout"],
+	"heal":["target_id","amount"],
+	"temporary_hp":["target_id","amount"],
+	"condition":["target_id","condition","add"],
+	"effect":["target_id","effect_id","description","add"],
+	"resource":["resource_id","amount"],
+	"consume_item":["instance_id","amount"],
+	"spend_charges":["instance_id","amount"],
+	"end_concentration":[],
+	"cast":["spell_id","source","slot_level"],
+	"ritual":["spell_id","source"],
+	"currency":["denomination","amount"],
+	"xp":["amount"],
+}
+const CAST_SOURCES = {"class_cantrip":"cantrip_ids","racial_cantrip":"racial_cantrip_ids","known":"known_ids","prepared":"prepared_ids","always_prepared":"always_prepared_ids"}
+
+func changes_valid(changes: Variant) -> bool:
+	if not changes is Array or changes.is_empty() or changes.size()>32:
+		return false
+	for change in changes:
+		if not change is Dictionary or not change.get("kind") is String or not CHANGE_FIELDS.has(change["kind"]) or not DTO.exact_keys(change,["kind"]+CHANGE_FIELDS[change["kind"]]):
+			return false
+		if change.has("target_id") and not DTO.id_valid(change["target_id"]):
+			return false
+		if change.has("amount") and not DTO.whole(change["amount"],-1000000 if change["kind"] in ["resource","currency"] else 0,1000000):
+			return false
+		match change["kind"]:
+			"consume_item","spend_charges":
+				if not DTO.id_valid(change["instance_id"]) or int(change["amount"])<1:
+					return false
+			"damage":
+				for key in ["resistant","vulnerable","immune","critical","ordinary_monster","knockout"]:
+					if not change[key] is bool:
+						return false
+			"condition":
+				if not change["condition"] in RAW.CONDITIONS or not change["add"] is bool:
+					return false
+			"effect":
+				if not DTO.bounded_text(change["effect_id"],100) or not DTO.bounded_text(change["description"],500) or not change["add"] is bool:
+					return false
+			"cast","ritual":
+				if not DTO.bounded_text(change["spell_id"],100) or not CAST_SOURCES.has(change["source"]) or not DTO.whole(change.get("slot_level",0),0,9):
+					return false
+			"resource":
+				if not DTO.bounded_text(change["resource_id"],100):
+					return false
+			"currency":
+				if not change["denomination"] in DENOMS:
+					return false
+	return true
+
+func mechanical_actors(state: Dictionary, ids: Array, encounter: Dictionary) -> Dictionary:
+	var statements: Array = []
+	for actor_id in ids:
+		if not DTO.id_valid(actor_id) or (not encounter.is_empty() and not encounter["resources"].has(actor_id)):
+			return fail("Actor is outside the current mechanical scope.")
+		statements.append(SQL.stmt("SELECT a.id,a.payload,i.sheet FROM actors a LEFT JOIN actor_instances i ON a.id=i.actor_id WHERE a.id=? AND a.location_id=? AND (a.id=? OR i.visibility='player' OR CAST(? AS INTEGER)=1)",[actor_id,state["location_id"],state["actor_id"],0 if encounter.is_empty() else 1]))
+	var rows = read(state,statements)
+	if not rows.get("ok",false):
+		return rows
+	var actors = {}
+	for result in rows["sets"]:
+		if result.size()!=1:
+			return fail("Actor identity is missing or not local.")
+		var row: Dictionary = result[0]
+		var actor = JSON.parse_string(row["payload"])
+		if not actor is Dictionary or actor.get("id")!=row["id"] or not actor.get("combat") is Dictionary:
+			return fail("Actor has no authoritative mechanical state.")
+		var vitals: Dictionary = actor["combat"]
+		if not DTO.whole(vitals.get("hp_max"),1) or not DTO.whole(vitals.get("hp_current"),0,int(vitals["hp_max"])) or not DTO.whole(vitals.get("hp_temp",0)) or not vitals.get("conditions") is Array or not vitals.get("active_effects",[]) is Array or not DTO.whole(vitals.get("exhaustion",0),0,6):
+			return fail("Actor HP or conditions are invalid.")
+		# Older generated NPC sheets omit these zero-valued fields.
+		vitals["hp_temp"]=int(vitals.get("hp_temp",0))
+		vitals["active_effects"]=vitals.get("active_effects",[])
+		vitals["exhaustion"]=int(vitals.get("exhaustion",0))
+		actors[row["id"]]={"actor":actor,"raw":row["payload"],"sheet":JSON.parse_string(row["sheet"]) if row["sheet"] is String else {}}
+	return {"ok":true,"actors":actors}
+
+func roll_actor_save(id: String, request: Dictionary) -> Dictionary:
+	var ctx=begin(id,request,"roll_save",["actor_id","ability","dc","advantage","disadvantage"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	var a: Dictionary=request["args"]
+	if not a["ability"] in RAW.ABILITIES or not DTO.whole(a["dc"],1,100) or not a["advantage"] is bool or not a["disadvantage"] is bool:
+		return fail("Invalid saving throw specification.")
+	var current = _encounter_read(ctx["state"])
+	if not current.get("ok",false):
+		return current
+	var scope = mechanical_actors(ctx["state"],[a["actor_id"]],current["encounter"])
+	if not scope.get("ok",false):
+		return scope
+	var info: Dictionary = scope["actors"][a["actor_id"]]
+	var actor: Dictionary = info["actor"]
+	var ability: String = a["ability"]
+	var modifier = actor.get("saving_throws",{}).get(ability,actor.get("ability_modifiers",{}).get(ability))
+	if info["sheet"] is Dictionary:
+		for proficiency in info["sheet"].get("stat_block",{}).get("proficiencies",[]):
+			if proficiency.get("proficiency",{}).get("index")=="saving-throw-"+ability:
+				modifier=proficiency["value"]
+	if not DTO.whole(modifier,-20,100):
+		return fail("Saving throw modifier is unavailable.")
+	# Legacy monster equipment has no armor proficiency penalty field.
+	actor["equipment"]["armor_penalty"]=actor["equipment"].get("armor_penalty",false)
+	var ruling = RAW.roll_context(actor,"saving_throw",ability,a["advantage"],a["disadvantage"])
+	if not ruling.get("ok",false):
+		return ruling
+	var roll: Dictionary = {} if ruling["automatic_failure"] else RAW.roll_receipt("saving_throw",ruling["mode"],int(modifier),int(a["dc"]))
+	action_seconds=0
+	return super._commit(ctx,[],{"actor_id":a["actor_id"],"ability":ability,"total":roll.get("total"),"success":roll.get("result")=="success","roll":roll},"Saving throw resolved.")
+
+func apply_mechanics(id: String, request: Dictionary) -> Dictionary:
+	var ctx=begin(id,request,"apply_mechanics",["actor_id","cost","changes"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	var state: Dictionary=ctx["state"]
+	var args: Dictionary=request["args"]
+	if not changes_valid(args["changes"]) or not args["cost"] in ["none","action","bonus_action"]:
+		return fail("Invalid mechanical change batch.")
+	var current = _encounter_read(state)
+	if not current.get("ok",false):
+		return current
+	var encounter: Dictionary=current["encounter"]
+	var source_id = args["actor_id"]
+	if source_id!=(state["actor_id"] if encounter.is_empty() else encounter.get("active_actor_id")):
+		return fail("The mechanical source is not the active actor.")
+	if not encounter.is_empty() and args["cost"]!="none" and not encounter_spend_resource(encounter,source_id,args["cost"]):
+		return fail("Combat action resource unavailable.")
+	var ids: Array = [source_id]
+	for change in args["changes"]:
+		var target = change.get("target_id",source_id)
+		if not target in ids:
+			ids.append(target)
+	var scope = mechanical_actors(state,ids,encounter)
+	if not scope.get("ok",false):
+		return scope
+	var actors: Dictionary=scope["actors"]
+	var commands: Array=[]
+	var updated: Array=[]
+	var impacts: Array=[]
+	var casting_seconds=0
+	var spell_started=false
+	var owned: Dictionary={}
+	if args["changes"].any(func(change): return change["kind"] in ["consume_item","spend_charges","currency"]):
+		owned=read_owned(state,source_id)
+		if not owned.get("ok",false):
+			return owned
+		commands.append_array(owned_guards(owned))
+	var deaths: Dictionary=encounter.get("death_states",{})
+	for change in args["changes"]:
+		var target_id = change.get("target_id",source_id)
+		var actor: Dictionary=actors[target_id]["actor"]
+		var vital: Dictionary=actor["combat"]
+		var death: Dictionary=deaths.get(target_id,{})
+		var effect = {"kind":change["kind"],"target_id":target_id}
+		if death.get("state")=="dead":
+			return fail("Target is already dead.")
+		match change["kind"]:
+			"damage":
+				var damage=COMBAT_ATTACK.damage_projection(int(change["amount"]),int(vital["hp_current"]),int(vital["hp_max"]),int(vital["hp_temp"]),change["resistant"],change["vulnerable"],change["immune"])
+				if not damage.get("ok",false):
+					return damage
+				if damage["hp_after"]==0 and (damage["hp_before"]>0 or damage["overflow"]>0):
+					if encounter.is_empty():
+						return fail("Zero-HP resolution requires encounter death state.")
+					if damage["hp_before"]==0:
+						death=COMBAT_DEATH.damage_at_zero(death,int(damage["overflow"]),int(vital["hp_max"]),change["critical"])
+					else:
+						death=COMBAT_DEATH.at_zero(int(damage["overflow"]),int(vital["hp_max"]),change["ordinary_monster"] and target_id!=state["actor_id"],change["knockout"])
+					if not death.get("ok",false):
+						return fail("Invalid zero-HP transition.")
+					deaths[target_id]=death
+					if death["state"]!="dead" and not "unconscious" in vital["conditions"]:
+						vital["conditions"].append("unconscious")
+				vital["hp_current"]=damage["hp_after"]
+				vital["hp_temp"]=damage["temporary_hp_after"]
+				effect.merge({"damage":damage["damage"],"hp":vital["hp_current"],"status":death.get("state","alive")})
+			"heal":
+				effect["restored"]=heal(actor,{"total":change["amount"]})
+				effect["hp"]=vital["hp_current"]
+				if effect["restored"]>0 and death.get("state") in ["stable","dying"]:
+					deaths.erase(target_id)
+					vital["conditions"].erase("unconscious")
+			"temporary_hp":
+				vital["hp_temp"]=maxi(int(vital["hp_temp"]),int(change["amount"]))
+				effect["temporary_hp"]=vital["hp_temp"]
+			"condition":
+				var condition = change["condition"]
+				if not change["add"] and condition=="unconscious" and vital["hp_current"]==0:
+					return fail("Zero-HP unconsciousness requires healing or a death-state transition.")
+				vital["conditions"].erase(condition)
+				if change["add"]:
+					vital["conditions"].append(condition)
+				effect.merge({"condition":condition,"added":change["add"]})
+			"effect":
+				vital["active_effects"]=vital["active_effects"].filter(func(entry): return not entry is Dictionary or entry.get("id")!=change["effect_id"])
+				if change["add"]:
+					if vital["active_effects"].size()>=32:
+						return fail("Active effect limit reached.")
+					vital["active_effects"].append({"id":change["effect_id"],"description":change["description"],"source_actor_id":source_id})
+				effect.merge({"effect_id":change["effect_id"],"added":change["add"]})
+			"resource":
+				var resource = actor.get("resources",{}).get(change["resource_id"],{})
+				if not DTO.whole(resource.get("max")) or not DTO.whole(resource.get("spent"),0,int(resource["max"])) or not DTO.whole(int(resource["spent"])+int(change["amount"]),0,int(resource["max"])):
+					return fail("Requested actor resource is unavailable.")
+				resource["spent"]=int(resource["spent"])+int(change["amount"])
+				effect["resource_id"]=change["resource_id"]
+			"consume_item","spend_charges":
+				var iid = change["instance_id"]
+				var item: Dictionary=owned["items"].get(iid,{})
+				var amount: int=int(change["amount"])
+				if item.is_empty() or item["condition"] in ["damaged","broken"]:
+					return fail("The requested item is not available to this actor.")
+				if change["kind"]=="spend_charges":
+					var charges=DTO.sql_int(item["charges"]) if item["charges"] is String else item["charges"]
+					if not DTO.whole(charges,amount) or (owned["definitions"][iid]["attributes"].get("attunement_required",false)==true and item["attunement"]!="attuned"):
+						return fail("The item has insufficient available charges or attunement.")
+					item["charges"]=int(charges)-amount
+					commands.append(SQL.stmt("UPDATE item_instances SET charges=? WHERE id=? AND actor_id=?",[item["charges"],iid,source_id]))
+				else:
+					if int(item["quantity"])<amount or assigned(owned,iid) or item["attunement"]=="attuned" or item["charges"]!=null:
+						return fail("The requested unequipped consumable quantity is unavailable.")
+					item["quantity"]=int(item["quantity"])-amount
+					if item["quantity"]==0:
+						owned["items"].erase(iid)
+						owned["definitions"].erase(iid)
+						commands.append(SQL.stmt("DELETE FROM item_instances WHERE id=? AND actor_id=?",[iid,source_id]))
+					else:
+						commands.append(SQL.stmt("UPDATE item_instances SET quantity=? WHERE id=? AND actor_id=?",[item["quantity"],iid,source_id]))
+				effect["instance_id"]=iid
+			"end_concentration":
+				var casting: Dictionary=actor.get("spellcasting",{})
+				if casting.get("concentration")!=null:
+					casting["concentration"]=null
+			"cast","ritual":
+				if spell_started:
+					return fail("Each casting operation requires its own casting time and costs.")
+				var cast = debit_spell(state,actor,change,encounter,args["cost"])
+				if not cast.get("ok",false):
+					return cast
+				spell_started=true
+				casting_seconds=cast["seconds"]
+				effect["spell_id"]=change["spell_id"]
+			"currency":
+				var coins = actor.get("coins",{})
+				var denom = change["denomination"]
+				if not coins is Dictionary or not DTO.whole(coins.get(denom)) or not DTO.whole(int(coins[denom])+int(change["amount"])):
+					return fail("Actor currency is unavailable or insufficient.")
+				coins[denom]=int(coins[denom])+int(change["amount"])
+			"xp":
+				if target_id!=state["actor_id"] or not DTO.whole(actor.get("xp",0)) or not DTO.whole(int(actor.get("xp",0))+int(change["amount"])):
+					return fail("No valid XP recipient or amount.")
+				actor["xp"]=int(actor.get("xp",0))+int(change["amount"])
+				var level = int(actor.get("level",1))
+				effect["level_up_available"]=level<PROGRESSION.XP.size() and actor["xp"]>=PROGRESSION.XP[level]
+		if not target_id in updated:
+			updated.append(target_id)
+		impacts.append(effect)
+	for target_id in updated:
+		var row: Dictionary=actors[target_id]
+		commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM actors WHERE id=? AND location_id=? AND payload=?))",[target_id,state["location_id"],row["raw"]]))
+		if target_id==source_id and not owned.is_empty():
+			var load = weight(owned,row["actor"])
+			if args["changes"].any(func(change): return change["kind"]=="currency" and int(change["amount"])>0) and (load==null or not DTO.number(row["actor"].get("carrying_capacity_lb"),0,100000000) or load>float(row["actor"]["carrying_capacity_lb"])):
+				return fail("Currency award exceeds verified carrying capacity.")
+			commands.append_array(mirror_commands(owned,row["actor"]))
+		else:
+			commands.append(SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(row["actor"]),target_id]))
+		commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
+		var death: Dictionary=deaths.get(target_id,{})
+		if death.get("state")=="dead" and target_id!=state["actor_id"]:
+			commands.append_array(_retire_dead_npc(target_id,encounter["id"],state["location_id"],death))
+	if not encounter.is_empty():
+		encounter["death_states"]=deaths
+		commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[encounter["id"],current["raw"]]))
+		commands.append(SQL.stmt("UPDATE encounters SET payload=? WHERE id=?",[JSON.stringify(encounter),encounter["id"]]))
+		commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
+	action_seconds=casting_seconds
+	return super._commit(ctx,commands,{"changes":impacts},"Requested mechanical changes resolved.")
+
+func focus_available(pack: Dictionary, spell: Dictionary) -> bool:
+	var material = str(spell.get("material","")).to_lower()
+	# The catalogue describes the component in prose. Substitute a pouch
+	# or focus only when there is no stated price or consumption requirement.
+	if material.is_empty() or material.contains("consum") or material.contains("worth") or material.contains(" gp") or material.contains(" sp") or material.contains(" cp"):
+		return false
+	var actor: Dictionary=pack["actor"]
+	for iid in pack["definitions"]:
+		var def: Dictionary=pack["definitions"][iid]
+		if def["origin"]!="official" or pack["items"][iid]["condition"] in ["damaged","broken"]:
+			continue
+		if def["catalog_id"]=="component-pouch":
+			return true
+		var category = def["attributes"].get("gear_category",{}).get("index","")
+		var role = actor.get("class_id","")
+		if (category=="arcane-foci" and role in ["sorcerer","warlock","wizard"]) or (category=="druidic-foci" and role=="druid") or (category=="holy-symbols" and role in ["cleric","paladin"]):
+			return true
+	return false
+
+func spell_sources(actor: Dictionary, spell: Dictionary, ritual: bool = false) -> Array:
+	var level = int(spell.get("level",-1))
+	if level<0 or level>9 or (ritual and not spell.get("ritual",false)):
+		return []
+	var casting = actor.get("spellcasting",{})
+	var role = actor.get("class_id","")
+	var sources: Array = []
+	for source in CAST_SOURCES:
+		if (source in ["class_cantrip","racial_cantrip"])!=(level==0) or not spell["index"] in casting.get(CAST_SOURCES[source],[]):
+			continue
+		if ritual:
+			if role=="wizard" and source in ["known","prepared"] or role=="bard" and source=="known" or role in ["cleric","druid"] and source in ["prepared","always_prepared"]:
+				sources.append(source)
+		elif source!="known" or not role in ["wizard","cleric","druid"]:
+			sources.append(source)
+	return sources
+
+func debit_spell(state: Dictionary, actor: Dictionary, change: Dictionary, encounter: Dictionary, cost: String) -> Dictionary:
+	var spell = catalogue.official("spells",change["spell_id"])
+	var casting: Dictionary=actor.get("spellcasting",{})
+	var ritual = change["kind"]=="ritual"
+	var source: String=change["source"]
+	var level: int=int(spell.get("level",-1))
+	var slot_level: int=int(change.get("slot_level",0))
+	if not source in spell_sources(actor,spell,ritual) or actor.get("equipment",{}).get("armor_penalty",false) or (not ritual and ((level==0)!=(slot_level==0) or slot_level<level)):
+		return fail("Spell access, armor or slot level unavailable.")
+	if actor["combat"]["hp_current"]==0 or actor["combat"]["conditions"].any(func(condition): return condition in ["incapacitated","paralyzed","petrified","stunned","unconscious"]):
+		return fail("The caster cannot act in their current condition.")
+	var casting_time: String=spell.get("casting_time","")
+	var seconds=6
+	if not encounter.is_empty():
+		var budget={"1 action":"action","1 bonus action":"bonus_action"}
+		if ritual or cost!=budget.get(casting_time):
+			return fail("Spell casting time does not match the current combat budget.")
+	else:
+		var duration = casting_time.get_slice(" ",0)
+		var unit = casting_time.get_slice(" ",1)
+		if duration.is_valid_int() and unit in ["minute","minutes","hour","hours"]:
+			seconds=int(duration)*(60 if unit.begins_with("minute") else 3600)
+		if ritual:
+			seconds+=600
+	var components: Array=spell.get("components",[])
+	if "M" in components or "S" in components:
+		var owned = read_owned(state,actor["id"])
+		if not owned.get("ok",false) or not casting_hand_free(owned):
+			return fail("A hand is required for the spell components.")
+		if "M" in components and not focus_available(owned,spell):
+			return fail("The required material component is not verified.")
+	if not ritual and level>0:
+		var slot = casting.get("slots",{}).get(str(slot_level),{})
+		if not DTO.whole(slot.get("maximum"),1) or not DTO.whole(slot.get("spent"),0,int(slot["maximum"])-1):
+			return fail("Spell slot unavailable.")
+		slot["spent"]=int(slot["spent"])+1
+	if spell.get("concentration",false):
+		if casting.get("concentration")!=null:
+			return fail("Resolve the previous concentration effect before replacing it.")
+		casting["concentration"]={"spell_id":change["spell_id"]}
+	return {"ok":true,"seconds":seconds if encounter.is_empty() else 0}

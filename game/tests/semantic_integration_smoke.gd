@@ -41,6 +41,10 @@ class FixtureController extends "res://gameplay/semantic_controller.gd":
 	var pause_discovery=false
 	var pause_reconcile=false
 	var fail_narration_cursor=false
+	var last_rejection=""
+	func reject_local(req: Dictionary,message: String) -> void:
+		last_rejection=message
+		super.reject_local(req,message)
 	func update_active(job: Dictionary) -> bool:
 		if fail_narration_cursor and job.get("stage")=="post_story":
 			fail_narration_cursor=false
@@ -128,7 +132,7 @@ func pump(stage: String,after_serial: int=-1) -> bool:
 		if stage!="idle" and ctrl.inflight.get("stage")==stage and is_instance_valid(ctrl.adapter.transport) and not ctrl.adapter.transport.prompt.is_empty() and ctrl.adapter.serial>after_serial:
 			return true
 	print("SEMANTIC_QA pump_timeout expected=",stage," active=",ctrl.active().get("stage","none")," inflight=",ctrl.inflight.get("stage","none")," calls=",outbound.size()," tool=",ctrl.active().get("tool",{}).get("kind","none")," staged=",ctrl.active().get("story_request",{}).get("kind","none"))
-	return expect(false,"Expected "+stage+"; got "+str(ctrl.active().get("stage"))+" / "+ctrl.status)
+	return expect(false,"Expected "+stage+"; got "+str(ctrl.active().get("stage"))+" / "+ctrl.status+" / last local rejection: "+ctrl.last_rejection)
 
 func reply(value: Variant) -> void:
 	ctrl.adapter.transport.reply(value)
@@ -203,7 +207,17 @@ func run() -> void:
 	expect(not session.same_request(null,{}) and not session.same_request({},null) and not session.same_request("invalid",{}),"Absent or malformed staged request fails closed")
 	var players=PLAYER.new()
 	var master=players.make_id()
-	if not expect(players.save_record(master_record(master,"cleric" if "--dm-first" in OS.get_cmdline_user_args() else "fighter")).is_empty(),"Master fixture"):
+	var fixture = master_record(master,"cleric" if "--dm-first" in OS.get_cmdline_user_args() else "fighter")
+	if "--corrective-build" in OS.get_cmdline_user_args():
+		fixture["class_id"]="wizard"
+		fixture["level"]=5
+		fixture["spellcasting"]["known_ids"]=["fireball"]
+		fixture["spellcasting"]["prepared_ids"]=["fireball"]
+		fixture["spellcasting"]["slots"]["3"]={"maximum":2,"spent":0}
+		fixture["spellcasting"]["ability"]="int"
+		fixture["spellcasting"]["save_dc"]=14
+		fixture["inventory"].append({"item_id":"component-pouch","quantity":1,"equipped":false})
+	if not expect(players.save_record(fixture).is_empty(),"Master fixture"):
 		finish()
 		return
 	var original=players.load_record(master)
@@ -286,6 +300,13 @@ func run() -> void:
 		return
 	if "--typed-invite" in OS.get_cmdline_user_args():
 		await typed_invite_case(id,mara)
+		ctrl.close_session()
+		workspace.queue_free()
+		ctrl.queue_free()
+		finish()
+		return
+	if "--corrective-build" in OS.get_cmdline_user_args():
+		await corrective_build_case(id,mara)
 		ctrl.close_session()
 		workspace.queue_free()
 		ctrl.queue_free()
@@ -1997,3 +2018,170 @@ func legacy_scenarios(id: String,shield: String,mara: String,master: String,orig
 	workspace.queue_free()
 	ctrl.queue_free()
 	finish()
+
+func corrective_build_case(id: String, npc_id: String) -> void:
+	expect(NARRATOR.save_prompt("Adventure steering fixture").is_empty(),"Save Adventure guidance")
+	expect(NARRATOR.save_prompt("Combat steering fixture",NARRATOR.COMBAT_KEY).is_empty(),"Save independent Combat guidance")
+	var actor_id: String=ctrl.actor_id
+	var adventure = pipeline_intent(id,"I pause beside the fireplace.")
+	expect(ctrl.submit(adventure).get("ok",false),"Adventure action accepted")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate"):
+		return
+	expect(outbound.back()["prompt"].contains("Adventure steering fixture") and not outbound.back()["prompt"].contains("Combat steering fixture"),"Adventure dispatch uses its own steering")
+	reply({"text":"The mantel casts a blue shadow."})
+	if not await pump("idle"):
+		return
+	var original = pipeline_intent(id,"I try to shape the sparks into a ring.")
+	expect(ctrl.submit(original).get("ok",false),"Accept a free-form mechanical sequence")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate"):
+		return
+	var serial: int=ctrl.adapter.serial
+	reply({"mechanics":{"kind":"roll_dice","args":{"count":2,"sides":6,"modifier":0}}})
+	if not await pump("narrate",serial):
+		return
+	var first_request: Dictionary = ctrl.active()["tool"].duplicate(true)
+	var first = session.settlement(id,original["request_id"])
+	if not expect(first.get("status")=="committed","First roll has a durable verified settlement"):
+		return
+	var total = first["result"]["rolls"][0]["total"]
+	expect(outbound.back()["prompt"].contains('"total":'+str(int(total))),"Actual roll total returned to the DM")
+	# Restart the controller after the roll and before the next command.
+	ctrl.close_session()
+	workspace.queue_free()
+	ctrl.queue_free()
+	await process_frame
+	if not bind(id) or not await pump("narrate"):
+		return
+	expect(session.settlement(id,original["request_id"])==first and ctrl.active()["tool"]==first_request,"Reopen restores the original operation and roll")
+	var current = session.token(id)
+	var effect_args = {"actor_id":actor_id,"cost":"none","changes":[
+		{"kind":"temporary_hp","target_id":actor_id,"amount":total},
+		{"kind":"effect","target_id":actor_id,"effect_id":"spark-ring","description":"Ring of sparks","add":true}
+	]}
+	var rejected_args = effect_args.duplicate(true)
+	rejected_args["changes"].append({"kind":"currency","denomination":"gp","amount":-9999})
+	var rejected = {"schema_version":"2","campaign_id":id,"actor_id":actor_id,"expected_revision":current["revision"],"request_id":session.make_id(),"kind":"apply_mechanics","args":rejected_args}
+	expect(not ctrl.registry.noncombat.apply_mechanics(id,rejected).get("ok",false) and session.token(id)["actor"]==current["actor"],"Invalid late change aborts the entire batch")
+	serial=ctrl.adapter.serial
+	reply({"mechanics":{"kind":"apply_mechanics","args":effect_args}})
+	if not await pump("narrate",serial):
+		return
+	var second: Dictionary=ctrl.active()["tool"].duplicate(true)
+	var second_settlement=session.settlement(id,second["request_id"])
+	expect(second["request_id"]!=first_request["request_id"] and second_settlement.get("status")=="committed","Continuation uses a distinct committed operation ID")
+	expect(session.token(id)["actor"]["combat"]["hp_temp"]==total,"Verified effects committed before final narration")
+	var replay: Dictionary=ctrl.registry.noncombat.apply_mechanics(id,second)
+	expect(replay.get("replayed",false) and session.settlement(id,second["request_id"])==second_settlement,"Identical replay returns the saved result")
+	reply({"text":"The sparks settle into a ring."})
+	if not await pump("idle"):
+		return
+	var fight=pipeline_intent(id,"I square up with Mara.")
+	expect(ctrl.submit(fight).get("ok",false),"Combat entry accepted")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate"):
+		return
+	serial=ctrl.adapter.serial
+	reply({"mechanics":{"kind":"encounter_start","args":{"participant_ids":[actor_id,npc_id]}}})
+	if not await pump("narrate",serial):
+		return
+	var sent: String=outbound.back()["prompt"]
+	expect(sent.contains("Combat steering fixture") and not sent.contains("Adventure steering fixture") and not sent.contains("blue shadow") and sent.contains(npc_id) and sent.contains("capabilities"),"Combat entry uses its own steering, participants and capabilities")
+	reply({"text":"Mara raises her guard."})
+	for frame in range(60):
+		await process_frame
+		var encounter: Dictionary=session.encounter_read(id).get("encounter",{})
+		if encounter.get("status")=="active" and encounter.get("active_actor_id")==actor_id and ctrl.active().is_empty():
+			var end_turn=pipeline_intent(id,"I let Mara make the first move.")
+			expect(ctrl.submit(end_turn).get("ok",false),"Player can yield the turn through translation")
+			if not await pump("interpret"):
+				return
+			reply({"direct_operation":{"kind":"encounter_advance","args":{"encounter_id":encounter["id"],"active_actor_id":actor_id}}})
+			if not await pump("narrate"):
+				return
+			reply({"text":"Mara watches for an opening."})
+			break
+		if ctrl.active().get("automatic_combat",false):
+			break
+	if not await pump("interpret"):
+		return
+	expect(ctrl.active().get("automatic_actor_id")==npc_id,"Godot schedules the automatic NPC turn")
+	reply({})
+	if not await pump("narrate"):
+		return
+	serial=ctrl.adapter.serial
+	reply({"mechanics":{"kind":"apply_mechanics","args":{"actor_id":npc_id,"cost":"bonus_action","changes":[{"kind":"effect","target_id":npc_id,"effect_id":"breath","description":"Steady breathing","add":true}]}}})
+	if not await pump("narrate",serial):
+		return
+	reply({"text":"Mara steadies her breathing."})
+	if not await pump("idle"):
+		return
+	expect(session.encounter_read(id).get("encounter",{}).get("active_actor_id")==actor_id,"Godot returns control after a bonus-only NPC action")
+
+	var cast=pipeline_intent(id,"I send a mote of Fireball streaking toward Mara.")
+	expect(ctrl.submit(cast).get("ok",false),"Contextual Fireball intent accepted")
+	if not await pump("interpret"):
+		return
+	reply({"spells":["fireball"],"required_spells":["fireball"],"world":["Mara"]})
+	if not await pump("narrate"):
+		return
+	var cast_packet: Dictionary=ctrl.inspect_dm_packet()
+	var spell_facts: Array=cast_packet.get("lookup_facts",[]).filter(func(fact): return fact["category"]=="spells")
+	expect(spell_facts.size()==1 and spell_facts[0]["records"][0]["desc"].size()>0 and 3 in spell_facts[0]["access"]["available_slot_levels"],"Written Fireball and actor-specific slot availability reach the DM")
+	serial=ctrl.adapter.serial
+	reply({"mechanics":{"kind":"roll_save","args":{"actor_id":npc_id,"ability":"dex","dc":14,"advantage":false,"disadvantage":false}}})
+	if not await pump("narrate",serial):
+		return
+	var save: Dictionary=session.settlement(id,cast["request_id"])["result"]
+	expect(save["actor_id"]==npc_id and save["success"] is bool,"Godot resolved the targeted saving throw")
+	serial=ctrl.adapter.serial
+	reply({"mechanics":{"kind":"roll_dice","args":{"count":8,"sides":6,"modifier":0}}})
+	if not await pump("narrate",serial):
+		return
+	var roll_id: String=ctrl.active()["tool"]["request_id"]
+	var damage: int=int(session.settlement(id,roll_id)["result"]["rolls"][0]["total"])
+	if save["success"]:
+		damage=floori(damage/2.0)
+	serial=ctrl.adapter.serial
+	reply({"mechanics":{"kind":"apply_mechanics","args":{"actor_id":actor_id,"cost":"action","changes":[
+		{"kind":"cast","spell_id":"fireball","source":"prepared","slot_level":3},
+		{"kind":"damage","target_id":npc_id,"amount":damage,"resistant":false,"vulnerable":false,"immune":false,"critical":false,"ordinary_monster":true,"knockout":false}
+	]}}})
+	if not await pump("narrate",serial):
+		return
+	var after_cast=session.token(id)
+	var archive=session.read(after_cast,[SQL.stmt("SELECT location_id,outcome FROM npc_deaths WHERE actor_id=?",[npc_id])])
+	expect(after_cast["actor"]["spellcasting"]["slots"]["3"]["spent"]==1 and archive.get("ok",false) and archive["sets"][0].size()==1,"One spell debit and NPC death committed together")
+	reply({"text":"The flames fade and Mara lies motionless."})
+	if not await pump("idle"):
+		return
+	for frame in range(60):
+		if ctrl.view.get("combat_presentation",{}).has("outcome_id"):
+			break
+		await process_frame
+	if not expect(ctrl.acknowledge_current_outcome(),"Existing victory outcome can be acknowledged"):
+		return
+	if not await pump("narrate"):
+		return
+	var aftermath: String=outbound.back()["prompt"]
+	expect(aftermath.contains("Adventure steering fixture") and aftermath.contains("blue shadow") and aftermath.contains("VERIFIED AFTERMATH") and not aftermath.contains("steady breathing") and not aftermath.contains("flames fade"),"Aftermath resumes the Adventure conversation without combat prose")
+	reply({"text":"The room falls quiet again."})
+	if not await pump("idle"):
+		return
+	var look=pipeline_intent(id,"I look around the inn.")
+	expect(ctrl.submit(look).get("ok",false),"Adventure resumes")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate"):
+		return
+	expect(ctrl.inspect_dm_packet().get("npc_state",[]).any(func(row): return row["id"]==npc_id and row.get("status")=="dead"),"Adventure packet retains the retired NPC identity and death")
+	reply({"text":"The fireplace still glows."})
+	await pump("idle")

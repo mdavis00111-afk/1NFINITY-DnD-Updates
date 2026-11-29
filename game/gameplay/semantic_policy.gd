@@ -46,7 +46,7 @@ func direct_safe(req: Dictionary,job: Dictionary,state: Dictionary) -> bool:
 		return false
 	var intent=job["intent"]
 	var exact=intent["kind"]==req["kind"] and controller.registry.session.typed_equal(intent["args"],req["args"])
-	if req["kind"] in ROUTINE and intent["kind"]=="chat" and req["args"]["text"]==intent["args"]["text"] and RAW.actor_ready(state["actor"]):
+	if req["kind"] in ROUTINE and intent["kind"]=="chat" and req["args"]["text"]==intent["args"]["text"] and RAW.actor_ready(state["actor"],false):
 		return true
 	return exact and req["kind"] in DIRECT_SAFE and controller.registry.noncombat.safe_actor(state)
 
@@ -57,8 +57,18 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 	var kind=req["kind"]
 	var args=req["args"]
 	var nc=controller.registry.noncombat
-	if kind=="roll_dice":
-		return {"ok":true,"ruling":{}} if job["intent"]["kind"]=="chat" and controller.registry.session.same_request(req,job.get("tool")) else {"ok":false,"error":"Dice request must match current DM action."}
+	var dm_selected = job.get("dm_selected",false) and controller.registry.session.same_request(req,job.get("tool"))
+	if kind in ["roll_dice","roll_save","apply_mechanics"]:
+		if job["intent"]["kind"]!="chat" or not controller.registry.session.same_request(req,job.get("tool")):
+			return {"ok":false,"error":"Operation must match the current DM action."}
+		var current = controller.registry.session._encounter_read(state)
+		if not current.get("ok",false):
+			return current
+		var encounter: Dictionary = current["encounter"]
+		var acting_id = state["actor_id"] if encounter.is_empty() else encounter.get("active_actor_id")
+		if not DTO.id_valid(acting_id) or (acting_id!=state["actor_id"])!=job.get("automatic_combat",false) or (kind=="apply_mechanics" and args["actor_id"]!=acting_id):
+			return {"ok":false,"error":"Active combatant authority changed."}
+		return {"ok":true,"ruling":{}}
 	if kind in ["encounter_order","encounter_advance","encounter_action","encounter_attack"]:
 		if job["intent"]["kind"]!="chat" or not controller.registry.session.same_request(req,job.get("tool")):
 			return {"ok":false,"error":"Combat action requires the current DM chat request."}
@@ -83,7 +93,7 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 	var ruling: Dictionary={}
 	if kind=="quest_claim_reward":
 		var q=controller.registry.session.read(state,[SQL.stmt("SELECT id FROM story_records WHERE id=? AND kind='quest' AND visibility='player'",[args["quest_id"]])])
-		if job["intent"]["kind"]!="chat" or not job.get("outbound_direct",false) or not q.get("ok",false) or q["sets"][0].size()!=1:
+		if job["intent"]["kind"]!="chat" or (not job.get("outbound_direct",false) and not dm_selected) or not q.get("ok",false) or q["sets"][0].size()!=1:
 			return {"ok":false,"error":"Public quest and translated player claim required."}
 		return {"ok":true,"ruling":{}}
 	if kind=="encounter_start":
@@ -123,36 +133,32 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 			if args.has("quantity") and args["quantity"]>owned["items"][args["instance_id"]]["quantity"]:
 				return {"ok":false,"error":"Requested quantity exceeds owned quantity."}
 	elif kind in CHECKS:
-		var actor = state["actor"]
-		# Narrow first pass. Complex feature, effect and contest cases keep
-		# their existing denial until their local mechanics are supported.
-		if kind!="ability_check" or not job.get("dm_basic_check",false) or job["intent"]["kind"]!="chat" or args["text"]!=job["intent"]["args"]["text"] or not args["circumstances"].is_empty() or not nc.safe_actor(state) or actor.get("race_id")!="human" or not actor.get("class_id") in ["fighter","cleric"] or not str(actor.get("subclass_id","")).is_empty() or not actor.get("feat_ids",[]).is_empty() or actor.get("inspiration",false):
+		if kind!="ability_check" or not job.get("dm_basic_check",false) or job["intent"]["kind"]!="chat" or args["text"]!=job["intent"]["args"]["text"] or not args["circumstances"].is_empty() or not RAW.actor_ready(state["actor"]):
 			return {"ok":false,"error":"This check needs local challenge or feature handling outside the supported basic check."}
 		var source = controller.registry.session.source(state,args["source_event_id"])
 		if not controller.registry.session.public_source(source) or not controller.registry.source_valid(state,int(args["source_event_id"])):
 			return {"ok":false,"error":"The check's local scene evidence is unavailable."}
 		if args["skill"]!=null:
 			var skill = rule_catalogue.pinned_record("skills", args["skill"])
-			if skill.get("ability_score", {}).get("index", "").to_lower() != args["ability"]:
-				return {"ok":false,"error":"Skill or its pinned ability does not match."}
+			if skill.is_empty():
+				return {"ok":false,"error":"Pinned skill is unavailable."}
 		ruling={"seconds":0,"establish_clock":false,"optional_features_resolved":true,"verified_circumstances":[],"effect_dc":null}
 	elif kind in ROUTES:
 		return {"ok":false,"error":"Route terrain, hazards and supplies are not established by a local clearance record."}
 	elif kind in ["rest","attune","unattune"]:
-		return {"ok":false,"error":"Uninterrupted rest or attunement context is not established."}
+		if not dm_selected:
+			return {"ok":false,"error":"Uninterrupted rest or attunement needs contextual adjudication."}
 	elif kind in ["item_transfer","currency_transfer","party_membership"]:
-		return {"ok":false,"error":"Verified participant consent is not established; no transfer or membership change."}
+		if not dm_selected:
+			return {"ok":false,"error":"Participant consent needs contextual adjudication."}
 	elif kind in ["loot_pickup","loot_take_all"]:
 		if not nc.safe_actor(state):
 			return {"ok":false,"error":"Actor outside supported pickup mechanics."}
-		# A locally created drop belonging to this actor is explicit access
-		# evidence, unlike a narrated discovery or another actor's possessions.
-		var rows=controller.registry.session.read(state,[SQL.stmt("SELECT id FROM loot_containers WHERE id=? AND location_id=? AND source_kind='drop' AND source_actor_id=? AND source_event_id=? AND visibility='player' AND status='available'",[args["container_id"],state["location_id"],state["actor_id"],args["source_event_id"]])])
-		if not rows.get("ok",false) or rows["sets"][0].size()!=1:
-			return {"ok":false,"error":"No locally established right of access to this container."}
-		var event=controller.registry.session.source(state,args["source_event_id"])
-		if event.get("kind")!="gameplay_change" or not controller.registry.session.public_source(event):
-			return {"ok":false,"error":"Committed local drop event unavailable."}
+		if not dm_selected:
+			return {"ok":false,"error":"Container access needs contextual adjudication."}
+		if not controller.registry.source_valid(state,int(args["source_event_id"])):
+			return {"ok":false,"error":"Committed local container source unavailable."}
+
 	elif kind=="object_interact":
 		return {"ok":false,"error":"Unlocked and unobstructed object state is not established."}
 	elif kind=="wait":

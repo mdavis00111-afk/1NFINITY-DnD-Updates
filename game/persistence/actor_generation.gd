@@ -215,6 +215,8 @@ func generate(id: String,request: Dictionary,local_review: bool = false) -> Dict
 	for key in selected["ability_scores"]:
 		modifiers[key]=floori((selected["ability_scores"][key]-10)/2.0)
 	var sheet = {"template_id":selected["id"],"template_revision":selected["revision"],"stat_block":block,"ability_scores":selected["ability_scores"],"ability_modifiers":modifiers,"combat":{"hp_current":selected["hp"],"hp_max":selected["hp"],"armor_class":selected["armor_class"],"size":block.get("size"),"conditions":[]},"speed":block.get("speed"),"proficiencies":block.get("proficiencies"),"actions":block.get("actions"),"traits":block.get("special_abilities"),"alignment":block.get("alignment"),"coverage_gaps":selected["coverage_gaps"],"mechanical_combat_supported":false,"generation":{"template_options":args["template_ids"],"selected_index":template_roll,"name_generated":args["name"]==null}}
+	var walk = str(block.get("speed",{}).get("walk","0")).get_slice(" ",0)
+	sheet["combat"].merge({"hp_temp":0,"active_effects":[],"exhaustion":0,"speed_feet":int(walk) if walk.is_valid_int() else 0})
 	var payload = legacy.duplicate(true)
 	payload.merge({"id":actor_id,"name":name,"occupation":args["occupation"],"location_id":args["location_id"],"descriptive_only":false,"public":args["visibility"]=="player","ruleset":CAT.RULESET,"catalog_revision":selected["revision"],"ability_scores":selected["ability_scores"],"ability_modifiers":modifiers,"combat":sheet["combat"],"coins":args["coins"],"carrying_capacity_lb":capacity,"attitude":legacy.get("attitude",args["attitude"]),"alignment":block.get("alignment"),"equipment":{"armor_id":"","shield_id":"","weapon_ids":[]}},true)
 	var commands: Array = []

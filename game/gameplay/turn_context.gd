@@ -101,7 +101,7 @@ func catalogue(registry) -> Dictionary:
 		for row in source["tools"]:
 			if row["mode"]=="query" or row["id"] in ["define_official","define_custom","actor_generate","loot_discover","story_update","party_membership","reconcile_legacy_slots"]:
 				continue
-			tools.append({"id":row["id"],"arguments":row["arguments"],"purpose":row["purpose"],"rules":row["rules"]})
+			tools.append({"id":row["id"],"arguments":row["arguments"],"purpose":row["purpose"],"rules":row["rules"],"details":row["supported_slice"]})
 		cached_catalogue={"schema_version":source["schema_version"],"ruleset":source["ruleset"],"catalog_revision":source["catalog_revision"],"tools":tools,"unsupported":source["unsupported"]}
 	return cached_catalogue.duplicate(true)
 
@@ -115,16 +115,9 @@ func world_catalogue(registry) -> Dictionary:
 		cached_world={"schema_version":source["schema_version"],"tools":tools}
 	return cached_world.duplicate(true)
 
-# Text hints only choose which references to INCLUDE; never dispatch a command
-# or determine mechanics from keywords. Typed resolved kind takes precedence.
-func situational(text: String,kind: String,_scene: Dictionary,_extension: Dictionary) -> Dictionary:
-	var lower=text.to_lower()
-	var travel=kind in ["move","travel"] or ["travel","road","walk","route","journey","ride"].any(func(word): return lower.contains(word))
-	var trade=kind in ["item_transfer","currency_transfer","loot_pickup","loot_take_all"] or ["buy","sell","shop","merchant","trade","price","pay","take"].any(func(word): return lower.contains(word))
-	var casting=kind in ["spell_cast","spell_prepare","spell_unprepare"] or ["cast","spell","magic"].any(func(word): return lower.contains(word))
-	var rest=kind in ["rest","resource_use"] or ["rest","sleep","recover"].any(func(word): return lower.contains(word))
-	var combat=kind in ["saving_throw"] or ["fight","attack","combat","strike","defend"].any(func(word): return lower.contains(word))
-	return {"travel":travel,"trade":trade,"casting":casting,"rest":rest,"combat":combat,"combat_supported":false}
+# Only typed requests select optional mechanical rule sections.
+func situational(_text: String,kind: String,_scene: Dictionary,_extension: Dictionary) -> Dictionary:
+	return {"travel":kind in ["move","travel"],"trade":kind in ["item_transfer","currency_transfer","loot_pickup","loot_take_all"],"casting":kind in ["spell_cast","spell_prepare","spell_unprepare"],"rest":kind in ["rest","resource_use"],"combat":kind in ["saving_throw","roll_save","encounter_attack"]}
 
 # Load applicable immutable records from the pinned catalogue cache. Keep exact
 # interpreter lookup results in their own field, including historical revision.
@@ -255,6 +248,13 @@ func concise_outcome(kind: String, payload: Dictionary) -> Dictionary:
 		result["target_status"]=data["death"]["state"]
 	if data.has("death_saves"):
 		result["death_saves"]=data["death_saves"]
+	if kind=="roll_dice" and not data.get("rolls",[]).is_empty():
+		result["total"]=data["rolls"][0]["total"]
+	if kind=="roll_save":
+		for key in ["actor_id","ability","total","success"]:
+			result[key]=data.get(key)
+	if kind=="apply_mechanics":
+		result["changes"]=data.get("changes",[])
 	var outcomes: Array = []
 	for entry in payload.get("receipt",{}).get("results",[]):
 		if entry is Dictionary and entry.has("outcome"):
@@ -262,6 +262,25 @@ func concise_outcome(kind: String, payload: Dictionary) -> Dictionary:
 	if not outcomes.is_empty():
 		result["results"]=outcomes
 	return result
+
+func dm_step_outcomes(state: Dictionary, job: Dictionary, session) -> Dictionary:
+	var outcomes: Array = []
+	var steps: Array = job.get("dm_steps",[])
+	if steps.size()>15:
+		return {"ok":false}
+	var next_revision: int = int(job["tool"]["expected_revision"])
+	var seen: Array = [job["tool"]["request_id"]]
+	for index in range(steps.size()-1,-1,-1):
+		var request: Dictionary = steps[index]
+		if not session.request_valid(request) or request["request_id"] in seen or request["campaign_id"]!=state["campaign_id"] or request["actor_id"]!=state["actor_id"]:
+			return {"ok":false}
+		var settled = session.settlement(state["campaign_id"],request["request_id"])
+		if not settled.get("found",false) or settled["status"]!="committed" or settled["logical_turn_id"]!=null or settled["revision"]!=next_revision or not session.same_request(settled["request"],request):
+			return {"ok":false}
+		outcomes.push_front(concise_outcome(request["kind"],{"settlement":{"result":settled["result"]}}))
+		next_revision=int(request["expected_revision"])
+		seen.append(request["request_id"])
+	return {"ok":true,"outcomes":outcomes}
 
 # Journal entries identify earlier steps. The durable settlement and receipt
 # supply their outcomes. Never promote a journal description to a result.
@@ -356,9 +375,5 @@ func unresolved_packet(state: Dictionary,job: Dictionary,payload: Dictionary,reg
 	packet["binding"]={"schema_version":"1","campaign_id":state["campaign_id"],"actor_id":state["actor_id"],"intent_request_id":intent["request_id"],"tool_request_id":null,"expected_revision":state["revision"],"revision":state["revision"],"turn_id":intent["request_id"]}
 	packet["lookup_facts"]=job["lookup_facts"]
 	packet["unresolved_intent"]=true
-	var combat: Dictionary = packet.get("combat",{})
-	var allowed: Array = ["roll_dice","item_use","spell_cast","encounter_start","quest_claim_reward"]
-	if combat.get("active",false):
-		allowed=["roll_dice","encounter_action","encounter_attack","spell_cast","item_use"] if combat.get("status")=="active" else []
-	packet["mechanical_catalogue"]=catalogue(registry)["tools"].filter(func(row): return row["id"] in allowed)
+	packet["mechanical_catalogue"]=catalogue(registry)["tools"].filter(func(row): return row["id"] in REG.DM_OPERATIONS)
 	return packet

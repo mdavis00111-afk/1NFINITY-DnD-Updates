@@ -23,7 +23,7 @@ const MISSING_CUSTOM_ATTRIBUTES = "missing_custom_attributes"
 const ITEM_REJECTIONS = ["ineligible","eligibility_unknown","invalid_data","insufficient_resources"]
 const EQUIPMENT = ["equip","quick_equip","swap","unequip","attune","unattune"]
 const QUERY_TYPES = {"rules_search":{"category":"text","query":"text"},"rule_record":{"category":"text","id":"text"},"actors":{"location_id":"id"},"actor_sheet":{"actor_id":"id"},"actor_template":{"template_id":"text"},"item_definition":{"definition_id":"text"},"inventory":{"actor_id":"id"},"geography":{"page":"integer"},"story":{"kind":"text?","location_id":"id?","participant_id":"id?"},"story_history":{"record_id":"id"},"history":{"location_id":"id?","before_event_id":"positive?"},"overview":{},"loot":{"container_id":"id?"},"settlement":{"request_id":"id"},"object_profile":{"material":"material","size":"object_size","resilience":"resilience"},"equipment_options":{"instance_id":"id"}}
-const TOOLS = {"roll_dice":[{"count":"positive","sides":"positive","modifier":"signed"},"Roll requested dice and return actual values and total; no contextual adjudication.",[]],"encounter_attack":[{"encounter_id":"id","attacker_id":"id","target_id":"id","weapon_instance_id":"id"},"Attack with the active actor’s equipped item with validated melee damage, official or custom; Godot derives all rolls and damage.",[]],"quest_claim_reward":[{"quest_id":"id"},"Collect the explicitly requested earned quest reward from its local issuer.",[]],"encounter_order":[{"encounter_id":"id","order":"ids"},"Resolve only tied initiative positions.",[]],"encounter_advance":[{"encounter_id":"id","active_actor_id":"id"},"End the current combatant turn; Godot selects the next combatant.",[]],"encounter_action":[{"encounter_id":"id","actor_id":"id","action":"combat_action"},"Spend the active combatant action on Dash or Disengage.",[]],"encounter_start":[{"participant_ids":"ids"},"Start a hostile encounter with the controlled actor and established local opponents; Godot rolls initiative.",[]],"inspect_inscription":[{"instance_id":"id"},"Read the inscription on an explicitly requested owned custom object or gear.",[]],"equip":[{"instance_id":"id","slot":"slot","grip":"grip"},"Equip a selected owned instance in a chosen compatible slot and grip.",["wearing-and-wielding-items","time"]],"quick_equip":[{"instance_id":"id","slot":"slot","grip":"grip"},"Equip an instance in an explicitly chosen compatible slot; never implicitly displace gear.",["wearing-and-wielding-items","time"]],"swap":[{"instance_id":"id","slot":"slot","grip":"grip","replace_instance_ids":"ids"},"Atomically replace exactly the selected displaced instances.",["wearing-and-wielding-items","time"]],"unequip":[{"instance_id":"id","slot":"slot"},"Unequip an actual slot assignment and update derived statistics.",["wearing-and-wielding-items","time"]],"attune":[{"instance_id":"id"},"Attune supported protection item during a focused short rest.",["attunement","resting"]],"unattune":[{"instance_id":"id"},"End supported attunement during a focused short rest.",["attunement","resting"]],"item_use":[{"instance_id":"id","quantity":"positive","target_id":"id?"},"Consume one supported healing potion or daily ration on explicit self target.",["activating-an-item","damage-and-healing"]],"item_drop":[{"instance_id":"id","quantity":"positive"},"Drop an owned unequipped possession into a recoverable local container.",["movement","time"]],"item_transfer":[{"from_actor_id":"id","to_actor_id":"id","instance_id":"id","quantity":"positive"},"Transfer an actual item with consent between player and local NPC.",["movement","time"]],"currency_transfer":[{"from_actor_id":"id","to_actor_id":"id","coins":"coins"},"Transfer explicit coin denominations.",["standard-exchange-rates","movement"]],"loot_pickup":[{"container_id":"id","source_event_id":"positive","items":"selections","coins":"coins"},"Collect selected unclaimed loot and coin amounts.",["movement","standard-exchange-rates"]],"loot_take_all":[{"container_id":"id","source_event_id":"positive"},"Collect every remaining eligible possession or reject atomically.",["movement","standard-exchange-rates"]],"loot_discover":[{"source_event_id":"positive","location_id":"id","name":"text","items":"possessions","coins":"coins"},"Record verified local discovery; no automatic award.",["objects"]],"define_official":[{"category":"text","catalog_id":"text","source_event_id":"positive"},"Register an immutable pinned definition.",[]],"define_custom":[{"definition":"definition","source_event_id":"positive","official_equivalent_id":"text?"},"Validate proposed custom item attributes; prefer actual official equivalent.",["objects"]],"spell_cast":[{"spell_id":"text","source":"spell_source","slot_level":"slot_level","target_id":"id?"},"Resolve supported self-healing spell and debit actual slot.",["casting-a-spell","damage-and-healing"]],"spell_prepare":[{"spell_id":"text","prepared_ids":"texts"},"Choose complete new preparation list after verified long rest.",["casting-a-spell","resting"]],"spell_unprepare":[{"spell_id":"text","prepared_ids":"texts"},"Remove selected spell as part of explicit final prepared list.",["casting-a-spell","resting"]],"resource_use":[{"resource_id":"text","quantity":"positive","target_id":"id?"},"Use supported Second Wind or Lay on Hands resource.",["damage-and-healing"]],"rest":[{"rest_kind":"rest_kind","hit_dice":"integer","prepared_ids":"texts?"},"Resolve supported rest, hit dice, resources and preparation.",["resting","time"]],"ability_check":[{"ability":"ability","skill":"text?","difficulty":"difficulty","text":"text","source_event_id":"positive","circumstances":"circumstances"},"Resolve contextual uncertain task with RAW difficulty category.",["ability-checks","advantage-and-disadvantage"]],"skill_check":[{"ability":"ability","skill_id":"text","difficulty":"difficulty","text":"text","source_event_id":"positive","circumstances":"circumstances"},"Resolve contextual skill/ability check with proficiency.",["ability-checks","using-each-ability"]],"saving_throw":[{"ability":"ability","text":"text","source_event_id":"positive","circumstances":"circumstances"},"Resolve saving throw against independently verified triggering DC.",["saving-throws","advantage-and-disadvantage"]],"object_interact":[{"object_id":"id","operation":"object_operation","source_event_id":"positive"},"Open or close a verified unlocked, unobstructed local mundane object recorded as a circumstance.",["objects","time"]],"object_check":[{"object_id":"id","ability":"ability","skill":"text?","difficulty":"difficulty","text":"text","source_event_id":"positive","circumstances":"circumstances"},"Resolve check concerning established local object, without invented object damage/state.",["objects","ability-checks"]],"conversation":[{"text":"text"},"Ordinary conversation, no roll or implied effect.",["time"]],"observe":[{"text":"text"},"Routine observation without a roll or invented discovery.",["time"]],"wait":[{"seconds":"positive","text":"text"},"Advance a verified safe duration.",["time"]],"move":[{"route_id":"id","destination_id":"id","pace":"pace","fast_travel":"bool","text":"text"},"Resolve movement on canonical cleared foot route.",["movement","time"]],"travel":[{"route_id":"id","destination_id":"id","pace":"pace","fast_travel":"bool","text":"text"},"Resolve ordinary or fast travel using identical RAW pace and route rules.",["movement","time"]],"actor_generate":[{"generation_key":"id","template_ids":"texts","existing_actor_id":"id?","kind":"actor_kind","name":"text?","occupation":"text","location_id":"id","visibility":"visibility","sheet_visibility":"sheet_visibility","source_event_id":"positive","possessions":"actor_possessions","coins":"coins?","attitude":"attitude?"},"Create or reuse a verified canonical NPC/monster instance.",[]],"story_update":[{"record_id":"id?","identity_key":"text","kind":"text","title":"text","description":"text","status":"text","visibility":"visibility","certainty":"text","location_id":"id?","parent_id":"id?","source_event_id":"positive","progress_current":"integer?","progress_max":"positive?","participants":"participants"},"Record source-backed locally approved story/quest lifecycle.",[]],"party_membership":[{"member_actor_id":"id","status":"text","source_event_id":"positive"},"Record actual consent/departure, no combat or teleportation.",[]],"reconcile_legacy_slots":[{"assignments":"assignments"},"Resolve missing existing hand metadata without changing prior equipment.",["wearing-and-wielding-items"]]}
+const TOOLS = {"roll_save":[{"actor_id":"id","ability":"ability","dc":"positive","advantage":"bool","disadvantage":"bool"},"Resolve the target’s saving throw from their persisted modifier and conditions against the adjudicated DC.",["saving-throws"]],"apply_mechanics":[{"actor_id":"id","cost":"action_cost","changes":"mechanical_changes"},"Atomically apply the specified changes. actor_id is the active source. Cost is none, action, or bonus_action. See change schemas in the catalogue.",[]],"roll_dice":[{"count":"positive","sides":"positive","modifier":"signed"},"Roll requested dice and return actual values and total; no contextual adjudication.",[]],"encounter_attack":[{"encounter_id":"id","attacker_id":"id","target_id":"id","weapon_instance_id":"id"},"Attack with the active actor’s equipped item with validated melee damage, official or custom; Godot derives all rolls and damage.",[]],"quest_claim_reward":[{"quest_id":"id"},"Collect the explicitly requested earned quest reward from its local issuer.",[]],"encounter_order":[{"encounter_id":"id","order":"ids"},"Resolve only tied initiative positions.",[]],"encounter_advance":[{"encounter_id":"id","active_actor_id":"id"},"End the current combatant turn; Godot selects the next combatant.",[]],"encounter_action":[{"encounter_id":"id","actor_id":"id","action":"combat_action"},"Spend the active combatant action on Dash or Disengage.",[]],"encounter_start":[{"participant_ids":"ids"},"Start a hostile encounter with the controlled actor and established local opponents; Godot rolls initiative.",[]],"inspect_inscription":[{"instance_id":"id"},"Read the inscription on an explicitly requested owned custom object or gear.",[]],"equip":[{"instance_id":"id","slot":"slot","grip":"grip"},"Equip a selected owned instance in a chosen compatible slot and grip.",["wearing-and-wielding-items","time"]],"quick_equip":[{"instance_id":"id","slot":"slot","grip":"grip"},"Equip an instance in an explicitly chosen compatible slot; never implicitly displace gear.",["wearing-and-wielding-items","time"]],"swap":[{"instance_id":"id","slot":"slot","grip":"grip","replace_instance_ids":"ids"},"Atomically replace exactly the selected displaced instances.",["wearing-and-wielding-items","time"]],"unequip":[{"instance_id":"id","slot":"slot"},"Unequip an actual slot assignment and update derived statistics.",["wearing-and-wielding-items","time"]],"attune":[{"instance_id":"id"},"Attune supported protection item during a focused short rest.",["attunement","resting"]],"unattune":[{"instance_id":"id"},"End supported attunement during a focused short rest.",["attunement","resting"]],"item_use":[{"instance_id":"id","quantity":"positive","target_id":"id?"},"Consume one supported healing potion or daily ration on explicit self target.",["activating-an-item","damage-and-healing"]],"item_drop":[{"instance_id":"id","quantity":"positive"},"Drop an owned unequipped possession into a recoverable local container.",["movement","time"]],"item_transfer":[{"from_actor_id":"id","to_actor_id":"id","instance_id":"id","quantity":"positive"},"Transfer an actual item with consent between player and local NPC.",["movement","time"]],"currency_transfer":[{"from_actor_id":"id","to_actor_id":"id","coins":"coins"},"Transfer explicit coin denominations.",["standard-exchange-rates","movement"]],"loot_pickup":[{"container_id":"id","source_event_id":"positive","items":"selections","coins":"coins"},"Collect selected unclaimed loot and coin amounts.",["movement","standard-exchange-rates"]],"loot_take_all":[{"container_id":"id","source_event_id":"positive"},"Collect every remaining eligible possession or reject atomically.",["movement","standard-exchange-rates"]],"loot_discover":[{"source_event_id":"positive","location_id":"id","name":"text","items":"possessions","coins":"coins"},"Record verified local discovery; no automatic award.",["objects"]],"define_official":[{"category":"text","catalog_id":"text","source_event_id":"positive"},"Register an immutable pinned definition.",[]],"define_custom":[{"definition":"definition","source_event_id":"positive","official_equivalent_id":"text?"},"Validate proposed custom item attributes; prefer actual official equivalent.",["objects"]],"spell_cast":[{"spell_id":"text","source":"spell_source","slot_level":"slot_level","target_id":"id?"},"Resolve supported self-healing spell and debit actual slot.",["casting-a-spell","damage-and-healing"]],"spell_prepare":[{"spell_id":"text","prepared_ids":"texts"},"Choose complete new preparation list after verified long rest.",["casting-a-spell","resting"]],"spell_unprepare":[{"spell_id":"text","prepared_ids":"texts"},"Remove selected spell as part of explicit final prepared list.",["casting-a-spell","resting"]],"resource_use":[{"resource_id":"text","quantity":"positive","target_id":"id?"},"Use supported Second Wind or Lay on Hands resource.",["damage-and-healing"]],"rest":[{"rest_kind":"rest_kind","hit_dice":"integer","prepared_ids":"texts?"},"Resolve supported rest, hit dice, resources and preparation.",["resting","time"]],"ability_check":[{"ability":"ability","skill":"text?","difficulty":"difficulty","text":"text","source_event_id":"positive","circumstances":"circumstances"},"Resolve contextual uncertain task with RAW difficulty category.",["ability-checks","advantage-and-disadvantage"]],"skill_check":[{"ability":"ability","skill_id":"text","difficulty":"difficulty","text":"text","source_event_id":"positive","circumstances":"circumstances"},"Resolve contextual skill/ability check with proficiency.",["ability-checks","using-each-ability"]],"saving_throw":[{"ability":"ability","text":"text","source_event_id":"positive","circumstances":"circumstances"},"Resolve saving throw against independently verified triggering DC.",["saving-throws","advantage-and-disadvantage"]],"object_interact":[{"object_id":"id","operation":"object_operation","source_event_id":"positive"},"Open or close a verified unlocked, unobstructed local mundane object recorded as a circumstance.",["objects","time"]],"object_check":[{"object_id":"id","ability":"ability","skill":"text?","difficulty":"difficulty","text":"text","source_event_id":"positive","circumstances":"circumstances"},"Resolve check concerning established local object, without invented object damage/state.",["objects","ability-checks"]],"conversation":[{"text":"text"},"Ordinary conversation, no roll or implied effect.",["time"]],"observe":[{"text":"text"},"Routine observation without a roll or invented discovery.",["time"]],"wait":[{"seconds":"positive","text":"text"},"Advance a verified safe duration.",["time"]],"move":[{"route_id":"id","destination_id":"id","pace":"pace","fast_travel":"bool","text":"text"},"Resolve movement on canonical cleared foot route.",["movement","time"]],"travel":[{"route_id":"id","destination_id":"id","pace":"pace","fast_travel":"bool","text":"text"},"Resolve ordinary or fast travel using identical RAW pace and route rules.",["movement","time"]],"actor_generate":[{"generation_key":"id","template_ids":"texts","existing_actor_id":"id?","kind":"actor_kind","name":"text?","occupation":"text","location_id":"id","visibility":"visibility","sheet_visibility":"sheet_visibility","source_event_id":"positive","possessions":"actor_possessions","coins":"coins?","attitude":"attitude?"},"Create or reuse a verified canonical NPC/monster instance.",[]],"story_update":[{"record_id":"id?","identity_key":"text","kind":"text","title":"text","description":"text","status":"text","visibility":"visibility","certainty":"text","location_id":"id?","parent_id":"id?","source_event_id":"positive","progress_current":"integer?","progress_max":"positive?","participants":"participants"},"Record source-backed locally approved story/quest lifecycle.",[]],"party_membership":[{"member_actor_id":"id","status":"text","source_event_id":"positive"},"Record actual consent/departure, no combat or teleportation.",[]],"reconcile_legacy_slots":[{"assignments":"assignments"},"Resolve missing existing hand metadata without changing prior equipment.",["wearing-and-wielding-items"]]}
 # Explicit supported slice: tool presence is not permission to invent effects.
 const CAPABILITIES = {"spell_cast":{"spell_ids":["cure-wounds","healing-word"],"slot_levels":[1],"target":"self","combat":true},"item_use":{"catalog_ids":["potion-of-healing-common","potion-of-healing-greater","potion-of-healing-superior","potion-of-healing-supreme","rations-1-day"],"target":"self"},"attune":{"catalog_ids":["ring-of-protection","cloak-of-protection"]},"unattune":{"catalog_ids":["ring-of-protection","cloak-of-protection"]},"resource_use":{"resource_ids":["second_wind","lay_on_hands"],"target":"self"},"spell_prepare":{"classes":["cleric","druid","wizard"],"requires_verified_long_rest":true},"spell_unprepare":{"classes":["cleric","druid","wizard"],"requires_verified_long_rest":true},"rest":{"actor_level":1,"kinds":["short","long"],"unresolved_conditions":false},"object_interact":{"operations":["open","close"],"requires_established_unlocked_unobstructed_object":true},"travel":{"mode":"known_cleared_foot_route","fast_travel_requires_prior_traversal":true}}
 const SCOPES = {"loot_pickup":"loot_transfer","loot_take_all":"loot_transfer","item_drop":"drop_transfer","loot_discover":"eligible_discovery","define_custom":"custom_definition","define_official":"official_definition","actor_generate":"actor_generation","story_update":"story_update","party_membership":"party_membership","reconcile_legacy_slots":"legacy_equipment","object_interact":"object_interaction","item_use":"item_use","item_transfer":"actor_transfer","currency_transfer":"actor_transfer","spell_cast":"spell_cast","spell_prepare":"spell_prepare","spell_unprepare":"spell_prepare","rest":"rest","resource_use":"resource_use"}
@@ -39,7 +39,7 @@ func catalogue() -> Dictionary:
 	for kind in QUERY_TYPES:
 		result.append({"id":kind,"mode":"query","purpose":"Read verified "+kind.replace("_"," ")+" data without state change.","arguments":QUERY_TYPES[kind],"rules":["objects"] if kind=="object_profile" else [],"result":"bounded revision-tagged data or structured error"})
 	for kind in TOOLS:
-		result.append({"id":kind,"mode":"adopted_turn" if kind in ADOPTED else "atomic_request","purpose":TOOLS[kind][1],"arguments":TOOLS[kind][0],"rules":TOOLS[kind][2],"result":"committed mechanical receipt and pending narration" if kind in ADOPTED else "durable settlement with verified result, revision and event","requires_local_context":true,"supported_slice":CAPABILITIES.get(kind,{})})
+		result.append({"id":kind,"mode":"adopted_turn" if kind in ADOPTED else "atomic_request","purpose":TOOLS[kind][1],"arguments":TOOLS[kind][0],"rules":TOOLS[kind][2],"result":"committed mechanical receipt and pending narration" if kind in ADOPTED else "durable settlement with verified result, revision and event","requires_local_context":true,"supported_slice":NONCOMBAT.CHANGE_FIELDS if kind=="apply_mechanics" else CAPABILITIES.get(kind,{})})
 	return {"schema_version":"3","ruleset":CAT.RULESET,"catalog_revision":CAT.REVISION,"tools":result,"unsupported":["attack","damage_object","level_up","unimplemented_spells","unimplemented_resource_effects"],"validation_codes":["invalid","unsupported","decision_required","stale","busy","review_required","unconfirmed"]}
 
 func typed(value: Variant,spec: String) -> bool:
@@ -54,6 +54,8 @@ func typed(value: Variant,spec: String) -> bool:
 		"attitude": return DTO.whole(value,-5,5)
 		"slot_level": return DTO.whole(value,0,9)
 		"bool": return value is bool
+		"action_cost": return value in ["none","action","bonus_action"]
+		"mechanical_changes": return noncombat.changes_valid(value)
 		"combat_action": return value in ["dash","disengage"]
 		"slot": return value in UI.SLOTS
 		"grip": return value in UI.GRIPS
@@ -418,6 +420,8 @@ func _execute(id: String,req: Dictionary,review: Callable,attribute: Dictionary)
 		return noncombat.equipment_action(id,req,permit)
 	match kind:
 		"roll_dice": return session.roll_requested_dice(id,req)
+		"roll_save": return noncombat.roll_actor_save(id,req)
+		"apply_mechanics": return noncombat.apply_mechanics(id,req)
 		"encounter_start": return session.encounter_start(id,req)
 		"encounter_order": return session.encounter_order(id,req)
 		"encounter_advance": return session.encounter_advance(id,req)
@@ -489,7 +493,7 @@ func execute_sequence(id: String,requests: Array,review: Callable) -> Dictionary
 	return {"ok":true,"status":"completed","results":results,"next_index":results.size()}
 
 const SUBJECT_CATEGORIES = {"spells":["spells"],"items":["equipment","magic-items"],"skills":["skills"],"abilities":["ability-scores"],"features":["features","traits"],"resources":[],"rules":["rule-sections"],"world":[]}
-const DM_OPERATIONS = ["roll_dice","encounter_attack","quest_claim_reward","item_use","spell_cast","encounter_start","encounter_action"]
+const DM_OPERATIONS = ["equip","unequip","quick_equip","swap","item_drop","item_transfer","currency_transfer","loot_pickup","loot_take_all","rest","resource_use","apply_mechanics","roll_save","roll_dice","encounter_attack","quest_claim_reward","item_use","spell_cast","encounter_start","encounter_action"]
 
 func lookup_subjects_valid(value: Dictionary) -> bool:
 	var count = 0
@@ -505,48 +509,35 @@ func lookup_subjects_valid(value: Dictionary) -> bool:
 func subject_matches_name(subject: String, candidate: String) -> bool:
 	return subject.strip_edges().to_lower().replace("-"," ")==candidate.strip_edges().to_lower().replace("-"," ")
 
-# A lookup mention confers no authorization. An explicit first-person cast
-# grounded in the original text can establish the need for a known spell.
-func exact_cast_subject(text: String,subject: String) -> bool:
-	var input = text.strip_edges().to_lower()
-	var name = subject.strip_edges().to_lower().replace("-"," ")
-	return subject_at_start(input,"i cast "+name) or subject_at_start(input,"cast "+name)
-
-func subject_at_start(input: String, prefix: String) -> bool:
-	return input==prefix or (input.begins_with(prefix) and input.substr(prefix.length(),1) in [" ",".",",","!"])
-
 func spell_access(actor: Dictionary,spell: Dictionary) -> Dictionary:
 	var casting = actor.get("spellcasting",{})
-	var sources: Array = []
-	var keys = {"class_cantrip":"cantrip_ids","racial_cantrip":"racial_cantrip_ids","known":"known_ids","prepared":"prepared_ids","always_prepared":"always_prepared_ids"}
 	var level = int(spell.get("level",-1))
 	if level<0 or level>9:
 		return {}
-	for source in keys:
-		if (source in ["class_cantrip","racial_cantrip"])!=(level==0):
-			continue
-		if source=="known" and actor.get("class_id") in ["wizard","druid","cleric"]:
-			continue
-		if spell["index"] in casting.get(keys[source],[]):
-			sources.append(source)
+	var sources: Array=noncombat.spell_sources(actor,spell)
+	var ritual_sources: Array=noncombat.spell_sources(actor,spell,true)
 	var levels: Array = []
 	for actual in range(maxi(1,level),10):
 		var slot = casting.get("slots",{}).get(str(actual),{})
 		if DTO.whole(slot.get("maximum")) and DTO.whole(slot.get("spent"),0,int(slot["maximum"])) and slot["spent"]<slot["maximum"]:
 			levels.append(actual)
-	return {"sources":sources,"slot_required":level>0,"available_slot_levels":levels if level>0 else [],"armor_blocks_casting":actor.get("equipment",{}).get("armor_penalty")!=false,"components":spell.get("components",[]),"concentration":casting.get("concentration")}
+	return {"sources":sources,"ritual_sources":ritual_sources,"slot_required":level>0,"available_slot_levels":levels if level>0 else [],"armor_blocks_casting":actor.get("equipment",{}).get("armor_penalty",false)!=false,"components":spell.get("components",[]),"concentration":casting.get("concentration"),"save_dc":casting.get("save_dc"),"attack_bonus":casting.get("attack_bonus")}
 
-func lookup_subjects(state: Dictionary, subjects: Dictionary,_text: String) -> Dictionary:
+func lookup_subjects(state: Dictionary, subjects: Dictionary,_text: String,acting_id: String="") -> Dictionary:
 	if not lookup_subjects_valid(subjects):
 		return error_result("invalid","Invalid lookup subjects.")
 	var facts: Array = []
 	var ids: Dictionary = {}
 	var catalog = ITEMS.new()
 	var owned = {}
-	if not subjects.get("items",[]).is_empty() or not subjects.get("spells",[]).is_empty():
-		owned=noncombat.read_owned(state,state["actor_id"])
+	var actor: Dictionary = state["actor"]
+	if acting_id.is_empty():
+		acting_id=state["actor_id"]
+	if not subjects.get("items",[]).is_empty() or not subjects.get("spells",[]).is_empty() or not subjects.get("resources",[]).is_empty():
+		owned=noncombat.read_owned(state,acting_id)
 		if not owned.get("ok",false):
 			return error_result("unconfirmed","Owned item or casting context unavailable.")
+		actor=owned["actor"]
 	for key in subjects:
 		for subject in subjects[key]:
 			var fact = {"category":key,"subject":subject,"records":[]}
@@ -566,10 +557,12 @@ func lookup_subjects(state: Dictionary, subjects: Dictionary,_text: String) -> D
 						ids[binding]=true
 			if key=="spells" and fact["records"].size()==1:
 				var spell = fact["records"][0]
-				var access = spell_access(state["actor"],spell)
+				var access = spell_access(actor,spell)
 				if access.is_empty():
 					return error_result("unconfirmed","Casting data unavailable.")
 				access["free_hand"]=noncombat.casting_hand_free(owned)
+				if "M" in access["components"]:
+					access["materials_available"]=noncombat.focus_available(owned,spell)
 				fact["access"]=access
 			elif key=="items":
 				fact["owned"]=[]
@@ -578,7 +571,7 @@ func lookup_subjects(state: Dictionary, subjects: Dictionary,_text: String) -> D
 					if subject_matches_name(subject,row["name"]) or subject_matches_name(subject,row["definition_id"]) or subject==iid:
 						fact["owned"].append({"instance_id":iid,"quantity":row["quantity"],"definition":owned["definitions"][iid]})
 			elif key=="resources":
-				fact["availability"]=state["actor"].get("resources",{}).get(subject.to_lower().replace(" ","_"))
+				fact["availability"]=actor.get("resources",{}).get(subject.to_lower().replace(" ","_"))
 			elif key=="world":
 				var locations = session.read(state,[SQL.stmt("SELECT l.id,l.name,l.kind FROM locations l JOIN world_discovery d ON d.location_id=l.id WHERE d.visibility='player' AND d.status<>'unknown' AND (l.id=? OR lower(l.name)=lower(?)) ORDER BY l.id LIMIT 8",[subject,subject])])
 				var actors = enquire(state["campaign_id"],{"schema_version":"2","campaign_id":state["campaign_id"],"expected_revision":state["revision"],"query_id":session.make_id(),"kind":"actors","args":{"location_id":state["location_id"]},"limit":16})
@@ -605,17 +598,22 @@ func required_access(required: Dictionary,facts: Array) -> Dictionary:
 				return error_result("ineligible","You do not have "+subject+". Try another action.")
 			if category=="spells":
 				var access: Dictionary = fact.get("access",{})
-				if access.get("sources",[]).is_empty() or access.get("armor_blocks_casting",true):
+				if (access.get("sources",[]).is_empty() and access.get("ritual_sources",[]).is_empty()) or access.get("armor_blocks_casting",true):
 					return error_result("ineligible","You cannot cast "+subject+". Try another action.")
-				if "S" in access.get("components",[]) and not "M" in access.get("components",[]) and not access.get("free_hand",false):
+				if ("S" in access.get("components",[]) or "M" in access.get("components",[])) and not access.get("free_hand",false):
 					return error_result("ineligible","No free hand for "+subject+". Try another action.")
-				if access.get("slot_required",false) and access.get("available_slot_levels",[]).is_empty() and not fact["records"][0].get("ritual",false):
+				if access.get("slot_required",false) and access.get("available_slot_levels",[]).is_empty() and access.get("ritual_sources",[]).is_empty():
 					return error_result("insufficient_resources","No available spell slot for "+subject+". Try another action.")
 	return {"ok":true}
 
 func dm_operation_bound(operation: Dictionary,facts: Array,_text: String) -> bool:
 	var args = operation["args"]
-	if operation["kind"]=="roll_dice":
+	if operation["kind"] in ["roll_dice","roll_save","equip","unequip","quick_equip","swap","item_drop","item_transfer","currency_transfer","loot_pickup","loot_take_all","rest","resource_use"]:
+		return true
+	if operation["kind"]=="apply_mechanics":
+		for change in args["changes"]:
+			if change["kind"] in ["cast","ritual"] and not facts.any(func(fact): return fact["category"]=="spells" and fact["records"].any(func(record): return record["index"]==change["spell_id"])):
+				return false
 		return true
 	if operation["kind"]=="quest_claim_reward":
 		return true # Local policy independently binds the original player request.

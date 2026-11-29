@@ -130,7 +130,7 @@ func roll_requested_dice(id: String,request: Dictionary) -> Dictionary:
 	if not ctx.get("ok",false) or ctx.get("replayed",false):
 		return ctx
 	var a=request["args"]
-	if not DTO.whole(a["count"],1,100) or not a["sides"] in [4,6,8,10,12,20,100] or not DTO.whole(a["modifier"],-1000,1000):
+	if not DTO.whole(a["count"],1,100) or not DTO.whole(a["sides"],4,100) or not int(a["sides"]) in [4,6,8,10,12,20,100] or not DTO.whole(a["modifier"],-1000,1000):
 		return fail("Invalid requested dice.")
 	var values: Array=[]
 	var total=int(a["modifier"])
@@ -380,10 +380,8 @@ func encounter_start(id: String, request: Dictionary) -> Dictionary:
 		if not a is Dictionary or not a.get("ability_scores") is Dictionary or not DTO.whole(a["ability_scores"].get("dex"),1,30):
 			return fail("Participant Dexterity unavailable.")
 		var combat = a.get("combat",{})
-		if not combat is Dictionary or not DTO.whole(combat.get("hp_current"),1) or not combat.get("conditions") is Array or not combat.get("active_effects") is Array or not combat["active_effects"].is_empty() or not DTO.whole(combat.get("exhaustion"),0,5):
+		if not combat is Dictionary or not DTO.whole(combat.get("hp_current"),1) or not combat.get("conditions") is Array or not combat.get("active_effects",[]) is Array or not DTO.whole(combat.get("exhaustion",0),0,5):
 			return fail("Participant initiative effects or HP require review.")
-		if not DTO.whole(combat.get("speed_feet"),0):
-			return fail("Participant speed unavailable.")
 		resources[row["id"]]={"action":true,"bonus_action":true,"reaction":true,"movement_spent":0}
 		# Context-dependent conditions and feature bonuses require later coverage.
 		for condition in combat["conditions"]:
@@ -392,7 +390,7 @@ func encounter_start(id: String, request: Dictionary) -> Dictionary:
 		var equipment = a.get("equipment",{})
 		if not equipment is Dictionary or not equipment.get("armor_penalty",false) is bool:
 			return fail("Participant equipment requires review.")
-		var disadvantage = combat["exhaustion"]>=1 or "poisoned" in combat["conditions"] or equipment.get("armor_penalty",false)
+		var disadvantage = combat.get("exhaustion",0)>=1 or "poisoned" in combat["conditions"] or equipment.get("armor_penalty",false)
 		entries.append(INITIATIVE.initiative(row["id"],floori((int(a["ability_scores"]["dex"])-10)/2.0),"disadvantage" if disadvantage else "normal"))
 		commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM actors WHERE id=? AND location_id=? AND payload=?))",[row["id"],state["location_id"],row["payload"]]))
 		commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))

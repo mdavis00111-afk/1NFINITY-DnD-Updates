@@ -12,12 +12,13 @@ var scene_cache: Dictionary={}
 var scene_reads=0
 var scene_hits=0
 const LOCAL_REFRESH_TURNS=15
+const MAX_DM_OPERATIONS=16
 const INTERACTION=preload("res://persistence/interaction_projection.gd")
 var local_memory: Dictionary={}
 var local_turns=0
 var local_last_request=""
 const DISCOVERY=["define_official","define_custom","actor_generate","loot_discover"]
-const NARRATABLE=["encounter_attack","quest_claim_reward","outcome_acknowledge","encounter_order","encounter_advance","encounter_action","encounter_start","death_recovery","equip","quick_equip","swap","unequip","attune","unattune","item_use","item_drop","item_transfer","currency_transfer","loot_pickup","loot_take_all","spell_cast","spell_prepare","spell_unprepare","resource_use","rest","object_interact","reconcile_legacy_slots","party_membership"]
+const NARRATABLE=["roll_dice","roll_save","apply_mechanics","encounter_attack","quest_claim_reward","outcome_acknowledge","encounter_order","encounter_advance","encounter_action","encounter_start","death_recovery","equip","quick_equip","swap","unequip","attune","unattune","item_use","item_drop","item_transfer","currency_transfer","loot_pickup","loot_take_all","spell_cast","spell_prepare","spell_unprepare","resource_use","rest","object_interact","reconcile_legacy_slots","party_membership"]
 var policy=POLICY.new()
 var independent=REVIEW.new()
 var adapter: Node
@@ -159,7 +160,7 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 	expanded.erase("loot")
 	expanded.erase("recent_events")
 	expanded["public_actors"]=ext.get("public_actors",[]).slice(0,32)
-	expanded["npc_state"]=expanded["public_actors"].map(func(row): return {"id":row["actor_id"],"name":row["name"],"hp":row.get("current_hp"),"conditions":row.get("conditions",[]),"effects":row.get("active_effects",[])})
+	expanded["npc_state"]=expanded["public_actors"].map(func(row): return {"id":row["actor_id"],"name":row["name"],"hp":row.get("current_hp"),"occupation":row.get("occupation",""),"attitude":row.get("attitude"),"conditions":row.get("conditions",[]),"effects":row.get("active_effects",[])})
 	var combat_read = registry.session._encounter_read(state)
 	if not combat_read.get("ok",false):
 		stop("retry","Authoritative combat context unavailable.")
@@ -193,14 +194,39 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 		if not death.is_empty():
 			npc["status"]=death
 	expanded["concise_outcome"]=context_builder.concise_outcome(job.get("tool",{}).get("kind",""),payload)
+	if job.get("dm_resolution",false):
+		var earlier = context_builder.dm_step_outcomes(state,job,registry.session)
+		if not earlier.get("ok",false):
+			stop("retry","Mechanical continuation could not verify earlier settlements.")
+			return
+		expanded["verified_steps"]=earlier["outcomes"]
+		expanded["continue_mechanics"]=earlier["outcomes"].size()<MAX_DM_OPERATIONS-1
+		if expanded["continue_mechanics"]:
+			expanded["mechanical_catalogue"]=command_catalogue()["tools"].filter(func(row): return row["id"] in REG.DM_OPERATIONS and row["id"]!="encounter_start")
+
 	expanded["combat"]={"active":not encounter.is_empty(),"status":encounter.get("status","none"),"encounter_id":encounter.get("id"),"round":encounter.get("round",0),"order":encounter.get("order",[]),"initiative_groups":encounter.get("groups",[]),"active_actor_id":encounter.get("active_actor_id"),"allied_ids":encounter.get("allied_ids",[]),"resources":encounter.get("resources",{}),"death_states":encounter.get("death_states",{})}
 	if not encounter.is_empty():
 		var controlled = state["actor"]
 		var vitals = controlled.get("combat",{})
 		expanded["npc_state"].append({"id":state["actor_id"],"name":controlled.get("name",""),"hp":vitals.get("hp_current"),"conditions":vitals.get("conditions",[]),"effects":vitals.get("active_effects",[]),"status":encounter.get("death_states",{}).get(state["actor_id"],{}).get("state","")})
-		expanded["combat_capabilities"]=expanded["public_actors"].filter(func(row): return encounter.get("resources",{}).has(row["actor_id"]) and row.get("sheet") is Dictionary).map(func(row):
-			var stats = row["sheet"]["stat_block"]
-			return {"id":row["actor_id"],"actions":stats.get("actions",[]),"traits":stats.get("special_abilities",[]),"reactions":stats.get("reactions",[])})
+		var participants: Array = encounter["resources"].keys()
+		var combatants = registry.session.read(state,[SQL.stmt("SELECT a.id,a.payload,i.sheet FROM actors a LEFT JOIN actor_instances i ON i.actor_id=a.id WHERE a.id IN (SELECT value FROM json_each(?))",[JSON.stringify(participants)])])
+		if not combatants.get("ok",false):
+			stop("retry","Current combatant capabilities unavailable.")
+			return
+		expanded["combat_capabilities"]=[]
+		for row in combatants["sets"][0]:
+			var actor = JSON.parse_string(row["payload"])
+			var sheet = JSON.parse_string(row["sheet"]) if row["sheet"] is String else {}
+			if not actor is Dictionary:
+				continue
+			var participant_vitals: Dictionary = actor.get("combat",{})
+			var death = encounter.get("death_states",{}).get(row["id"],{}).get("state","")
+			if not expanded["npc_state"].any(func(entry): return entry["id"]==row["id"]):
+				expanded["npc_state"].append({"id":row["id"],"name":actor.get("name",""),"hp":participant_vitals.get("hp_current"),"conditions":participant_vitals.get("conditions",[]),"effects":participant_vitals.get("active_effects",[]),"status":death})
+			var block = sheet.get("stat_block",{}) if sheet is Dictionary else {}
+			if death!="dead":
+				expanded["combat_capabilities"].append({"id":row["id"],"ac":participant_vitals.get("armor_class"),"actions":block.get("actions",[]),"traits":block.get("special_abilities",[]),"reactions":block.get("reactions",[]),"damage_resistances":block.get("damage_resistances",[]),"damage_vulnerabilities":block.get("damage_vulnerabilities",[]),"damage_immunities":block.get("damage_immunities",[]),"condition_immunities":block.get("condition_immunities",[])})
 		var active_id = encounter.get("active_actor_id")
 		if active_id is String and not active_id.is_empty():
 			var equipped = registry.session.read(state,[SQL.stmt("SELECT e.slot,e.grip,i.id AS instance_id,d.name,d.id AS definition_id FROM equipment_assignments e JOIN item_instances i ON i.id=e.instance_id JOIN item_definitions d ON d.id=i.definition_id WHERE e.actor_id=? AND i.actor_id=? ORDER BY e.slot",[active_id,active_id])])
@@ -284,7 +310,14 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 		return failure(status)
 	var clock = Time.get_ticks_msec()
 	var text = job["intent"]["args"].get("text","")
-	var lookup = registry.lookup_subjects(state,envelope,text)
+	var active_id = state["actor_id"]
+	if job.get("automatic_combat",false):
+		var active_encounter = registry.session._encounter_read(state)
+		if not active_encounter.get("ok",false) or not DTO.id_valid(active_encounter["encounter"].get("active_actor_id")):
+			stop("retry","Active combatant unavailable for lookup.")
+			return failure(status)
+		active_id=active_encounter["encounter"]["active_actor_id"]
+	var lookup = registry.lookup_subjects(state,envelope,text,active_id)
 	sample("interpreter_lookups",Time.get_ticks_msec()-clock,lookup.get("facts",[]).size())
 	if not lookup.get("ok",false):
 		if lookup.get("code") in REG.ITEM_REJECTIONS:
@@ -292,12 +325,13 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 		else:
 			stop("retry",lookup.get("error","Translation lookups unavailable."))
 		return failure(status)
-	if not job.get("automatic_combat",false):
+	if not required["items"].is_empty() or not required["spells"].is_empty():
 		var eligibility=registry.required_access(required,lookup["facts"])
 		if not eligibility.get("ok",false):
 			finish("rejected",eligibility["error"])
 			return failure(status)
 	job["lookup_facts"]=lookup["facts"]
+	job["required_spells"]=required["spells"]
 	job["chronicle"]=NOVEL.new().relevant_passages(campaign_id,envelope.get("world",[]))
 	job["lookup_revision"]=state["revision"]
 	job["turn_id"]=job["intent"]["request_id"]
@@ -344,7 +378,7 @@ func receive_unresolved_dm(identity: Dictionary,result: Dictionary,job: Dictiona
 	if not combat_read.get("ok",false):
 		stop("retry","Combat state unavailable.")
 		return failure(status)
-	if not combat_read["encounter"].is_empty() and (not DTO.exact_keys(result,["mechanics"]) or not operation is Dictionary or not operation.get("kind") in ["roll_dice","encounter_attack","encounter_action","spell_cast","item_use"]):
+	if not combat_read["encounter"].is_empty() and not DTO.exact_keys(result,["mechanics"]):
 		stop("clarification","Combat requires one supported mechanical action before narration.")
 		return failure(status)
 	if DTO.exact_keys(result,["check"]) or DTO.exact_keys(result,["check","branches"]):
@@ -374,9 +408,7 @@ func receive_unresolved_dm(identity: Dictionary,result: Dictionary,job: Dictiona
 			job["check_branches"]=branches.duplicate(true)
 			job["check_attempt"]=identity["attempt_id"]
 	elif DTO.exact_keys(result,["mechanics"]):
-		if not registry.interpreter_action_valid(operation) or operation["kind"] not in REG.DM_OPERATIONS or not registry.dm_operation_bound(operation,job["lookup_facts"],text):
-			stop("clarification","Requested mechanics have no supported local operation.")
-			return failure(status)
+		return queue_dm_operation(job,operation)
 	else:
 		var scene = scene_context(state)
 		if not scene.get("ok",false):
@@ -397,6 +429,75 @@ func receive_unresolved_dm(identity: Dictionary,result: Dictionary,job: Dictiona
 	if not update_active(job):
 		block_view(status)
 		return failure("DM decision could not be journaled.")
+	execute_active()
+	return {"ok":true}
+
+func receive_dm_lookup(job: Dictionary, subjects: Variant) -> Dictionary:
+	var state: Dictionary=data["state"]
+	var count: int=int(job.get("dm_lookup_count",0))
+	if count>=4 or not subjects is Dictionary or subjects.is_empty() or not registry.lookup_subjects_valid(subjects):
+		stop("clarification","Invalid or excessive additional rules lookup.")
+		return failure(status)
+	var current = registry.session._encounter_read(state)
+	if not current.get("ok",false):
+		stop("retry","Actor identity unavailable for rule lookup.")
+		return failure(status)
+	var encounter: Dictionary=current["encounter"]
+	var acting_id=state["actor_id"] if encounter.is_empty() else encounter.get("active_actor_id")
+	if not DTO.id_valid(acting_id):
+		stop("retry","Active actor is unavailable for rule lookup.")
+		return failure(status)
+	var searched=registry.lookup_subjects(state,subjects,"",acting_id)
+	if not searched.get("ok",false):
+		stop("retry",str(searched.get("error","Additional rules lookup unavailable.")))
+		return failure(status)
+	var facts: Array=job["lookup_facts"].duplicate(true)
+	for fact in searched["facts"]:
+		facts=facts.filter(func(existing): return existing["category"]!=fact["category"] or existing["subject"]!=fact["subject"])
+		facts.append(fact)
+	if JSON.stringify(facts).length()>32000:
+		stop("clarification","Additional facts exceed the bounded action packet.")
+		return failure(status)
+	job["lookup_facts"]=facts
+	job["dm_lookup_count"]=count+1
+	job["attempt"]={}
+	retire_attempt()
+	if not update_active(job):
+		block_view(status)
+		return failure("Additional rules lookup could not be journaled.")
+	recover_active()
+	return {"ok":true}
+
+func queue_dm_operation(job: Dictionary, operation: Variant) -> Dictionary:
+	var state = data["state"]
+	if not registry.interpreter_action_valid(operation) or not operation["kind"] in REG.DM_OPERATIONS or not registry.dm_operation_bound(operation,job["lookup_facts"],""):
+		stop("clarification","Requested mechanics have no supported local operation.")
+		return failure(status)
+	var steps: Array = job.get("dm_steps",[]).duplicate(true)
+	var previous: Dictionary = job["tool"]
+	var args: Dictionary = operation["args"].duplicate(true)
+	if not previous.is_empty():
+		if not job.get("dm_resolution",false) or steps.size()>=MAX_DM_OPERATIONS-1:
+			stop("clarification","Mechanical continuation limit reached.")
+			return failure(status)
+		var settled = registry.session.settlement(campaign_id,previous["request_id"])
+		if not settled.get("found",false) or settled["status"]!="committed" or settled["revision"]!=state["revision"] or not registry.session.same_request(settled["request"],previous):
+			stop("retry","The preceding mechanical operation could not be verified.")
+			return failure(status)
+		steps.append(previous)
+	var request = tool_for(job["intent"],state,operation["kind"],args)
+	if not previous.is_empty():
+		request["request_id"]=registry.session.make_id()
+	job["tool"]=request
+	job["dm_steps"]=steps
+	job["dm_selected"]=true
+	job["dm_resolution"]=operation["kind"] in ["roll_dice","roll_save","apply_mechanics"]
+	job["stage"]="execute"
+	job["attempt"]={}
+	retire_attempt()
+	if not update_active(job):
+		block_view(status)
+		return failure("DM operation could not be journaled.")
 	execute_active()
 	return {"ok":true}
 
@@ -614,9 +715,16 @@ func receive(identity: Dictionary,result: Dictionary) -> Dictionary:
 		stop("retry","The AI reply exceeded the size limit. Retry the saved request.")
 		return failure(status)
 	var job=active().duplicate(true)
+	if stage=="narrate" and DTO.exact_keys(result,["lookup"]) and (job.get("dm_resolution",false) or (job["tool"].is_empty() and job.has("lookup_revision"))):
+		return receive_dm_lookup(job,result["lookup"])
 	if stage=="narrate" and job["tool"].is_empty() and job.has("lookup_revision"):
 		return receive_unresolved_dm(identity,result,job)
 	if stage=="narrate":
+		if job.get("dm_resolution",false) and DTO.exact_keys(result,["mechanics"]):
+			return queue_dm_operation(job,result["mechanics"])
+		if result.has("mechanics"):
+			stop("retry","A DM reply must contain either mechanics or final narration.")
+			return failure(status)
 		var context=scene_context(data["state"])
 		if not context.get("ok",false):
 			stop("retry","Current scene unavailable.")
@@ -1048,6 +1156,8 @@ func finish(status_code: String,message: String) -> void:
 	if status_code=="committed" and standalone(job) and job["intent"]["kind"]=="chat" and job.get("narration_event_id")==null:
 		recover_active()
 		return
+	if status_code=="committed" and job.get("automatic_combat",false) and job.get("narration_event_id")!=null and not complete_npc_turn(job):
+		return
 	if status_code=="committed" and not job.get("remaining",[]).is_empty():
 		var settled=registry.session.settlement(campaign_id,job["tool"]["request_id"])
 		if settled.get("found",false) and settled.get("logical_turn_id")!=null:
@@ -1098,6 +1208,38 @@ func finish(status_code: String,message: String) -> void:
 		if timing[rid].has("preview"):
 			sample("preview_to_terminal",completed-int(timing[rid]["preview"]))
 		timing.erase(rid)
+
+# Finish an automatic NPC turn after its final committed narration, even
+# when the last action was a bonus action. Persist the request before advancing.
+func complete_npc_turn(job: Dictionary) -> bool:
+	var state: Dictionary = data["state"]
+	var request: Dictionary = job.get("npc_advance",{})
+	if request.is_empty():
+		var current = registry.session._encounter_read(state)
+		if not current.get("ok",false):
+			stop("retry","NPC turn completion unavailable.")
+			return false
+		var encounter: Dictionary = current["encounter"]
+		var active_id = job.get("automatic_actor_id",encounter.get("active_actor_id"))
+		if encounter.get("status")!="active" or encounter.get("active_actor_id")!=active_id or active_id==state["actor_id"] or encounter.get("death_states",{}).get(state["actor_id"],{}).get("state")=="dead":
+			return true
+		var opponents: Array = encounter["order"].filter(func(actor): return not actor in encounter.get("allied_ids",[]))
+		if not opponents.is_empty() and opponents.all(func(actor): return encounter.get("death_states",{}).get(actor,{}).get("state")=="dead"):
+			return true
+		request=tool_for(job["intent"],state,"encounter_advance",{"encounter_id":encounter["id"],"active_actor_id":active_id})
+		request["request_id"]=registry.session.make_id()
+		job["npc_advance"]=request
+		if not update_active(job):
+			block_view("NPC turn completion could not be journaled.")
+			return false
+	var advanced = registry.session.encounter_advance(campaign_id,request)
+	if not advanced.get("ok",false):
+		stop("retry",str(advanced.get("error","NPC turn advancement unavailable.")))
+		return false
+	if not reload():
+		block_view("NPC advancement committed. Use Turn → Retry to refresh.")
+		return false
+	return true
 
 func preview_text(job: Dictionary,state: Dictionary) -> String:
 	var text=super.preview_text(job,state)
@@ -1288,6 +1430,31 @@ func cancel() -> Dictionary:
 	advance.call_deferred()
 	return {"ok":true}
 
+func reject_local(req: Dictionary, message: String) -> void:
+	if not reload():
+		return
+	var job=active().duplicate(true)
+	var steps: Array=job.get("dm_steps",[]).duplicate(true)
+	var state: Dictionary=data["state"]
+	var count: int=int(job.get("mechanical_repairs",0))
+	if count<2 and (not steps.is_empty() or job.get("automatic_combat",false)) and registry.session.same_request(job.get("tool"),req) and state["revision"]==req["expected_revision"] and state["pending_turn_id"]==null:
+		var attempted=registry.session.settlement(campaign_id,req["request_id"])
+		if attempted.get("ok",false) and not attempted.get("found",false) and not registry.noncombat.prepared.has(campaign_id) and not registry.resolver.unresolved.has(campaign_id):
+			job["tool"]={} if steps.is_empty() else steps.pop_back()
+			job["dm_steps"]=steps
+			job["dm_resolution"]=not job["tool"].is_empty()
+			job["mechanical_repairs"]=count+1
+			job["correction"]=message
+			job["stage"]="narrate"
+			job["attempt"]={}
+			if update_active(job):
+				advance.call_deferred()
+			return
+	if job.get("automatic_combat",false):
+		stop("clarification",message)
+		return
+	super.reject_local(req,message)
+
 func prepare_review(req: Dictionary,resume_stage: String) -> bool:
 	if not reload():
 		return false
@@ -1356,7 +1523,7 @@ func advance() -> void:
 					var rid=registry.session.make_id()
 					var intent={"schema_version":"1","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":state["revision"],"request_id":rid,"kind":"chat","args":{"text":"Choose one action for the active nonplayer combatant."}}
 					var work=data["work"].duplicate(true)
-					work["active"]={"intent":intent,"stage":"new","tool":{},"attempt":{},"automatic_combat":true}
+					work["active"]={"intent":intent,"stage":"new","tool":{},"attempt":{},"automatic_combat":true,"automatic_actor_id":active_id}
 					if persist(work):
 						ask_interpreter(state,work["active"])
 					return
