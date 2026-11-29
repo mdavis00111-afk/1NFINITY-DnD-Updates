@@ -1,3 +1,7 @@
+## Unpublished death screen presentation checkpoint
+
+Source commit 9270bdfec69fe4bd10a308c5fb0fa3a643179b92 adds game/campaigns/death_screen.gd with native gold-text choices and duplicate-click guard. Approved artwork must be imported unchanged as game/themes/death_scene.png; fallback is a plain panel, not approved artwork. Screen is not mounted yet. Confirmed RAW death, respawn transaction, campaign archive and existing novel writer final chapter integration remain outstanding. Novel writer currently consumes committed narration events in order; finalization must preserve that cursor and append exactly once. No native tests or publication.
+
 ## Unpublished atomic attack settlement checkpoint
 
 Source commit d9884bae6e2cc39e2a8e19f6af491ed93c8e7a00 adds trusted encounter_resolved_attack in gameplay_session.gd. Binds resolved specification to durable request, checks active actor/local target, reads authoritative AC/HP/temp HP, consumes action and commits actor HP, encounter resources and roll result atomically with payload/revision guards. Rejects conditions, active effects and zero-HP outcomes; not exposed to provider or controller. Weapon ownership/proficiency/range and damage flags must be derived by future trusted handlers. Rejected zero-HP rolls are not persisted; do not expose until lethal resolution is implemented. Native tests not run; no publication.
