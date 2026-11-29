@@ -2,6 +2,10 @@
 
 Published 0.0.42 (manifest source f0ea469cfc45259f6d948edb583e2df604ffc3d3). The binding owner directive is in PROJECT_BRAIN.md. Review branch `fix/shared-adventure-translator` is based on coordination commit `fc10fee5d5c37ff0e8a8f22d8a9537e3b21ee1ad`.
 
+## 0.0.42 owner testing — workspace and Gemini
+
+The live screenshot shows a Gemini 503 status filling the gameplay response area. The owner also reported a 404. The follow-up branch keeps the saved turn pending for three 10-second resends on 404 or 5xx. Exhaustion presents a brief message with **Try again** beside the composer. The layout patch adjusts spacing and portrait fit within the approved workspace.
+
 ## Live owner testing — shared relay correction
 
 The 0.0.41 trace showed the Adventure reply `{"continue":false,"discoveries":[],"operations":[],"story":[]}` blocking a turn despite requesting no mechanics. The translator also received prior prose copied from SQLite even though each provider call already starts fresh. The scoped relay branch removes that history, narrows schemas by reply role and keeps valid narration if the translation is unusable. A contextual shove follows the same relay to the active DM. The separate encounter-entry investigation remains open. See TESTING.md and [selected owner traces](../diagnostics/0.0.41/CODEX_REVIEW.md).

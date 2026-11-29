@@ -1,5 +1,9 @@
 # Active development handoff
 
+## Alpha 0.0.42 workspace and Gemini follow-up
+
+Codex Cloud Linux; reviewed base `36dc952`; branch `fix/gemini-retry-workspace-fit`. Scope is `semantic_adapter.gd`, `complete_controller.gd`, `game_workspace.gd`, and the semantic smoke fixture. The screenshot shows HTTP 503 and the owner also reported HTTP 404. The gameplay adapter retries both on the saved stage, and the workspace has a direct retry control. Local layout work is limited to the mounted gameplay workspace from the screenshot. See TESTING.md for evidence. Published version 0.0.42.
+
 ## Owner-authorized alpha 0.0.42
 
 Codex Cloud Linux published the owner-approved live test from `643ea908c4ee98c8fefdd3ee12edef9e7154208f` on `release/0.0.42-prepare`, based on `0c7a13a`. It includes the reviewed concise narrator prompts, role-scoped schema fix and stateless relay, including contextual shove narration. The separate encounter-entry branch has no gameplay commits. The live updater serves 0.0.42 from `a37f656` and pins `f0ea469cfc45259f6d948edb583e2df604ffc3d3`. All nine Linux cases passed on the candidate. The public manifest and both served version stamps were verified. Next is owner acceptance on Windows and live Gemini. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46323180746)

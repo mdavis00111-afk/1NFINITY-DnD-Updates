@@ -231,6 +231,7 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 	ext["queued_text"]=work["queued"].get("intent",{}).get("args",{}).get("text","")
 	ext["can_queue"]=busy and work["queued"].is_empty()
 	ext["processing"]=busy
+	ext["provider_retry_available"]=phase=="retryable" and job.get("message","")==GEMINI_UNAVAILABLE
 	ext["reviewed_preview"]=preview_text(job,data["state"])
 	ext["work_stage"]=job.get("stage","")
 	ext["last_terminal"]=last
@@ -1024,7 +1025,14 @@ func retire_attempt() -> void:
 	if not previous.is_empty():
 		semantic_cancelled.emit(previous)
 
-func provider_failed(identity: Dictionary,detail: String = "Provider request unavailable.") -> Dictionary:
+const GEMINI_UNAVAILABLE = "Gemini is unavailable. Try again."
+
+func provider_retry_status(identity: Dictionary,resend: int,total: int,delay: int) -> void:
+	if not closed and identity==inflight:
+		status="Gemini unavailable. Retrying in %d seconds (%d/%d)…" % [delay,resend,total] if delay>0 else "Retrying Gemini (%d/%d)…" % [resend,total]
+		refresh_confirmed(true)
+
+func provider_failed(identity: Dictionary,detail: String = "Provider request unavailable.",unavailable: bool=false) -> Dictionary:
 	if closed or identity!=inflight:
 		return failure("Stale provider failure ignored.")
 	retire_attempt()
@@ -1034,7 +1042,7 @@ func provider_failed(identity: Dictionary,detail: String = "Provider request una
 	if not registry.session.typed_equal(identity,active().get("attempt")):
 		block_view("The saved turn changed while the AI was responding. Use Turn → Retry to recover it.")
 		return failure(status)
-	stop("retry",str(identity.get("stage","AI"))+": "+detail.left(600)+" Retry the saved request.")
+	stop("retry",GEMINI_UNAVAILABLE if unavailable else str(identity.get("stage","AI"))+": "+detail.left(600)+" Retry the saved request.")
 	return {"ok":true}
 
 func block_view(message: String) -> void:

@@ -7,7 +7,8 @@ const NARRATOR=preload("res://campaigns/narrator_prompt.gd")
 const REG=preload("res://gameplay/tool_registry.gd")
 const DTO=preload("res://world/world_dto.gd")
 const PACK=preload("res://turns/agent_packets.gd")
-const MAX_CALLS=1
+const MAX_RESENDS=3
+const RESEND_DELAY=10.0
 const MAX_CONTEXT=90000
 const RESPONSE_DEADLINE=GEMINI.REQUEST_TIMEOUT+2.0
 static var latest_boundary_line: String = ""
@@ -22,6 +23,7 @@ var serial=0
 var response_transport: Dictionary={}
 var response_elapsed_ms: Variant=null
 var deadline: Timer
+var resend_at_msec = 0
 var dispatched_at: int=0
 var trace_model=""
 
@@ -42,6 +44,7 @@ func attach(value: Node,transport_factory: Callable=Callable()) -> bool:
 
 func retire() -> void:
 	serial+=1
+	resend_at_msec=0
 	if is_instance_valid(deadline):
 		deadline.stop()
 	if is_instance_valid(transport):
@@ -199,14 +202,15 @@ func trace_provider(stage: String,body: Variant,request_sent: bool=false) -> voi
 func send(attempt_id: String) -> void:
 	if not current() or identity["attempt_id"]!=attempt_id or is_instance_valid(transport):
 		return
-	if calls>=MAX_CALLS:
-		failed("Provider retry limit reached.")
-		return
 	var input=prompt()
 	if input.is_empty() or input.length()>MAX_CONTEXT:
 		failed("AI context exceeds packet limit.")
 		return
 	retire()
+	if calls>0:
+		controller.provider_retry_status(identity,calls,MAX_RESENDS,0)
+		if not current():
+			return
 	calls+=1
 	var epoch=serial
 	var clock=Time.get_ticks_msec()
@@ -241,7 +245,17 @@ func send(attempt_id: String) -> void:
 	transport.generate(input,"","",true,response_schema,65536,tokens,temperature)
 
 func response_timed_out() -> void:
-	received(serial,dispatched_at,false,"The AI request timed out.",{"category":"response_deadline"})
+	if not current():
+		return
+	if resend_at_msec>0:
+		var remaining = resend_at_msec-Time.get_ticks_msec()
+		if remaining>0:
+			deadline.start(float(remaining)/1000.0)
+		else:
+			send(identity["attempt_id"])
+		return
+	if is_instance_valid(transport):
+		received(serial,dispatched_at,false,"The AI request timed out.",{"category":"response_deadline"})
 
 func diagnostic(code: String) -> void:
 	if OS.get_environment("INFINITY_TEST_USER_ROOT").is_empty():
@@ -284,7 +298,16 @@ func received(epoch: int,clock: int,ok: bool,message: String,details: Dictionary
 	if not ok:
 		controller.trace_stage("Godot","Godot","Provider error",{"role":trace_role(),"model":trace_model,"message":message,"details":details})
 		boundary("provider_transport","complete provider response",TYPE_NIL)
-		failed(message)
+		var http_status = int(details.get("http_status",0))
+		var unavailable = http_status==404 or (http_status>=500 and http_status<600)
+		if unavailable and calls<=MAX_RESENDS:
+			controller.trace_stage("Godot","Godot","Provider resend scheduled",{"delay_seconds":RESEND_DELAY,"resend":calls,"maximum_resends":MAX_RESENDS,"http_status":http_status})
+			controller.provider_retry_status(identity,calls,MAX_RESENDS,int(RESEND_DELAY))
+			if current():
+				resend_at_msec=Time.get_ticks_msec()+int(RESEND_DELAY*1000)
+				deadline.start(RESEND_DELAY)
+			return
+		failed(message,unavailable)
 		return
 	trace_provider("Actual reply",message)
 	if identity.get("stage")=="narrate":
@@ -329,8 +352,8 @@ func deliver(value: Dictionary) -> void:
 		boundary("reply_not_applied","response matching the saved turn at its live revision",value)
 		failed("The reply could not be applied to the saved turn.")
 
-func failed(detail: String = "Provider request unavailable.") -> void:
+func failed(detail: String = "Provider request unavailable.",unavailable: bool=false) -> void:
 	if current():
-		controller.provider_failed(identity.duplicate(true),detail)
+		controller.provider_failed(identity.duplicate(true),detail,unavailable)
 	retire()
 	identity={}

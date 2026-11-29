@@ -1,5 +1,13 @@
 # Validation and release evidence
 
+## Alpha 0.0.42 workspace and Gemini follow-up
+
+Godot 4.7.2 Linux with a disposable SQLite worker and scripted Gemini HTTP responses. The temporary runner reused one import and the transport from `design/tools/run_linux_smoke.py`. It ran `godot --headless --path <disposable-project> --script res://tests/semantic_integration_smoke.gd -- --gemini-outage`, then the same integration script with `clipboard-diagnostics`, `shared-adventure` and `shared-combat`. All passed. The first 404 resend took 10,011 ms. The fixture checked a 10-second schedule on all three resends after 503, advancing those timers in the fixture to verify exhaustion. **Try again** reused the saved DM reply. It emitted no duplicate narration, applied no mechanics while the provider was unavailable, and kept the queued draft.
+
+The `layout` suite passed. The native `workspace-fit` case used X11 with llvmpipe and a dummy audio driver at 1268×716. It checked the header, dice controls, spell-slot inset, party cards and inventory text insets and captured the mounted workspace. Windows layout and a real Gemini response remain owner acceptance checks.
+
+
+
 ## Alpha 0.0.42 live publication
 
 The approved packaging run published `a37f656`. The public updater URL matches the branch manifest and pins `f0ea469cfc45259f6d948edb583e2df604ffc3d3`. All 594 Git blob hashes match the immutable source tree. Seven direct downloads, including both version stamps and the narrator, translator and map scripts, matched their manifest hashes. Only the two version stamps differ under `game/` from the tested candidate. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46323180746)

@@ -67,6 +67,7 @@ class MockTransport:
 	var supplied_schema: Dictionary={}
 	var cancelled=false
 	var recorder: Callable
+	var diagnostic: Dictionary={}
 	func generate(value: String,_key: String="",_model: String="",_complete: bool=false,_schema: Dictionary={},_chars: int=4000,_tokens: int=2048,_temperature: float=0.8) -> void:
 		prompt=value
 		supplied_schema=_schema.duplicate(true)
@@ -76,6 +77,12 @@ class MockTransport:
 		cancelled=true
 	func reply(value: Variant) -> void:
 		completed.emit(true,value if value is String else JSON.stringify(value))
+
+	func fail_http(code: int) -> void:
+		diagnostic={"http_status":code,"http_result":HTTPRequest.RESULT_SUCCESS}
+		completed.emit(false,"Gemini HTTP %d. Fixture provider failure." % code)
+	func response_diagnostic() -> Dictionary:
+		return diagnostic
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -209,7 +216,7 @@ func run() -> void:
 	expect(not session.same_request(null,{}) and not session.same_request({},null) and not session.same_request("invalid",{}),"Absent or malformed staged request fails closed")
 	var players=PLAYER.new()
 	var master=players.make_id()
-	var fixture = master_record(master,"cleric" if "--dm-first" in OS.get_cmdline_user_args() or "--shared-adventure" in OS.get_cmdline_user_args() else "fighter")
+	var fixture = master_record(master,"cleric" if "--dm-first" in OS.get_cmdline_user_args() or "--shared-adventure" in OS.get_cmdline_user_args() or "--workspace-fit" in OS.get_cmdline_user_args() else "fighter")
 	if "--corrective-build" in OS.get_cmdline_user_args() or "--shared-combat" in OS.get_cmdline_user_args():
 		fixture["class_id"]="wizard"
 		fixture["level"]=5
@@ -269,6 +276,16 @@ func run() -> void:
 		workspace.queue_free()
 		ctrl.queue_free()
 		await menu_shortcuts_case(id)
+		finish()
+		return
+	if "--gemini-outage" in OS.get_cmdline_user_args() or "--workspace-fit" in OS.get_cmdline_user_args():
+		if "--gemini-outage" in OS.get_cmdline_user_args():
+			await gemini_outage_case(id)
+		else:
+			await workspace_fit_case()
+		ctrl.close_session()
+		workspace.queue_free()
+		ctrl.queue_free()
 		finish()
 		return
 	if "--transport-retry" in OS.get_cmdline_user_args():
@@ -464,6 +481,87 @@ func menu_shortcuts_case(id: String) -> void:
 	await process_frame
 	expect(game.campaign_screen.workspace.composer.text=="Keep this draft after Esc.\nSecond line with spaces.  ","Reopened campaign restores the exact draft")
 	game.queue_free()
+
+func gemini_outage_case(id: String) -> void:
+	var input = "I ask Mara how the old bridge was built."
+	var request = pipeline_intent(id,input)
+	var calls = outbound.size()
+	expect(ctrl.submit(request).get("ok",false),"The turn is saved before Gemini is contacted")
+	if not await pump("interpret"):
+		return
+	var outbound_identity = ctrl.inflight.duplicate()
+	var first_prompt = ctrl.adapter.transport.prompt
+	var first_serial = ctrl.adapter.serial
+	var started = Time.get_ticks_msec()
+	ctrl.adapter.transport.fail_http(404)
+	for frame in range(4):
+		await process_frame
+	var timer: Timer = ctrl.adapter.deadline
+	if not expect(not timer.is_stopped() and is_equal_approx(timer.wait_time,10.0) and ctrl.status.contains("10 seconds (1/3)"),"HTTP 404 schedules the same request in 10 seconds"):
+		return
+	while not is_instance_valid(ctrl.adapter.transport) and Time.get_ticks_msec()-started<20000:
+		await process_frame
+	var elapsed = Time.get_ticks_msec()-started
+	print("Gemini HTTP 404 resend elapsed milliseconds: ",elapsed)
+	expect(elapsed>=10000 and elapsed<20000,"The first resend observed the real ten-second interval")
+	if not await pump("interpret",first_serial):
+		return
+	expect(ctrl.inflight==outbound_identity and ctrl.adapter.transport.prompt==first_prompt,"The resend keeps the original request and prompt")
+	reply({})
+	if not await pump("narrate"):
+		return
+	var prose = "Mara says the old bridge was built by the millwright."
+	reply(prose)
+	if not await pump("inbound"):
+		return
+	var inbound_identity = ctrl.inflight.duplicate()
+	var inbound_prompt = ctrl.adapter.transport.prompt
+	workspace.composer.text="A draft for the next turn."
+	for index in range(4):
+		var serial = ctrl.adapter.serial
+		ctrl.adapter.transport.fail_http(503)
+		for frame in range(4):
+			await process_frame
+		if index<3:
+			if not expect(ctrl.inflight==inbound_identity and is_equal_approx(timer.wait_time,10.0) and not timer.is_stopped() and not workspace.provider_retry_button.visible,"HTTP 503 schedules a bounded retry while keeping the saved reply"):
+				return
+			ctrl.adapter.resend_at_msec=Time.get_ticks_msec()
+			timer.start(0.01)
+			if not await pump("inbound",serial):
+				return
+			expect(ctrl.adapter.transport.prompt==inbound_prompt,"Each inbound resend carries the same exact reply")
+	if not expect(ctrl.active().get("stage")=="retry" and ctrl.inflight.is_empty() and timer.is_stopped() and workspace.status.text=="Gemini is unavailable. Try again." and workspace.provider_retry_button.visible,"After three failed resends the workspace offers Try again"):
+		return
+	expect(outbound.size()-calls==7 and not session.settlement(id,request["request_id"]).get("found",false),"Exhaustion never executes mechanics or sends another DM call")
+	expect(workspace.turn_log_for_clipboard().contains("Provider resend scheduled") and workspace.turn_log_for_clipboard().contains("Gemini HTTP 503"),"The trace retains retry timing and technical details")
+	workspace.provider_retry_button.pressed.emit()
+	if not await pump("inbound"):
+		return
+	expect(ctrl.adapter.payload["text"]==prose and ctrl.inflight!=inbound_identity,"Try again resumes from the saved DM reply")
+	reply({})
+	if not await pump("idle"):
+		return
+	expect(not workspace.provider_retry_button.visible and workspace.composer.text=="A draft for the next turn.","Recovery preserves draft text and hides Try again")
+	expect(outbound.slice(calls).filter(func(row): return row["stage"]=="narrate").size()==1 and ctrl.view["events"].filter(func(row): return row.get("text")==prose).size()==1,"Recovery never regenerates or duplicates the DM narration")
+
+func workspace_fit_case() -> void:
+	root.size=Vector2i(1268,716)
+	workspace.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for frame in range(4):
+		await process_frame
+	var narrower = workspace.get_viewport_rect().size.x
+	expect(workspace.right_panel.get_global_rect().end.x<=narrower,"Right workspace fits the compact playtest width")
+	var controls = workspace.dice_type.get_parent().get_children()
+	expect(controls[0].size.x>=controls[0].custom_minimum_size.x and controls[3].size.x>=53 and controls[4].size.x>=68,"Dice label, Roll button, and result retain room for their text")
+	expect(workspace.location_label.get_global_rect().end.x<narrower,"Campaign location text is inset from the top frame")
+	var slots = workspace.left_body.find_children("*","Label",true,false).filter(func(node): return node.text=="Spell slots")
+	expect(slots.size()==1 and slots[0].get_parent().get_parent().get_theme_stylebox("panel").get_margin(SIDE_LEFT)>=7,"Spell slot caption clears its frame")
+	var cards = workspace.party_body.get_child(1)
+	var player_card = cards.get_child(0).get_child(0)
+	expect(player_card.get_child(0).stretch_mode==TextureRect.STRETCH_KEEP_ASPECT_CENTERED and player_card.get_child(1).max_lines_visible==2,"Party portrait fits and the name can wrap")
+	for item in workspace.inventory_cells.values():
+		expect(item.get_theme_stylebox("normal").get_margin(SIDE_LEFT)>=10,"Inventory captions clear the sloped border")
+	await capture_outcome("workspace-fit")
 
 func transport_retry_case(id: String) -> void:
 	var before = SQL.metrics()["calls"]

@@ -35,7 +35,7 @@ const MENU_ITEMS = ["Main Menu","Campaign","Settings","Turn / Retry","Copy Log",
 const MAP_MODEL = preload("res://cartography/map_model.gd")
 const MAP_CANVAS = preload("res://cartography/map_canvas.gd")
 const CHAT_LIMIT = 2000
-const LIVE_VIEW_FIELDS = ["revision","phase","pending_turn_id","active_turn_id","supported_intents","can_queue","choice_tools","queue_wait","status_text","work_stage","processing","draft","reviewed_preview","accepted_request_ids","request_history","last_terminal","settled_request_id","settled_status"]
+const LIVE_VIEW_FIELDS = ["revision","phase","pending_turn_id","active_turn_id","supported_intents","can_queue","choice_tools","queue_wait","status_text","work_stage","processing","provider_retry_available","draft","reviewed_preview","accepted_request_ids","request_history","last_terminal","settled_request_id","settled_status"]
 var cat = CAT.new()
 var intents = INTENTS.new()
 var intent_buttons: Array = []
@@ -68,6 +68,7 @@ var inventory_detail: RichTextLabel
 var inventory_cells: Dictionary = {}
 var opening_button: Button
 var status: Label
+var provider_retry_button: Button
 var composer: TextEdit
 var send_button: Button
 var dice_type: OptionButton
@@ -483,7 +484,10 @@ func actor_portrait() -> Texture2D:
 	return portrait_texture
 
 func build_header() -> void:
-	var header = frame(self,1.0,false,false,3)
+	var header = frame(self,1.0,false,false,7)
+	var header_style = header.get_parent().get_theme_stylebox("panel")
+	header_style.set_content_margin(SIDE_TOP,3)
+	header_style.set_content_margin(SIDE_BOTTOM,3)
 	var row = hbox(header,6)
 	nav_bar = hbox(row,0)
 	nav_bar.size_flags_horizontal = Control.SIZE_FILL
@@ -639,14 +643,14 @@ func build_left(parent: VBoxContainer) -> void:
 		if slot.get("maximum",0)!=0 or slot.get("spent",0)!=0:
 			slot_lines.append("L"+str(level)+": "+DISPLAY.remaining_text(slot.get("maximum"),slot.get("spent")))
 	if not slot_lines.is_empty():
-		var magic = frame(parent,1.0,false,false,3)
+		var magic = frame(parent,1.0,false,false,7)
 		one_line(magic,"Pact slots" if sp.get("pact_magic",false) else "Spell slots",15,GOLD)
 		for i in range(0,slot_lines.size(),3):
 			var line: PackedStringArray = []
 			for j in range(i,mini(i+3,slot_lines.size())):
 				line.append(slot_lines[j])
 			label(magic,"   ·   ".join(line),15,IVORY)
-	var equipment = frame(parent,1.0,true,false,5)
+	var equipment = frame(parent,1.0,true,false,8)
 	equipment.get_parent().size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var slots = hbox(equipment,3)
 	slots.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -914,11 +918,13 @@ func build_center(parent: VBoxContainer) -> void:
 	log_list = vbox(log_scroll,6)
 	transcript_extras = vbox(log_list,6)
 	refresh_transcript()
-	var dice = frame(parent,1.0,false,false,4)
-	var controls = hbox(dice,4)
+	var dice = frame(parent,1.0,false,false,7)
+	var controls = hbox(dice,7)
 	var roll_label = one_line(controls,"Roll Dice",16,GOLD)
 	roll_label.size_flags_horizontal = Control.SIZE_FILL
+	roll_label.custom_minimum_size.x = ceilf(FONT.get_string_size(roll_label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)
 	dice_type = OptionButton.new()
+	dice_type.custom_minimum_size.x = 66
 	for sides in DICE.SIDES:
 		dice_type.add_item("d"+str(sides))
 		dice_type.set_item_metadata(dice_type.item_count-1,sides)
@@ -933,6 +939,7 @@ func build_center(parent: VBoxContainer) -> void:
 	controls.add_child(dice_count)
 	var roll_button = button(controls,"Roll",roll_dice,16)
 	roll_button.size_flags_horizontal = Control.SIZE_FILL
+	roll_button.custom_minimum_size.x = 53
 	dice_result = one_line(controls,"Result: —",16)
 	dice_result.size_flags_stretch_ratio = 2.0
 	dice_result.custom_minimum_size.x = 68
@@ -948,9 +955,16 @@ func build_center(parent: VBoxContainer) -> void:
 		status_text = "Campaign data unavailable. Return to Campaign and reopen."
 	elif pending:
 		status_text = "Generating opening… Saved campaign is safe."
-	status = label(parent,status_text,14,GOLD)
+	var feedback = hbox(parent,6)
+	status = label(feedback,status_text,14,GOLD)
 	status.max_lines_visible = 2
+	status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	status.tooltip_text = status_text
 	status.custom_minimum_size.y = 20
+	provider_retry_button = button(feedback,"Try again",retry_current_turn,14)
+	provider_retry_button.size_flags_horizontal = Control.SIZE_FILL
+	provider_retry_button.custom_minimum_size.x = 83
+	provider_retry_button.visible = false
 	var compose = hbox(parent,4)
 	composer = TextEdit.new()
 	composer.placeholder_text = "Type your action here…"
@@ -1071,6 +1085,7 @@ func show_status(message: String) -> void:
 		if status.text!=message:
 			trace_display("Displayed status",message)
 		status.text = message
+		status.tooltip_text = message
 
 func can_intent(kind: String) -> bool:
 	if is_instance_valid(development_controller):
@@ -1129,6 +1144,8 @@ func refresh_intent_controls() -> void:
 			control.tooltip_text = binding["reason"] if not binding["allowed"] else intent_reason(binding["kind"])
 			live.append(binding)
 	intent_buttons = live
+	if is_instance_valid(provider_retry_button):
+		provider_retry_button.visible = is_instance_valid(development_controller) and extension().get("provider_retry_available",false)
 	if is_instance_valid(composer):
 		composer.editable = is_instance_valid(development_controller) or can_intent("chat")
 		composer.placeholder_text = "Type your action here…" if composer.editable else "Type your action here… (controller unavailable)"
@@ -1218,10 +1235,10 @@ func build_right(parent: VBoxContainer) -> void:
 		var b = button(switcher,tab,func(): show_tab(tab),15)
 		b.custom_minimum_size.y = 26
 		right_tabs[tab] = b
-	var section = frame(parent,1.0,true,false,4)
+	var section = frame(parent,1.0,true,false,7)
 	section.get_parent().size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tab_scroll = scroll(section,64)
-	var party = frame(parent,1.0,true,false,4)
+	var party = frame(parent,1.0,true,false,7)
 	party_body = party
 	build_party(party_body)
 	show_tab(current_tab if current_tab in TABS else "Inventory")
@@ -1239,13 +1256,20 @@ func build_rules() -> void:
 		var table = str(item[1])
 		button(grid,caption,func(): show_reference_index(caption,table),14,str(item[2]))
 
+func party_name(card: VBoxContainer, caption: String) -> void:
+	var name_label = label(card,caption,14,GOLD,true)
+	name_label.max_lines_visible = 2
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.tooltip_text = caption
+	name_label.custom_minimum_size.y = ceilf(2*FONT.get_height(14)+name_label.get_theme_constant("line_spacing"))
+
 func build_party(party: VBoxContainer) -> void:
 	one_line(party,"✧  Party",20,GOLD)
 	var cards = hbox(party,4)
 	var card = frame(cards,1.0,false,true,3)
-	var avatar = picture(card,actor_portrait(),Vector2(0,52),true)
+	var avatar = picture(card,actor_portrait(),Vector2(0,52))
 	avatar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	one_line(card,str(actor.get("name","Unavailable")),14,GOLD,true)
+	party_name(card,str(actor.get("name","Unavailable")))
 	one_line(card,"Lv "+number(actor.get("level")),13,IVORY,true)
 	var c = actor.get("combat",{})
 	var hp_strip = PanelContainer.new()
@@ -1266,9 +1290,9 @@ func build_party(party: VBoxContainer) -> void:
 				button(slot,"+"+str(members.size()-2)+" party",show_party_roster,13)
 			else:
 				var member = members[i]
-				var portrait = picture(slot,PORTRAIT.texture_for(str(member.get("portrait",""))),Vector2(0,52),true)
+				var portrait = picture(slot,PORTRAIT.texture_for(str(member.get("portrait",""))),Vector2(0,52))
 				portrait.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				one_line(slot,str(member["name"]),14,GOLD,true)
+				party_name(slot,str(member["name"]))
 				one_line(slot,"Lv "+number(member.get("level")),13,IVORY,true)
 				one_line(slot,number(member.get("hp_current"))+" / "+number(member.get("hp_max")),14,IVORY,true)
 		else:
@@ -1492,12 +1516,19 @@ func item_icon(id: String) -> String:
 
 func build_inventory() -> void:
 	inventory_cells.clear()
-	var header = hbox(right_content,3)
+	var header_inset = MarginContainer.new()
+	header_inset.add_theme_constant_override("margin_left",9)
+	header_inset.add_theme_constant_override("margin_right",9)
+	right_content.add_child(header_inset)
+	var header = hbox(header_inset,3)
 	one_line(header,"Backpack",20,GOLD)
 	var filter = OptionButton.new()
 	filter.add_item("All Items")
 	filter.add_item("Equipped")
 	filter.select(1 if equipped_only else 0)
+	filter.custom_minimum_size.x = 100
+	for state in ["normal","hover","pressed","focus"]:
+		filter.add_theme_stylebox_override(state,box_style(state!="normal",6))
 	header.add_child(filter)
 	filter.item_selected.connect(func(i: int):
 		equipped_only = i == 1
@@ -1508,7 +1539,7 @@ func build_inventory() -> void:
 		right_content = null
 		show_tab("Inventory")
 	)
-	var sc = scroll(right_content,145)
+	var sc = scroll(right_content,136)
 	var item_list = VBoxContainer.new()
 	item_list.add_theme_constant_override("separation",3)
 	item_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1521,7 +1552,7 @@ func build_inventory() -> void:
 		shown.append(item)
 		var caption = item_name(item)+"  ×"+number(item.get("quantity"))+(" • E" if equipped(id) else "")
 		var art_id = item_icon(item_definition(item))
-		var cell = button(item_list,caption,func(): select_item(id),13,art_id)
+		var cell = button(item_list,caption,func(): select_item(id),14,art_id)
 		cell.custom_minimum_size = Vector2(0,32)
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -1530,8 +1561,13 @@ func build_inventory() -> void:
 		cell.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		cell.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 		cell.tooltip_text = caption
+		for state in ["hover","pressed","focus","disabled"]:
+			var style = box_style(state!="disabled",4)
+			style.set_content_margin(SIDE_LEFT,10)
+			style.set_content_margin(SIDE_RIGHT,10)
+			cell.add_theme_stylebox_override(state,style)
 		inventory_cells[id] = cell
-	var detail = frame(right_content,1.0,false,false,4)
+	var detail = frame(right_content,1.0,false,false,7)
 	inventory_detail = RichTextLabel.new()
 	inventory_detail.bbcode_enabled = false
 	inventory_detail.custom_minimum_size.y = 108
@@ -1547,7 +1583,10 @@ func build_inventory() -> void:
 func select_item(id: String) -> void:
 	selected_item = id
 	for key in inventory_cells:
-		inventory_cells[key].add_theme_stylebox_override("normal",box_style(key==id,3))
+		var style = box_style(key==id,4)
+		style.set_content_margin(SIDE_LEFT,10)
+		style.set_content_margin(SIDE_RIGHT,10)
+		inventory_cells[key].add_theme_stylebox_override("normal",style)
 	if is_instance_valid(inventory_actions):
 		for child in inventory_actions.get_children():
 			inventory_actions.remove_child(child)
@@ -2131,6 +2170,20 @@ func target_picker(parent: Node) -> OptionButton:
 func selected_target(target: OptionButton) -> Variant:
 	return target.get_item_metadata(target.selected) if is_instance_valid(target) and target.selected>=0 else null
 
+func retry_current_turn() -> void:
+	if not is_instance_valid(development_controller):
+		return
+	if not local_pending_id.is_empty():
+		var found=development_controller.request_status(local_pending_id)
+		if found.get("ok",false):
+			local_pending_id=""
+			local_pending_text=""
+			development_controller.refresh()
+	else:
+		var result=development_controller.retry()
+		if not result.get("ok",false):
+			show_status(str(result.get("error","Retry unavailable.")))
+
 func show_processing() -> void:
 	var existing = get_node_or_null("TurnProcessing")
 	if is_instance_valid(existing) and not existing.is_queued_for_deletion():
@@ -2160,16 +2213,7 @@ func show_processing() -> void:
 	if last.get("status") in ["rejected","cancelled"] and not str(last.get("text","")).is_empty():
 		button(col,"Restore last unresolved text",func(): composer.text=last["text"]; popup.queue_free())
 	button(col,"Retry / recover current request",func():
-		if not local_pending_id.is_empty():
-			var found=development_controller.request_status(local_pending_id)
-			if found.get("ok",false):
-				local_pending_id=""
-				local_pending_text=""
-				development_controller.refresh()
-		else:
-			var result=development_controller.retry()
-			if not result.get("ok",false):
-				show_status(str(result.get("error","Retry unavailable.")))
+		retry_current_turn()
 		popup.queue_free()
 	)
 	button(col,"Cancel uncommitted request",func():

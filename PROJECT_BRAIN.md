@@ -2,7 +2,9 @@
 
 Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work.md, NEXT_CHAT.md, ROADMAP.md, TESTING.md and AGENTS.md. Update existing sections rather than append checkpoints. Re-read architecture/current-work every three actions or before a new stage.
 
-## Current live acceptance blocker
+## Current live acceptance
+
+The 0.0.42 workspace follow-up adds a pause and up to three resends for gameplay Gemini HTTP 404 and 5xx responses. Each resend uses the saved stage and packet after 10 wall-clock seconds. On exhaustion the original turn remains recoverable through **Try again**. Provider details stay in the trace. The workspace review adjusts the header, dice and inventory captions, equipment and spell-slot insets, and the party portrait and name. See HANDOFF.md and TESTING.md.
 
 The live 0.0.41 playtest trace showed previous DM prose in both translator requests and an Adventure dialogue reply blocked by a Combat-only `continue:false` field. The shared relay review branch reconciles the earlier schema candidate with the current owner direction. The shared translator receives only the current source text, applicable commands, local references and verified facts needed for that action. Adventure and Combat DMs keep their own histories. If Godot cannot resolve a translation, it forwards the original player input or preserves the original DM reply. Unresolved map proposals are audited without suppressing the prose. Confirmed missing possessions, unavailable spells and exhausted resources still stop the action locally. A contextual action such as shoving goes to the active DM for narration when the catalogue has no matching command. See TESTING.md for evidence and remaining acceptance. [Owner playtest evidence](docs/diagnostics/0.0.41/CODEX_REVIEW.md)
 
