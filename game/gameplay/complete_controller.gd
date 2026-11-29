@@ -1057,5 +1057,14 @@ func recover_from_death() -> void:
 		if is_instance_valid(death_overlay): death_overlay.allow_retry()
 		return
 	if is_instance_valid(death_overlay): death_overlay.queue_free()
+	if not reload():
+		block_view("Recovery committed; refresh required.")
+		return
+	var intent={"schema_version":"1","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":data["state"]["revision"],"request_id":request["request_id"],"kind":"chat","args":{"text":"Narrate waking up bandaged in the inn at "+str(place["name"])+". The recovery is already committed. Describe only; no new actions or mechanical changes."}}
+	var work=data["work"].duplicate(true)
+	work["active"]={"intent":intent,"tool":request,"stage":"narrate","attempt":{},"turn_id":request["request_id"]}
+	if not persist(work):
+		block_view("Recovery committed; narration journal could not be saved.")
+		return
 	refresh()
-	submit({"schema_version":"1","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":data["state"]["revision"],"request_id":registry.session.make_id(),"kind":"chat","args":{"text":"Describe waking up bandaged in the inn at "+str(place["name"])+". Recovery is already committed; do not change HP, possessions or other mechanics."}})
+	advance.call_deferred()

@@ -68,3 +68,6 @@ Verified TURN.snapshot supplies raw JSON metadata and actor_payload, request sch
 
 ## Victory settlement audit
 Closing the victory window no longer acknowledges Leave All; it reopens the pending selector. Explicit acknowledgement failure reopens it as well. Immediate rejection during a subsequent corpse transfer now restores the selector instead of stranding the batch. Existing committed transfers remain authoritative; batch is not atomic. Recovery wake-up currently routes through ordinary chat interpretation; narration-only routing still requires correction. Native tests not run; no artwork or release changes.
+
+## Recovery narration routing
+After committed recovery, journal a narration-stage job bound to the exact existing recovery request, rather than submit ordinary chat for interpretation. Production standalone settlement narration recognizes death_recovery and verifies its committed result before dispatch. Existing retry settlement lookup prevents re-execution. Remaining risks: crash between recovery commit and narration journal save; combined narration discovery/story side effects and downstream packet compatibility require audit. Native runtime untested; no publication.
