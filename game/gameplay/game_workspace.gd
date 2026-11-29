@@ -945,7 +945,10 @@ func build_center(parent: VBoxContainer) -> void:
 	composer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	composer.custom_minimum_size.y = 82
 	for state in ["normal","read_only","focus"]:
-		composer.add_theme_stylebox_override(state,box_style(state=="focus",9))
+		var composer_style = box_style(state=="focus",9)
+		composer_style.set_content_margin(SIDE_LEFT,25)
+		composer_style.set_content_margin(SIDE_RIGHT,25)
+		composer.add_theme_stylebox_override(state,composer_style)
 	composer.add_theme_font_size_override("font_size",17)
 	composer.add_theme_constant_override("line_spacing",3)
 	compose.add_child(composer)
