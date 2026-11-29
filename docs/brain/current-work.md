@@ -100,3 +100,7 @@ Current published alpha 0.0.38. Owner authorizes implementation and publication 
 
 ## 0.0.39 combat entry wiring checkpoint
 Registered encounter_start in the existing DM mechanics envelope, journal-bound local policy and registry dispatch; existing Godot initiative transaction reused. Encounter start settlement is player-visible for verified standalone narration. Rules-Check remains lookup-only; DM selects encounter initiation. Existing committed combat presentation is retained. Only established local actor IDs supported; new enemy generation, tie progression, combat prompt and action loop still pending. Source substitutions checked for unique anchors; no native tests or publication. Changed runtime: tool_registry.gd, semantic_policy.gd, gameplay_session.gd, semantic_controller.gd, semantic_adapter.gd.
+
+
+## 0.0.39 combat prompt wiring
+Narration packet now reads authoritative encounter state at the current revision and includes mode, initiative groups/order, active actor, round, allies, resources and death states. Combat-specific theatre-of-mind instructions activate only while an encounter exists; normal prompt resumes when it clears. Existing GUI presentation remains unchanged. Missing encounter read blocks dispatch rather than guessing. Combat action tools, tie resolution and enemy turn loop still outstanding. Unique source anchors checked; native runtime tests and publication not performed.
