@@ -2,7 +2,7 @@
 
 ## Current task — final owner architecture correction
 
-Tasks 3 and 4, Codex Cloud Linux, review branch `fix/approved-outcomes-portraits` from `ee49ec4`. Scope: owner-approved artwork regions and live controls in death/workspace/controller, local resolution in portrait art and actor projection, creator and persistent crop, existing character/party/NPC views, focused tests and documentation. Owner requested live publication after completion. Linux Godot and X11 review evidence, the artwork inventory, and remaining owner acceptance are in TESTING.md. Release target is 0.0.41 for owner playtest.
+Tasks 3 and 4 are complete. Review branch `fix/approved-outcomes-portraits` checkpoint `5c6f4d5` includes the verified clipboard and Combat work. Codex Cloud Linux compared Game Over, Victory/Recovered Loot, Retreat and the crop editor at 1280×720. The owner-authorized 0.0.41 manifest is live from publication commit `eaacf38`, pins `24b55eec122adc696492b3fe6d4a034ddd29e829` and contains 594 verified blobs. The packaging run succeeded. See TESTING.md for the local evidence and pending Windows and live Gemini acceptance.
 
 Ordered task 2 is ready for review on `fix/clipboard-turn-diagnostics` from verified Combat checkpoint `ab279e2df0742c13d4fcfebedf4430663515e2bc`. Code: `game_workspace.gd`, `main.gd`, `complete_controller.gd`, `semantic_controller.gd`, `semantic_adapter.gd`, `tool_registry.gd`, `turn_trace.gd`, `sqlite.gd`, `background_job.gd`, `gemini.gd` and `semantic_integration_smoke.gd`. Project records: PROJECT_BRAIN.md, HANDOFF.md, TESTING.md, NEXT_CHAT.md, ROADMAP.md and docs/brain/current-work.md. See TESTING.md for actual diagnostics, native Linux and regression evidence. Next: native Windows and live Gemini acceptance. Published version 0.0.40.
 
@@ -14,7 +14,7 @@ Owner explicitly authorized documentation amendments on 30 November 2026. ChatGP
 
 Published version 0.0.40 pins `62cd07a8e5cdd9ca8d86eac6fc1c05b6b4968732`. The review branch does not change its manifest, save schema, updater or release stamps. Scope and known gaps are documented in docs/brain/current-work.md.
 
-## Task 2 — clipboard diagnostics ready for review
+## Task 2 — clipboard diagnostics review history
 
 Codex Cloud Linux owns `fix/clipboard-turn-diagnostics` from verified Combat checkpoint `ab279e2df0742c13d4fcfebedf4430663515e2bc`. Task 1 passed the ordered `shared-combat` and gameplay runs before this task began. Final checkpoint `ee49ec471a829c815620fc4c5e998bd4cc26d87b` is pushed. Godot Linux diagnostics, menu, Adventure, Combat, map and escape regressions passed with scripted transport. Both new actions passed Linux/X11 clipboard round trips. See branch-local TESTING.md. Native Windows and live Gemini remain pending. Scope: in-game clipboard actions, read-only gameplay trace, focused tests and documentation. No overlap or release.
 
