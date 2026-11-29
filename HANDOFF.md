@@ -1,3 +1,7 @@
+# Active coordination — corrective AI integration
+
+Lead developer / GitHub connector; base 85a86af1b2d653ac90e5eaca4b345d7462612a59; feature branch corrective-ai-039; scope gameplay AI adapter/controller/policy/registry/context and necessary existing persistence adapters. Status: implementation in progress; no release. No other active owner identified in current corrective brief.
+
 ## v0.0.37 — owner-authorized campaign novel update
 
 ## BINDING OWNER CLARIFICATION — execution and minimal DM packet (0.0.39)
