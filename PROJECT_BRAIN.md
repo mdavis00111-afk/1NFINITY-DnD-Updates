@@ -1,3 +1,7 @@
+## Unpublished damage-at-zero attack settlement
+
+Trusted resolved attacks now accept a dying/stable unconscious zero-HP target and apply damage-at-zero transitions after temporary HP. Existing death counters survive misses and absorbed damage. Range-dependent automatic criticals and advantage still require trusted attack context integration; healing, NPC physical deletion, loot, respawn, artwork and final novel remain outstanding. Native tests not run; no publication.
+
 ## Unpublished NPC death retirement checkpoint
 
 Both lethal attack and death-save settlement atomically record NPC death snapshot in npc_deaths, remove location, mark party membership departed and install a database relocation guard. Existing actor identity row is retained because campaign, gameplay and world schemas reference actors from historical receipts, story participants, relationships, transfers and other tables. This is interim retirement, not owner-requested physical deletion. Corpse loot transfer, generation identity checks and historical identity schema migration remain outstanding. Native tests and SQL adapter trigger execution unverified; no publication.

@@ -612,7 +612,13 @@ func encounter_resolved_attack(id: String,request: Dictionary,spec: Dictionary) 
 		if not actor is Dictionary or not actor.get("combat") is Dictionary:
 			return fail("Invalid combat actor.")
 		var combat: Dictionary = actor["combat"]
-		if not DTO.whole(combat.get("hp_max"),1) or not DTO.whole(combat.get("hp_current"),1,int(combat["hp_max"])) or not DTO.whole(combat.get("hp_temp"),0) or not combat.get("conditions") is Array or not combat.get("active_effects") is Array or not combat["conditions"].is_empty() or not combat["active_effects"].is_empty():
+		if not DTO.whole(combat.get("hp_max"),1) or not DTO.whole(combat.get("hp_current"),0,int(combat["hp_max"])) or not DTO.whole(combat.get("hp_temp"),0) or not combat.get("conditions") is Array or not combat.get("active_effects") is Array or not combat["active_effects"].is_empty():
+			return fail("Actor effects or HP require a dedicated combat handler.")
+		var at_zero: bool = combat["hp_current"]==0
+		var prior: Dictionary = e.get("death_states",{}).get(row["id"],{})
+		if at_zero and (row["id"]!=target or not COMBAT_DEATH.valid(prior) or not prior["state"] in ["dying","stable"] or combat["conditions"]!=["unconscious"]):
+			return fail("Invalid zero HP target.")
+		if not at_zero and not combat["conditions"].is_empty():
 			return fail("Actor effects or HP require a dedicated combat handler.")
 		actors.append(actor)
 		commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM actors WHERE id=? AND location_id=? AND payload=?))",[row["id"],state["location_id"],row["payload"]]))
@@ -631,13 +637,16 @@ func encounter_resolved_attack(id: String,request: Dictionary,spec: Dictionary) 
 	var death: Dictionary = {}
 	if damage["hp_after"]==0:
 		# Ordinary enemies die at zero; special cases need a separate handler.
-		death=COMBAT_DEATH.at_zero(int(damage["overflow"]),int(combat["hp_max"]),q["sets"][1][0]["kind"]=="enemy",false)
+		if damage["hp_before"]==0:
+			death=COMBAT_DEATH.damage_at_zero(e["death_states"][target],int(damage["overflow"]),int(combat["hp_max"]),result["critical"])
+		else:
+			death=COMBAT_DEATH.at_zero(int(damage["overflow"]),int(combat["hp_max"]),q["sets"][1][0]["kind"]=="enemy",false)
 		if not death.get("ok",false):
 			return fail("Invalid zero HP outcome.")
 		var death_states: Dictionary = e.get("death_states",{})
 		death_states[target]=death
 		e["death_states"]=death_states
-		if death["state"]!="dead":
+		if death["state"]!="dead" and not "unconscious" in combat["conditions"]:
 			combat["conditions"].append("unconscious")
 	combat["hp_current"]=damage["hp_after"]
 	combat["hp_temp"]=damage["temporary_hp_after"]
