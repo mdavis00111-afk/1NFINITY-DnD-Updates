@@ -71,3 +71,6 @@ Closing the victory window no longer acknowledges Leave All; it reopens the pend
 
 ## Recovery narration routing
 After committed recovery, journal a narration-stage job bound to the exact existing recovery request, rather than submit ordinary chat for interpretation. Production standalone settlement narration recognizes death_recovery and verifies its committed result before dispatch. Existing retry settlement lookup prevents re-execution. Remaining risks: crash between recovery commit and narration journal save; combined narration discovery/story side effects and downstream packet compatibility require audit. Native runtime untested; no publication.
+
+## Recovery narration side-effect guard
+Reject recovery narration proposals containing geography facts, story changes or discoveries before candidate persistence; use existing bounded correction. Recovery remains a verified standalone settlement. Crash gap between recovery commit and narration journal remains outstanding; native runtime and packet compatibility unverified. Checked development tree at 14af5d8: no expected outcome or loot artwork paths present. No publication.

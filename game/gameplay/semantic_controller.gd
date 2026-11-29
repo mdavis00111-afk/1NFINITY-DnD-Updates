@@ -667,6 +667,10 @@ func accept_combined(job: Dictionary,result: Dictionary,attempt: String) -> Dict
 	if verified.is_empty():
 		stop("retry","Verified outcome unavailable.")
 		return failure(status)
+	# Recovery is descriptive only; do not accept new world or story writes.
+	if job.get("tool",{}).get("kind")=="death_recovery":
+		if not result["geography"].get("facts",[]).is_empty() or not result["story"].is_empty() or not result["discoveries"].is_empty():
+			return correction(job,"Recovery is already committed. Describe waking at the confirmed inn only; return no geography, story changes or discoveries.")
 	var conflict=death_narration_conflict(result["text"]+"\n"+result.get("recap",""))
 	if not conflict.is_empty():
 		return correction(job,conflict)
