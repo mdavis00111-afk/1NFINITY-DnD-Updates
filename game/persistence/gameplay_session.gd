@@ -550,8 +550,23 @@ func encounter_complete(id: String, request: Dictionary) -> Dictionary:
 		return fail("Encounter or active combatant changed.")
 	if not args["reason"] in ["defeat","surrender","retreat","hostilities_ended"]:
 		return fail("Invalid encounter completion reason.")
+	var deaths: Dictionary = e.get("death_states",{})
+	var player_state: String = deaths.get(ctx["state"]["actor_id"],{}).get("state","alive")
+	if player_state=="dead":
+		return fail("Confirmed player death requires the death workflow.")
+	var victory: bool = args["reason"]=="defeat" and player_state=="alive"
+	var defeated: Array = []
+	if victory:
+		for participant in e["order"]:
+			if participant==ctx["state"]["actor_id"]:
+				continue
+			if deaths.get(participant,{}).get("state")!="dead":
+				victory=false
+				break
+			defeated.append(participant)
+		victory=victory and not defeated.is_empty()
 	e["status"]="completed"
-	e["completion"]={"reason":args["reason"],"round":e["round"],"last_active_actor_id":e["active_actor_id"]}
+	e["completion"]={"reason":args["reason"],"round":e["round"],"last_active_actor_id":e["active_actor_id"],"victory":victory,"defeated_actor_ids":defeated if victory else []}
 	e["active_actor_id"]=null
 	return _encounter_save(ctx,current,e,"Encounter completed.")
 

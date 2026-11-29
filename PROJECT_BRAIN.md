@@ -1,3 +1,7 @@
+## Unpublished conservative victory classification checkpoint
+
+Encounter completion now refuses confirmed player death and records victory only for defeat with a living controlled actor and all other initiative participants confirmed dead. Records defeated IDs for subsequent loot settlement. This deliberately conservative interim rule does not classify mixed allied/hostile encounters or surrender as victory; explicit allegiance and outcome handling remain required. No loot transfer or UI activation yet. Native tests not run; no publication.
+
 ## Unpublished custom item effect definition checkpoint
 
 Owner requires Gemini to propose attributes and descriptions for items absent from SQL, including enchanted and cursed items, then register immutable definitions in campaign SQLite. Existing define_custom path now accepts optional bounded structured effects (attack/damage/AC bonuses, extra damage on hit, attunement-lock curse), with strict keys, hidden and attunement flags, unique IDs and no executable provider code. This is validation/storage only: effect execution, visibility redaction, prompt integration and loot screen remain outstanding. Do not expose or activate unsupported effects. Native tests not run; no publication.
