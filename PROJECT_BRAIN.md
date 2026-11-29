@@ -98,3 +98,107 @@ Progress dialog remains open on Retry Writing, disables retry during active prov
 
 ## Alpha 0.0.38 release request
 Candidate ba194d3: 410 game paths, eight approved additions, no removals; checked case-insensitive path uniqueness and preload references in eight modified core scripts, no duplicate function declarations there. Full GDScript parse and SQL runtime tests not executed. Existing package workflow verifies all blob hashes before channel publication. Owner live acceptance pending.
+
+
+### Candidate development record
+# 1NFINITY D&D — active project brain
+
+## Session entry
+Read this file first, then HANDOFF.md (latest entries), docs/brain/architecture.md and docs/brain/current-work.md. Historical brain preserved byte-for-byte at docs/brain/history-through-cbd76fa.md; consult targeted history only. Do not append large transcripts to this index. Update current-work and this index on every development commit.
+
+## Current checkpoint
+Unpublished combat baseline cbd76fa; published alpha 0.0.37. Next owner test target 0.0.38. Outcome UI integration pending. See current-work for scope. Historical archive was moved by Git blob reference because the connector returned empty content for the oversized file; its contents were not independently reread.
+
+## Outcome integration checkpoint
+Initial native outcome dialog and victory corpse visibility wiring added on development/outcome-ui. Not release-ready; approved art/layout, persistent acknowledgement, death/escape actions and native validation remain pending.
+
+## Verified binary artwork workflow
+GitHub fetch_file with encoding=base64, strip whitespace, then create_blob with encoding=base64 preserves binary bytes: panel_gold.png round-trip returned identical Git blob SHA 51d4506815ebdecf78c20e0f1b8d8cb230d10551. Attach verified blob SHA to a tree entry (100644), commit and update branch with expected head. For new local artwork, obtain actual Base64 bytes through an available file bridge and compare Git blob SHA against original bytes before attaching. Local-to-connector transfer remains unverified; do not confuse existing-blob round-trip with successful new artwork upload. No release or runtime test performed.
+
+## New artwork chunk transfer checkpoint
+A 96-byte JPEG sample was reconstructed from two Base64 chunks and create_blob returned Git SHA 2124aedd03b4cea0ff06f3810077c1a8d9e7db84, matching the reported sample hash. Chunk concatenation is supported; full local-file bridging and full-image hash verification remain unresolved. Do not mark full artwork uploaded until verified tree entries exist. Direct Git DNS failure predates this work.
+
+## Victory selection checkpoint
+Added a native corpse-only victory loot entry point using existing per-container quantity and coin selection and authoritative pickup requests. This is interim: no multi-container atomic collection, approved artwork, persistent acknowledgement or native runtime validation. Ordinary loot UI unchanged.
+
+## Victory settlement checkpoint
+Victory per-container pickup now tracks request identity independently of UI acceptance, waits for idle and terminal authoritative request status, then reopens the remaining corpse selector. Rejected/cancelled requests are not reported as successful. Ordinary loot path unchanged. Multi-container selection, durable outcome acknowledgement, approved layout and runtime tests remain pending. Source review only.
+
+## Victory projection correction
+Source audit found the interim selector filtered for `corpse`, but NPC retirement and loot store actually persist `encounter_outcome`. Corrected selector to match authoritative source_kind. Persistent acknowledgement still pending; no native test or publication.
+
+## Durable outcome acknowledgement
+New completed victory/escape records carry outcome_pending in existing SQLite JSON. Controller recovers pending outcomes after reopen; explicit Continue acknowledges through guarded local transaction, not AI. Legacy records unchanged. Source-only checkpoint; runtime, failure recovery UI and full selection remain unverified. Existing _commit references action_seconds without a declared parameter in this baseline; must resolve before release.
+
+## Combined victory selection checkpoint
+Corrected prior documentation: action_seconds is declared at class scope with default zero; no code change required for that claim. Victory selector now gathers quantities across disclosed encounter loot containers and submits sequential existing guarded pickups, stopping on failure. This is not atomic across containers and returns to refreshed selector after completion for explicit acknowledgement; approved one-click continuation and artwork remain pending. Native tests not run.
+
+## Escape return checkpoint
+Escape outcome now offers Return to a known location, acknowledges through the existing guarded transaction and opens the existing world map route selector. Travel still requires disclosed destination, current revision, established route and explicit pace; no teleport, loot, healing or resource reset. This is an interim map-based return, not the approved dedicated destination layout. Acknowledgement precedes travel selection, so cancelling map leaves escape acknowledged. Runtime untested.
+
+## Death recovery safety checkpoint
+Death overlay now accepts recovery context before mounting and disables Return to village unless a trusted recovery destination is available. Current controller explicitly supplies unavailable context; no resurrection or relocation implemented. Existing final chapter signal unchanged. Need authoritative settlement selection and recovery transaction, including explicit house-rule HP/resource policy. Native validation pending.
+
+## Death narration fail-safe checkpoint
+Mandatory narrator authority now explicitly forbids unconfirmed actor death. Combined narration and recap are checked before candidate persistence; direct player death phrases without confirmed death and death wording when no current encounter death is confirmed trigger existing bounded correction/re-prompt, not a reroll. This conservative lexical gate may reject harmless historical wording and does not yet resolve individual NPC references when another actor is confirmed dead. Native tests pending; no release.
+
+## Death fail-safe tightening
+Read local actor HP and current encounter death state, plus durable retired NPC records when present. Positive HP never authorizes death. Ambiguous NPC death wording now fails closed even if another NPC died; explicit confirmed player death can pass. This is deliberately conservative, not full semantic actor-ID attribution: NPC death prose is regenerated without death assertions. Existing bounded correction path retained. Native tests pending.
+
+## Owner-approved outcome contract
+Respawn is at the last actually visited village, town or city (not nearest). Restore HP to maximum, clear death state and relocate; preserve all other stats, items, currency, spell slots, XP, quests and world history. After commit instruct existing Gemini narration to describe waking bandaged in the inn at the confirmed settlement. Final Chapter uses existing live book and quest history; prompt to conclude story and unresolved narrative threads, archive for reading. No separate story engine. Victory selected loot commits through existing pickup service, refreshes character card and automatically acknowledges outcome after last confirmed transfer; failure reopens selector. Victory continuation code added; respawn and final chapter transaction still pending. Native tests not run.
+
+## Respawn implementation checkpoint
+Added last-visited settlement lookup using world_discovery.last_visit_event_id, guarded local recovery transaction, death overlay recovery binding and post-commit existing chat narration request. Preserves inventory and other resources; closes encounter. Source only, metadata type and request schema must be verified in integration audit. Final chapter pending.
+
+## Final chapter checkpoint
+Existing novel writer drains pending passages then requests a final chapter from the manuscript, persists it in a singleton campaign_final_chapter table, and emits saved prose to campaign manager scrollable reader with Exit to Main Menu. Remaining: integrate final record into library/export, prevent resume, persist pending final request, retry UI, validate quest context and runtime. No release.
+
+## Completed campaign resume prevention
+Saved final chapter singleton is the durable completion marker. Library disables Resume; resume and workspace entry recheck marker; production semantic bind refuses completed or unreadable status. Legacy campaigns without final table remain playable. Existing book reading remains available; final chapter library/export integration and durable pending-final handling remain outstanding. Native tests not run.
+
+## Final chapter library and durable retry
+Chapter listing and Markdown export append saved final chapter using synthetic reader key final; ordinary manuscript query remains separate for generation. Completion synopsis is shown in library. Singleton durable final request survives restart and blocks gameplay resume while pending; novel reader Retry Writing resumes outstanding work, and death-screen request opens status/retry dialog. Completed writer stops generating. Existing final chapter remains idempotent. Source changes only; native validation and failure-dialog lifecycle audit pending.
+
+## Native outcome GUI integration checkpoint
+Victory now opens the collection screen directly rather than requiring an intermediate review dialog; native two-column layout includes quantity selection, item name/availability preview and selected unit count. Escape dialog enlarged; death recovery caption reflects last settlement. This is interim native layout, not approved art reproduction. Original JPEG transfer remains unresolved; icons, item value and full escape layout outstanding. Native testing not run. Closing victory dialog currently acknowledges leaving loot; audit before release.
+
+## Loot GUI presentation
+Victory item rows use existing icon resolver, item description preview, and selected known catalogue value including denomination conversion and ammunition lots; unknown prices marked partial. Resolver accepts optional exact definition-ID PNGs under themes/loot/by_id and retains existing glyphs if absent. No new art bytes uploaded or mapped; approved full-screen layouts remain incomplete. Native tests pending.
+
+## Respawn source audit
+Verified TURN.snapshot supplies raw JSON metadata and actor_payload, request schema 2 accepts the local recovery kind, and _commit guards exact actor/metadata/revision/inventory. Recovery now rejects malformed conditions and explicitly clears the controlled actor death-state entry in the completed encounter. Native runtime and narration-only routing remain unverified. Artwork preparation is separate; no publication.
+
+## Victory settlement audit
+Closing the victory window no longer acknowledges Leave All; it reopens the pending selector. Explicit acknowledgement failure reopens it as well. Immediate rejection during a subsequent corpse transfer now restores the selector instead of stranding the batch. Existing committed transfers remain authoritative; batch is not atomic. Recovery wake-up currently routes through ordinary chat interpretation; narration-only routing still requires correction. Native tests not run; no artwork or release changes.
+
+## Recovery narration routing
+After committed recovery, journal a narration-stage job bound to the exact existing recovery request, rather than submit ordinary chat for interpretation. Production standalone settlement narration recognizes death_recovery and verifies its committed result before dispatch. Existing retry settlement lookup prevents re-execution. Remaining risks: crash between recovery commit and narration journal save; combined narration discovery/story side effects and downstream packet compatibility require audit. Native runtime untested; no publication.
+
+## Recovery narration side-effect guard
+Reject recovery narration proposals containing geography facts, story changes or discoveries before candidate persistence; use existing bounded correction. Recovery remains a verified standalone settlement. Crash gap between recovery commit and narration journal remains outstanding; native runtime and packet compatibility unverified. Checked development tree at 14af5d8: no expected outcome or loot artwork paths present. No publication.
+
+## Owner artwork arrival
+Four owner-uploaded root assets relocated by existing Git blob SHA, preserving uploaded bytes: escape_scene.png, victory_scene.png and death_scene.jpeg under game/themes/combat_outcomes; combat_interface_reference.png under docs/art. Source references visually identified by matching filenames to supplied project JPEGs; uploaded bytes not independently decoded. Loot atlas not yet present. No GUI layout or mechanics changed in this commit; no publication.
+
+## Binary upload fallback (owner-approved)
+If direct binary upload fails (including DNS or connector byte-transfer limits), stop repeated transfer attempts. Provide the owner a verified downloadable file link and the GitHub upload link https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/upload/development/outcome-ui (or the current approved development branch). Owner uploads and commits via signed-in GitHub. Verify the new branch tree, then relocate the existing blob by SHA to the correct resource path, preserving bytes. Continue development; never claim upload before verification. Native live testing is performed by the owner.
+
+## Outcome artwork binding
+Death overlay now loads installed death JPEG. Victory and escape dialogs use installed artwork as dimmed panel textures behind authoritative native controls; this is an interim presentation, not exact approved layout. Loot atlas relocated unchanged to game/themes/loot/loot_atlas.jpeg; individual icon mapping remains outstanding. No mechanical changes. Native rendering untested; owner live testing. No publication.
+
+## Loot atlas representative mapping
+Workspace now uses AtlasTexture regions measured from the 1536x1024 supplied atlas, preserving existing item-specific and equipment glyphs. Explicit identifier-based representative categories for weapons, potions, scrolls, clothing, jewellery and supplies; unknown items retain text fallback. No rarity inference or mechanical changes. Not exhaustive per-item artwork mapping; native crop rendering untested.
+
+## Recovery crash window safeguard
+Journal exact death_recovery request in existing execute stage before committing relocation. Execute path handles only this local recovery operation, then resumes verified narration; existing settlement replay routes committed chat recovery to standalone narration without repeating mechanics. A crash before or after settlement retains request identity. Source audit only; native restart/retry acceptance remains owner testing. No publication.
+
+## Escape acknowledgement audit
+Closing escape dialog or failed Continue acknowledgement now disposes the old dialog and reopens the still-pending authoritative outcome. Successful acknowledgement disposes the dialog. Return-to-known-location still uses existing map travel, not teleportation. No healing or loot changes. Final chapter source reviewed: durable request marker, singleton chapter and archive guards exist; progress dialog retry lifecycle still requires correction. No publication or native testing.
+
+## Final chapter retry audit
+Progress dialog remains open on Retry Writing, disables retry during active provider generation, updates status and disposes on cancel or completed chapter. Durable final request and archived reader remain unchanged. Native dialog behavior not executed. No publication.
+
+
+### Alpha 0.0.38 packaging
+See TESTING.md for candidate validation. Windows installation and live acceptance remain owner tests.

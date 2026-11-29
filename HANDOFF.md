@@ -666,3 +666,7 @@ See TESTING.md for candidate validation. Windows installation and live acceptanc
 
 ### Alpha 0.0.37 packaging
 See TESTING.md for candidate validation. Windows installation and live acceptance remain owner tests.
+
+
+### Alpha 0.0.38 packaging
+See TESTING.md for candidate validation. Windows installation and live acceptance remain owner tests.
