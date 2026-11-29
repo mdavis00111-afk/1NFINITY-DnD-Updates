@@ -1,5 +1,19 @@
 # 1NFINITY D&D — active project brain
 
+## CORRECTIVE INTEGRATION SCOPE — owner clarification
+
+The engine is already built. This is corrective refactoring of the AI interface, not a new engine build. The earlier checklist's description of generic state operations as outstanding infrastructure is withdrawn. Existing persistence, inventory/equipment, currency, HP/death, spells/slots, resources, initiative, NPCs, quests, world/time, revision guards and transaction machinery must be reused.
+
+Actual remaining scope:
+1. Audit existing tool registry and persistence functions; map each AI request to an existing lookup or mutation. Add thin typed adapters only where existing functions couple storage to contextual adjudication.
+2. Correct outbound lookup scope and availability checks, including NPC identity; send original input plus written rules and relevant records.
+3. Replace the restricted DM command catalogue and hardcoded spell/item/ability eligibility and literal sentence dispatch with generic lookup/dice/data commands. Remove obsolete effect-specific paths from AI dispatch only after equivalent generic operations are connected; preserve working UI and persistence callers. Do not simply remove guards while leaving unsupported handlers exposed.
+4. Wire the existing controller/work journal to return actual operation receipts to the DM and continue until final narration, with distinct durable operation IDs and replay protection. Preserve initiative sequencing and stop at player turn.
+5. Verify existing systems through the corrected integration, then package/publish using the existing updater. No new database, GUI, rules engine or parallel persistence system.
+
+Source focus: game/gameplay/tool_registry.gd, semantic_adapter.gd, semantic_controller.gd, semantic_policy.gd, turn_context.gd, complete_controller.gd and work_journal.gd; persistence changes limited to extracting reusable existing mutations where necessary. No wholesale rollback or rebuilding. This supersedes conflicting earlier scope descriptions. Existing source implementations are not evidence of successful runtime tests. Current checkpoint is documentation only; runtime restrictions remain until the replacement path is implemented and verified.
+
+
 ## CORE STRUCTURE AND EXECUTION GATE — binding owner instruction
 
 This is the core architecture of the entire game, not a feature proposal. All historical instructions that conflict with it are superseded.
