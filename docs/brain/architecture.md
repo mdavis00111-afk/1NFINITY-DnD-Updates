@@ -1,0 +1,2 @@
+# Architecture and guardrails
+Godot 4.7.2 owns deterministic mechanics, dice, UI and authoritative state. SQLite stores rules and persistent state. Original 2014 D&D 5e RAW supplemented by 2018 Basic Rules. Gemini Rules-Check interprets actions; Gemini Narration narrates verified outcomes only. No Python runtime dependency. Preserve approved GUI, saves, campaigns, settings and portraits. Publish via existing updater; validate syntax, dependencies, SQL and release hashes. Owner performs live Windows acceptance; never claim unexecuted tests passed.
