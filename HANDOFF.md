@@ -12,7 +12,7 @@ Published version 0.0.40; manifest source 62cd07a8e5cdd9ca8d86eac6fc1c05b6b49687
 
 ## Task 2 — active clipboard diagnostics
 
-Codex Cloud Linux owns `fix/clipboard-turn-diagnostics` from verified Combat checkpoint `ab279e2df0742c13d4fcfebedf4430663515e2bc`. Task 1 passed the ordered `shared-combat` and gameplay runs before this task began. Scope: in-game clipboard actions, read-only gameplay trace, focused tests and documentation. No overlap or release.
+Codex Cloud Linux owns `fix/clipboard-turn-diagnostics` from verified Combat checkpoint `ab279e2df0742c13d4fcfebedf4430663515e2bc`. Task 1 passed the ordered `shared-combat` and gameplay runs before this task began. Checkpoint `91899f7` is pushed. The focused clipboard diagnostics and Adventure fixtures passed with scripted transport. Scope: in-game clipboard actions, read-only gameplay trace, focused tests and documentation. No overlap or release.
 
 ## Historical checkpoints — not active assignments
 
