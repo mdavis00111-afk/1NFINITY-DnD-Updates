@@ -2,7 +2,7 @@
 
 ## Owner-authorized alpha 0.0.42
 
-Codex Cloud Linux is preparing the owner-approved live test from `643ea908c4ee98c8fefdd3ee12edef9e7154208f` on `release/0.0.42-prepare`, based on `0c7a13a`. It includes the reviewed concise narrator prompts, role-scoped schema fix and stateless relay, including contextual shove narration. The separate encounter-entry branch has no gameplay commits. Until the package workflow succeeds, the live version is 0.0.41.
+Codex Cloud Linux published the owner-approved live test from `643ea908c4ee98c8fefdd3ee12edef9e7154208f` on `release/0.0.42-prepare`, based on `0c7a13a`. It includes the reviewed concise narrator prompts, role-scoped schema fix and stateless relay, including contextual shove narration. The separate encounter-entry branch has no gameplay commits. The live updater serves 0.0.42 from `a37f656` and pins `f0ea469cfc45259f6d948edb583e2df604ffc3d3`. All nine Linux cases passed on the candidate. The public manifest and both served version stamps were verified. Next is owner acceptance on Windows and live Gemini. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46323180746)
 
 ## Shared translator relay review
 
