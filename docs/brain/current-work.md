@@ -5,3 +5,6 @@ Initial implementation: controller observes committed encounter completion and p
 
 ## Verified binary artwork workflow
 GitHub fetch_file with encoding=base64, strip whitespace, then create_blob with encoding=base64 preserves binary bytes: panel_gold.png round-trip returned identical Git blob SHA 51d4506815ebdecf78c20e0f1b8d8cb230d10551. Attach verified blob SHA to a tree entry (100644), commit and update branch with expected head. For new local artwork, obtain actual Base64 bytes through an available file bridge and compare Git blob SHA against original bytes before attaching. Local-to-connector transfer remains unverified; do not confuse existing-blob round-trip with successful new artwork upload. No release or runtime test performed.
+
+## New artwork chunk transfer checkpoint
+A 96-byte JPEG sample was reconstructed from two Base64 chunks and create_blob returned Git SHA 2124aedd03b4cea0ff06f3810077c1a8d9e7db84, matching the reported sample hash. Chunk concatenation is supported; full local-file bridging and full-image hash verification remain unresolved. Do not mark full artwork uploaded until verified tree entries exist. Direct Git DNS failure predates this work.
