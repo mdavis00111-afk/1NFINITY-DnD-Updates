@@ -2144,9 +2144,28 @@ func show_public_actors() -> void:
 func show_victory_loot() -> void:
 	var popup=popup_base("Victory — collect loot")
 	var col=vbox(popup,6)
-	col.custom_minimum_size.x=620
-	label(col,"Choose quantities from all disclosed defeated enemies.",16,GOLD)
-	var list=vbox(scroll(col,340),5)
+	col.custom_minimum_size.x=820
+	label(col,"VICTORY",32,GOLD)
+	label(col,"Choose the possessions you wish to recover.",18,GOLD)
+	var body=hbox(col,12)
+	var left=vbox(body,5)
+	left.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var list=vbox(scroll(left,360),5)
+	var preview=vbox(body,6)
+	preview.custom_minimum_size.x=260
+	label(preview,"Item details",22,GOLD)
+	var details=Label.new()
+	details.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	details.text="Select an item to inspect it."
+	preview.add_child(details)
+	var selected_summary=Label.new()
+	selected_summary.text="Selected units: 0"
+	preview.add_child(selected_summary)
+	var amounts: Array=[]
+	var update_selection=func(_value):
+		var total=0
+		for control in amounts: total+=int(control.value)
+		selected_summary.text="Selected units: "+str(total)
 	var groups: Array=[]
 	for container in extension().get("loot_containers",[]):
 		if container.get("source_kind")!="encounter_outcome":
@@ -2155,11 +2174,14 @@ func show_victory_loot() -> void:
 		var group={"container_id":container["container_id"],"source_event_id":container["source_event_id"],"items":[],"coins":{}}
 		for item in container.get("items",[]):
 			var row=hbox(list,5)
-			label(row,item_name(item)+" · "+number(item["quantity"]),15)
+			var description=item_name(item)+"\nAvailable: "+number(item["quantity"])
+			button(row,item_name(item)+" · "+number(item["quantity"]),func(): details.text=description)
 			var amount=SpinBox.new()
 			amount.max_value=int(item["quantity"])
 			amount.step=1
 			row.add_child(amount)
+			amounts.append(amount)
+			amount.value_changed.connect(update_selection)
 			group["items"].append({"instance_id":item["instance_id"],"control":amount})
 		for denom in ["cp","sp","ep","gp","pp"]:
 			var available=int(container.get("coins",{}).get(denom,0))
@@ -2171,6 +2193,8 @@ func show_victory_loot() -> void:
 			amount.max_value=available
 			amount.step=1
 			row.add_child(amount)
+			amounts.append(amount)
+			amount.value_changed.connect(update_selection)
 			group["coins"][denom]=amount
 		groups.append(group)
 	if groups.is_empty():
@@ -2194,9 +2218,10 @@ func show_victory_loot() -> void:
 	)
 	take.disabled=not can_choice("loot_pickup") or groups.is_empty()
 	label(col,"Each corpse transfer is committed separately. If one fails, remaining selections stop.",14,GOLD)
-	popup.get_ok_button().text="Leave remaining loot / Continue"
+	popup.get_ok_button().text="Leave All / Continue"
 	popup.confirmed.connect(func(): development_controller.acknowledge_current_outcome())
-	popup.popup_centered(Vector2i(700,540))
+	popup.canceled.connect(func(): development_controller.acknowledge_current_outcome())
+	popup.popup_centered(Vector2i(900,600))
 
 func _submit_next_victory_pickup(popup: Window=null) -> void:
 	if victory_batch.is_empty():

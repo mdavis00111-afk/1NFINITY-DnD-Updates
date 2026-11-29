@@ -56,3 +56,6 @@ Saved final chapter singleton is the durable completion marker. Library disables
 
 ## Final chapter library and durable retry
 Chapter listing and Markdown export append saved final chapter using synthetic reader key final; ordinary manuscript query remains separate for generation. Completion synopsis is shown in library. Singleton durable final request survives restart and blocks gameplay resume while pending; novel reader Retry Writing resumes outstanding work, and death-screen request opens status/retry dialog. Completed writer stops generating. Existing final chapter remains idempotent. Source changes only; native validation and failure-dialog lifecycle audit pending.
+
+## Native outcome GUI integration checkpoint
+Victory now opens the collection screen directly rather than requiring an intermediate review dialog; native two-column layout includes quantity selection, item name/availability preview and selected unit count. Escape dialog enlarged; death recovery caption reflects last settlement. This is interim native layout, not approved art reproduction. Original JPEG transfer remains unresolved; icons, item value and full escape layout outstanding. Native testing not run. Closing victory dialog currently acknowledges leaving loot; audit before release.

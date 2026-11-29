@@ -996,6 +996,9 @@ func _sync_outcome_screen() -> void:
 	if not outcome.get("victory",false) and not outcome.get("escaped",false):
 		return
 	shown_outcomes[outcome_id]=true
+	if outcome.get("victory",false):
+		workspace.show_victory_loot()
+		return
 	outcome_dialog=AcceptDialog.new()
 	outcome_dialog.title="Victory" if outcome.get("victory",false) else "Escaped"
 	outcome_dialog.dialog_text="Rounds: %s\nEnemies defeated: %s\nAllies fallen: %s" % [outcome.get("round",0),outcome.get("defeated_actor_ids",[]).size(),outcome.get("fallen_allied_ids",[]).size()]
@@ -1022,7 +1025,7 @@ func _sync_outcome_screen() -> void:
 		)
 	outcome_dialog.confirmed.connect(func(): acknowledge_current_outcome())
 	outcome_dialog.canceled.connect(func(): shown_outcomes.erase(outcome_id))
-	outcome_dialog.popup_centered(Vector2i(560,320))
+	outcome_dialog.popup_centered(Vector2i(760,420))
 
 func acknowledge_current_outcome() -> bool:
 	if closed or running or not reload() or not active().is_empty() or not idle_database():
