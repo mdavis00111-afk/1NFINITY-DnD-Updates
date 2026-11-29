@@ -1,3 +1,7 @@
+## Approved escape screen and unpublished outcome data
+
+Owner approved ESCAPED! mockup 07CFC618-E058-4F0E-9A61-6C7BB4D747F2.jpeg. Preserve gold frame, fleeing adventurer art, parchment outcome panels and Continue on Your Way / Return to a Known Location controls. Native controls must show actual defeated enemies and party casualties. Escape grants no automatic loot, healing or resource reset; living enemies persist and dead actors stay dead. Return uses ordinary verified movement, never teleportation. Encounter completion now records escaped, fallen enemy/allied IDs and loot eligibility independently of victory, and rejects independent retreat by nonliving/incapacitated controlled actor as represented by death state. Actual escape/pursuit adjudication, artwork import, native screen activation and movement wiring remain outstanding. No native tests or publication.
+
 ## Unpublished allied victory and NPC generation guard
 
 New encounters snapshot controlled actor and current party membership as allied IDs; defeat victory excludes these allies even if they die and depart. Legacy encounters fall back to current party membership. Actor generation rejects existing dead actor IDs and generation keys using npc_deaths. Physical deletion still requires historical FK migration; same-name new-key identity matching, neutral factions, surrender, corpse loot and native validation remain outstanding. No publication.

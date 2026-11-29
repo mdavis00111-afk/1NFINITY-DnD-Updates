@@ -579,8 +579,19 @@ func encounter_complete(id: String, request: Dictionary) -> Dictionary:
 				break
 			defeated.append(participant)
 		victory=victory and not defeated.is_empty()
+	var escaped: bool = args["reason"]=="retreat" and player_state=="alive"
+	if args["reason"]=="retreat" and not escaped:
+		return fail("An incapacitated controlled actor cannot independently retreat.")
+	var fallen_enemies: Array = []
+	var fallen_allies: Array = []
+	for participant in e["order"]:
+		if deaths.get(participant,{}).get("state")=="dead":
+			if participant in allied_ids:
+				fallen_allies.append(participant)
+			else:
+				fallen_enemies.append(participant)
 	e["status"]="completed"
-	e["completion"]={"reason":args["reason"],"round":e["round"],"last_active_actor_id":e["active_actor_id"],"victory":victory,"defeated_actor_ids":defeated if victory else []}
+	e["completion"]={"reason":args["reason"],"round":e["round"],"last_active_actor_id":e["active_actor_id"],"victory":victory,"escaped":escaped,"defeated_actor_ids":fallen_enemies,"fallen_allied_ids":fallen_allies,"loot_eligible":victory}
 	e["active_actor_id"]=null
 	return _encounter_save(ctx,current,e,"Encounter completed.")
 
