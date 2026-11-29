@@ -40,6 +40,10 @@ Current status: published 0.0.41 for owner playtest. The Combat DM review branch
 
 Clipboard review branch `fix/clipboard-turn-diagnostics` builds on verified Combat checkpoint `ab279e2`. The in-game dropdown includes Copy Log, Copy Chat and Copy Turn Log. Chat copies the current transcript projection. The turn trace records the actual request and reply boundaries, Godot and SQLite work, and displayed text for the current gameplay session. It is campaign-scoped, bounded and redacted. See HANDOFF.md and TESTING.md for Linux/X11 clipboard validation, regressions and native Windows and live Gemini limits.
 
+## Live 0.0.41 defect investigation
+
+See HANDOFF.md for the scoped hostile-action correction; the published version remains 0.0.41. No gameplay changes in this coordination checkpoint.
+
 ## Ordered Tasks 3 and 4 — approved outcome art and portraits
 
 Review branch `fix/approved-outcomes-portraits` extends the verified clipboard checkpoint. Game Over, Victory/Recovered Loot and Retreat are mounted with the owner-uploaded artwork at its native proportions. Live quantities, valuation, item details and outcome statistics replace the mock data in the matching regions. Existing recovery, loot and travel commands remain authoritative. The uploaded art contains a combined Victory/Recovered Loot design. Native comparison uses the owner images as the proportional artwork surface, with item textures resolved through the existing icon loader.

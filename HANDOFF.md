@@ -1,5 +1,9 @@
 # Active development handoff
 
+## Live 0.0.41 hostile-action defect — active handoff
+
+ChatGPT lead / GitHub connector. Base 2788eae72aa9104eee8298217ff0ce3f17cd1add; scoped branch `fix/live-hostile-entry-041`. Owner live trace: hostile action routed to an observation with no roll, punch rejected before narration, local NPCs descriptive-only. Scope: shared translator routing, source-bound Adventure encounter entry/promotion, Combat opening context and focused fixture; do not invent unarmed/shove mechanics or alter unrelated systems. No concurrent Codex assignment recorded. Native/live acceptance pending; do not publish incomplete work.
+
 ## Current task — final owner architecture correction
 
 Tasks 3 and 4 are complete. Review branch `fix/approved-outcomes-portraits` checkpoint `5c6f4d5` includes the verified clipboard and Combat work. Codex Cloud Linux compared Game Over, Victory/Recovered Loot, Retreat and the crop editor at 1280×720. The owner-authorized 0.0.41 manifest is live from publication commit `eaacf38`, pins `24b55eec122adc696492b3fe6d4a034ddd29e829` and contains 594 verified blobs. The packaging run succeeded. See TESTING.md for the local evidence and pending Windows and live Gemini acceptance.
