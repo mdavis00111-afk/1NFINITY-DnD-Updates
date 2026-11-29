@@ -1,6 +1,6 @@
 # Current work and evidence
 
-Published 0.0.40 (manifest source 62cd07a8e5cdd9ca8d86eac6fc1c05b6b4968732). Final owner architecture directive dated 30 November 2026 supersedes all historical designs. Current source audit: independent inbound translator missing, DM required to issue typed envelopes, outbound direct execution limited, lexical death guard present. Owner reports map non-functional; cause not yet verified. Documentation correction only; no code or runtime tests. Next: restore Adventure interfaces and Godot-owned packets, trace map, validate, then separately address Combat DM. See NEXT_CHAT.md.
+Published 0.0.40 (manifest source 62cd07a8e5cdd9ca8d86eac6fc1c05b6b4968732). Final owner architecture directive dated 30 November 2026 supersedes all historical designs. Current source audit: inbound use of the shared translator missing, DM required to issue typed envelopes, outbound direct execution limited, lexical death guard present. Owner reports map non-functional; cause not yet verified. Documentation correction only; no code or runtime tests. Next: independently diagnose existing translator, prompt, catalogue and routing; prefer smallest verified fix. Owner clarified one shared translator with two source-tagged uses; direct mechanical actions finish in Godot without DM/inbound call. Flow and prompt intent in architecture.md. Trace map, validate Adventure, then separately address Combat DM. See NEXT_CHAT.md.
 
 ## Historical implementation evidence (not current compliance)
 

@@ -6,15 +6,39 @@ The final owner directive in ../../PROJECT_BRAIN.md is binding above all other r
 
 ```text
 Player (original English)
-  -> Outbound AI (translate using Godot's actual command catalogue)
-  -> Godot / SQLite (retrieve, validate, execute, record, construct packet)
-  -> Active DM (plain-English narration)
-       |-> Player (unchanged response)
-       |-> Inbound AI (translate using Godot's actual command catalogue)
-             -> Godot / SQLite (validate, execute, record, refresh GUI/map)
+  -> Shared translator (source: player; English -> typed commands)
+  -> Godot / SQLite (retrieve, validate, execute, record)
+       |-> Self-contained action: return actual success/failure to player;
+       |   refresh GUI; stop. No DM or second translation needed.
+       |-> Narrative/contextual action: Godot builds packet from existing
+           records, applicable rules, actual results and verbatim input
+           -> Active DM (plain-English narration)
+                |-> Player (original response unchanged)
+                |-> Same shared translator (source: DM)
+                      -> Godot (execute, persist, refresh GUI/map)
 ```
 
-Godot coordinates the pipeline and owns all packet assembly and persistence. Both translators are teamsters for Godot: independent stages, not narrators or mechanical authorities. Each gets the registered applicable command names, schemas and constraints. Every gameplay input and DM output passes through the corresponding translator, including no-operation dialogue. No DM-generated operation envelopes, no bypass or substitution to save provider calls, no Godot English keyword/sentence parsing. Use typed validation, canonical IDs, applicable RAW, actor scope and durable transaction guards; no arbitrary SQL/code or invented commands/results.
+One shared translator, one standing prompt, one real Godot command catalogue, two source-tagged uses. It is a teamster for Godot, not a narrator or mechanical authority. Source/context and previously committed operations distinguish player intentions from DM-established events. Give it the applicable registered command names, schemas and constraints; do not ask it to perform inventory checks or reproduce database records. Every natural-language gameplay input reaches the outbound use; every actual DM response reaches the inbound use, including no-operation dialogue. A self-contained Godot action needs no DM or inbound use. No DM-generated operation envelopes, no Godot English keyword/sentence parsing. Use typed validation, canonical IDs, applicable RAW, actor scope and durable transaction guards; no arbitrary SQL/code or invented commands/results.
+
+## Shared translator — owner-approved prompt intent
+
+```text
+You are Godot's natural-language translator.
+Read the supplied text and identify anything requiring a command in the supplied Godot command catalogue.
+Distinguish player intentions from DM-established events. Do not invent facts or duplicate completed operations.
+Return the applicable recognized commands and their required parameters, or an empty list if none are required.
+Do not narrate, calculate outcomes, check possession or availability, retrieve records yourself, or construct DM packets. Godot handles those responsibilities.
+```
+
+This is the intended simple standing instruction, not a mandated literal implementation or schema. Codex must inspect the existing translator and determine the smallest working correction. Reuse existing Gemini connection, catalogue, packet construction and mechanical execution wherever possible. No artificial command restrictions; preserve genuine authorization and rule constraints. Determine the real causes before choosing whether a prompt change, catalogue/dispatch correction or other scoped change is required.
+
+### Routing examples (behavior, not hardcoded phrases)
+
+- Drink a healing potion: translate item use; Godot checks ownership, applies item RAW healing and consumes it, or returns not-owned error. Direct response and GUI update; no DM or inbound call required.
+- Claim 500 gold without an established source: translate the attempted collection if applicable; Godot validates the actual source and rejects unsupported acquisition. No invented gold.
+- Cast a spell in a contextual scene: Godot retrieves the written spell and checks access/slots; builds the DM packet if needed. Godot, not the translator, resolves mechanical outcomes.
+- Ask an NPC a question: empty mechanical command list is valid; Godot sends original text and relevant context to DM.
+- DM confirms a reward or reveals a location: same translator requests the applicable operations; Godot persists them once and updates GUI/map. Offers or previously committed actions are not new awards.
 
 ## Godot and live packet projection
 
@@ -26,7 +50,7 @@ Adventure DM narrates dialogue, story, circumstances and world events in natural
 
 ## Combat handover
 
-Separate Adventure and Combat conversations and independently editable steering prompts. Godot builds the entry brief from existing location, circumstances, participants, stats, equipment and rules; hands the encounter to the Combat DM. The same translators and mechanical engine serve combat input/output, with real encounter authorization. Godot handles initiative, active actor, scheduling, HP and verified outcomes. At encounter conclusion Godot builds the factual results brief and returns it to the original Adventure DM; no fight replay. Combat-specific orchestration must not restrict Adventure. Restore and test Adventure first; retain existing combat systems until separately corrected. Text-only theatre-of-mind and existing GUI.
+Separate Adventure and Combat conversations and independently editable steering prompts. Godot builds the entry brief from existing location, circumstances, participants, stats, equipment and rules; hands the encounter to the Combat DM. The same shared translator and mechanical engine serve combat input/output, with real encounter authorization. Godot handles initiative, active actor, scheduling, HP and verified outcomes. At encounter conclusion Godot builds the factual results brief and returns it to the original Adventure DM; no fight replay. Combat-specific orchestration must not restrict Adventure. Restore and test Adventure first; retain existing combat systems until separately corrected. Text-only theatre-of-mind and existing GUI.
 
 ## World and map
 
@@ -34,4 +58,4 @@ Inbound translates DM-disclosed locations, NPCs, routes, movement and other worl
 
 ## Integration boundaries
 
-Audit semantic_adapter.gd, semantic_controller.gd, semantic_policy.gd, tool_registry.gd, turn_context.gd, complete_controller.gd, work_journal.gd and existing persistence/projections. Reuse registered rule lookups and mechanics; connect applicable supported operations to both translators without artificial allowlists. Do not add parallel engine/database/packet, per-spell handlers or English phrase parsers. Preserve approved GUI, campaigns, saves, portraits, settings, updater, stable IDs and transaction recovery. No Python runtime. Verify with TESTING.md; historical fixtures do not certify this new contract. No publication without owner approval. Historical designs retained in Git, not operative.
+Audit semantic_adapter.gd, semantic_controller.gd, semantic_policy.gd, tool_registry.gd, turn_context.gd, complete_controller.gd, work_journal.gd and existing persistence/projections. Reuse registered rule lookups and mechanics; connect applicable supported operations to both uses of the shared translator without artificial allowlists. Do not add parallel engine/database/packet, per-spell handlers or English phrase parsers. Preserve approved GUI, campaigns, saves, portraits, settings, updater, stable IDs and transaction recovery. No Python runtime. Verify with TESTING.md; historical fixtures do not certify this new contract. No publication without owner approval. Historical designs retained in Git, not operative.
