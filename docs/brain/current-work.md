@@ -77,3 +77,6 @@ If direct binary upload fails (including DNS or connector byte-transfer limits),
 
 ## Outcome artwork binding
 Death overlay now loads installed death JPEG. Victory and escape dialogs use installed artwork as dimmed panel textures behind authoritative native controls; this is an interim presentation, not exact approved layout. Loot atlas relocated unchanged to game/themes/loot/loot_atlas.jpeg; individual icon mapping remains outstanding. No mechanical changes. Native rendering untested; owner live testing. No publication.
+
+## Loot atlas representative mapping
+Workspace now uses AtlasTexture regions measured from the 1536x1024 supplied atlas, preserving existing item-specific and equipment glyphs. Explicit identifier-based representative categories for weapons, potions, scrolls, clothing, jewellery and supplies; unknown items retain text fallback. No rarity inference or mechanical changes. Not exhaustive per-item artwork mapping; native crop rendering untested.

@@ -425,7 +425,7 @@ func button(parent: Node, caption: String, callback: Callable, px: int = 16, ima
 	for state in ["normal","disabled","hover","pressed","focus"]:
 		b.add_theme_stylebox_override(state,box_style(state in ["hover","pressed","focus"],4))
 	if not image_id.is_empty():
-		b.icon = load(image_id) if image_id.begins_with("res://") else glyph(image_id)
+		b.icon = loot_atlas_texture(image_id) if image_id.begins_with("loot:") else (load(image_id) if image_id.begins_with("res://") else glyph(image_id))
 		b.add_theme_constant_override("icon_max_width",18)
 	if callback.is_valid():
 		b.pressed.connect(callback)
@@ -1389,20 +1389,50 @@ func equipped(id: String) -> bool:
 			return item.get("equipped")==true
 	return false
 
+# Atlas coordinates measured against the 1536 x 1024 owner artwork.
+# Explicit representative cells only; never imply rarity or mechanical properties.
+func loot_atlas_texture(key: String) -> Texture2D:
+	var parts=key.split(":")
+	if parts.size()!=3 or not parts[1].is_valid_int() or not parts[2].is_valid_int():
+		return null
+	var row=int(parts[1])
+	var col=int(parts[2])
+	var edges=[0,55,109,163,216,269,321,372,423,474,524,574,624,674,724,774,824,875,914]
+	if row<0 or row>=18 or col<0 or col>=34:
+		return null
+	var texture=AtlasTexture.new()
+	texture.atlas=preload("res://themes/loot/loot_atlas.jpeg")
+	var x=184.0+col*38.65
+	texture.region=Rect2((x+3)*1.024,(edges[row]+3)*1.024,32*1.024,(edges[row+1]-edges[row]-6)*1.024)
+	texture.filter_clip=true
+	return texture
+
 func item_icon(id: String) -> String:
 	var path="res://themes/loot/by_id/"+id.replace(":","_")+".png"
 	if ResourceLoader.exists(path): return path
 	if id=="shortsword": return "shortsword"
 	if id=="backpack": return "backpack"
-	var rec = cat.get_record("equipment",id)
-	if str(rec.get("armor_category",""))=="Shield":
-		return "shield"
-	if rec.has("armor_category"):
-		return "armor"
-	if id in ["backpack","explorers-pack","priests-pack","scholars-pack","dungeoneers-pack","burglars-pack","entertainers-pack","diplomats-pack"]:
-		return "pack"
-	if id in ["robes","clothes-common","clothes-fine","clothes-travelers"]:
-		return "robe"
+	var rec=cat.get_record("equipment",id)
+	var key=id.to_lower()
+	if str(rec.get("armor_category",""))=="Shield": return "shield"
+	if rec.has("armor_category"): return "armor"
+	if key in ["explorers-pack","priests-pack","scholars-pack","dungeoneers-pack","burglars-pack","entertainers-pack","diplomats-pack"]: return "pack"
+	if key in ["robes","clothes-common","clothes-fine","clothes-travelers"]: return "robe"
+	if "potion" in key: return "loot:10:0"
+	if "scroll" in key: return "loot:11:0"
+	if "wand" in key or "staff" in key or "rod-" in key: return "loot:2:0"
+	if "bow" in key: return "loot:1:0"
+	if "axe" in key: return "loot:0:15"
+	if "sword" in key or "dagger" in key: return "loot:0:0"
+	if "shield" in key: return "loot:4:0"
+	if "helmet" in key or "helm-" in key: return "loot:5:0"
+	if "gauntlet" in key or "gloves" in key: return "loot:6:0"
+	if "boots" in key: return "loot:7:0"
+	if "cloak" in key or "robe" in key: return "loot:8:0"
+	if key.begins_with("ring-") or key.begins_with("magic:ring-") or "amulet" in key: return "loot:9:0"
+	if "rations" in key: return "loot:16:0"
+	if "lantern" in key: return "loot:17:0"
+	if "gemstone" in key: return "loot:14:0"
 	return ""
 
 func build_inventory() -> void:
