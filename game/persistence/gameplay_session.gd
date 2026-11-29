@@ -398,7 +398,7 @@ func encounter_start(id: String, request: Dictionary) -> Dictionary:
 	else:
 		_encounter_activate(e)
 	commands.append(SQL.stmt("INSERT INTO encounters(id,status,payload) VALUES(?,?,?)",[e["id"],e["status"],JSON.stringify(e)]))
-	return _commit(ctx,commands,{"encounter":e},"Encounter initiative recorded.","private")
+	return _commit(ctx,commands,{"encounter":e},"Encounter initiative recorded.","player")
 
 func _encounter_activate(e: Dictionary) -> void:
 	e["status"]="active"
