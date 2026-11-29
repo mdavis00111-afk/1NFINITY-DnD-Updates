@@ -742,3 +742,7 @@ Owner requires concise fact briefs, not full database dumps. Combat prompt now s
 
 ## 0.0.39 initiative-driven turn loop
 Owner confirms simplified one-action theatre-of-mind turns, persistent opening initiative and automatic NPC turns until the player is active. Scheduler now prioritizes encounter lifecycle and NPC turns over queued player text; skips nonliving active combatants using existing encounter advancement. Combat brief includes a single turn command distinguishing player input from NPC action; settled narration stops after the verified action. No AI initiative control. Existing action-spent advancement retained per owner simplified loop; bonus-only actions and unsupported NPC actions still need explicit completion handling. Source anchors checked; no native/SQL tests or publication.
+
+
+## 0.0.39 semantic spell/item dispatch correction
+Lookup-only stage now returns spell access and owned item facts even when unavailable, instead of rejecting based on literal player phrases. DM spell/item operation binding uses exact verified spell/instance IDs rather than phrase templates; existing execution eligibility, ownership and resource guards remain. Combat prompt explicitly forbids inventing unavailable effects. Quest claim, invitation, inscription and legacy end-turn shortcuts remain separate outstanding dispatch work; NPC-specific lookup ownership and bonus-only turn completion remain outstanding. Source anchors checked; no native/SQL tests or publication.

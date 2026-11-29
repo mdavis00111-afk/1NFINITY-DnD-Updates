@@ -535,7 +535,7 @@ func spell_access(actor: Dictionary,spell: Dictionary) -> Dictionary:
 			levels.append(actual)
 	return {"sources":sources,"slot_required":level>0,"available_slot_levels":levels if level>0 else [],"armor_blocks_casting":actor.get("equipment",{}).get("armor_penalty")!=false,"components":spell.get("components",[]),"concentration":casting.get("concentration")}
 
-func lookup_subjects(state: Dictionary, subjects: Dictionary,text: String) -> Dictionary:
+func lookup_subjects(state: Dictionary, subjects: Dictionary,_text: String) -> Dictionary:
 	if not lookup_subjects_valid(subjects):
 		return error_result("invalid","Invalid lookup subjects.")
 	var facts: Array = []
@@ -570,27 +570,12 @@ func lookup_subjects(state: Dictionary, subjects: Dictionary,text: String) -> Di
 					return error_result("unconfirmed","Casting data unavailable.")
 				access["free_hand"]=noncombat.casting_hand_free(owned)
 				fact["access"]=access
-				if exact_cast_subject(text,str(spell["name"])):
-					if access["sources"].is_empty():
-						return error_result("ineligible","You do not have "+str(spell["name"])+" available to cast.")
-					if access["armor_blocks_casting"] or ("S" in access["components"] and "M" not in access["components"] and not access["free_hand"]):
-						return error_result("ineligible","Your equipment prevents casting "+str(spell["name"])+".")
-					if access["slot_required"] and access["available_slot_levels"].is_empty() and not spell.get("ritual",false):
-						return error_result("insufficient_resources","You have no available slot for "+str(spell["name"])+".")
 			elif key=="items":
 				fact["owned"]=[]
 				for iid in owned["items"]:
 					var row = owned["items"][iid]
 					if subject_matches_name(subject,row["name"]) or subject_matches_name(subject,row["definition_id"]) or subject==iid:
 						fact["owned"].append({"instance_id":iid,"quantity":row["quantity"],"definition":owned["definitions"][iid]})
-				var lower = text.strip_edges().to_lower()
-				var named = subject.strip_edges().to_lower()
-				var uses_owned = lower.trim_suffix(".") in ["i use my "+named,"use my "+named,"i eat my "+named,"eat my "+named,"i drink my "+named,"drink my "+named]
-				if lower.begins_with("i cast ") and lower.contains(" carry my "):
-					var carried = lower.get_slice(" carry my ",1)
-					uses_owned = uses_owned or carried.trim_suffix(".")==named or carried.begins_with(named+" and ")
-				if uses_owned and fact["owned"].is_empty():
-					return error_result("ineligible","You do not have "+subject+" in your inventory.")
 			elif key=="resources":
 				fact["availability"]=state["actor"].get("resources",{}).get(subject.to_lower().replace(" ","_"))
 			elif key=="world":
@@ -608,7 +593,7 @@ func lookup_subjects(state: Dictionary, subjects: Dictionary,text: String) -> Di
 		return error_result("stale","Campaign changed during subject lookup.")
 	return {"ok":true,"facts":facts}
 
-func dm_operation_bound(operation: Dictionary,facts: Array,text: String) -> bool:
+func dm_operation_bound(operation: Dictionary,facts: Array,_text: String) -> bool:
 	var args = operation["args"]
 	if operation["kind"]=="quest_claim_reward":
 		return true # Local policy independently binds the original player request.
@@ -619,13 +604,11 @@ func dm_operation_bound(operation: Dictionary,facts: Array,text: String) -> bool
 	for fact in facts:
 		if operation["kind"]=="spell_cast" and fact["category"]=="spells":
 			for record in fact["records"]:
-				if record["index"]==args["spell_id"] and exact_cast_subject(text,record["name"]):
+				if record["index"]==args["spell_id"]:
 					return true
 		if operation["kind"]=="item_use" and fact["category"]=="items":
 			for item in fact.get("owned",[]):
-				var name = fact["subject"].to_lower().strip_edges()
-				var input = text.to_lower().strip_edges()
-				if args["instance_id"]==item["instance_id"] and input in ["i use my "+name,"use my "+name,"i eat my "+name,"eat my "+name,"i drink my "+name,"drink my "+name]:
+				if args["instance_id"]==item["instance_id"]:
 					return true
 	return false
 
