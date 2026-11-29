@@ -2,6 +2,10 @@
 
 Published 0.0.41 (manifest source 24b55eec122adc696492b3fe6d4a034ddd29e829). The binding owner directive is in PROJECT_BRAIN.md. Review branch `fix/shared-adventure-translator` is based on coordination commit `fc10fee5d5c37ff0e8a8f22d8a9537e3b21ee1ad`.
 
+## Live owner testing — independent review held
+
+See `../diagnostics/0.0.41/CODEX_REVIEW.md` from docs/brain (repository path `docs/diagnostics/0.0.41/CODEX_REVIEW.md`) and both selected trace extracts. Confirmed fresh dialogue schema rejection; stateless translator and DM prompt review, NPC disposition evidence and older hostile-action trace are documented as independent review topics. No gameplay changes or publication authorized until owner completes testing.
+
 ## Investigation and correction
 
 - The campaign manager binds the production semantic controller with bind_ai. The workspace composer submits a journaled chat intent to that controller. The baseline interpreter supplies names for Godot's pinned SQL lookups and optionally invokes one of four direct operations. The Gemini schema and dispatch both enforce that narrow interface. Godot's completion branch then sends several already-settled chat operations back to the DM anyway.

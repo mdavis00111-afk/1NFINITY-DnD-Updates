@@ -4,6 +4,8 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance blocker
 
+Owner is continuing live testing. Independent Codex evidence and consolidated guidance: [docs/diagnostics/0.0.41/CODEX_REVIEW.md](docs/diagnostics/0.0.41/CODEX_REVIEW.md). Both diagnostic extracts are committed alongside it. Review independently; hold gameplay implementation and publication until owner approval.
+
 Fresh campaign Adventure return schema permits a no-op continuation field that Adventure rejects; see HANDOFF.md. Candidate `9f1411d09f9f5359c795bb7107fdcc92478222d1` committed on `fix/adventure-inbound-schema-041`; source review complete, native shared-adventure/shared-combat verification pending. Published version remains 0.0.41.
 
 ## BINDING OWNER DIRECTIVE — FINAL ARCHITECTURE (30 November 2026)

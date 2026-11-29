@@ -1,6 +1,10 @@
 # Active development handoff
 
-## Live 0.0.41 Adventure inbound schema defect — active
+## Live 0.0.41 owner playtest — held for independent Codex review
+
+ChatGPT lead / GitHub connector; base `180012682fc1dd731acd991640db49824048d708`; documentation-only evidence handoff on godot. Read `docs/diagnostics/0.0.41/CODEX_REVIEW.md` and both trace extracts. Owner continues testing; Codex should independently diagnose and propose the smallest verified correction, not blindly apply ChatGPT's suggestions. Existing schema candidate and hostile-action branch are held. No gameplay edits, version bump, merge or publication authorized by this checkpoint. Published 0.0.41.
+
+## Live 0.0.41 Adventure inbound schema defect — candidate held
 
 ChatGPT lead / GitHub connector; base ff1468ea53bbfb44f5eccb0cb00cbdf4fdd9de50; branch `fix/adventure-inbound-schema-041`. Fresh campaign trace establishes that the Adventure translator was permitted to return `continue:false`, which the controller rejected as an unexpected field. Scope: role-specific inbound response schema, safe empty-field compatibility, focused shared-Adventure/Combat fixtures and documentation. Prior hostile-action branch held without code changes; no overlapping active implementation. Candidate `9f1411d09f9f5359c795bb7107fdcc92478222d1` on `fix/adventure-inbound-schema-041` implements role-scoped inbound response fields and typed empty-field compatibility. Regression fixtures added for the fresh trace envelope, mixed dialogue and Combat schema. Source/diff review complete; no native Godot available in connector environment. Native shared-adventure/shared-combat runs required; do not publish before validation. Owner can use Retry on 0.0.41 as a temporary recovery attempt. Published remains 0.0.41; hostile-action work remains held.
 
