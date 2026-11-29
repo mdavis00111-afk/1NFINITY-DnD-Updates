@@ -10,10 +10,15 @@ const CATEGORIES = {"HARM_CATEGORY_HARASSMENT":"Harassment","HARM_CATEGORY_HATE_
 const THRESHOLDS = ["BLOCK_LOW_AND_ABOVE","BLOCK_MEDIUM_AND_ABOVE","BLOCK_ONLY_HIGH","BLOCK_NONE"]
 # The legacy editor supported 24 custom entries. Built-ins must not consume those slots.
 const MAX_LEGACY_PROFILES = 24
-const DEFAULTS = [
+const PREVIOUS_DEFAULTS = [
 	{"id":"family","name":"Family friendly","instructions":"Audience: children and families. No graphic violence; conflict is brief and off-screen. No romance beyond friendship. Nothing frightening beyond a mild spooky tone."},
 	{"id":"standard","name":"Standard","instructions":"Audience: general adult table. Violence as the rules describe it, without lingering gore. Romance can be implied. Keep sexual content off the page."},
 	{"id":"mature","name":"Mature","instructions":"Audience: adults (18 and over). Dark themes, horror, profanity and graphic combat violence are allowed. Use vivid, detailed descriptions of combat, injuries, horror, nudity and adult themes where appropriate. Adult relationships and graphic intimacy may be portrayed within provider safeguards."}
+]
+const DEFAULTS = [
+	{"id":"family","name":"Junior (12–14)","instructions":"Audience: ages 12–14. Use accessible language, playful adventure, silly and potty humour. Keep dialogue clean, violence non-graphic and themes age-appropriate."},
+	{"id":"standard","name":"Standard","instructions":"Audience: adults. Natural adult dialogue, mature themes, romance and combat without excessive graphic or explicit detail."},
+	{"id":"mature","name":"Mature","instructions":"Audience: adults (18 and over). Dark fantasy, brutal combat, profanity, crude humour and morally ambiguous situations. Avoid moralising or forced morality. Respect player agency and provider safeguards."}
 ]
 const ORIGINAL_GUIDANCE = [
 	"Audience: children and families. No graphic violence; conflict is brief or off-screen. Friendship rather than romance. At most a mildly spooky tone.",
@@ -82,7 +87,7 @@ static func _merge(value: Array) -> Array:
 	for saved in value:
 		var index = IDS.find(saved["id"])
 		if index >= 0:
-			if saved["instructions"] != ORIGINAL_GUIDANCE[index]:
+			if saved["instructions"] != ORIGINAL_GUIDANCE[index] and saved["instructions"] != PREVIOUS_DEFAULTS[index]["instructions"]:
 				result[index]["instructions"] = saved["instructions"]
 			if saved.has("thresholds"):
 				result[index]["thresholds"] = saved["thresholds"].duplicate(true)
@@ -122,7 +127,11 @@ static func guidance(id: String) -> String:
 	if index < 0:
 		index = IDS.find(DEFAULT_ID)
 	# An editable instruction may refine, not weaken the audience baseline.
-	return "[CONTENT LEVEL: %s]\nAudience baseline: %s\nEditable guidance: %s" % [profile["name"], DEFAULTS[index]["instructions"], profile["instructions"]]
+	var baseline: String = DEFAULTS[index]["instructions"]
+	var result = "[CONTENT LEVEL: %s]\nAudience baseline: %s" % [profile["name"], baseline]
+	if profile["instructions"] != baseline:
+		result += "\nEditable guidance: " + profile["instructions"]
+	return result
 
 static func save_profiles(value: Variant) -> String:
 	var error = validate(value)

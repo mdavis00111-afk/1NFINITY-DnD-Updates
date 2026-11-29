@@ -423,7 +423,7 @@ func _execute(id: String,req: Dictionary,review: Callable,attribute: Dictionary)
 		"roll_dice": return session.roll_requested_dice(id,req)
 		"roll_save": return noncombat.roll_actor_save(id,req)
 		"apply_mechanics": return noncombat.apply_mechanics(id,req)
-		"encounter_start": return session.encounter_start(id,req)
+		"encounter_start": return session.encounter_start(id,req,true)
 		"encounter_order": return session.encounter_order(id,req)
 		"encounter_advance": return session.encounter_advance(id,req)
 		"encounter_action": return session.encounter_action(id,req)
@@ -438,8 +438,9 @@ func _execute(id: String,req: Dictionary,review: Callable,attribute: Dictionary)
 		"object_interact": return noncombat.object_interact(id,req,permit)
 		"item_transfer","currency_transfer": return noncombat.transfer(id,req,permit)
 		"loot_pickup","loot_take_all","item_drop":
-			if not noncombat.safe_actor(state) or not noncombat.quiet_context(state):
-				return error_result("unsupported","Transfer requires verified noncombat context.")
+			var eligible = noncombat.safe_actor(state) if kind=="item_drop" else noncombat.can_handle_loot(state)
+			if not eligible or not noncombat.quiet_context(state):
+				return error_result("unsupported","Transfer requires an eligible actor and verified noncombat context.")
 			noncombat.action_seconds=6
 			return noncombat.drop(id,req,permit) if kind=="item_drop" else noncombat.pickup(id,req,permit)
 		"loot_discover": return LOOT.new().reveal_discovery(id,req,permit)

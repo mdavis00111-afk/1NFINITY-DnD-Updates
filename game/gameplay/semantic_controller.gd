@@ -101,11 +101,7 @@ func ask_interpreter(state: Dictionary,job: Dictionary) -> void:
 	if job["intent"]["kind"]=="chat" and not e.is_empty():
 		var operation: Dictionary = {}
 		if e.get("status")=="initiative_pending":
-			var order: Array = []
-			for group in e["groups"]:
-				var tied: Array = group["actor_ids"].duplicate()
-				tied.sort()
-				order.append_array(tied)
+			var order: Array = registry.session.automatic_initiative_order(e["groups"])
 			operation={"kind":"encounter_order","args":{"encounter_id":e["id"],"order":order}}
 		if not operation.is_empty():
 			job["tool"]=tool_for(job["intent"],state,operation["kind"],operation["args"])
@@ -205,6 +201,7 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 		if expanded["continue_mechanics"]:
 			expanded["mechanical_catalogue"]=command_catalogue()["tools"].filter(func(row): return row["id"] in REG.DM_OPERATIONS and row["id"]!="encounter_start")
 
+	expanded["automatic_combat"]=job.get("automatic_combat",false)
 	expanded["combat"]={"active":not encounter.is_empty(),"status":encounter.get("status","none"),"encounter_id":encounter.get("id"),"round":encounter.get("round",0),"order":encounter.get("order",[]),"initiative_groups":encounter.get("groups",[]),"active_actor_id":encounter.get("active_actor_id"),"allied_ids":encounter.get("allied_ids",[]),"resources":encounter.get("resources",{}),"death_states":encounter.get("death_states",{})}
 	if not encounter.is_empty():
 		var controlled = state["actor"]
@@ -1570,11 +1567,7 @@ func advance() -> void:
 					acknowledge_current_outcome()
 					return
 			if e.get("status")=="initiative_pending":
-				var order: Array = []
-				for group in e["groups"]:
-					var tied: Array = group["actor_ids"].duplicate()
-					tied.sort()
-					order.append_array(tied)
+				var order: Array = registry.session.automatic_initiative_order(e["groups"])
 				var req = {"schema_version":"2","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":state["revision"],"request_id":registry.session.make_id(),"kind":"encounter_order","args":{"encounter_id":e["id"],"order":order}}
 				var settled = combat_lifecycle(req)
 				if settled.get("ok",false):

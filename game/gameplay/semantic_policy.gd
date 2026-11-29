@@ -156,12 +156,15 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 		if not dm_selected:
 			return {"ok":false,"error":"Participant consent needs contextual adjudication."}
 	elif kind in ["loot_pickup","loot_take_all"]:
-		if not nc.safe_actor(state):
-			return {"ok":false,"error":"Actor outside supported pickup mechanics."}
-		if not dm_selected:
-			return {"ok":false,"error":"Container access needs contextual adjudication."}
-		if not controller.registry.source_valid(state,int(args["source_event_id"])):
-			return {"ok":false,"error":"Committed local container source unavailable."}
+		if not nc.can_handle_loot(state):
+			return {"ok":false,"error":"Actor cannot handle the loot."}
+		if dm_selected:
+			if not controller.registry.source_valid(state,int(args["source_event_id"])):
+				return {"ok":false,"error":"Committed local container source unavailable."}
+		else:
+			var verdict = selected_loot_access(req,job,state)
+			if not verdict.get("ok",false):
+				return verdict
 
 	elif kind=="object_interact":
 		return {"ok":false,"error":"Unlocked and unobstructed object state is not established."}
@@ -176,6 +179,29 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 
 # Derive descriptive clearance only from the exact staged proposal and committed public narration.
 # The registry still validates the typed operation and performs its own transaction.
+func selected_loot_access(req: Dictionary, job: Dictionary, state: Dictionary) -> Dictionary:
+	var intent: Dictionary = job["intent"]
+	var session = controller.registry.session
+	if intent["schema_version"]!="2" or not session.same_request(req,intent):
+		return {"ok":false,"error":"Container access needs an explicit selection or contextual adjudication."}
+	var args: Dictionary = req["args"]
+	var result = session.read(state,[SQL.stmt("SELECT source_kind,source_actor_id FROM loot_containers WHERE id=? AND source_event_id=? AND location_id=? AND visibility='player' AND status='available'",[args["container_id"],int(args["source_event_id"]),state["location_id"]])])
+	if not result.get("ok",false):
+		return {"ok":false,"code":"unconfirmed","error":"Committed container access unavailable."}
+	if result["sets"][0].size()!=1:
+		return {"ok":false,"error":"Selected container is no longer available."}
+	var container: Dictionary = result["sets"][0][0]
+	if container["source_kind"]=="drop" and container["source_actor_id"]==state["actor_id"]:
+		return {"ok":true}
+	if container["source_kind"]=="encounter_outcome":
+		var outcome = session.pending_outcome(state)
+		if not outcome.get("ok",false):
+			return {"ok":false,"code":"unconfirmed","error":"Committed victory outcome unavailable."}
+		var completion = outcome["encounter"].get("completion",{})
+		if completion.get("victory",false) and container["source_actor_id"] in completion.get("defeated_actor_ids",[]):
+			return {"ok":true}
+	return {"ok":false,"error":"Container access needs contextual adjudication."}
+
 func descriptive_assessment(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictionary:
 	if not req["kind"] in DESCRIPTIVE or not controller.registry.session.same_request(req,job.get("story_request")) or not bound_request(req,job,state):
 		return {}
