@@ -2145,6 +2145,10 @@ func show_public_actors() -> void:
 # Each container is a separate transaction; never imply accepted means committed.
 func show_victory_loot() -> void:
 	var popup=popup_base("Victory — collect loot")
+	var art=StyleBoxTexture.new()
+	art.texture=preload("res://themes/combat_outcomes/victory_scene.png")
+	art.modulate_color=Color(0.22,0.22,0.22,1.0)
+	popup.add_theme_stylebox_override("panel",art)
 	var col=vbox(popup,6)
 	col.custom_minimum_size.x=820
 	label(col,"VICTORY",32,GOLD)

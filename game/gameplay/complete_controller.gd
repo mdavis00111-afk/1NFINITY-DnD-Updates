@@ -1000,6 +1000,10 @@ func _sync_outcome_screen() -> void:
 		workspace.show_victory_loot()
 		return
 	outcome_dialog=AcceptDialog.new()
+	var art=StyleBoxTexture.new()
+	art.texture=preload("res://themes/combat_outcomes/escape_scene.png")
+	art.modulate_color=Color(0.22,0.22,0.22,1.0)
+	outcome_dialog.add_theme_stylebox_override("panel",art)
 	outcome_dialog.title="Victory" if outcome.get("victory",false) else "Escaped"
 	outcome_dialog.dialog_text="Rounds: %s\nEnemies defeated: %s\nAllies fallen: %s" % [outcome.get("round",0),outcome.get("defeated_actor_ids",[]).size(),outcome.get("fallen_allied_ids",[]).size()]
 	outcome_dialog.ok_button_text="Leave loot / Continue" if outcome.get("victory",false) else "Continue on your way"

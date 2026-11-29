@@ -80,3 +80,6 @@ Four owner-uploaded root assets relocated by existing Git blob SHA, preserving u
 
 ## Binary upload fallback (owner-approved)
 If direct binary upload fails (including DNS or connector byte-transfer limits), stop repeated transfer attempts. Provide the owner a verified downloadable file link and the GitHub upload link https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/upload/development/outcome-ui (or the current approved development branch). Owner uploads and commits via signed-in GitHub. Verify the new branch tree, then relocate the existing blob by SHA to the correct resource path, preserving bytes. Continue development; never claim upload before verification. Native live testing is performed by the owner.
+
+## Outcome artwork binding
+Death overlay now loads installed death JPEG. Victory and escape dialogs use installed artwork as dimmed panel textures behind authoritative native controls; this is an interim presentation, not exact approved layout. Loot atlas relocated unchanged to game/themes/loot/loot_atlas.jpeg; individual icon mapping remains outstanding. No mechanical changes. Native rendering untested; owner live testing. No publication.

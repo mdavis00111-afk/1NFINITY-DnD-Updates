@@ -2,7 +2,7 @@ extends Control
 ## Presentation only. Mount after authoritative player death is confirmed.
 signal respawn_requested
 signal final_chapter_requested
-const ART = "res://themes/death_scene.png"
+const ART = "res://themes/combat_outcomes/death_scene.jpeg"
 const FONT = preload("res://themes/fonts/EBGaramond.ttf")
 var locked = false
 var recovery_context: Dictionary={}
