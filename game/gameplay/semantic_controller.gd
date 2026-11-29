@@ -478,6 +478,15 @@ func queue_dm_operation(job: Dictionary, operation: Variant) -> Dictionary:
 		job["adjudicated_difficult_terrain"]=operation["args"]["difficult"]
 		operation["args"].erase("difficult")
 		operation["args"]["text"]=job["intent"]["args"]["text"]
+	if operation is Dictionary and operation.get("kind")=="apply_mechanics" and operation.get("args") is Dictionary:
+		operation=operation.duplicate(true)
+		if not resolve_roll_amounts(state,job,operation["args"].get("changes")):
+			stop("clarification","A mechanical amount referred to a missing or mismatched roll in this action.")
+			return failure(status)
+	if job["intent"]["kind"]=="travel" and operation is Dictionary and operation.get("kind")=="travel":
+		if not registry.session.typed_equal(operation.get("args"),job["intent"]["args"]):
+			stop("clarification","The proposed route changed the selected destination, route or pace.")
+			return failure(status)
 	if not registry.interpreter_action_valid(operation) or not operation["kind"] in REG.DM_OPERATIONS or not registry.dm_operation_bound(operation,job["lookup_facts"],""):
 		stop("clarification","Requested mechanics have no supported local operation.")
 		return failure(status)
@@ -1543,8 +1552,14 @@ func advance() -> void:
 		# Legacy pending assessment cannot authorize a write or restart an obsolete provider stage.
 		stop("clarification","Legacy contextual assessment interrupted. Recover or clarify the pending action.")
 		return
+	var state = data["state"]
+	if job.is_empty():
+		var view_key = [state["revision"],state["actor_id"],state["metadata"],state["pending_turn_id"]]
+		var combat_view = committed_view.get("combat_presentation",{})
+		if view_key==committed_view_key and not combat_view.get("active",false) and not combat_view.has("outcome_id"):
+			advance_loaded()
+			return
 	if job.is_empty() and idle_database():
-		var state = data["state"]
 		var current = registry.session._encounter_read(state)
 		if current.get("ok",false):
 			var e: Dictionary = current["encounter"]

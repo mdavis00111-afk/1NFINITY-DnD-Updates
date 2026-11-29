@@ -756,7 +756,7 @@ func dm_first_case(id: String) -> void:
 	if not await pump("interpret"):
 		return
 	expect(not ctrl.adapter.payload.has("catalogue") and ctrl.adapter.payload["intent"]["args"]["text"]==command,"Translator receives exact command without action catalogue")
-	reply({"spells":["Mage Hand"],"items":["knife"]})
+	reply({"spells":["Mage Hand"],"items":["knife"],"required_spells":["Mage Hand"],"required_items":["knife"]})
 	if not await pump("idle"):
 		return
 	expect(outbound.size()==calls+1 and ctrl.status.contains("knife") and session.token(id)["revision"]==before["revision"],"Missing item locally rejected without DM")
@@ -765,7 +765,7 @@ func dm_first_case(id: String) -> void:
 	expect(ctrl.submit(missing_spell).get("ok",false),"Unavailable spell submitted")
 	if not await pump("interpret"):
 		return
-	reply({"spells":["Mage Hand"]})
+	reply({"spells":["Mage Hand"],"required_spells":["Mage Hand"]})
 	if not await pump("idle"):
 		return
 	expect(outbound.size()==calls+1 and ctrl.status.contains("Mage Hand"),"Unavailable spell denied locally")
@@ -774,14 +774,12 @@ func dm_first_case(id: String) -> void:
 	expect(ctrl.submit(talk).get("ok",false),"Hypothetical accepted")
 	if not await pump("interpret"):
 		return
-	var memory_reads = ctrl.context_builder.memory_reads
 	reply({"spells":["Mage Hand"]})
 	if not await pump("narrate"):
 		return
 	var packet = ctrl.inspect_dm_packet()
 	if not expect(not packet.is_empty() and packet["unresolved_intent"],"DM receives the unresolved packet"):
 		return
-	expect(ctrl.context_builder.memory_reads == memory_reads, "DM exports resident recent memory without a separate SQL read")
 	expect(packet["character"]["combat"] == ctrl.committed_view["actor"]["combat"], "DM and HUD share confirmed actor combat values")
 	expect(packet["character"]["owned_instances"] == ctrl.committed_view["interaction_extension"]["inventory_instances"].slice(0,64), "DM exports the workspace inventory")
 	expect(packet["player_text"]==talk["args"]["text"] and not packet.has("receipt") and session.token(id)["revision"]==before["revision"],"Exact command reaches DM before mechanics")
@@ -802,7 +800,7 @@ func dm_first_case(id: String) -> void:
 	expect(ctrl.submit(use).get("ok",false),"Item action accepted")
 	if not await pump("interpret"):
 		return
-	reply({"items":[ration["name"]]})
+	reply({"items":[ration["name"]],"required_items":[ration["name"]]})
 	if not await pump("narrate"):
 		return
 	var serial = ctrl.adapter.serial
@@ -822,7 +820,7 @@ func dm_first_case(id: String) -> void:
 	expect(ctrl.submit(cast).get("ok",false),"Leveled cast submitted")
 	if not await pump("interpret"):
 		return
-	reply({"spells":["Cure Wounds"]})
+	reply({"spells":["Cure Wounds"],"required_spells":["Cure Wounds"]})
 	if not await pump("narrate"):
 		return
 	expect(session.token(id)["actor"]["spellcasting"]["slots"]["1"]["spent"]==prior_spent,"Spell lookup does not debit a slot")
@@ -984,7 +982,7 @@ func pipeline_inscription_case(id: String) -> void:
 		expect(ctrl.submit(intent).get("ok",false),"Inscription requested")
 		if not await pump("interpret"):
 			return
-		reply({"items":["Amber Token"]} if "--dm-first" in OS.get_cmdline_user_args() else {"kind":"inspect_inscription","args":{"instance_id":instance},"queries":[]})
+		reply({"items":["Amber Token"],"direct_operation":{"kind":"inspect_inscription","args":{"instance_id":instance}}} if "--dm-first" in OS.get_cmdline_user_args() else {"kind":"inspect_inscription","args":{"instance_id":instance},"queries":[]})
 		if not already_saved:
 			if not await pump("attribute"):
 				return

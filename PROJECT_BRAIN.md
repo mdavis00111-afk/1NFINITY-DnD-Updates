@@ -40,6 +40,8 @@ Checkpoints A–C: typed outbound ordinary attack/end-turn dispatch reuses attac
 
 ## Active work
 
+The candidate binds roll references and explicit route selections at the live operation boundary. Idle ticks reuse revision-checked combat presentation to avoid unnecessary database reads. Focused fixtures now submit required item and spell IDs through the active outbound contract.
+
 The release candidate adds DM-adjudicated travel on verified routes, including exact selection guards for map requests. The same packet loop refreshes local history on arrival, return, significant local changes and every 15 Adventure requests. Combat can end through adjudicated retreat or surrender using the same aftermath handoff. Exploration zero HP uses the existing death transitions, NPC archive and player recovery flow. Spell and damage effects can reference committed operation numbers so Godot derives damage totals and halves them on a verified save.
 
 The corrective branch now keeps live location memory and separate Adventure and encounter histories. A DM action can request written rules and repeat verified mechanics before final narration. Standalone settlements and the existing work journal bind each step to a distinct request ID, actor and revision. The generic batch handles HP, temporary HP, conditions, effects, resource use, spell slots, ordinary ritual costs, item consumption and charges, currency and XP. Existing equipment, inventory transfer and story operations remain available. The automatic NPC scheduler advances after final narration, including bonus-only actions.
