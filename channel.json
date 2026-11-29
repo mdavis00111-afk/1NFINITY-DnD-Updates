@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.42",
-  "source_commit": "f0ea469cfc45259f6d948edb583e2df604ffc3d3",
-  "notes": "Owner live test. Shorter Adventure and Combat DM instructions with one audience line. The shared translator reads each message fresh. Unclear actions, including contextual shoves, reach the active DM. Empty or unusable return translations preserve the original narration. Godot still validates mechanics and saves verified map updates.",
+  "version": "0.0.43",
+  "source_commit": "23d77978cd679b0748bc20f7845efd09f27cecba",
+  "notes": "Gameplay Gemini HTTP 404 and server errors retry up to three times, ten seconds apart. Try again resumes the saved turn if Gemini is still unavailable. The workspace has clearer header, dice, equipment, spell-slot and inventory spacing, and party portraits and names fit their cards.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -1930,7 +1930,7 @@
     },
     {
       "path": "gameplay/complete_controller.gd",
-      "blob": "d9f44b1bfbd5bdeff68d2d14d9634c880ca03b56"
+      "blob": "61d74bd0f690f7f6666daa21099dbabc99a5b2fb"
     },
     {
       "path": "gameplay/display_values.gd",
@@ -1938,7 +1938,7 @@
     },
     {
       "path": "gameplay/game_workspace.gd",
-      "blob": "8d312d3b313aeaa5d00a9678a02292ffc2561ca9"
+      "blob": "651627c563e2f883d25d440f7dc22b6ec238ed8b"
     },
     {
       "path": "gameplay/independent_review.gd",
@@ -1978,7 +1978,7 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "519954c7ecb4a3d34cfdeee5f2a2d0763bd68de8"
+      "blob": "c578b2574fa8ca8ea21ca47019b608a4155d195d"
     },
     {
       "path": "gameplay/semantic_controller.gd",
@@ -2090,7 +2090,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "a4ff46fa376a1d43155dfab0aa77e711dd65ae80"
+      "blob": "cd51982f397c41fa98ffed13c6b04b829bb4e95b"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2226,7 +2226,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "c297d4780926a11d31ab4a6f638fbf481c38b8ae"
+      "blob": "14f0c685275b843e215a38fb47e2652dae0860d5"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2358,7 +2358,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "54a0022120007363c8b92c53bf93c87b8b8559c8"
+      "blob": "5c49468df5d7450f78dc946ec3335e0e540a6b3c"
     },
     {
       "path": "world/geography_reconciler.gd",
