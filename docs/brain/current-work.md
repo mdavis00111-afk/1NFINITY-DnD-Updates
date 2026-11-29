@@ -20,3 +20,6 @@ Source audit found the interim selector filtered for `corpse`, but NPC retiremen
 
 ## Durable outcome acknowledgement
 New completed victory/escape records carry outcome_pending in existing SQLite JSON. Controller recovers pending outcomes after reopen; explicit Continue acknowledges through guarded local transaction, not AI. Legacy records unchanged. Source-only checkpoint; runtime, failure recovery UI and full selection remain unverified. Existing _commit references action_seconds without a declared parameter in this baseline; must resolve before release.
+
+## Combined victory selection checkpoint
+Corrected prior documentation: action_seconds is declared at class scope with default zero; no code change required for that claim. Victory selector now gathers quantities across disclosed encounter loot containers and submits sequential existing guarded pickups, stopping on failure. This is not atomic across containers and returns to refreshed selector after completion for explicit acknowledgement; approved one-click continuation and artwork remain pending. Native tests not run.

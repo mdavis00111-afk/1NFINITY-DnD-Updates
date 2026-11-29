@@ -46,6 +46,7 @@ var development_controller: Node
 var local_pending_id=""
 var victory_pickup_request=""
 var victory_pickup_waiting=false
+var victory_batch: Array=[]
 var local_pending_text=""
 var view: Dictionary = {}
 var actor: Dictionary = {}
@@ -2143,25 +2144,68 @@ func show_public_actors() -> void:
 func show_victory_loot() -> void:
 	var popup=popup_base("Victory — collect loot")
 	var col=vbox(popup,6)
-	col.custom_minimum_size.x=580
-	label(col,"Select a corpse to inspect and collect its items.",16,GOLD)
-	var list=vbox(scroll(col,300),5)
-	var count=0
+	col.custom_minimum_size.x=620
+	label(col,"Choose quantities from all disclosed defeated enemies.",16,GOLD)
+	var list=vbox(scroll(col,340),5)
+	var groups: Array=[]
 	for container in extension().get("loot_containers",[]):
 		if container.get("source_kind")!="encounter_outcome":
 			continue
-		count+=1
-		var selected: Dictionary=container.duplicate(true)
-		button(list,str(selected.get("name","Corpse"))+" · "+str(selected.get("items",[]).size())+" item stacks",func():
-			popup.queue_free()
-			show_loot_container(selected,true)
-		)
-	if count==0:
-		label(list,"No disclosed corpse loot remains at this location.")
-	label(col,"Uncollected items remain in their original containers.",14,GOLD)
+		label(list,str(container.get("name","Corpse")),16,GOLD)
+		var group={"container_id":container["container_id"],"source_event_id":container["source_event_id"],"items":[],"coins":{}}
+		for item in container.get("items",[]):
+			var row=hbox(list,5)
+			label(row,item_name(item)+" · "+number(item["quantity"]),15)
+			var amount=SpinBox.new()
+			amount.max_value=int(item["quantity"])
+			amount.step=1
+			row.add_child(amount)
+			group["items"].append({"instance_id":item["instance_id"],"control":amount})
+		for denom in ["cp","sp","ep","gp","pp"]:
+			var available=int(container.get("coins",{}).get(denom,0))
+			if available<=0:
+				continue
+			var row=hbox(list,5)
+			label(row,denom.to_upper()+" · "+str(available),15)
+			var amount=SpinBox.new()
+			amount.max_value=available
+			amount.step=1
+			row.add_child(amount)
+			group["coins"][denom]=amount
+		groups.append(group)
+	if groups.is_empty():
+		label(list,"No disclosed corpse loot remains.")
+	var take=button(col,"Take selected & continue",func():
+		var requests: Array=[]
+		for group in groups:
+			var picks: Array=[]
+			var coins={"cp":0,"sp":0,"ep":0,"gp":0,"pp":0}
+			for item in group["items"]:
+				if item["control"].value>0:
+					picks.append({"instance_id":item["instance_id"],"quantity":int(item["control"].value)})
+			for denom in group["coins"]:
+				coins[denom]=int(group["coins"][denom].value)
+			if not picks.is_empty() or coins.values().any(func(n): return n>0):
+				requests.append({"container_id":group["container_id"],"source_event_id":group["source_event_id"],"items":picks,"coins":coins})
+		if requests.is_empty():
+			return
+		victory_batch=requests
+		_submit_next_victory_pickup(popup)
+	)
+	take.disabled=not can_choice("loot_pickup") or groups.is_empty()
+	label(col,"Each corpse transfer is committed separately. If one fails, remaining selections stop.",14,GOLD)
 	popup.get_ok_button().text="Leave remaining loot / Continue"
 	popup.confirmed.connect(func(): development_controller.acknowledge_current_outcome())
-	popup.popup_centered(Vector2i(620,430))
+	popup.popup_centered(Vector2i(700,540))
+
+func _submit_next_victory_pickup(popup: Window=null) -> void:
+	if victory_batch.is_empty():
+		return
+	var args: Dictionary=victory_batch.pop_front()
+	_submit_victory_pickup("loot_pickup",args,popup)
+	if not victory_pickup_waiting:
+		victory_batch.clear()
+
 
 func show_loot() -> void:
 	var popup=popup_base("Available loot")
@@ -2233,6 +2277,9 @@ func _submit_victory_pickup(kind: String,args: Dictionary,popup: Window) -> void
 	if victory_pickup_waiting:
 		return
 	var reply=dev_submit(kind,args)
+	if not reply.get("ok",false) and local_pending_id.is_empty():
+		victory_batch.clear()
+		return
 	var rid=str(reply.get("request_id",local_pending_id))
 	if rid.is_empty():
 		return
@@ -2255,6 +2302,10 @@ func _check_victory_pickup() -> void:
 		return
 	victory_pickup_waiting=false
 	victory_pickup_request=""
+	if settled=="committed" and not victory_batch.is_empty():
+		_submit_next_victory_pickup()
+		return
+	victory_batch.clear()
 	show_victory_loot()
 	if settled!="committed":
 		show_status("Loot transfer "+settled+". Review remaining loot and retry if appropriate.")
