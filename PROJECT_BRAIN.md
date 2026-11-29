@@ -44,3 +44,6 @@ Read local actor HP and current encounter death state, plus durable retired NPC 
 
 ## Owner-approved outcome contract
 Respawn is at the last actually visited village, town or city (not nearest). Restore HP to maximum, clear death state and relocate; preserve all other stats, items, currency, spell slots, XP, quests and world history. After commit instruct existing Gemini narration to describe waking bandaged in the inn at the confirmed settlement. Final Chapter uses existing live book and quest history; prompt to conclude story and unresolved narrative threads, archive for reading. No separate story engine. Victory selected loot commits through existing pickup service, refreshes character card and automatically acknowledges outcome after last confirmed transfer; failure reopens selector. Victory continuation code added; respawn and final chapter transaction still pending. Native tests not run.
+
+## Respawn implementation checkpoint
+Added last-visited settlement lookup using world_discovery.last_visit_event_id, guarded local recovery transaction, death overlay recovery binding and post-commit existing chat narration request. Preserves inventory and other resources; closes encounter. Source only, metadata type and request schema must be verified in integration audit. Final chapter pending.

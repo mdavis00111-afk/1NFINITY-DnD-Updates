@@ -734,3 +734,43 @@ func encounter_resolved_attack(id: String,request: Dictionary,spec: Dictionary) 
 # A later schema migration can separate historical identities from living actors.
 func _retire_dead_npc(actor_id: String,encounter_id: String,location_id: String,death: Dictionary) -> Array:
 	return [SQL.stmt("CREATE TABLE IF NOT EXISTS npc_deaths(actor_id TEXT PRIMARY KEY NOT NULL,encounter_id TEXT NOT NULL,location_id TEXT NOT NULL,actor_snapshot TEXT NOT NULL,outcome TEXT NOT NULL)"),SQL.stmt("INSERT INTO npc_deaths(actor_id,encounter_id,location_id,actor_snapshot,outcome) SELECT id,?,?,payload,? FROM actors WHERE id=? AND kind IN ('npc','enemy') AND location_id=?",[encounter_id,location_id,JSON.stringify(death),actor_id,location_id]),SQL.stmt("INSERT INTO meta(key,value) VALUES('npc_death_guard',(SELECT 'ok' FROM npc_deaths WHERE actor_id=? AND encounter_id=?))",[actor_id,encounter_id]),SQL.stmt("UPDATE party_members SET status='departed' WHERE actor_id=?",[actor_id]),SQL.stmt("INSERT INTO loot_containers(id,location_id,source_kind,source_key,source_actor_id,source_event_id,name,visibility,status) SELECT ?,?,'encounter_outcome',id,id,(SELECT max(id) FROM events),'Recoverable possessions','private','available' FROM actors WHERE id=?",[actor_id,location_id,actor_id]),SQL.stmt("DELETE FROM equipment_assignments WHERE actor_id=?",[actor_id]),SQL.stmt("DELETE FROM equipment_review WHERE actor_id=?",[actor_id]),SQL.stmt("UPDATE item_instances SET actor_id=NULL,container_id=?,attunement=CASE WHEN attunement='attuned' THEN 'unattuned' ELSE attunement END WHERE actor_id=?",[actor_id,actor_id]),SQL.stmt("DELETE FROM inventory WHERE actor_id=?",[actor_id]),SQL.stmt("INSERT INTO loot_currency(container_id,denomination,quantity) SELECT ?,d.denom,COALESCE(json_extract(a.payload,'$.coins.'||d.denom),0) FROM actors a CROSS JOIN (SELECT 'cp' AS denom UNION ALL SELECT 'sp' UNION ALL SELECT 'ep' UNION ALL SELECT 'gp' UNION ALL SELECT 'pp') d WHERE a.id=?",[actor_id,actor_id]),SQL.stmt("UPDATE actors SET payload=json_set(payload,'$.inventory',json('[]'),'$.equipment',json('{}'),'$.coins',json_object('cp',0,'sp',0,'ep',0,'gp',0,'pp',0)) WHERE id=?",[actor_id]),SQL.stmt("UPDATE actors SET location_id=NULL WHERE id=? AND kind IN ('npc','enemy')",[actor_id]),SQL.stmt("CREATE TRIGGER IF NOT EXISTS npc_death_no_relocation BEFORE UPDATE OF location_id ON actors WHEN NEW.location_id IS NOT NULL AND EXISTS(SELECT 1 FROM npc_deaths WHERE actor_id=OLD.id) BEGIN SELECT RAISE(ABORT,'Dead NPC cannot return to active world'); END"),SQL.stmt("DELETE FROM meta WHERE key='npc_death_guard'")]
+
+# Owner-approved local recovery; never exposed as an AI tool.
+func recovery_destination(state: Dictionary) -> Dictionary:
+	var q=read(state,[SQL.stmt("SELECT l.id,l.name FROM locations l JOIN world_discovery d ON d.location_id=l.id WHERE lower(l.kind) IN ('village','town','city') AND d.visibility='player' AND d.last_visit_event_id IS NOT NULL ORDER BY d.last_visit_event_id DESC,l.id LIMIT 1")])
+	if not q.get("ok",false) or q["sets"][0].is_empty():
+		return fail("No previously visited settlement available.")
+	return {"ok":true,"destination":q["sets"][0][0]}
+
+func recover_player(id: String,request: Dictionary) -> Dictionary:
+	var ctx=begin(id,request,"death_recovery",["destination_id"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	var state=ctx["state"]
+	var current=_encounter_read(state)
+	if not current.get("ok",false):
+		return current
+	var e=current["encounter"]
+	if e.get("death_states",{}).get(state["actor_id"],{}).get("state")!="dead":
+		return fail("Player death not confirmed.")
+	var destination=recovery_destination(state)
+	if not destination.get("ok",false) or destination["destination"]["id"]!=request["args"]["destination_id"]:
+		return fail("Recovery destination changed.")
+	var place=destination["destination"]
+	var actor=JSON.parse_string(state["actor_payload"])
+	var record=JSON.parse_string(state["metadata"])
+	if not actor is Dictionary or not record is Dictionary or not actor.get("combat") is Dictionary:
+		return fail("Recovery snapshot unavailable.")
+	var combat=actor["combat"]
+	if not DTO.whole(combat.get("hp_max"),1) or combat.get("hp_current")!=0:
+		return fail("Invalid recovery HP.")
+	combat["hp_current"]=combat["hp_max"]
+	combat["conditions"]=combat.get("conditions",[]).filter(func(condition): return not condition in ["unconscious","dead"])
+	actor["location_id"]=place["id"]
+	record["location_id"]=place["id"]
+	e["status"]="completed"
+	e["active_actor_id"]=null
+	e["outcome_pending"]=false
+	e["completion"]={"reason":"death_recovery","victory":false,"escaped":false}
+	var commands=[SQL.stmt("INSERT INTO meta(key,value) VALUES('recovery_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]),SQL.stmt("UPDATE encounters SET status='completed',payload=? WHERE id=?",[JSON.stringify(e),e["id"]]),SQL.stmt("UPDATE actors SET location_id=?,payload=? WHERE id=?",[place["id"],JSON.stringify(actor),state["actor_id"]]),SQL.stmt("UPDATE meta SET value=? WHERE key='campaign'",[JSON.stringify(record)]),SQL.stmt("DELETE FROM meta WHERE key='recovery_guard'")]
+	return _commit(ctx,commands,{"destination":place},"Recovered at "+str(place["name"])+".")

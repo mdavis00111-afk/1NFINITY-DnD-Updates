@@ -872,8 +872,9 @@ func _sync_death_screen() -> void:
 		return
 	death_overlay=DEATH_SCREEN.new()
 	death_overlay.z_index=100
-	death_overlay.recovery_context={"available":false,"description":"Character death confirmed. Settlement recovery is not yet available."}
-	death_overlay.respawn_requested.connect(func(): death_choice_requested.emit("respawn"))
+	var recovery=registry.session.recovery_destination(data["state"])
+	death_overlay.recovery_context={"available":recovery.get("ok",false),"description":"Recover at "+str(recovery.get("destination",{}).get("name","the last visited settlement")) if recovery.get("ok",false) else "No previously visited settlement available."}
+	death_overlay.respawn_requested.connect(recover_from_death)
 	death_overlay.final_chapter_requested.connect(func(): death_choice_requested.emit("final_chapter"))
 	workspace.add_child(death_overlay)
 
@@ -1036,3 +1037,22 @@ func acknowledge_current_outcome() -> bool:
 		return false
 	refresh()
 	return true
+
+func recover_from_death() -> void:
+	if not reload() or running or not active().is_empty() or not idle_database():
+		if is_instance_valid(death_overlay): death_overlay.allow_retry()
+		return
+	var state=data["state"]
+	var destination=registry.session.recovery_destination(state)
+	if not destination.get("ok",false):
+		if is_instance_valid(death_overlay): death_overlay.allow_retry()
+		return
+	var place=destination["destination"]
+	var request={"schema_version":"2","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":state["revision"],"request_id":registry.session.make_id(),"kind":"death_recovery","args":{"destination_id":place["id"]}}
+	var result=registry.session.recover_player(campaign_id,request)
+	if not result.get("ok",false):
+		if is_instance_valid(death_overlay): death_overlay.allow_retry()
+		return
+	if is_instance_valid(death_overlay): death_overlay.queue_free()
+	refresh()
+	submit({"schema_version":"1","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":data["state"]["revision"],"request_id":registry.session.make_id(),"kind":"chat","args":{"text":"Describe waking up bandaged in the inn at "+str(place["name"])+". Recovery is already committed; do not change HP, possessions or other mechanics."}})
