@@ -257,7 +257,11 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 	if not job["tool"].is_empty() or not job.get("completed_steps",[]).is_empty():
 		stop("clarification","Resolve the earlier saved action before submitting a new command.")
 		return failure(status)
-	if not registry.lookup_subjects_valid(envelope) or JSON.stringify(envelope).length()>4096:
+	var required = {"items":envelope.get("required_items",[]),"spells":envelope.get("required_spells",[])}
+	envelope=envelope.duplicate(true)
+	envelope.erase("required_items")
+	envelope.erase("required_spells")
+	if not registry.lookup_subjects_valid(envelope) or not registry.lookup_subjects_valid(required) or JSON.stringify(envelope).length()>4096:
 		adapter.boundary("lookup_shape","object of optional subject arrays",envelope)
 		stop("retry","The lookup provider returned an invalid format. Retry the saved request.")
 		return failure(status)
@@ -271,6 +275,11 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 		else:
 			stop("retry",lookup.get("error","Translation lookups unavailable."))
 		return failure(status)
+	if not job.get("automatic_combat",false):
+		var eligibility=registry.required_access(required,lookup["facts"])
+		if not eligibility.get("ok",false):
+			finish("rejected",eligibility["error"])
+			return failure(status)
 	job["lookup_facts"]=lookup["facts"]
 	job["chronicle"]=NOVEL.new().relevant_passages(campaign_id,envelope.get("world",[]))
 	job["lookup_revision"]=state["revision"]

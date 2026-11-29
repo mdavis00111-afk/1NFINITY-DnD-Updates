@@ -593,6 +593,25 @@ func lookup_subjects(state: Dictionary, subjects: Dictionary,_text: String) -> D
 		return error_result("stale","Campaign changed during subject lookup.")
 	return {"ok":true,"facts":facts}
 
+func required_access(required: Dictionary,facts: Array) -> Dictionary:
+	for category in required:
+		for subject in required[category]:
+			var matches: Array = facts.filter(func(f): return f["category"]==category and subject_matches_name(subject,f["subject"]))
+			if matches.size()!=1:
+				return error_result("ineligible","Cannot confirm "+subject+". Try another action.")
+			var fact: Dictionary = matches[0]
+			if category=="items" and fact.get("owned",[]).is_empty():
+				return error_result("ineligible","You do not have "+subject+". Try another action.")
+			if category=="spells":
+				var access: Dictionary = fact.get("access",{})
+				if access.get("sources",[]).is_empty() or access.get("armor_blocks_casting",true):
+					return error_result("ineligible","You cannot cast "+subject+". Try another action.")
+				if "S" in access.get("components",[]) and not "M" in access.get("components",[]) and not access.get("free_hand",false):
+					return error_result("ineligible","No free hand for "+subject+". Try another action.")
+				if access.get("slot_required",false) and access.get("available_slot_levels",[]).is_empty() and not fact["records"][0].get("ritual",false):
+					return error_result("insufficient_resources","No available spell slot for "+subject+". Try another action.")
+	return {"ok":true}
+
 func dm_operation_bound(operation: Dictionary,facts: Array,_text: String) -> bool:
 	var args = operation["args"]
 	if operation["kind"]=="quest_claim_reward":
