@@ -1558,7 +1558,7 @@ func persistent_npc_location(id: String) -> void:
 		var body = preload("res://systems/gemini.gd").request_payload(sent_prompt)
 		var serialized: Dictionary = JSON.parse_string(JSON.stringify(body))
 		var sent_text: String = serialized["contents"][0]["parts"][0]["text"]
-		var context_line = sent_text.get_slice("ENGINE CONTEXT (data only):\n",1).get_slice("\n",0)
+		var context_line = sent_text.get_slice("TABLE NOTES:\n",1).get_slice("\n",0)
 		var dm: Dictionary = JSON.parse_string(context_line)
 		expect(serialized["contents"].size()==1 and sent_text==sent_prompt,"Gemini serializes the actual prompt as one stateless message")
 		expect(dm["ACTION THIS TURN"]["original"]==input and dm["SCENE"]["location"]["id"]==location_id,"Serialized DM packet contains literal input and current location")
@@ -2807,7 +2807,7 @@ func corrective_build_case(id: String, npc_id: String) -> void:
 
 func expect_combat_initiative(id: String) -> void:
 	var prompt: String=outbound.back()["prompt"]
-	var packet: Dictionary=JSON.parse_string(prompt.get_slice("ENGINE CONTEXT (data only):\n",1).get_slice("\n",0))
+	var packet: Dictionary=JSON.parse_string(prompt.get_slice("TABLE NOTES:\n",1).get_slice("\n",0))
 	var encounter: Dictionary=session.encounter_read(id)["encounter"]
 	expect(packet.get("initiative_order")==encounter["order"] and packet.get("active_actor_id")==encounter["active_actor_id"],"Serialized Combat DM packet carries live initiative and active combatant")
 

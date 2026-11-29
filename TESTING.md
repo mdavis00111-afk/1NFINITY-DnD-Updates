@@ -16,6 +16,10 @@ Godot 4.7.2 headless Linux with disposable SQLite and scripted Gemini replies. A
 
 Live Gemini and native Windows remain open. Historic command-envelope fixtures still require migration. Engine limitations include range/ammunition, tactical movement and opportunity attacks, complex reactions, fixed or bespoke damage without a verified roll, contextual modifiers and unsupported components/spell effects. Explicit contextual adjudication still supplies applicable command parameters; Godot executes the supported rules and checks durable state.
 
+## Concise narrator prompt review
+
+Godot 4.7.2 Linux with disposable SQLite and scripted provider replies. `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map ai_profile campaign semantic_integration` and `python3 design/tools/run_linux_smoke.py --semantic-mode shared-combat semantic_integration` passed. The dialogue fixture serialized 1,942 characters, including table notes. Profile tests verify one audience line, previous default compatibility, custom prompt preservation, and existing structured opening settings and safety thresholds. Live provider wording acceptance remains open.
+
 ## Live 0.0.41 publication
 
 The [packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46312626824) completed successfully and published `eaacf38`. The raw updater manifest matches the GitHub branch manifest and pins `24b55eec122adc696492b3fe6d4a034ddd29e829`. All 594 manifest entries match their immutable Git tree and content hashes. A live download checked both version stamps, Victory artwork, one uploaded portrait, the crop editor and the artwork layout script against their manifest hashes. Only the two version stamps differ under `game/` between the verified review candidate and published source. On a detached local checkout of the published source, `python3 design/tools/run_linux_smoke.py --semantic-mode portraits-and-loss layout gameplay semantic_integration` passed all three suites.

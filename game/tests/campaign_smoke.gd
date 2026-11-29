@@ -89,7 +89,7 @@ func run() -> void:
 		expect(str(campaigns.prepare_opening(b["id"]).get("prompt","")).contains("Updated opening narrator fixture."),"Retry ignored current prompt settings")
 	expect(not prepared.is_empty(),"Opening request not prepared")
 	if not prepared.is_empty():
-		expect(str(prepared["prompt"]).contains("Test policy for isolated settings.") and str(prepared["prompt"]).contains("MANDATORY ENGINE AUTHORITY"),"Opening prompt missing profile or authority")
+		expect(str(prepared["prompt"]).contains("Test policy for isolated settings.") and str(prepared["prompt"]).contains("We handle the rolls, rules and player and NPC cards at the table."),"Opening prompt missing profile or authority")
 		var before = campaigns.actor_record(a["id"])
 		var invalid = proposal.duplicate(true)
 		invalid["hp"]=0
