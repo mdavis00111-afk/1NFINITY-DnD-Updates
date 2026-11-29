@@ -104,3 +104,18 @@ func update_story(id: String,request: Dictionary,local_review: bool = false) -> 
 		if a["location_id"]!=null:
 			commands.append(SQL.stmt("INSERT INTO world_links(id,location_id,quest_id,source_event_id) VALUES(?,?,?,"+EVENT+")",[make_id(),a["location_id"],record_id,rid]))
 	return _commit(ctx,commands,{"record_id":record_id},"Story record updated: "+a["title"]+".",a["visibility"])
+
+# Trusted local binding only. A unique physical item must already exist.
+func bind_retrieval_objective(id: String,request: Dictionary,local_review: bool=false) -> Dictionary:
+	var ctx=begin(id,request,"objective_bind_item",["objective_id","instance_id"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	if not local_review:
+		return fail("Trusted objective binding required.")
+	var a: Dictionary=request["args"]
+	if not DTO.id_valid(a["objective_id"]) or not DTO.id_valid(a["instance_id"]):
+		return fail("Invalid objective or item identity.")
+	var known=read(ctx["state"],[SQL.stmt("SELECT o.id FROM story_records o JOIN story_records q ON q.id=o.parent_id WHERE o.id=? AND o.kind='objective' AND o.status IN ('offered','active') AND q.status IN ('offered','active') AND (o.progress_max IS NULL OR o.progress_max=1)",[a["objective_id"]]),SQL.stmt("SELECT id FROM item_instances WHERE id=? AND quantity=1",[a["instance_id"]])])
+	if not known.get("ok",false) or known["sets"][0].size()!=1 or known["sets"][1].size()!=1:
+		return fail("Objective or unique physical item unavailable.")
+	return _commit(ctx,[objective_binding_schema(),SQL.stmt("INSERT INTO objective_item_bindings(objective_id,instance_id,actor_id) VALUES(?,?,?)",[a["objective_id"],a["instance_id"],ctx["state"]["actor_id"]])],{"objective_id":a["objective_id"]},"Retrieval objective bound.","private")

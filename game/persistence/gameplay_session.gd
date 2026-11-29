@@ -184,6 +184,7 @@ func _commit(context: Dictionary,commands: Array,result_data: Dictionary,message
 	batch.append(SQL.stmt("INSERT INTO events(turn,game_time,kind,payload) VALUES(?,?,'gameplay_change',?)",[state["turn"],game_time,JSON.stringify({"request_id":rid,"kind":request["kind"],"text":message,"visibility":visibility,"location_id":state["location_id"]})]))
 	batch.append(SQL.stmt("INSERT INTO gameplay_requests(request_id,actor_id,kind,expected_revision,status,request_payload,result_payload,settled_revision,event_id) VALUES(?,?,?,?,'committed',?,?,?,last_insert_rowid())",[rid,state["actor_id"],request["kind"],state["revision"],JSON.stringify(request,"",true,true),JSON.stringify(result_data,"",true,true),state["revision"]+1]))
 	batch.append_array(commands)
+	batch.append_array(objective_progress_commands(state,rid))
 	batch.append(SQL.stmt("UPDATE world_state SET revision=revision+1,elapsed_seconds=? WHERE campaign_id=?",[elapsed,id]))
 	batch.append(SQL.stmt("DELETE FROM meta WHERE key='c2_request_guard'"))
 	batch.append(SQL.stmt("DELETE FROM meta WHERE key='turn_write_guard'"))
@@ -833,3 +834,15 @@ func recover_player(id: String,request: Dictionary) -> Dictionary:
 	e["completion"]={"reason":"death_recovery","victory":false,"escaped":false}
 	var commands=[SQL.stmt("INSERT INTO meta(key,value) VALUES('recovery_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]),SQL.stmt("UPDATE encounters SET status='completed',payload=? WHERE id=?",[JSON.stringify(e),e["id"]]),SQL.stmt("UPDATE actors SET location_id=?,payload=? WHERE id=?",[place["id"],JSON.stringify(actor),state["actor_id"]]),SQL.stmt("UPDATE meta SET value=? WHERE key='campaign'",[JSON.stringify(record)]),SQL.stmt("DELETE FROM meta WHERE key='recovery_guard'")]
 	return _commit(ctx,commands,{"destination":place},"Recovered at "+str(place["name"])+".")
+
+# Explicit instance bindings, never item-name matching. Run after ownership
+# changes inside the same transaction; discovery alone cannot satisfy them.
+func objective_binding_schema() -> Dictionary:
+	return SQL.stmt("CREATE TABLE IF NOT EXISTS objective_item_bindings(objective_id TEXT PRIMARY KEY REFERENCES story_records(id),instance_id TEXT NOT NULL,actor_id TEXT NOT NULL,completed_event_id INTEGER REFERENCES events(id))")
+
+func objective_progress_commands(state: Dictionary,rid: String) -> Array:
+	var eligible = "SELECT b.objective_id FROM objective_item_bindings b JOIN story_records o ON o.id=b.objective_id JOIN story_records q ON q.id=o.parent_id JOIN item_instances i ON i.id=b.instance_id WHERE b.completed_event_id IS NULL AND o.kind='objective' AND o.status='active' AND q.status='active' AND i.actor_id=b.actor_id AND b.actor_id=? AND i.quantity=1"
+	return [objective_binding_schema(),
+		SQL.stmt("UPDATE objective_item_bindings SET completed_event_id="+EVENT+" WHERE objective_id IN ("+eligible+")",[rid,state["actor_id"]]),
+		SQL.stmt("UPDATE story_records SET status='completed',progress_current=progress_max,updated_event_id="+EVENT+" WHERE id IN (SELECT objective_id FROM objective_item_bindings WHERE completed_event_id="+EVENT+")",[rid,rid]),
+		SQL.stmt("INSERT INTO story_history(record_id,event_id,request_id,snapshot) SELECT o.id,o.updated_event_id,?,json_object('kind','objective','status','completed','title',o.title,'description',o.description,'progress_current',o.progress_current,'progress_max',o.progress_max,'instance_id',b.instance_id) FROM story_records o JOIN objective_item_bindings b ON b.objective_id=o.id WHERE b.completed_event_id="+EVENT,[rid,rid])]

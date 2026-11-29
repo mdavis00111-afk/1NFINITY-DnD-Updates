@@ -149,7 +149,7 @@ static func aftermath_prompt(payload: Dictionary,identity: Dictionary) -> String
 		var completion: Dictionary = result.get("completion",{})
 		aftermath={"result":"victory" if completion.get("victory",false) else ("escape" if completion.get("escaped",false) else "combat ended"),"fallen_enemies":completion.get("defeated_actor_ids",[]),"fallen_allies":completion.get("fallen_allied_ids",[]),"loot_selection_finished":true,"location_id":result.get("location_id")}
 	var objectives: Array = []
-	for quest in payload.get("public_quests",[]):
+	for quest in payload.get("public_quests",[])+payload.get("verified_objectives",[]):
 		if quest is Dictionary:
 			objectives.append({"title":quest.get("title",""),"status":quest.get("status",""),"description":quest.get("description","")})
 	var scene: Dictionary = payload.get("scene",{})

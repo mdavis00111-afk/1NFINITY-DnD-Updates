@@ -239,3 +239,7 @@ Existing victory loot UI already acknowledges after the last selected transfer o
 
 ## 0.0.39 narrative-only aftermath checkpoint
 Post-loot acknowledgement records a narrative projection of verified outcome, named casualties where actor name exists, location and finished loot selection. Dedicated Adventure DM continuation prompt omits full inventory, character sheet, combat resources, dice, local loot and raw settlement. Includes established public objective title/status/description and narrative recap; prohibits new persistent writes. Older settlements retain a minimal fallback. Automatic quest-item recovery recognition and bounty/objective completion are not implemented by this slice; only already committed objective status is supplied, never inferred by narrator. Native tests and publication pending. Source anchors checked.
+
+
+## 0.0.39 retrieval objective foundation
+Trusted local story-store binding accepts an established single physical item instance and objective ID. Central standalone transaction evaluates active bound retrieval objectives after ownership writes, records completion and history atomically, and leaves parent quest/reward unchanged. Post-loot prompt includes public completed objective records. No name matching or discovery completion. Binding caller/UI/provider integration, boss objectives, reward claim and adopted-turn acquisition paths remain outstanding. No native tests or release; source anchors checked. Lazy additive table preserves existing saves.

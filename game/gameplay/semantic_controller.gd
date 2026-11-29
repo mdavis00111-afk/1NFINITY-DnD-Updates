@@ -198,6 +198,8 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 		expanded["combat_aftermath"]=aftermath["aftermath"]
 	expanded["combat"]={"active":not encounter.is_empty(),"status":encounter.get("status","none"),"encounter_id":encounter.get("id"),"round":encounter.get("round",0),"order":encounter.get("order",[]),"initiative_groups":encounter.get("groups",[]),"active_actor_id":encounter.get("active_actor_id"),"allied_ids":encounter.get("allied_ids",[]),"resources":encounter.get("resources",{}),"death_states":encounter.get("death_states",{})}
 	expanded["public_quests"]=ext.get("public_quests",[]).slice(0,32)
+	if job.get("tool",{}).get("kind")=="outcome_acknowledge":
+		expanded["verified_objectives"]=ext.get("story_records",[]).filter(func(row): return row.get("kind")=="objective" and row.get("visibility")=="player" and row.get("status")=="completed").slice(0,32)
 	expanded["story"]=context_builder.select_story(ext.get("story_records",[]),scene,expanded["public_actors"],str(job["intent"]["args"].get("text","")))
 	expanded["overview"]=expanded["story"].filter(func(row): return row["kind"] in ["overview","situation"])
 	# Keep overview records in one packet field, not twice.
