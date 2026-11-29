@@ -71,3 +71,6 @@ Reject recovery narration proposals containing geography facts, story changes or
 
 ## Owner artwork arrival
 Four owner-uploaded root assets relocated by existing Git blob SHA, preserving uploaded bytes: escape_scene.png, victory_scene.png and death_scene.jpeg under game/themes/combat_outcomes; combat_interface_reference.png under docs/art. Source references visually identified by matching filenames to supplied project JPEGs; uploaded bytes not independently decoded. Loot atlas not yet present. No GUI layout or mechanics changed in this commit; no publication.
+
+## Binary upload fallback (owner-approved)
+If direct binary upload fails (including DNS or connector byte-transfer limits), stop repeated transfer attempts. Provide the owner a verified downloadable file link and the GitHub upload link https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/upload/development/outcome-ui (or the current approved development branch). Owner uploads and commits via signed-in GitHub. Verify the new branch tree, then relocate the existing blob by SHA to the correct resource path, preserving bytes. Continue development; never claim upload before verification. Native live testing is performed by the owner.
