@@ -190,6 +190,12 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 		stop("retry","Authoritative combat context unavailable.")
 		return
 	var encounter: Dictionary = combat_read["encounter"]
+	if encounter.is_empty():
+		var aftermath = registry.session.latest_combat_aftermath(state)
+		if not aftermath.get("ok",false):
+			stop("retry","Committed combat aftermath unavailable.")
+			return
+		expanded["combat_aftermath"]=aftermath["aftermath"]
 	expanded["combat"]={"active":not encounter.is_empty(),"status":encounter.get("status","none"),"encounter_id":encounter.get("id"),"round":encounter.get("round",0),"order":encounter.get("order",[]),"initiative_groups":encounter.get("groups",[]),"active_actor_id":encounter.get("active_actor_id"),"allied_ids":encounter.get("allied_ids",[]),"resources":encounter.get("resources",{}),"death_states":encounter.get("death_states",{})}
 	expanded["public_quests"]=ext.get("public_quests",[]).slice(0,32)
 	expanded["story"]=context_builder.select_story(ext.get("story_records",[]),scene,expanded["public_actors"],str(job["intent"]["args"].get("text","")))
@@ -1258,6 +1264,39 @@ func advance() -> void:
 		# Legacy pending assessment cannot authorize a write or restart an obsolete provider stage.
 		stop("clarification","Legacy contextual assessment interrupted. Recover or clarify the pending action.")
 		return
+	if job.is_empty() and data["work"]["queued"].is_empty() and idle_database():
+		var state = data["state"]
+		var current = registry.session._encounter_read(state)
+		if current.get("ok",false):
+			var e: Dictionary = current["encounter"]
+			if e.get("status")=="initiative_pending":
+				var order: Array = []
+				for group in e["groups"]:
+					var tied: Array = group["actor_ids"].duplicate()
+					tied.sort()
+					order.append_array(tied)
+				var req = {"schema_version":"2","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":state["revision"],"request_id":registry.session.make_id(),"kind":"encounter_order","args":{"encounter_id":e["id"],"order":order}}
+				var settled = combat_lifecycle(req)
+				if settled.get("ok",false):
+					advance.call_deferred()
+				else:
+					status="Initiative could not be resolved."
+				return
+			if e.get("status")=="active" and e.get("death_states",{}).get(actor_id,{}).get("state","alive")=="alive":
+				var enemies: Array = e["order"].filter(func(a): return not a in e.get("allied_ids",[actor_id]))
+				if not enemies.is_empty() and enemies.all(func(a): return e.get("death_states",{}).get(a,{}).get("state")=="dead"):
+					var req = {"schema_version":"2","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":state["revision"],"request_id":registry.session.make_id(),"kind":"encounter_complete","args":{"encounter_id":e["id"],"active_actor_id":e["active_actor_id"],"reason":"defeat"}}
+					combat_lifecycle(req)
+					return
+				var active_id: String = e["active_actor_id"]
+				if active_id!=actor_id and not e["resources"][active_id]["action"]:
+					var req = {"schema_version":"2","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":state["revision"],"request_id":registry.session.make_id(),"kind":"encounter_advance","args":{"encounter_id":e["id"],"active_actor_id":active_id}}
+					var settled = combat_lifecycle(req)
+					if settled.get("ok",false):
+						advance.call_deferred()
+					else:
+						status="Combat advancement could not be confirmed."
+					return
 	advance_loaded()
 
 func retry() -> Dictionary:

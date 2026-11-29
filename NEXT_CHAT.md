@@ -189,3 +189,7 @@ Exposed existing initiative tie ordering, turn advancement and Dash/Disengage th
 
 ## 0.0.39 revised owner combat architecture — first implementation slice
 Dedicated Combat DM prompt now branches before Adventure DM prompt construction, with a bounded encounter/action/outcome packet and one-action narration instructions. Same Gemini transport/model, separate role prompt. Removed initiative order and advance from provider-selectable operations; local controller handles explicit player end turn and deterministic tie ordering (stable actor ID order, interim choice). Existing journal and verified settlement narration reused. Automatic enemy scheduling, attacks/spells, automatic completion and authoritative aftermath handover remain unimplemented. Native runtime tests and publication pending. This supersedes provider-controlled turn advancement.
+
+
+## 0.0.39 local scheduler and aftermath checkpoint
+Idle Godot scheduler resolves pending initiative ties, advances nonplayer turns after their action budget is spent, and completes verified all-enemies-dead victories. Adventure DM receives latest acknowledged completed encounter summary from SQLite with participant IDs, casualties and completion reason; current character state remains in normal packet. Historical summary repeats as context, not a new event. No inferred loot or duration. Automatic enemy action generation, attacks/spells, escape and immediate aftermath narration remain outstanding. No native tests or release. Source anchors checked.

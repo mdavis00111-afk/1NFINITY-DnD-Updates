@@ -631,6 +631,18 @@ func encounter_complete(id: String, request: Dictionary) -> Dictionary:
 	e["outcome_pending"]=victory or escaped
 	return _encounter_save(ctx,current,e,"Encounter completed.")
 
+# Read-only aftermath for Adventure DM; no inferred loot, time or casualties.
+func latest_combat_aftermath(state: Dictionary) -> Dictionary:
+	var q = read(state,[SQL.stmt("SELECT payload FROM encounters WHERE status='completed' AND json_extract(payload,'$.outcome_pending')=0 ORDER BY rowid DESC LIMIT 1")])
+	if not q.get("ok",false):
+		return q
+	if q["sets"][0].is_empty():
+		return {"ok":true,"aftermath":{}}
+	var e = JSON.parse_string(q["sets"][0][0]["payload"])
+	if not e is Dictionary or not e.get("completion") is Dictionary:
+		return fail("Invalid completed combat aftermath.")
+	return {"ok":true,"aftermath":{"encounter_id":e["id"],"completion":e["completion"],"participant_ids":e.get("order",[]),"allied_ids":e.get("allied_ids",[]),"death_states":e.get("death_states",{})}}
+
 # Only newly completed outcomes are marked pending; legacy saves are unchanged.
 func pending_outcome(state: Dictionary) -> Dictionary:
 	var q=read(state,[SQL.stmt("SELECT id,payload FROM encounters WHERE status='completed' AND json_extract(payload,'$.outcome_pending')=1 ORDER BY rowid DESC LIMIT 1")])
