@@ -439,7 +439,47 @@ func encounter_advance(id: String, request: Dictionary) -> Dictionary:
 	resources["bonus_action"]=true
 	resources["reaction"]=true
 	resources["movement_spent"]=0
-	return _encounter_save(ctx,current,e,"Combat turn advanced.")
+	var commands: Array = []
+	var saves: Array = []
+	var deaths: Dictionary = e.get("death_states",{})
+	var actor_id: String = e["active_actor_id"]
+	var death: Dictionary = deaths.get(actor_id,{})
+	if not death.is_empty():
+		if not COMBAT_DEATH.valid(death):
+			return fail("Invalid encounter death state.")
+		if death["state"]=="dying":
+			var q = read(ctx["state"],[SQL.stmt("SELECT payload FROM actors WHERE id=? AND location_id=?",[actor_id,ctx["state"]["location_id"]])])
+			if not q.get("ok",false) or q["sets"][0].size()!=1:
+				return fail("Dying actor unavailable.")
+			var raw: String = q["sets"][0][0]["payload"]
+			var actor = JSON.parse_string(raw)
+			if not actor is Dictionary or not actor.get("combat") is Dictionary:
+				return fail("Invalid dying actor.")
+			var combat: Dictionary = actor["combat"]
+			if combat.get("hp_current")!=0 or not combat.get("conditions") is Array or not "unconscious" in combat["conditions"]:
+				return fail("Dying actor HP or condition mismatch.")
+			var face = randi_range(1,20)
+			var next = COMBAT_DEATH.death_save(death,face)
+			if not next.get("ok",false):
+				return fail("Death save rejected.")
+			deaths[actor_id]=next
+			e["death_states"]=deaths
+			saves.append({"actor_id":actor_id,"round":e["round"],"face":face,"outcome":next})
+			if next["state"]=="alive":
+				combat["hp_current"]=1
+				combat["conditions"].erase("unconscious")
+			commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM actors WHERE id=? AND payload=?))",[actor_id,raw]))
+			commands.append(SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(actor),actor_id]))
+			commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
+			death=next
+		if death["state"]!="alive":
+			resources["action"]=false
+			resources["bonus_action"]=false
+			resources["reaction"]=false
+	commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]))
+	commands.append(SQL.stmt("UPDATE encounters SET payload=? WHERE id=?",[JSON.stringify(e),e["id"]]))
+	commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
+	return _commit(ctx,commands,{"encounter":e,"death_saves":saves},"Combat turn advanced.","private")
 
 func _encounter_save(ctx: Dictionary,current: Dictionary,e: Dictionary,message: String) -> Dictionary:
 	var commands = [SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]),SQL.stmt("UPDATE encounters SET status=?,payload=? WHERE id=?",[e["status"],JSON.stringify(e),e["id"]]),SQL.stmt("DELETE FROM meta WHERE key='combat_guard'")]

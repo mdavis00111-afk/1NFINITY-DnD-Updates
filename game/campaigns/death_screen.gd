@@ -29,7 +29,7 @@ func _ready() -> void:
 		heading.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 		add_child(heading)
 	choice("Return to the village", "", Vector4(0.60,0.39,0.968,0.586),false)
-	choice("The final chapter","You fought well brave adventurer but your time has come: See how your story ends.",Vector4(0.60,0.635,0.968,0.88),true)
+	choice("The final chapter","Every adventurer's story must eventually come to an end. Discover how your story concludes, how your actions shaped the world and what becomes of those you leave behind.\n\nYour completed story will be preserved, available to revisit and read whenever you wish.",Vector4(0.60,0.635,0.968,0.88),true)
 
 func choice(title: String,description: String,rect: Vector4,final_chapter: bool) -> void:
 	var button=Button.new()
