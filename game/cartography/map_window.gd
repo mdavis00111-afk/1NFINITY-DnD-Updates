@@ -51,6 +51,13 @@ func configure(id: String,title_value: String,handler: Callable = Callable(),exp
 	intent_handler = handler
 	intent_revision = expected_revision
 
+func update_campaign_view(handler: Callable, revision: int) -> void:
+	intent_handler=handler
+	if revision!=intent_revision:
+		intent_revision=revision
+		refresh_map.call_deferred()
+	travel_button.disabled=not travel_available(selected_id)
+
 func _ready() -> void:
 	title = "Adventurer's Cartography"
 	transient = true

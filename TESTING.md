@@ -2,9 +2,17 @@
 
 Historical 0.0.39 evidence follows. Current published version 0.0.40; native Windows acceptance pending. Godot 4.7.2 Linux: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map sqlite campaign gameplay ai_profile semantic_integration` passed on disposable SQLite. Captured dialogue prompt serialized through Gemini's request builder as one user message (18,496 characters). Live Gemini, native Windows, combat and return-visit packet cases remain pending.
 
-## Shared Adventure translator checkpoint
+## Shared Adventure translator review
 
-Godot 4.7.2 headless Linux, disposable SQLite with the test worker. Baseline `fc10fee`: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map semantic_integration` passed with the old structured DM fixture. On the feature branch, `python3 design/tools/run_linux_smoke.py --semantic-mode shared-adventure semantic_integration` passed: one-call potion healing/consumption, missing potion, unavailable spell, unsupported loot, mixed dice and dialogue, unchanged prose, item/gold award, stale callback and independent state read. Scripted provider results. Live Gemini and Windows GUI remain pending.
+Godot 4.7.2 headless Linux, disposable SQLite with the repository's test worker. Provider results were scripted. The workspace, controller, registry, resolver, SQL and map projection ran in Godot.
+
+- Baseline `fc10fee`: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map semantic_integration` passed. The old fixture supplied DM-generated geography JSON. This established that SQL and the map model accepted supported disclosures on the baseline.
+- Review branch: `python3 design/tools/run_linux_smoke.py --semantic-mode shared-adventure sqlite campaign gameplay semantic_integration` passed. Verifies one-call potion healing/consumption, missing potion, unavailable and prepared spell, real slot spend, unsupported loot, ordered direct dice, mixed dice and dialogue, exact DM prose, item and gold award, stale callback, independent state read, offer no-op, return retry, contextual check, scoped transfer and encounter entry.
+- Review branch: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map world gameplay semantic_integration` passed. Verifies verbatim composer text in the serialized DM packet, plain prose transport, return translation of a village, NPC, route and north relation, persisted public map records, mounted sidebar projection, no player-declared location, typed route choice and written travel rules, actual arrival, visited fog state and committed path geometry. Surveyed endpoints and route points were seeded for the travel portion. The DM disclosure supplied no invented coordinates.
+
+The legacy `python3 design/tools/run_linux_smoke.py --semantic-mode corrective-build semantic_integration` failed at its first Adventure reply. The fixture sends a narrator JSON envelope and waits for idle without answering the newly required inbound request. The remaining combat and generic-effects assertions in that fixture did not run.
+
+Live Gemini, native Windows, visual rendering of the compact sketch and the owner's exact map case remain open. Legacy semantic fixtures that submit Adventure-drafted mechanics or world envelopes need conversion to the shared return protocol. Tests of an identical callback or durable journal retry do not establish semantic deduplication of differently worded awards across multiple distinct turns.
 
 ## Required acceptance — final architecture
 

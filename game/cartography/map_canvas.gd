@@ -420,7 +420,7 @@ func _draw() -> void:
 	draw_chrome()
 
 func draw_relative_sketch() -> bool:
-	if not region_id.is_empty() or size.x<350 or size.y<270:
+	if not region_id.is_empty() or size.x<220 or size.y<190:
 		return false
 	var neighbors = MODEL.relative_neighbors(snapshot)
 	if neighbors.is_empty():
@@ -429,7 +429,7 @@ func draw_relative_sketch() -> bool:
 	draw_label("Reported directions · not to scale",Vector2(size.x*0.5,35),21,INK)
 	draw_circle(center,6,RED)
 	draw_label(str(snapshot["party_location"]["name"]),center+Vector2(0,23),18,INK)
-	var extent = Vector2(size.x*0.29,size.y*0.29)
+	var extent = Vector2(size.x*0.29,size.y*0.23)
 	for direction in neighbors:
 		var at_screen = center+direction*extent
 		var line = center.direction_to(at_screen)

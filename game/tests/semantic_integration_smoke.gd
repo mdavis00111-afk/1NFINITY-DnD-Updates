@@ -209,7 +209,7 @@ func run() -> void:
 	expect(not session.same_request(null,{}) and not session.same_request({},null) and not session.same_request("invalid",{}),"Absent or malformed staged request fails closed")
 	var players=PLAYER.new()
 	var master=players.make_id()
-	var fixture = master_record(master,"cleric" if "--dm-first" in OS.get_cmdline_user_args() else "fighter")
+	var fixture = master_record(master,"cleric" if "--dm-first" in OS.get_cmdline_user_args() or "--shared-adventure" in OS.get_cmdline_user_args() else "fighter")
 	if "--corrective-build" in OS.get_cmdline_user_args():
 		fixture["class_id"]="wizard"
 		fixture["level"]=5
@@ -1026,7 +1026,7 @@ func shared_adventure_case(id: String) -> void:
 	expect(not ctrl.view["interaction_extension"]["inventory_instances"].any(func(row): return row["instance_id"]==potion[0]["instance_id"]),"GUI projection drops consumed potion")
 	for test in [
 		["I drink another healing potion.",{"items":["Potion of Healing"],"required_items":["Potion of Healing"]},"do not have"],
-		["I cast Cure Wounds.",{"spells":["Cure Wounds"],"required_spells":["Cure Wounds"]},"cannot cast"],
+		["I cast Fireball.",{"spells":["Fireball"],"required_spells":["Fireball"]},"cannot cast"],
 		["I pick up 500 gold.",{"unsupported":"missing_loot_source"},"No established loot source"]
 	]:
 		var before = durable_snapshot(id)
@@ -1039,7 +1039,26 @@ func shared_adventure_case(id: String) -> void:
 			return
 		expect(outbound.size()-calls==1 and ctrl.status.contains(test[2]) and durable_snapshot(id)==before,"Unavailable operation terminates without mutation or DM call: "+test[0])
 
+	calls=outbound.size()
+	expect(ctrl.submit(pipeline_intent(id,"I cast Cure Wounds on myself.")).get("ok",false),"Prepared spell intent accepted")
+	if not await pump("interpret"):
+		return
+	reply({"spells":["Cure Wounds"],"required_spells":["Cure Wounds"],"direct_operation":{"kind":"spell_cast","args":{"spell_id":"cure-wounds","source":"prepared","slot_level":1,"target_id":actor_id}}})
+	if not await pump("idle"):
+		return
+	expect(outbound.size()-calls==1 and session.token(id)["actor"]["spellcasting"]["slots"]["1"]["spent"]==1,"Godot checks prepared spell and expends a slot without narration")
+
 	var dice = {"kind":"roll_dice","args":{"count":1,"sides":20,"modifier":0}}
+	calls=outbound.size()
+	var ordered = pipeline_intent(id,"Roll a d20, then roll two d6.")
+	expect(ctrl.submit(ordered).get("ok",false),"Ordered direct intent accepted")
+	if not await pump("interpret"):
+		return
+	reply({"commands":[dice,{"kind":"roll_dice","args":{"count":2,"sides":6,"modifier":0}}]})
+	if not await pump("idle"):
+		return
+	expect(outbound.size()-calls==1 and session.settlement(id,ordered["request_id"])["status"]=="committed" and ctrl.status.contains("Dice total"),"Ordered standalone actions settle without DM")
+
 	var narration = "Mara tells you the watch changes at dusk."
 	calls=outbound.size()
 	expect(ctrl.submit(pipeline_intent(id,"Roll a d20 and ask Mara about the watch.")).get("ok",false),"Mixed intent accepted")
@@ -1085,6 +1104,88 @@ func shared_adventure_case(id: String) -> void:
 	expect(session.token(id)["actor"]["coins"]["gp"]==7,"Callback replay cannot duplicate currency")
 	expect(ctrl.view["events"].any(func(row): return row.get("text")==gift),"Exact DM prose is in the committed transcript")
 	expect(BASE.new().gameplay_view(id)["actor"]["coins"]["gp"]==7,"Award survives a new campaign store read")
+
+	calls=outbound.size()
+	var offered = "Mara offers three gold pieces, still holding the coins."
+	expect(ctrl.submit(pipeline_intent(id,"What else do you have for me?")).get("ok",false),"Follow-up dialogue accepted")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate"):
+		return
+	reply(offered)
+	if not await pump("inbound"):
+		return
+	expect(ctrl.view["interaction_extension"]["reviewed_preview"]==offered,"Exact DM prose is visible before return translation completes")
+	var serial = ctrl.adapter.serial
+	ctrl.adapter.transport.completed.emit(false,"Fixture transport unavailable")
+	await process_frame
+	await process_frame
+	if not expect(ctrl.active().get("stage")=="retry" and ctrl.retry().get("ok",false),"Return translation failure can be retried"):
+		return
+	if not await pump("inbound",serial):
+		return
+	expect(ctrl.adapter.payload["text"]==offered,"Return retry uses the saved DM reply")
+	reply({})
+	if not await pump("idle"):
+		return
+	expect(outbound.slice(calls).map(func(row):return row["stage"])==["interpret","narrate","inbound","inbound"] and session.token(id)["actor"]["coins"]["gp"]==7,"Retry reuses narration and an offer grants nothing")
+
+	calls=outbound.size()
+	var check_prose = "The jammed shutter will take a medium Strength check to force open."
+	expect(ctrl.submit(pipeline_intent(id,"I try to force the shutter open.")).get("ok",false),"Contextual check intent accepted")
+	if not await pump("interpret"):
+		return
+	reply({"rules":["ability checks"]})
+	if not await pump("narrate"):
+		return
+	reply(check_prose)
+	if not await pump("inbound"):
+		return
+	reply({"check":{"args":{"ability":"str","skill":null,"difficulty":"medium"},"evidence":check_prose}})
+	if not await pump("idle"):
+		return
+	expect(outbound.size()-calls==3 and ctrl.view["events"].any(func(row):return row.get("text")==check_prose),"Contextual check commits without a second DM response")
+
+	var mara: String = ctrl.view["interaction_extension"]["public_actors"][0]["actor_id"]
+	var transfer={"kind":"currency_transfer","args":{"from_actor_id":actor_id,"to_actor_id":mara,"coins":money(1)}}
+	expect(ctrl.submit(pipeline_intent(id,"I give Mara one gold piece if she accepts.")).get("ok",false),"Player transfer consent intent accepted")
+	if not await pump("interpret"):
+		return
+	reply({"player_transfer":transfer})
+	if not await pump("narrate"):
+		return
+	var consent = "Mara accepts the one gold piece you offered."
+	reply(consent)
+	if not await pump("inbound"):
+		return
+	transfer["evidence"]=consent
+	reply({"operations":[transfer]})
+	if not await pump("idle"):
+		return
+	expect(session.token(id)["actor"]["coins"]["gp"]==6,"Agreed player debit uses the scoped transfer transaction")
+
+	var challenge = pipeline_intent(id,"I draw my dagger and challenge Mara.")
+	expect(ctrl.submit(challenge).get("ok",false),"Hostile player intent accepted")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate"):
+		return
+	var hostility = "Mara draws her own dagger and lunges."
+	reply(hostility)
+	if not await pump("inbound"):
+		return
+	reply({"operations":[{"kind":"encounter_start","args":{"participant_ids":[actor_id,mara]},"evidence":hostility}]})
+	var encounter: Dictionary={}
+	for frame in range(60):
+		await process_frame
+		encounter=session.encounter_read(id).get("encounter",{})
+		if encounter.get("status")=="active":
+			break
+	expect(encounter.get("order",[]).size()==2 and encounter.get("status")=="active","Shared Adventure return enters the existing Godot encounter scheduler")
+
+
 
 func persistent_npc_location(id: String) -> void:
 	var before=durable_snapshot(id)
@@ -1166,6 +1267,48 @@ func persistent_npc_location(id: String) -> void:
 		expect(not map["locations"].any(func(row): return row["name"]=="Crown Palace"),"Unadjudicated player world declaration does not enter the map")
 		var groups = preload("res://cartography/map_model.gd").relative_neighbors(map)
 		expect(groups.get(Vector2.UP,[]).any(func(row): return row["id"]==village_id),"Reported location is available north of the party in the unscaled sketch")
+		workspace.show_tab("Map")
+		for frame in range(60):
+			await process_frame
+			if not workspace.map_cache.is_empty():
+				break
+		expect(workspace.map_cache.get("locations",[]).any(func(row): return row["id"]==village_id),"Mounted sidebar loads newly committed location")
+		await translated_map_travel(id,location_id,village_id,map["routes"].filter(func(row):return row["name"]=="Willow Road")[0]["id"])
+
+func translated_map_travel(id: String,origin: String,destination: String,route: String) -> void:
+	# Supply previously surveyed geometry in the disposable fixture. The
+	# discovery translator did not invent coordinates for Willowfen.
+	var seeded = SQL.run(base.path_for(id),[
+		SQL.stmt("UPDATE locations SET x=0,y=0 WHERE id=?",[origin]),
+		SQL.stmt("UPDATE locations SET x=0,y=3 WHERE id=?",[destination]),
+		SQL.stmt("UPDATE world_places SET precision='approximate',uncertainty_miles=0.25 WHERE location_id IN (?,?)",[origin,destination]),
+		SQL.stmt("UPDATE world_routes SET precision='approximate',distance_miles=3 WHERE id=?",[route]),
+		SQL.stmt("INSERT INTO route_points(route_id,seq,x,y) VALUES(?,0,0,0),(?,1,0,3)",[route,route])
+	])
+	if not expect(seeded.get("ok",false),"Seed established travel survey"):
+		return
+	var state = session.token(id)
+	var args = {"route_id":route,"destination_id":destination,"pace":"normal","fast_travel":false,"text":"Travel to the selected destination."}
+	var request = {"schema_version":"2","request_id":session.make_id(),"campaign_id":id,"actor_id":state["actor_id"],"expected_revision":state["revision"],"kind":"travel","args":args}
+	var calls = outbound.size()
+	expect(ctrl.submit(request).get("ok",false),"Map route intent accepted")
+	if not await pump("narrate"):
+		return
+	expect(ctrl.last_dm_packet["selected_travel"]==args and not ctrl.last_dm_packet["rules"].is_empty(),"Godot travel packet contains the chosen route, pace and written rules")
+	var prose = "The Willow Road to Willowfen is clear of hazards, and the terrain is easy to cross."
+	reply(prose)
+	if not await pump("inbound"):
+		return
+	var approved = args.duplicate()
+	approved.erase("text")
+	approved["difficult"]=false
+	reply({"travel":{"kind":"travel","args":approved,"evidence":prose}})
+	if not await pump("idle"):
+		return
+	var reopened = preload("res://world/world_store.gd").new().map_view(id)
+	expect(outbound.size()-calls==2 and reopened["party_location"]["id"]==destination and reopened["party_location"]["status"]=="visited","Typed map choice needs only DM and return translation before committed movement")
+	expect(reopened["travel"].size()==1 and reopened["travel_points"].size()==2,"Committed geometry for the red route survives a new map-store read")
+
 
 
 func geography_discovery_case(id: String) -> void:

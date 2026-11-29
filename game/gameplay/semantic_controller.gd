@@ -2,7 +2,7 @@ extends "res://gameplay/complete_controller.gd"
 const BACKGROUND_JOB = preload("res://systems/background_job.gd")
 const NOVEL = preload("res://campaigns/novel_store.gd")
 const PERF = preload("res://systems/performance_log.gd")
-## C5 development integration. Production campaign manager remains unbound.
+## Journaled gameplay and Gemini coordination for the campaign workspace.
 const ADAPTER=preload("res://gameplay/semantic_adapter.gd")
 const POLICY=preload("res://gameplay/semantic_policy.gd")
 const REVIEW=preload("res://gameplay/independent_review.gd")
@@ -18,7 +18,8 @@ var local_memory: Dictionary={}
 var local_turns=0
 var local_last_request=""
 const ADVENTURE_DIRECT=["equip","quick_equip","swap","unequip","item_use","item_drop","resource_use","spell_cast","spell_prepare","spell_unprepare","roll_dice","loot_pickup","loot_take_all","inspect_inscription","quest_claim_reward"]
-const INBOUND_TRANSFERS=["item_transfer","currency_transfer","party_membership"]
+const TRANSFERS=["item_transfer","currency_transfer"]
+const INBOUND_OPERATIONS=["item_transfer","currency_transfer","party_membership","rest","attune","unattune","encounter_start"]
 const DISCOVERY=["define_official","define_custom","actor_generate","loot_discover"]
 const NARRATABLE=["roll_dice","roll_save","apply_mechanics","encounter_attack","quest_claim_reward","outcome_acknowledge","encounter_order","encounter_advance","encounter_action","encounter_start","death_recovery","equip","quick_equip","swap","unequip","attune","unattune","item_use","item_drop","item_transfer","currency_transfer","loot_pickup","loot_take_all","spell_cast","spell_prepare","spell_unprepare","resource_use","rest","object_interact","reconcile_legacy_slots","party_membership"]
 var policy=POLICY.new()
@@ -91,7 +92,12 @@ func interpreter_context(state: Dictionary,job: Dictionary) -> Dictionary:
 			packet["combat"]={"status":encounter.get("status"),"encounter_id":encounter.get("id"),"active_actor_id":encounter.get("active_actor_id"),"participant_ids":encounter.get("order",[]),"automatic_combat":job.get("automatic_combat",false)}
 		var applicable = ADVENTURE_DIRECT if encounter.is_empty() else ["encounter_attack","encounter_advance","inspect_inscription","quest_claim_reward"]
 		packet["source"]="player"
-		packet["direct_operations"]=command_catalogue()["tools"].filter(func(row): return row["id"] in applicable)
+		var ext = context_view(state).get("interaction_extension",{})
+		packet["references"]["local_quests"]=ext.get("public_quests",[]).filter(func(row): return row.get("location_id") in [null,state["location_id"]]).slice(0,12)
+		var tools = command_catalogue()["tools"]
+		packet["direct_operations"]=tools.filter(func(row): return row["id"] in applicable)
+		if encounter.is_empty():
+			packet["transfer_operations"]=tools.filter(func(row): return row["id"] in TRANSFERS)
 	sample("interpreter_context_build",Time.get_ticks_msec()-clock)
 	return packet
 
@@ -195,7 +201,7 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 			npc["status"]=death
 	expanded["concise_outcome"]=context_builder.concise_outcome(job.get("tool",{}).get("kind",""),payload)
 	if job.has("direct_failure"):
-		expanded["concise_outcome"]={"error":job["direct_failure"]}
+		expanded["concise_outcome"]["error"]=job["direct_failure"]
 	if job.get("dm_resolution",false) or not job.get("dm_steps",[]).is_empty():
 		var earlier = context_builder.dm_step_outcomes(state,job,registry.session)
 		if not earlier.get("ok",false):
@@ -274,9 +280,10 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 		expanded["selected_travel"]=job["intent"]["args"]
 	expanded["player_text"]=job["intent"]["args"].get("text",payload.get("player_text",""))
 	expanded["campaign_context"]={"id":campaign_id,"title":state["campaign"].get("title",""),"maturity_id":state["campaign"].get("maturity_id","standard"),"elapsed_seconds":state["elapsed_seconds"]}
-	expanded["situational_context"]=context_builder.situational(expanded["player_text"],job["tool"].get("kind",""),scene,ext)
+	var rule_action = job["tool"].get("kind",job["intent"]["kind"] if job["intent"]["kind"]=="travel" else "")
+	expanded["situational_context"]=context_builder.situational(expanded["player_text"],rule_action,scene,ext)
 	expanded["local_loot"]=ext.get("loot_containers",[]).slice(0,16)
-	var rules = context_builder.rules(expanded,job["tool"].get("kind",""))
+	var rules = context_builder.rules(expanded,rule_action)
 	if not rules.get("ok",false):
 		stop("retry","Pinned narration rule records unavailable.")
 		return
@@ -307,6 +314,10 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 	var required = {"items":envelope.get("required_items",[]),"spells":envelope.get("required_spells",[])}
 	envelope=envelope.duplicate(true)
 	var direct = envelope.get("direct_operation",{})
+	var commands = envelope.get("commands",[])
+	var transfer = envelope.get("player_transfer",{})
+	envelope.erase("player_transfer")
+	envelope.erase("commands")
 	var narrative = envelope.get("narrative",false)
 	var unsupported = envelope.get("unsupported","")
 	envelope.erase("narrative")
@@ -328,9 +339,17 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 		stop("retry","Combat state unavailable.")
 		return failure(status)
 	var adventure: bool = encounter["encounter"].is_empty()
-	if adventure and not unsupported.is_empty() and direct=={} and not narrative:
-		finish("rejected","No established loot source." if unsupported=="missing_loot_source" else "This mechanic is outside the supported operations.")
-		return {"ok":true}
+	if not commands is Array or commands.size()>4 or (not commands.is_empty() and (not adventure or direct!={} or not commands.all(func(command): return registry.interpreter_action_valid(command) and command["kind"] in ADVENTURE_DIRECT))):
+		stop("retry","Invalid ordered Adventure commands.")
+		return failure(status)
+	if not commands.is_empty():
+		direct=commands.pop_front()
+	if not transfer is Dictionary or (not transfer.is_empty() and (not adventure or not registry.interpreter_action_valid(transfer) or not transfer["kind"] in TRANSFERS or transfer["args"]["from_actor_id"]!=state["actor_id"])):
+		stop("retry","Invalid translated player transfer consent.")
+		return failure(status)
+	if not transfer.is_empty():
+		job["player_transfer"]=transfer
+		narrative=true
 	var active_id = state["actor_id"]
 	if job.get("automatic_combat",false):
 		var active_encounter = registry.session._encounter_read(state)
@@ -351,9 +370,12 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 		if not eligibility.get("ok",false):
 			if not adventure or not narrative:
 				finish("rejected",eligibility["error"])
-				return failure(status)
+				return {"ok":true}
 			direct={}
 			job["direct_failure"]=eligibility["error"]
+	if adventure and not unsupported.is_empty() and direct=={} and not narrative:
+		finish("rejected","No established loot source." if unsupported=="missing_loot_source" else "This mechanic is outside the supported operations.")
+		return {"ok":true}
 	job["lookup_facts"]=lookup["facts"]
 	job["required_spells"]=required["spells"]
 	job["chronicle"]=NOVEL.new().relevant_passages(campaign_id,envelope.get("world",[]))
@@ -371,6 +393,7 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 		job["outbound_direct"]=true
 		job["direct_adventure"]=adventure
 		job["direct_narrative"]=narrative
+		job["remaining"]=commands
 		job["stage"]="execute"
 		job["attempt"]={}
 	retire_attempt()
@@ -414,21 +437,9 @@ func receive_unresolved_dm(identity: Dictionary,result: Dictionary,job: Dictiona
 			adapter.boundary("check_shape","check and optional success/failure prose",result)
 			stop("retry","The DM returned an invalid check format. Retry the saved request.")
 			return failure(status)
-		var context = scene_context(state)
-		if not context.get("ok",false):
-			stop("retry","Check scene unavailable.")
+		operation=basic_check_operation(state,job,check)
+		if operation.is_empty():
 			return failure(status)
-		var sources: Array = context["scene"].get("recent_events",[])+context["scene"].get("location_history",[])
-		sources.sort_custom(func(a,b): return a["event_id"]>b["event_id"])
-		var evidence = 0
-		for row in sources:
-			if DTO.whole(row.get("event_id"),1) and registry.source_valid(state,int(row["event_id"])):
-				evidence=int(row["event_id"])
-				break
-		if evidence==0:
-			stop("clarification","No verified local scene event for this check.")
-			return failure(status)
-		operation={"kind":"ability_check","args":{"ability":check["ability"],"skill":check["skill"],"difficulty":check["difficulty"],"text":text,"source_event_id":evidence,"circumstances":[]}}
 		job["dm_basic_check"]=true
 		if result.has("branches"):
 			job["check_branches"]=branches.duplicate(true)
@@ -457,6 +468,23 @@ func receive_unresolved_dm(identity: Dictionary,result: Dictionary,job: Dictiona
 		return failure("DM decision could not be journaled.")
 	execute_active()
 	return {"ok":true}
+
+func basic_check_operation(state: Dictionary,job: Dictionary,check: Dictionary) -> Dictionary:
+	var context = scene_context(state)
+	if not context.get("ok",false):
+		stop("retry","Check scene unavailable.")
+		return {}
+	var sources: Array = context["scene"].get("recent_events",[])+context["scene"].get("location_history",[])
+	sources.sort_custom(func(a,b): return a["event_id"]>b["event_id"])
+	var evidence = 0
+	for row in sources:
+		if DTO.whole(row.get("event_id"),1) and registry.source_valid(state,int(row["event_id"])):
+			evidence=int(row["event_id"])
+			break
+	if evidence==0:
+		stop("clarification","No verified local scene event for this check.")
+		return {}
+	return {"kind":"ability_check","args":{"ability":check["ability"],"skill":check["skill"],"difficulty":check["difficulty"],"text":job["intent"]["args"]["text"],"source_event_id":evidence,"circumstances":[]}}
 
 func receive_dm_lookup(job: Dictionary, subjects: Variant) -> Dictionary:
 	var state: Dictionary=data["state"]
@@ -804,21 +832,39 @@ func ask_inbound(job: Dictionary) -> void:
 	if job.get("dm_reply_revision")!=state["revision"]:
 		stop("retry","Saved DM reply no longer matches the session revision.")
 		return
-	var packet = interpreter_context(state,job)
+	var translation_job=job.duplicate(true)
+	translation_job["intent"]["args"]["text"]=job["dm_reply"]
+	var packet = interpreter_context(state,translation_job)
 	if packet.is_empty():
 		stop("retry","Translator references are unavailable.")
 		return
 	packet["source"]="dm"
 	packet["text"]=job["dm_reply"]
+	packet["intent"]=job["intent"]
 	packet.erase("direct_operations")
+	packet.erase("transfer_operations")
+	packet["player_transfer"]=job.get("player_transfer",{})
 	var projected = context_view(state).get("interaction_extension",{})
 	packet["references"]["local_actors"]=projected.get("public_actors",[]).slice(0,16)
-	packet["operations"]=registry.catalogue()["tools"].filter(func(row): return row["id"] in INBOUND_TRANSFERS+DISCOVERY+["travel","story_update"])
+	packet["operations"]=registry.catalogue()["tools"].filter(func(row): return row["id"] in INBOUND_OPERATIONS+DISCOVERY+["travel","story_update","ability_check"])
 	packet["geography_schema"]=PACK.geography_facts_schema()
-	packet["world_rules"]=ADAPTER.world_contract()
+	packet["references"]["known_definitions"]=packet["references"]["inventory"].map(func(row): return {"id":row["definition_id"],"name":row["name"]})
+	var stock = registry.session.read(state,[SQL.stmt("SELECT a.id AS actor_id,i.id AS instance_id,d.name,i.quantity FROM item_instances i JOIN item_definitions d ON d.id=i.definition_id JOIN actors a ON a.id=i.actor_id JOIN actor_instances ai ON ai.actor_id=a.id WHERE a.location_id=? AND a.kind='npc' AND ai.visibility='player' ORDER BY a.id,i.id LIMIT 24",[state["location_id"]])])
+	if not stock.get("ok",false):
+		stop("retry","Local transfer references are unavailable.")
+		return
+	packet["references"]["local_npc_inventory"]=stock["sets"][0]
 	if not job["tool"].is_empty():
 		var verified = outcome(job)
+		if verified.is_empty():
+			stop("retry","Prior Godot operation could not be verified.")
+			return
 		packet["committed_operation"]={"kind":job["tool"]["kind"],"args":job["tool"]["args"],"result":context_builder.concise_outcome(job["tool"]["kind"],{"settlement":verified})}
+		var earlier = context_builder.committed_steps(state,job,registry)
+		if not earlier.get("ok",false):
+			stop("retry","Earlier Godot operations could not be verified.")
+			return
+		packet["earlier_committed_operations"]=earlier["outcomes"]
 	ask("inbound",job,packet)
 
 func receive_inbound(identity: Dictionary,result: Dictionary,job: Dictionary) -> Dictionary:
@@ -830,22 +876,41 @@ func receive_inbound(identity: Dictionary,result: Dictionary,job: Dictionary) ->
 	var translated = result.duplicate(true)
 	var operations = translated.get("operations",[])
 	var travel = translated.get("travel",{})
+	var check = translated.get("check",{})
 	translated.erase("operations")
 	translated.erase("travel")
-	if translated.has("text") or translated.has("recap") or translated.has("requires_world_update") or not operations is Array or operations.size()>4 or not travel is Dictionary:
+	translated.erase("check")
+	if translated.has("text") or translated.has("recap") or translated.has("requires_world_update") or not operations is Array or operations.size()>4 or not travel is Dictionary or not check is Dictionary or (not travel.is_empty() and not check.is_empty()):
 		stop("retry","Invalid return translation.")
+		return failure(status)
+	if (not travel.is_empty() or not check.is_empty()) and not job["tool"].is_empty():
+		stop("retry","This travel or check requires an unresolved Adventure action.")
+		return failure(status)
+	var discoveries = translated.get("discoveries",[])
+	if discoveries is Array and discoveries.filter(func(entry): return entry is Dictionary and entry.get("kind")=="loot_discover").size()>1:
+		stop("retry","Each narration can establish only one loot or award container.")
 		return failure(status)
 	translated["text"]=job["dm_reply"]
 	var normalized = normalize_narration(translated,state,job["turn_id"],identity["attempt_id"],context["ids"])
 	if normalized.is_empty():
 		return failure(status)
+	var encounter_entry: Dictionary={}
 	for operation in operations:
-		if not valid_inbound_transfer(operation,job["dm_reply"]):
-			stop("retry","Invalid source-bound transfer.")
+		if not valid_inbound_operation(operation,job["dm_reply"]):
+			stop("retry","Invalid source-bound Adventure operation.")
 			return failure(status)
+		if operation["kind"]=="encounter_start":
+			if not encounter_entry.is_empty():
+				stop("retry","Only one encounter entry may be translated per turn.")
+				return failure(status)
+			encounter_entry=operation
+			continue
 		if not normalized["discoveries"].any(func(entry): return entry["kind"]==operation["kind"] and registry.session.typed_equal(entry["args"],operation["args"])):
-			if job["tool"].get("kind")!=operation["kind"] or not registry.session.typed_equal(job["tool"]["args"],operation["args"]):
+			var was_completed = (job.get("completed_steps",[])+[job["tool"]]).any(func(step): return step.get("kind")==operation["kind"] and registry.session.typed_equal(step.get("args"),operation["args"]))
+			if not was_completed:
 				normalized["discoveries"].append(operation)
+	if not encounter_entry.is_empty():
+		normalized["discoveries"].append(encounter_entry)
 	if job["tool"].is_empty():
 		var operation = {"kind":"observe","args":{"text":job["intent"]["args"]["text"]}}
 		if not travel.is_empty():
@@ -861,6 +926,14 @@ func receive_inbound(identity: Dictionary,result: Dictionary,job: Dictionary) ->
 				stop("retry","Translated travel differs from the selected route or pace.")
 				return failure(status)
 			job["dm_selected"]=true
+		if not check.is_empty():
+			if not DTO.exact_keys(check,["args","evidence"]) or not registry.dm_check_valid(check["args"]) or not DTO.bounded_text(check["evidence"],1000) or not job["dm_reply"].contains(check["evidence"]):
+				stop("retry","Invalid translated ability check.")
+				return failure(status)
+			operation=basic_check_operation(state,job,check["args"])
+			if operation.is_empty():
+				return failure(status)
+			job["dm_basic_check"]=true
 		job["tool"]=tool_for(job["intent"],state,operation["kind"],operation["args"])
 		if job.has("direct_failure"):
 			job["tool"]["request_id"]=registry.session.make_id()
@@ -875,8 +948,8 @@ func receive_inbound(identity: Dictionary,result: Dictionary,job: Dictionary) ->
 		return {"ok":true}
 	return accept_combined(job,normalized,identity["attempt_id"])
 
-func valid_inbound_transfer(entry: Variant,text: String) -> bool:
-	if not DTO.exact_keys(entry,["kind","args","evidence"]) or not entry["kind"] in INBOUND_TRANSFERS or not DTO.bounded_text(entry["evidence"],1000) or not text.contains(entry["evidence"]) or not entry["args"] is Dictionary:
+func valid_inbound_operation(entry: Variant,text: String) -> bool:
+	if not DTO.exact_keys(entry,["kind","args","evidence"]) or not entry["kind"] in INBOUND_OPERATIONS or not DTO.bounded_text(entry["evidence"],1000) or not text.contains(entry["evidence"]) or not entry["args"] is Dictionary:
 		return false
 	var args = entry["args"].duplicate()
 	if entry["kind"]=="party_membership":
@@ -905,6 +978,12 @@ func receive(identity: Dictionary,result: Dictionary) -> Dictionary:
 		job["dm_reply"]=result["text"]
 		job["dm_reply_revision"]=data["state"]["revision"]
 		job["shared_adventure"]=true
+		job["stage"]="inbound"
+		job["attempt"]={}
+		retire_attempt()
+		if not update_active(job):
+			block_view("The DM reply could not be saved.")
+			return failure(status)
 		ask_inbound(job)
 		return {"ok":true}
 	if stage=="narrate" and DTO.exact_keys(result,["lookup"]) and (job.get("dm_resolution",false) or (job["tool"].is_empty() and job.has("lookup_revision"))):
@@ -1210,7 +1289,7 @@ func discovery_arguments(job: Dictionary,state: Dictionary,index: int,request_id
 		return {}
 	var source=registry.session.source(state,event_id)
 	var text = str(source.get("data",{}).get("text",""))
-	if source.get("kind")!="narration" or not registry.session.public_source(source) or not (valid_discoveries([entry],text) or (job.get("shared_adventure",false) and valid_inbound_transfer(entry,text))):
+	if source.get("kind")!="narration" or not registry.session.public_source(source) or not (valid_discoveries([entry],text) or (job.get("shared_adventure",false) and valid_inbound_operation(entry,text))):
 		return {}
 	var args=entry["args"].duplicate(true)
 	if entry["kind"] in DISCOVERY+["party_membership"]:
@@ -1357,7 +1436,8 @@ func collect_award(job: Dictionary) -> void:
 		if not update_active(job):
 			return
 	var result=registry.execute(campaign_id,req,review_tool)
-	if not result.get("ok",false) or not reload():
+	var settled=registry.session.settlement(campaign_id,req["request_id"])
+	if not settled.get("found",false) or settled.get("status")!="committed" or not registry.session.same_request(settled.get("request"),req) or not reload():
 		stop("retry",result.get("error","Award pickup requires recovery."))
 		return
 	job.erase("award_container")
@@ -1373,7 +1453,7 @@ func finish(status_code: String,message: String) -> void:
 	if status_code=="committed" and job.has("pending_consequence") and job.get("narration_event_id")!=null:
 		process_consequence()
 		return
-	if status_code=="committed" and standalone(job) and (not job.get("direct_adventure",false) or job.get("direct_narrative",false)) and job["intent"]["kind"]=="chat" and job.get("narration_event_id")==null:
+	if status_code=="committed" and standalone(job) and (not job.get("direct_adventure",false) or (job.get("direct_narrative",false) and job.get("remaining",[]).is_empty())) and job["intent"]["kind"]=="chat" and job.get("narration_event_id")==null:
 		recover_active()
 		return
 	if status_code=="committed" and job.get("automatic_combat",false) and job.get("narration_event_id")!=null and not complete_npc_turn(job):
@@ -1412,6 +1492,10 @@ func finish(status_code: String,message: String) -> void:
 				super.finish("cancelled","Prior steps committed; repeated dependent action requires new intent.")
 				return
 		var next={"intent":job["intent"],"stage":"execute","tool":req,"attempt":{},"remaining":remaining,"completed_steps":done,"selected_context":job.get("selected_context",[])}
+		if job.get("direct_adventure",false):
+			for key in ["direct_adventure","direct_narrative","outbound_direct","lookup_facts","required_spells","chronicle","lookup_revision"]:
+				next[key]=job[key]
+			next["player_transfer"]=job.get("player_transfer",{})
 		if job["intent"]["kind"]=="chat":
 			next["input_evidence"]={"request":req.duplicate(true),"original":job["intent"]["args"]["text"],"revision":data["state"]["revision"]}
 		if update_active(next):
@@ -1462,6 +1546,8 @@ func complete_npc_turn(job: Dictionary) -> bool:
 	return true
 
 func preview_text(job: Dictionary,state: Dictionary) -> String:
+	if job.get("shared_adventure",false) and job.get("narration_event_id")==null and DTO.bounded_text(job.get("dm_reply"),12000):
+		return job["dm_reply"]
 	var text=super.preview_text(job,state)
 	if standalone(job) and job.get("critical_verified",false) and job.get("narration_event_id")==null:
 		text=str(job.get("candidate",{}).get("text",""))

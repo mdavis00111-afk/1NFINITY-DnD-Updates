@@ -59,7 +59,7 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 	var nc=controller.registry.noncombat
 	var dm_selected = job.get("dm_selected",false) and controller.registry.session.same_request(req,job.get("tool"))
 	if job.get("shared_adventure",false) and controller.registry.session.same_request(req,job.get("story_request")) and controller.committed_job_source(job,state):
-		if kind in controller.INBOUND_TRANSFERS:
+		if kind in controller.INBOUND_OPERATIONS:
 			dm_selected=controller.discovery_request_valid(req,job,state)
 		elif kind=="loot_take_all":
 			dm_selected=args["source_event_id"]==job.get("narration_event_id") and args["container_id"]==job.get("award_container")
@@ -106,7 +106,7 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 			return {"ok":false,"error":"Public quest and translated player claim required."}
 		return {"ok":true,"ruling":{}}
 	if kind=="encounter_start":
-		if job["intent"]["kind"]!="chat" or not controller.registry.session.same_request(req,job.get("tool")):
+		if job["intent"]["kind"]!="chat" or (not dm_selected and not controller.registry.session.same_request(req,job.get("tool"))):
 			return {"ok":false,"error":"Encounter start requires the current DM chat request."}
 		var ids = args["participant_ids"]
 		if ids.size()<2 or ids.size()>64 or not state["actor_id"] in ids:
@@ -160,6 +160,10 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 		if not dm_selected:
 			return {"ok":false,"error":"Uninterrupted rest or attunement needs contextual adjudication."}
 	elif kind in ["item_transfer","currency_transfer","party_membership"]:
+		if job.get("shared_adventure",false) and kind in controller.TRANSFERS and args["from_actor_id"]==state["actor_id"]:
+			var consent=job.get("player_transfer",{})
+			if consent.get("kind")!=kind or not controller.registry.session.typed_equal(consent.get("args"),args):
+				return {"ok":false,"error":"Player consent for this exact transfer is missing."}
 		if not dm_selected:
 			return {"ok":false,"error":"Participant consent needs contextual adjudication."}
 	elif kind in ["loot_pickup","loot_take_all"]:

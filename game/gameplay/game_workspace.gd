@@ -226,7 +226,7 @@ func can_refresh_transcript(previous: Dictionary,next: Dictionary) -> bool:
 	if previous.is_empty() or previous.keys().size()!=next.keys().size():
 		return false
 	for child in get_children():
-		if child is Window and child.visible:
+		if child is Window and child.visible and not child is MAP_WINDOW:
 			return false
 	for key in previous:
 		if not next.has(key):
@@ -282,6 +282,10 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 	campaign = view["campaign"]
 	actor = view["actor"]
 	items = view.get("inventory",[])
+	for child in get_children():
+		if child is MAP_WINDOW and not child.is_queued_for_deletion():
+			var handler = Callable(self,"map_intention") if can_intent("travel") else Callable()
+			child.update_campaign_view(handler,int(extension().get("revision",intents.revision)))
 	pending = false
 	data_error = ""
 	if lightweight:
@@ -302,7 +306,7 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 	# The selected outcome survives refreshes for the same committed encounter.
 	var outcome_id: String = view.get("combat_presentation",{}).get("outcome_id","")
 	for child in get_children():
-		if child is Window:
+		if child is Window and not child is MAP_WINDOW:
 			if not outcome_id.is_empty() and child.get_meta("combat_outcome_id","")==outcome_id:
 				continue
 			if child == character_sheet_dialog and character_sheet_actor == actor:
@@ -986,7 +990,7 @@ func refresh_transcript() -> void:
 	if view.get("events", []).is_empty():
 		label(transcript_extras, "No committed adventure events available.", 16)
 	if is_instance_valid(development_controller) and not str(extension().get("reviewed_preview", "")).is_empty():
-		label(transcript_extras, "DM · Critically reviewed preview — world reconciliation pending", 15, GOLD)
+		label(transcript_extras, "DM · State updates pending", 15, GOLD)
 		label(transcript_extras, str(extension()["reviewed_preview"]), 17, IVORY)
 	if not data_error.is_empty():
 		label(transcript_extras, data_error, 16, GOLD)

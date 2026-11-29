@@ -2,7 +2,8 @@
 Published 0.0.40. Binding final architecture in PROJECT_BRAIN; status in current-work. No new engine or GUI.
 
 ## Current priority — architecture restoration
-Diagnose the existing translator and restore one shared translator with outbound/inbound uses, a direct Godot-only mechanical return path, and Godot-owned narrative packet construction. Prefer smallest verified correction rather than a prescribed rewrite. Verify applicable mechanics, no-op dialogue, persistence and reported map failure end to end. Then separately verify/correct Combat DM handover and encounter isolation. Reuse existing mechanics and GUI. Do not merge roles, parse English in Godot or permit DM command envelopes. No publication until tested and owner approved.
+The scoped Adventure branch connects the shared translator in both directions, settles applicable standalone actions locally, and builds packets from Godot state. Review the scripted validation, then perform live Gemini and Windows acceptance, including the owner's original map report. Review remaining contextual mechanics and durable award identity for repeated cross-turn narration. After Adventure acceptance, address Combat DM and combat aftermath in their own scope. No publication until owner approved.
+
 ## Corrective 0.0.39
 
 The four corrective workstreams were integrated into godot and alpha 0.0.39 is live. See TESTING.md for the scoped evidence, release checks and Windows owner acceptance.
