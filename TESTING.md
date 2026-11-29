@@ -1,6 +1,10 @@
 # Validation and release evidence
 
-## Alpha 0.0.42 workspace and Gemini follow-up
+## Alpha 0.0.43 live publication
+
+The approved packaging workflow published `2e22d3d`. The public updater manifest pins `23d77978cd679b0748bc20f7845efd09f27cecba`. All 594 manifest entries match the immutable source tree. Both version stamps and the three changed runtime scripts matched their public download hashes. Only the version stamps differ under `game/` from the tested candidate. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46325511423)
+
+## Alpha 0.0.43 workspace and Gemini verification
 
 Godot 4.7.2 Linux with a disposable SQLite worker and scripted Gemini HTTP responses. The temporary runner reused one import and the transport from `design/tools/run_linux_smoke.py`. It ran `godot --headless --path <disposable-project> --script res://tests/semantic_integration_smoke.gd -- --gemini-outage`, then the same integration script with `clipboard-diagnostics`, `shared-adventure` and `shared-combat`. All passed. The first 404 resend took 10,011 ms. The fixture checked a 10-second schedule on all three resends after 503, advancing those timers in the fixture to verify exhaustion. **Try again** reused the saved DM reply. It emitted no duplicate narration, applied no mechanics while the provider was unavailable, and kept the queued draft.
 
@@ -28,7 +32,7 @@ Native headless Godot 4.7.2 used disposable SQLite and scripted provider replies
 Live Gemini wording and native Windows acceptance are pending. `python3 design/tools/run_linux_smoke.py --semantic-mode shared-combat semantic_integration` passed the contextual shove case. The original player text reached the Combat DM, and the fixture’s empty return translation left the encounter state intact while its narration was saved. `python3 design/tools/run_linux_smoke.py --semantic-mode shared-adventure semantic_integration` also passed. Transport failures, stale state, unconfirmed transactions and deferred execution failures retain the existing recovery paths. A narrated discrepancy does not itself modify a character record. This branch carries forward the concise narrator review without publishing a new release.
 
 
-Historical 0.0.39 evidence follows. Current published version 0.0.42. Native Windows acceptance pending. Godot 4.7.2 Linux: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map sqlite campaign gameplay ai_profile semantic_integration` passed on disposable SQLite. Captured dialogue prompt serialized through Gemini's request builder as one user message (18,496 characters). Live Gemini, native Windows, combat and return-visit packet cases remain pending.
+Historical 0.0.39 evidence follows. Current published version 0.0.43. Native Windows acceptance pending. Godot 4.7.2 Linux: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map sqlite campaign gameplay ai_profile semantic_integration` passed on disposable SQLite. Captured dialogue prompt serialized through Gemini's request builder as one user message (18,496 characters). Live Gemini, native Windows, combat and return-visit packet cases remain pending.
 
 ## Shared Combat DM review
 
