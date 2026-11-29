@@ -1291,7 +1291,7 @@ func advance() -> void:
 		# Legacy pending assessment cannot authorize a write or restart an obsolete provider stage.
 		stop("clarification","Legacy contextual assessment interrupted. Recover or clarify the pending action.")
 		return
-	if job.is_empty() and data["work"]["queued"].is_empty() and idle_database():
+	if job.is_empty() and idle_database():
 		var state = data["state"]
 		var current = registry.session._encounter_read(state)
 		if current.get("ok",false):
@@ -1316,7 +1316,7 @@ func advance() -> void:
 					combat_lifecycle(req)
 					return
 				var active_id: String = e["active_actor_id"]
-				if not e["resources"][active_id]["action"]:
+				if not e["resources"][active_id]["action"] or e.get("death_states",{}).get(active_id,{}).get("state","alive")!="alive":
 					var req = {"schema_version":"2","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":state["revision"],"request_id":registry.session.make_id(),"kind":"encounter_advance","args":{"encounter_id":e["id"],"active_actor_id":active_id}}
 					var settled = combat_lifecycle(req)
 					if settled.get("ok",false):
