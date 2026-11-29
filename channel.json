@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.37",
-  "source_commit": "84d2c270e463b5aa0c901cb63269f35a1c7a8b44",
-  "notes": "Campaign novel playtest: Where You Left Off, background Gemini writing, chapter reader, and Markdown export. Includes bounded literary excerpts for relevant DM lookups.",
+  "version": "0.0.38",
+  "source_commit": "4b9a019f716154a316e3278f9c4c1ead51fee4e5",
+  "notes": "Combat outcomes, corpse loot, settlement recovery, final chapter archive, and outcome artwork. Owner live acceptance pending.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -38,7 +38,7 @@
     },
     {
       "path": "campaigns/campaign_manager.gd",
-      "blob": "de76f772a4cbd6af25e36f74fbeeaaef27e2fa9f"
+      "blob": "423a32dc426214e69c64b691becd035514387fb1"
     },
     {
       "path": "campaigns/campaign_starts.gd",
@@ -49,20 +49,24 @@
       "blob": "5c295aad96f22b74fa8359358a994f2b21d9fe02"
     },
     {
+      "path": "campaigns/death_screen.gd",
+      "blob": "1720029a5e5912b5c373a0f0ab6ceff7aa88a6cf"
+    },
+    {
       "path": "campaigns/maturity_profiles.gd",
       "blob": "0cfa66165882a1eed7c5cb170415bc7b122843aa"
     },
     {
       "path": "campaigns/narrator_prompt.gd",
-      "blob": "5d685c1ba5f2fe447497511d0b4e7a0312030d50"
+      "blob": "9d6a4745eaf416e65d0e7d54748ff968c6f28819"
     },
     {
       "path": "campaigns/novel_store.gd",
-      "blob": "9a676c8cf1de93ae30042bf0ba4a3ccd0c0b5cdc"
+      "blob": "5ea4e966a206edaecbe92278b06e6dd5c5a411d8"
     },
     {
       "path": "campaigns/novel_writer.gd",
-      "blob": "8ffb1f4725dc1ba7cfe215077a60bd24a782514e"
+      "blob": "9538d603cdbffa57b982ab1bd2e1413050e01a7c"
     },
     {
       "path": "campaigns/opening_scene.gd",
@@ -1202,7 +1206,7 @@
     },
     {
       "path": "gameplay/complete_controller.gd",
-      "blob": "687522d5d254d0f1c84ad4997850605c085fbb71"
+      "blob": "9bf11b7298d56e51bb7ba508564b705fe5950767"
     },
     {
       "path": "gameplay/display_values.gd",
@@ -1210,7 +1214,7 @@
     },
     {
       "path": "gameplay/game_workspace.gd",
-      "blob": "22db90e561731d8decb3fc7c6c3b7d4c1b399d63"
+      "blob": "3818ae3884669c2fbbca38f5ff0be555d222e1c1"
     },
     {
       "path": "gameplay/independent_review.gd",
@@ -1250,7 +1254,7 @@
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "99bc1401e687648a99b3a34641e9e5d0b65e3d4a"
+      "blob": "a087747934cd9f8f26ee956e087e318b872c581d"
     },
     {
       "path": "gameplay/semantic_policy.gd",
@@ -1282,7 +1286,7 @@
     },
     {
       "path": "persistence/actor_generation.gd",
-      "blob": "37930e8128e6517c34639896905807ae1fbadaaf"
+      "blob": "d88662829d1132a62302ef3fb05d0c3d1c335b4c"
     },
     {
       "path": "persistence/equipment_store.gd",
@@ -1302,7 +1306,7 @@
     },
     {
       "path": "persistence/gameplay_session.gd",
-      "blob": "3842e4d70fad0f473589ec4b169042485b514964"
+      "blob": "2422f20402a315cae058d9c2b6431029274d2c8a"
     },
     {
       "path": "persistence/interaction_projection.gd",
@@ -1310,7 +1314,7 @@
     },
     {
       "path": "persistence/item_catalog.gd",
-      "blob": "5490ff6c2279801a070fd7ae05d07d1c35d4fd27"
+      "blob": "0cf8b06553e547355a04e701dd7d8b4538148041"
     },
     {
       "path": "persistence/loot_store.gd",
@@ -1354,7 +1358,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "3ac13c68d25b4a361651745653afb6f8b47ce6b4"
+      "blob": "f84aa60f94c4d4d9dbf8cf304e07f85737416e15"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -1501,6 +1505,18 @@
       "blob": "eac8bb8e11a693fbc6eff88c7cbd428c6cfadc2e"
     },
     {
+      "path": "themes/combat_outcomes/death_scene.jpeg",
+      "blob": "46172e174739e8e19a1c7b9094e8669b105d62ab"
+    },
+    {
+      "path": "themes/combat_outcomes/escape_scene.png",
+      "blob": "fb5630b5bf6a64f85f20c594d7286b43f243e87b"
+    },
+    {
+      "path": "themes/combat_outcomes/victory_scene.png",
+      "blob": "67eaea2cc9d6c28e12eb5aef700e1ad71293d39c"
+    },
+    {
       "path": "themes/fonts/EBGaramond-Italic.ttf",
       "blob": "f9ad996001c8ee72fd43b4b8e67c8924b7f615b1"
     },
@@ -1531,6 +1547,10 @@
     {
       "path": "themes/gold_flourish.svg",
       "blob": "b18833292ef5dd034e1c7b6f3fb4bf57a18023a9"
+    },
+    {
+      "path": "themes/loot/loot_atlas.jpeg",
+      "blob": "07b0ddfa56934f5f68d65fcab99e83cd7c31f1a9"
     },
     {
       "path": "themes/master_theme.tres",
@@ -1573,6 +1593,18 @@
       "blob": "f053c1538521b6e090bb85d8d253cbc93aa2721f"
     },
     {
+      "path": "turns/combat_attack.gd",
+      "blob": "3cb7e7f2f14bcdb384364b6f70d969f98e9ee9ae"
+    },
+    {
+      "path": "turns/combat_death.gd",
+      "blob": "9eecfdf047e3a041ac34f60b432ebaa1209470b5"
+    },
+    {
+      "path": "turns/combat_initiative.gd",
+      "blob": "97e6a64b58ee1d5aa5e6e53f00dcca76b4a0e5a6"
+    },
+    {
       "path": "turns/raw_mechanics.gd",
       "blob": "618a3c482d2c886da25788eefc9c99eb6dda7be0"
     },
@@ -1590,7 +1622,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "1435d6cfcc3f435994380af890ef37668dba34e1"
+      "blob": "e4a35e8bc5d838cb5d34671f52e765e63acc0623"
     },
     {
       "path": "world/geography_reconciler.gd",

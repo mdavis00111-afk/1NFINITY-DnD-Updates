@@ -202,3 +202,5 @@ Progress dialog remains open on Retry Writing, disables retry during active prov
 
 ### Alpha 0.0.38 packaging
 See TESTING.md for candidate validation. Windows installation and live acceptance remain owner tests.
+
+Packaged 0.0.38 source 4b9a019f716154a316e3278f9c4c1ead51fee4e5; 410 verified Git blobs. Live acceptance outstanding.
