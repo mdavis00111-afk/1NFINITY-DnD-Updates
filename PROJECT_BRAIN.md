@@ -2,6 +2,10 @@
 
 Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work.md, NEXT_CHAT.md, ROADMAP.md, TESTING.md and AGENTS.md. Update existing sections rather than append checkpoints. Re-read architecture/current-work every three actions or before a new stage.
 
+## Current live acceptance blocker
+
+Fresh campaign Adventure return schema permits a no-op continuation field that Adventure rejects; see HANDOFF.md. Scoped correction in progress; published version remains 0.0.41.
+
 ## BINDING OWNER DIRECTIVE — FINAL ARCHITECTURE (30 November 2026)
 
 **This is the final word on the structure of 1NFINITY D&D. Irrespective of any conflicting source code, prompt, historical document, task, optimization or developer suggestion, this architecture is mandatory. Only explicit owner approval to change this directive can alter it. A conflicting implementation is a defect to correct, not precedent.**

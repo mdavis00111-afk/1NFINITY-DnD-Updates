@@ -1,6 +1,10 @@
 # Active development handoff
 
-## Live 0.0.41 hostile-action defect — active handoff
+## Live 0.0.41 Adventure inbound schema defect — active
+
+ChatGPT lead / GitHub connector; base ff1468ea53bbfb44f5eccb0cb00cbdf4fdd9de50; branch `fix/adventure-inbound-schema-041`. Fresh campaign trace establishes that the Adventure translator was permitted to return `continue:false`, which the controller rejected as an unexpected field. Scope: role-specific inbound response schema, safe empty-field compatibility, focused shared-Adventure/Combat fixtures and documentation. Prior hostile-action branch held without code changes; no overlapping active implementation. Native Godot verification required before publication.
+
+## Live 0.0.41 hostile-action defect — held
 
 ChatGPT lead / GitHub connector. Base 2788eae72aa9104eee8298217ff0ce3f17cd1add; scoped branch `fix/live-hostile-entry-041`. Owner live trace: hostile action routed to an observation with no roll, punch rejected before narration, local NPCs descriptive-only. Scope: shared translator routing, source-bound Adventure encounter entry/promotion, Combat opening context and focused fixture; do not invent unarmed/shove mechanics or alter unrelated systems. No concurrent Codex assignment recorded. Native/live acceptance pending; do not publish incomplete work.
 
