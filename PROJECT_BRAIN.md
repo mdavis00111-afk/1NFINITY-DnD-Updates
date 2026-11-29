@@ -1,3 +1,7 @@
+## Corpse payload quoting correction
+
+Replaced embedded JSON string with SQLite json_object to avoid GDScript escaping ambiguity. Native validation outstanding.
+
 ## Unpublished corpse currency and payload reconciliation
 
 Death transaction now transfers all five coin denominations to the corpse container and clears the retired actor's inventory, equipment and coin payload while retaining the original death snapshot. Missing coin fields default to zero; invalid quantities are rejected by loot_currency constraints. Uses SQLite JSON functions; adapter support not yet runtime verified. Historical deletion, transfer audit, legacy reconciliation and loot visibility remain outstanding. No publication.
