@@ -10,9 +10,9 @@ Owner explicitly authorized documentation amendments on 30 November 2026. ChatGP
 
 Published version 0.0.40; manifest source 62cd07a8e5cdd9ca8d86eac6fc1c05b6b4968732. Source audit found no independent inbound AI stage, DM structured-command envelopes, restricted outbound direct dispatch and lexical death narration checks. Owner reports map non-functional; root cause unverified. These are deviations/defects, not approved architecture. Preserve unrelated inventory/portrait work and saves. Diagnose the existing translator and Adventure path first; prefer the smallest verified correction rather than a prescribed rebuild. Trace map end to end, test, then separately address Combat DM isolation. See NEXT_CHAT.md and TESTING.md. No new runtime tests executed in this documentation task.
 
-## Task 2 (queued) — clipboard diagnostics after task 1 (shared Combat DM integration)
+## Task 2 — active clipboard diagnostics
 
-Owner requested two copy actions in the existing in-game dropdown alongside Copy log: Copy Chat and Copy Turn Log. See PROJECT_BRAIN.md, Codex task 2, for the exact scope and pipeline trace. Owner clarification: every trace entry explicitly identifies sender, recipient, AI/system role and inbound/outbound direction; distinguish Adventure DM from Combat DM and the two uses of the shared translator. Wait for the completed shared Combat DM checkpoint before implementation; this is a queue entry only, not a transfer of active ownership or authorization to modify gameplay now. ChatGPT lead documentation-only coordination, base ffb24e792230bb14cc0d4a21c559ec83cf79f22d. No code or release changes.
+Codex Cloud Linux owns `fix/clipboard-turn-diagnostics` from verified Combat checkpoint `ab279e2df0742c13d4fcfebedf4430663515e2bc`. Task 1 passed the ordered `shared-combat` and gameplay runs before this task began. Scope: in-game clipboard actions, read-only gameplay trace, focused tests and documentation. No overlap or release.
 
 ## Historical checkpoints — not active assignments
 
