@@ -86,3 +86,6 @@ Journal exact death_recovery request in existing execute stage before committing
 
 ## Escape acknowledgement audit
 Closing escape dialog or failed Continue acknowledgement now disposes the old dialog and reopens the still-pending authoritative outcome. Successful acknowledgement disposes the dialog. Return-to-known-location still uses existing map travel, not teleportation. No healing or loot changes. Final chapter source reviewed: durable request marker, singleton chapter and archive guards exist; progress dialog retry lifecycle still requires correction. No publication or native testing.
+
+## Final chapter retry audit
+Progress dialog remains open on Retry Writing, disables retry during active provider generation, updates status and disposes on cancel or completed chapter. Durable final request and archived reader remain unchanged. Native dialog behavior not executed. No publication.

@@ -737,10 +737,16 @@ func request_final_chapter(writer: Node) -> void:
 	progress.title="Final Chapter"
 	progress.dialog_text="Writing the conclusion. If generation fails, retry without losing the campaign."
 	progress.get_ok_button().text="Retry Writing"
+	progress.dialog_hide_on_ok=false
+	progress.get_ok_button().disabled=not writer.paused and not writer.pending.is_empty()
 	add_child(progress)
-	progress.confirmed.connect(func(): writer.request_final())
+	progress.confirmed.connect(func():
+		if is_instance_valid(writer): writer.request_final())
+	progress.canceled.connect(func(): progress.queue_free())
 	writer.changed.connect(func(_id):
-		if is_instance_valid(progress): progress.dialog_text=writer.status)
+		if is_instance_valid(progress):
+			progress.dialog_text=writer.status
+			progress.get_ok_button().disabled=not writer.paused and not writer.pending.is_empty())
 	writer.final_ready.connect(func(_passage):
 		if is_instance_valid(progress): progress.queue_free(),CONNECT_ONE_SHOT)
 	progress.popup_centered(Vector2i(520,180))
