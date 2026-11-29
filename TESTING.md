@@ -23,4 +23,6 @@ Older 0.0.27 native failures and harness corrections remain historical, not evid
 
 ## Content profile checkpoint
 
-Item 4: updated the existing three independently editable campaign audience profiles, retaining family/standard/mature IDs and custom guidance. Junior (12–14), Standard and Mature guidance is selected by campaign ID for both DM roles through the existing narrator builder. Old unedited defaults migrate on read; duplicate default guidance omitted. Provider safeguards unchanged. Source review only; native profile, settings migration and both-role packet tests pending. Item 3 NPC attitudes remains outstanding.
+Item 4: updated the existing three independently editable campaign audience profiles, retaining family/standard/mature IDs and custom guidance. Junior (12–14), Standard and Mature guidance is selected by campaign ID for both DM roles through the existing narrator builder. Old unedited defaults migrate on read; duplicate default guidance omitted. Provider safeguards unchanged. Source review only; native profile, settings migration and both-role packet tests pending. Item 3 NPC attitude redesign cancelled by owner.
+
+0.0.40 source version prepared for owner testing. Full regression waived; essential release validation and publication pending. No new runtime tests claimed.

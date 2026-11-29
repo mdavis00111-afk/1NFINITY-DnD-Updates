@@ -60,3 +60,5 @@ All eight active documents consolidated and individually verified on both branch
 
 ## 0.0.40 integration checkpoint
 Owner authorized merge into godot and waived full regression suite for alpha owner testing. ChatGPT project lead owns integration and release preparation; no concurrent Codex edits authorized. Base godot 7b494ece84cc27b55c6826802da3da1428fac118; feature 7ddde52a3f04d866e04ae1a13a4834592fd847df. Scope: items 1, 2, 4, existing combat outcome fix, composer padding and release documentation. Item 3 cancelled. Essential syntax/dependency and updater manifest/hash checks remain pending; no new runtime tests claimed. Published updater remains 0.0.39 until release publication.
+
+0.0.40 source version prepared for owner testing. Full regression waived; essential release validation and publication pending. No new runtime tests claimed.
