@@ -1,5 +1,9 @@
 # Active development handoff
 
+## Owner-authorized alpha 0.0.43
+
+Codex Cloud Linux prepared `release/0.0.43-prepare` from the verified retry and workspace candidate `bb8cc2dcbb4ab6aa2762d6cbc7d031f0b719e780`. Six focused Godot Linux checks passed. See TESTING.md. The owner directed publication when requested updates are complete.
+
 ## Alpha 0.0.42 workspace and Gemini follow-up
 
 Codex Cloud Linux; reviewed base `36dc952`; branch `fix/gemini-retry-workspace-fit`. Scope is `semantic_adapter.gd`, `complete_controller.gd`, `game_workspace.gd`, and the semantic smoke fixture. The screenshot shows HTTP 503 and the owner also reported HTTP 404. The gameplay adapter retries both on the saved stage, and the workspace has a direct retry control. Local layout work is limited to the mounted gameplay workspace from the screenshot. See TESTING.md for evidence. Published version 0.0.42.

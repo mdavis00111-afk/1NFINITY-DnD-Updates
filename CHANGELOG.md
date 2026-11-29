@@ -1,6 +1,11 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.43 owner playtest
+
+- Gameplay Gemini HTTP 404 and server errors trigger up to three resends, ten seconds apart. **Try again** resumes the saved turn if all resends fail.
+- Improved the gameplay header, dice controls, equipment and spell-slot insets, inventory captions, and party portrait and name fit.
+
 ## 0.0.42 owner playtest
 
 - Shortened the editable Adventure and Combat DM defaults and supplied the selected audience guidance once.
