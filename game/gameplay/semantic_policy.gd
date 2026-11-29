@@ -76,7 +76,8 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 			return {"ok":false,"error":"Only the player may explicitly end their turn."}
 		return {"ok":true,"ruling":{}}
 	if not nc.quiet_context(state):
-		return {"ok":false,"error":"Active encounter or unavailable encounter state; noncombat action blocked."}
+		if not kind in ["spell_cast","item_use","resource_use"] or job.get("automatic_combat",false) or nc.shared_combat_budget({"request":req,"state":state}).is_empty():
+			return {"ok":false,"error":"Action unavailable in current encounter context."}
 	var ruling: Dictionary={}
 	if kind=="quest_claim_reward":
 		var input=str(job["intent"]["args"].get("text","")).strip_edges().to_lower().trim_suffix(".")

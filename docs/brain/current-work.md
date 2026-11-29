@@ -148,3 +148,7 @@ Removed official-only restriction for validated custom item definitions. Attack 
 
 ## 0.0.39 corrective integration checkpoint
 Added automatic journaled NPC action dispatch and spent-action advancement for both sides; reject prose-only unresolved combat and enforce journaled actor authority. Guard structured quest objective status/progress from narration and check reward issuer identity and carrying capacity. One-action turn advancement is an interim theatre-of-mind decision; bonus actions, queue/death/retry edge cases, job schema and equipment context require validation. Combat spells, retreat, full item effects and quest acceptance remain open. No native/SQL tests or publication. Source anchors checked.
+
+
+## 0.0.39 shared gameplay integration
+Owner requires one Godot mechanics engine for exploration and combat. Existing self-healing spell, potion and class-resource handlers now share an encounter-budget gate and atomic encounter payload update within their existing prepared transaction. Rations remain exploration-only. Combat DM catalogue exposes existing spell and item commands; original lookup binding retained. Class resources reachable through existing explicit commands, not yet DM operation binding. No duplicate effects. Existing spell scope remains first-level self healing; additional spell/item effects must be implemented in shared mechanics. NPC effects, bonus-action scheduling, spell turn restrictions, retreat and quest acceptance still require work. Source anchor checks only; no native or SQL execution, no publication.

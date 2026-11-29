@@ -20,7 +20,32 @@ func quiet_context(state: Dictionary) -> bool:
 	return q.get("ok",false) and DTO.sql_int(q["sets"][0][0]["n"])==0
 
 func allowed(ctx: Dictionary, clearance: Dictionary, scope: String) -> bool:
-	return local_clearance(ctx["request"],clearance,scope) and safe_actor(ctx["state"]) and quiet_context(ctx["state"])
+	return local_clearance(ctx["request"],clearance,scope) and safe_actor(ctx["state"]) and (quiet_context(ctx["state"]) or not shared_combat_budget(ctx).is_empty())
+
+# Shared effects use the same handlers in exploration and encounters.
+func shared_combat_budget(ctx: Dictionary) -> Dictionary:
+	var req: Dictionary=ctx["request"]
+	var args: Dictionary=req["args"]
+	var state: Dictionary=ctx["state"]
+	var budget="action"
+	match req["kind"]:
+		"spell_cast":
+			if args["spell_id"]=="healing-word":
+				budget="bonus_action"
+		"resource_use":
+			if args["resource_id"]=="second_wind":
+				budget="bonus_action"
+		"item_use":
+			pass
+		_:
+			return {}
+	var current=_encounter_read(state)
+	if not current.get("ok",false) or current["encounter"].is_empty():
+		return {}
+	var e: Dictionary=current["encounter"].duplicate(true)
+	if not encounter_spend_resource(e,state["actor_id"],budget):
+		return {}
+	return {"encounter":e,"raw":current["raw"],"budget":budget}
 
 func read_owned(state: Dictionary, owner: String) -> Dictionary:
 	var q = read(state,[
@@ -415,8 +440,19 @@ func _commit(context: Dictionary,commands: Array,result_data: Dictionary,message
 	var rid = context["request"]["request_id"]
 	var cid = context["state"]["campaign_id"]
 	commands=commands.duplicate(true)
-	commands.push_front(SQL.stmt("DELETE FROM meta WHERE key='c3_quiet_guard'"))
-	commands.push_front(SQL.stmt("INSERT INTO meta(key,value) VALUES('c3_quiet_guard',(SELECT 'ok' WHERE NOT EXISTS(SELECT 1 FROM encounters WHERE status NOT IN ('resolved','completed','closed','defeated'))))"))
+	if quiet_context(context["state"]):
+		commands.push_front(SQL.stmt("DELETE FROM meta WHERE key='c3_quiet_guard'"))
+		commands.push_front(SQL.stmt("INSERT INTO meta(key,value) VALUES('c3_quiet_guard',(SELECT 'ok' WHERE NOT EXISTS(SELECT 1 FROM encounters WHERE status NOT IN ('resolved','completed','closed','defeated'))))"))
+	else:
+		var combat=shared_combat_budget(context)
+		if combat.is_empty():
+			return fail("Combat action budget unavailable.")
+		var e: Dictionary=combat["encounter"]
+		commands.push_front(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],combat["raw"]]))
+		commands.append(SQL.stmt("UPDATE encounters SET payload=? WHERE id=?",[JSON.stringify(e),e["id"]]))
+		commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
+		result_data["combat_budget"]=combat["budget"]
+		action_seconds=0
 	if prepared.has(cid):
 		var held = prepared[cid]
 		if held["context"]["request"]!=context["request"]:
@@ -502,6 +538,8 @@ func consume(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 		commands.append(SQL.stmt("UPDATE item_instances SET quantity=quantity-1 WHERE id=?",[iid]))
 	var actor=pack["actor"].duplicate(true)
 	if ration:
+		if not quiet_context(state):
+			return fail("Daily ration consumption is not a combat action.")
 		commands.append_array(mirror_commands(pack,actor))
 		# Quantity and event only; no invented hydration/exhaustion cure.
 		action_seconds=600
