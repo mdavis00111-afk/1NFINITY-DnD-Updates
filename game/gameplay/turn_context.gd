@@ -20,7 +20,7 @@ var rules_catalogue=CAT.new()
 
 # One revision-checked read of names and IDs. No scene projection, rules
 # records, character sheets or campaign memory assembly at this stage.
-func interpreter_packet(state: Dictionary,intent: Dictionary,registry,conversation: String="adventure") -> Dictionary:
+func interpreter_packet(state: Dictionary,intent: Dictionary,registry) -> Dictionary:
 	var location = state["location_id"]
 	var actor = state["actor_id"]
 	var text = intent["args"].get("text","")
@@ -30,8 +30,7 @@ func interpreter_packet(state: Dictionary,intent: Dictionary,registry,conversati
 		SQL.stmt("SELECT i.id AS instance_id,d.id AS definition_id,substr(d.name,1,100) AS name,i.quantity FROM item_instances i JOIN item_definitions d ON d.id=i.definition_id WHERE i.actor_id=? ORDER BY instr(lower(?),lower(d.name))>0 DESC,i.id LIMIT 32",[actor,text]),
 		SQL.stmt("SELECT slot,instance_id,grip FROM equipment_assignments WHERE actor_id=? ORDER BY slot",[actor]),
 		SQL.stmt("SELECT c.id AS container_id,c.name AS container_name,c.source_event_id,(SELECT json_group_object(denomination,quantity) FROM loot_currency WHERE container_id=c.id) AS coins,i.id AS instance_id,substr(d.name,1,100) AS name,i.quantity FROM loot_containers c LEFT JOIN item_instances i ON i.container_id=c.id LEFT JOIN item_definitions d ON d.id=i.definition_id WHERE c.location_id=? AND c.visibility='player' AND c.status='available' ORDER BY instr(lower(?),lower(d.name))>0 DESC,c.id,i.id LIMIT 16",[location,text]),
-		SQL.stmt("SELECT r.id,substr(r.name,1,100) AS name,r.from_id,r.to_id FROM world_routes r JOIN world_discovery d ON d.route_id=r.id JOIN world_discovery f ON f.location_id=r.from_id JOIN world_discovery t ON t.location_id=r.to_id WHERE ? IN (r.from_id,r.to_id) AND d.visibility='player' AND f.visibility='player' AND t.visibility='player' AND d.status<>'unknown' AND f.status<>'unknown' AND t.status<>'unknown' ORDER BY r.id LIMIT 16",[location]),
-		SQL.stmt("SELECT e.id,substr(json_extract(e.payload,'$.text'),1,360) AS text FROM events e WHERE e.kind='narration' AND "+PUBLIC+" AND "+LINKED+" AND COALESCE(json_extract(e.payload,'$.dm_conversation'),'adventure')=? ORDER BY e.id DESC LIMIT 1",[actor,actor,conversation])
+		SQL.stmt("SELECT r.id,substr(r.name,1,100) AS name,r.from_id,r.to_id FROM world_routes r JOIN world_discovery d ON d.route_id=r.id JOIN world_discovery f ON f.location_id=r.from_id JOIN world_discovery t ON t.location_id=r.to_id WHERE ? IN (r.from_id,r.to_id) AND d.visibility='player' AND f.visibility='player' AND t.visibility='player' AND d.status<>'unknown' AND f.status<>'unknown' AND t.status<>'unknown' ORDER BY r.id LIMIT 16",[location])
 	])
 	if not rows.get("ok",false):
 		return {}
@@ -42,8 +41,6 @@ func interpreter_packet(state: Dictionary,intent: Dictionary,registry,conversati
 			if row.has("source_event_id"):
 				row["source_event_id"]=DTO.sql_int(row["source_event_id"])
 				row["coins"]=JSON.parse_string(row["coins"])
-	for row in sets[6]:
-		row["id"]=DTO.sql_int(row["id"])
 	var casting = state["actor"].get("spellcasting",{})
 	var spells: Dictionary = {}
 	if casting is Dictionary:
@@ -52,7 +49,7 @@ func interpreter_packet(state: Dictionary,intent: Dictionary,registry,conversati
 			var ids = casting.get(sources[source],[])
 			if ids is Array and not ids.is_empty():
 				spells[source]=ids.slice(0,24)
-	return {"intent":intent,"revision":state["revision"],"references":{"location_id":location,"locations":sets[0],"npcs":sets[1],"inventory":sets[2],"slots":sets[3],"local_loot":sets[4],"routes":sets[5],"recent_narration":sets[6],"actor":{"id":actor,"name":state["actor"].get("name",""),"class_id":state["actor"].get("class_id",""),"race_id":state["actor"].get("race_id",""),"spell_ids_by_source":spells}}}
+	return {"intent":intent,"revision":state["revision"],"references":{"location_id":location,"locations":sets[0],"npcs":sets[1],"inventory":sets[2],"slots":sets[3],"local_loot":sets[4],"routes":sets[5],"actor":{"id":actor,"name":state["actor"].get("name",""),"class_id":state["actor"].get("class_id",""),"race_id":state["actor"].get("race_id",""),"spell_ids_by_source":spells}}}
 
 func memory(state: Dictionary,session,excluded_request_id: String="") -> Dictionary:
 	if not state.get("ok",false):

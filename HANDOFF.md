@@ -1,5 +1,9 @@
 # Active development handoff
 
+## Shared translator relay review
+
+Codex Cloud Linux owns `fix/stateless-translator-relay`, based on current godot `0c7a13a` with concise narrator settings carried forward from `9638c7e`. Scope includes `complete_controller.gd`, `semantic_controller.gd`, `semantic_adapter.gd`, `tool_registry.gd`, `turn_context.gd`, `geography_reconciler.gd` and the semantic integration fixture. The branch contains the role-scoped schema correction, fresh translation requests, no-op fallbacks and unchanged narration when a map proposal is deferred. See TESTING.md for verification and outstanding acceptance. Published version 0.0.41.
+
 ## Live 0.0.41 owner playtest — held for independent Codex review
 
 ChatGPT lead / GitHub connector; base `180012682fc1dd731acd991640db49824048d708`; documentation-only evidence handoff on godot. Read `docs/diagnostics/0.0.41/CODEX_REVIEW.md` and both trace extracts. Owner continues testing; Codex should independently diagnose and propose the smallest verified correction, not blindly apply ChatGPT's suggestions. Existing schema candidate and hostile-action branch are held. No gameplay edits, version bump, merge or publication authorized by this checkpoint. Published 0.0.41.

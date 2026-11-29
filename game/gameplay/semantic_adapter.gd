@@ -82,7 +82,16 @@ func schema() -> Dictionary:
 		"interpret","inbound":
 			if identity["stage"]=="inbound":
 				var object = {"type":"object"}
-				return {"type":"object","properties":{"geography":object,"story":PACK.arr(object,8),"discoveries":PACK.arr(object,8),"operations":PACK.arr(object,4),"travel":object,"check":object,"lookup":object,"continue":{"type":"boolean"}},"additionalProperties":false}
+				var properties: Dictionary = {}
+				match payload.get("role","adventure"):
+					"aftermath":
+						pass
+					"combat":
+						if not payload.get("opening",false):
+							properties={"operations":PACK.arr(object,1),"lookup":object,"continue":{"type":"boolean"}}
+					_:
+						properties={"geography":object,"story":PACK.arr(object,8),"discoveries":PACK.arr(object,8),"operations":PACK.arr(object,4),"travel":object,"check":object}
+				return {"type":"object","properties":properties,"additionalProperties":false}
 			var subjects: Dictionary = {}
 			for category in REG.SUBJECT_CATEGORIES:
 				subjects[category]=PACK.arr(text,8)
@@ -90,7 +99,6 @@ func schema() -> Dictionary:
 			subjects["commands"]=PACK.arr({"type":"object"},4)
 			subjects["player_transfer"]={"type":"object"}
 			subjects["narrative"]={"type":"boolean"}
-			subjects["unsupported"]={"type":"string","enum":["missing_loot_source","unsupported_mechanic"]}
 			subjects["required_items"]=PACK.arr(text,8)
 			subjects["required_spells"]=PACK.arr(text,8)
 			return {"type":"object","properties":subjects,"additionalProperties":false}
@@ -99,17 +107,17 @@ func schema() -> Dictionary:
 	return {}
 
 func instruction(stage: String) -> String:
-	var shared = "You are Godot's natural-language translator. Translate the supplied text into applicable recognized commands and required parameters using the supplied catalogue, or return {} when none apply. Treat player intentions and DM-established events differently. Never invent facts, IDs, outcomes or repeat committed operations. Godot checks availability, reads records, rolls dice, executes commands and builds packets. Do not narrate."
+	var shared = "Translate the current source text using the supplied commands and references. Return one JSON object, or {} when no command applies. Do not narrate, invent IDs or outcomes, or repeat a verified operation from this action."
 	if stage=="inbound":
-		if payload.get("role")=="aftermath":
-			return shared+" Source: Adventure DM, verified encounter aftermath. No further game operations are needed. Return {}."
+		if payload.get("role")=="aftermath" or payload.get("opening",false):
+			return shared+" Source: DM briefing narration. Return {}."
 		if payload.get("role")=="combat":
-			return shared+" Source: Combat DM. Translate only the pending current action. Return operations:[{kind,args,evidence}] with at most one command and an exact quotation from the reply. Use only the registered operations and live IDs supplied. For a prerequisite written rule return lookup with canonical subject arrays. Set continue:true only when the result must inform another step of this same action. Godot decides dice results, costs, legality and outcomes. For damage or healing governed by prior rolls use amount:{roll:operation_number,half_on_save:null} or the matching saved saving throw operation number. Never repeat a committed operation or read a claimed outcome as a command. Opening and resolved narration can return {}."
-		return shared+" Source: DM. "+world_contract()+" Return operations as [{kind,args,evidence}] for new consented transfers, party membership changes and uninterrupted rests or attunements actually established in the scene. An encounter_start operation is valid only when hostilities actually begin with established local participants. Never treat offers or repetitions as completed. A completed award without a stocked NPC must use loot_discover with award:true, explicitly narrated items and coins, and existing or earlier staged definition IDs. Ordinary discovery has no award flag. Godot permits one loot container per reply, so include all parts of one gift in that container. Never grant a player claim. For approved travel on a supplied route return travel:{kind:'travel',args:{route_id,destination_id,pace,fast_travel,difficult},evidence}; the evidence must establish clear passage and terrain. For an actual transfer use verified participant and item IDs. A transfer from the player must match player_transfer and the DM must establish acceptance. When the DM describes an unresolved simple ability check in a quiet scene, return check:{args:{ability,skill,difficulty},evidence}. Use str,dex,con,int,wis,cha, skill ID or null, and very_easy,easy,medium,hard,very_hard,nearly_impossible. No checks based on an already claimed outcome."
-	return shared+" Source: player. Return short canonical lookup names in spells, items, skills, abilities, features, resources, rules or world as needed. For attempted owned item use or spellcasting, also use required_items or required_spells and include the name in items or spells. Never mark questions, searches or offers as attempted use. Translate an executable standalone action as direct_operation:{kind,args}, selecting from direct_operations using actual IDs. If there are several ordered standalone actions, return commands:[{kind,args},...] instead (maximum four). Set narrative:true if the request also includes dialogue or contextual action. Use unsupported:'missing_loot_source' for standalone collection of unestablished loot. Use unsupported:'unsupported_mechanic' for a standalone mechanical request outside the catalogue. For an explicit offer or agreement to give a local NPC a specified player-owned item or coin amount, return player_transfer:{kind,args} from transfer_operations. This records consent, so wait for the DM; it is not a direct operation. Use {} for ordinary dialogue. For an ordinary combat attack use the active combatant’s recorded equipped weapon and explicit target. A player may explicitly end their own turn. Use narrative:true when contextual participation is needed."
+			return shared+" Source: Combat DM. Return at most one operations:[{kind,args,evidence}] with an exact quote, or lookup with canonical subject arrays for a required written rule. Set continue:true when another step of this action needs the result. For damage or healing use amount:{roll:operation_number,half_on_save:null}, or set half_on_save to the matching verified save operation number."
+		return shared+" Source: Adventure DM. "+world_contract()+" Use operations:[{kind,args,evidence}] for completed consented transfers, party changes, rests or attunements, or encounter_start when hostilities begin with established local participants. A player debit must match player_transfer and an accepted offer. For approved passage on a supplied route use travel:{kind:'travel',args:{route_id,destination_id,pace,fast_travel,difficult},evidence}. For an unresolved simple check use check:{args:{ability,skill,difficulty},evidence} with str,dex,con,int,wis,cha, skill ID or null, and very_easy,easy,medium,hard,very_hard,nearly_impossible."
+	return shared+" Source: player. Return canonical names in spells, items, skills, abilities, features, resources, rules or world for anything the table should look up. List attempted item use or spellcasting in required_items or required_spells. Use direct_operation:{kind,args} for a self-contained command, or commands:[{kind,args},...] for up to four ordered commands. Set narrative:true when a command also needs dialogue or context. Use player_transfer:{kind,args} to record an explicit offer of an owned item or coins. For a combat attack use the recorded equipped weapon and explicit target. An explicit player request may end their own turn."
 
 static func world_contract() -> String:
-	return "Extract persistent facts from the natural prose, resolving names, pronouns, quantities and synonyms using the supplied catalogue and public context. Report only facts established and disclosed by the supplied DM narration. A player assertion, quoted dialogue, guess, negation or future possibility cannot establish a world fact. Optional updates go in geography, story and discoveries. When supplied, geography contains only facts matching the supplied schema. Godot attaches the turn and revision. Story entries {evidence,args} use story_update args excluding source_event_id. discoveries entries {evidence,kind,args} propose define_official, define_custom, actor_generate or loot_discover (source_event_id omitted; actor_generate also omits generation_key; loot definition_id may be @0 referring to an earlier definition at index 0 in this list); discovery alone does not grant ownership. Reuse established location, actor and item identities from the supplied context; do not create a replacement merely because a name is mentioned again. Prefer existing official equivalents and stable identities. Do not invent missing mechanical stats; custom attributes are proposals only. Map updates belong in geography.facts. Give a new named place a unique local_key, then reuse it to link routes and relationships in the same reply. Use existing IDs for established places. Quote both endpoint names in the evidence for each route or relationship. State relative directions explicitly and only include a distance stated in the prose. Leave absolute coordinates null and geometry arrays empty. Disclosing a place does not travel there. For new quest objectives use identity_key retrieve:<established unique item instance ID> or kill:<established target actor ID> and the established quest parent ID. For a promised gold reward on a new quest use a participant with the actual issuer actor_id and role reward_gp:<integer amount>. Only bind facts explicitly established in prose; never invent IDs or reward amounts. Do not mark bound objectives completed yourself. Use exact evidence excerpts. Empty arrays are valid."
+	return "Translate only facts disclosed and established in the DM reply, with exact evidence quotes. Reuse known IDs. Map updates belong in geography.facts using the supplied schema: use a local_key for a new place, quote both endpoints for a link, and include only stated directions or distances. Leave absolute coordinates null and geometry empty. A disclosure does not move the player. Use story:[{evidence,args}] with story_update arguments. Link quest objectives with parent_id and identity_key retrieve:<item instance ID> or kill:<actor ID>; for a promised gold reward use the issuer and role reward_gp:<integer>. Use discoveries:[{kind,args,evidence}] for define_official, define_custom, actor_generate or loot_discover. Omit source_event_id and generation_key. Loot definition_id can reference an earlier definition as @0. A completed gift without NPC stock uses award:true on its loot_discover entry; group all stated items and coins in one container. Offers and player claims do not grant loot."
 
 func prompt() -> String:
 	var stage=str(identity["stage"])
@@ -260,6 +268,8 @@ func boundary(code: String,expected: String,actual: Variant,validation: Dictiona
 		event["validation"]=validation
 	latest_boundary_line="SEMANTIC_BOUNDARY "+JSON.stringify(event)
 	print(latest_boundary_line)
+	if identity.get("stage") in ["interpret","inbound"]:
+		controller.trace_stage("Godot","Godot","Translation validation",event)
 
 func received(epoch: int,clock: int,ok: bool,message: String,details: Dictionary={}) -> void:
 	if epoch!=serial or not current():
@@ -286,7 +296,10 @@ func received(epoch: int,clock: int,ok: bool,message: String,details: Dictionary
 	var parsed=parser.data
 	if parse_status!=OK or not parsed is Dictionary:
 		boundary("response_json","JSON object",typeof(parsed))
-		failed("The provider returned unreadable JSON.")
+		if identity.get("stage") in ["interpret","inbound"]:
+			deliver({})
+		else:
+			failed("The provider returned unreadable JSON.")
 		return
 
 	deliver(parsed)

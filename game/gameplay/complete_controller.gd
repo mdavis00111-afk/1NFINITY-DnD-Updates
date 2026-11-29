@@ -481,7 +481,7 @@ func ask_interpreter(state: Dictionary,job: Dictionary) -> void:
 
 # Only retire a rejected root action when no durable or in-memory outcome
 # can still require recovery. Never cancel a prepared or adopted transaction.
-func reject_local(req: Dictionary,message: String) -> void:
+func reject_local(req: Dictionary,message: String,_code: String="") -> void:
 	if not reload():
 		return
 	var job=active()
@@ -595,7 +595,7 @@ func execute_active() -> void:
 			else:
 				stop("retry","Missing item attribute result could not be verified.")
 		elif code in ["invalid","unsupported","decision_required","review_required"]+REG.ITEM_REJECTIONS and not result.get("adopted_pending",false):
-			reject_local(req,message)
+			reject_local(req,message,str(code))
 		else:
 			stop("retry",message)
 
@@ -730,7 +730,7 @@ func receive(identity: Dictionary,result: Dictionary) -> Dictionary:
 
 func reconcile(job: Dictionary,receipt: Dictionary,known: Array) -> void:
 	var bundle={"campaign_id":campaign_id,"actor_id":actor_id,"turn_id":job["turn_id"],"expected_revision":data["state"]["revision"],"receipt":receipt,"narration":job["candidate"],"geography":job["geography"]}
-	var result=RECON.new().commit_bundle(campaign_id,bundle,known,job.get("critical_verified",false),str(job.get("narrative_recap","")),str(job.get("dm_conversation","adventure")))
+	var result=RECON.new().commit_bundle(campaign_id,bundle,known,job.get("critical_verified",false),str(job.get("narrative_recap","")),str(job.get("dm_conversation","adventure")),job.has("dm_reply"))
 	if not result.get("ok",false):
 		stop("retry","Narration reconciliation unconfirmed.")
 		return

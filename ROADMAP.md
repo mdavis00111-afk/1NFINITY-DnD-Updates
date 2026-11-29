@@ -2,7 +2,7 @@
 Published 0.0.41. Binding final architecture in PROJECT_BRAIN; status in current-work. No new engine or GUI.
 
 ## Current priority — architecture restoration
-The ordered work is implemented across the Combat verification, clipboard diagnostics and approved outcomes/portraits branches. Local acceptance covers Linux and X11. Owner playtest covers the live Windows update, live Gemini and the original map case. See TESTING.md and HANDOFF.md.
+The ordered work is implemented across the Combat verification, clipboard diagnostics and approved outcomes/portraits branches. Local acceptance covers Linux and X11. Owner playtest covers the live Windows update, live Gemini and the original map case. The stateless relay and dialogue recovery correction is on `fix/stateless-translator-relay`. Unsupported hostile-action mechanics remain a separate task. See TESTING.md and HANDOFF.md.
 
 ## Corrective 0.0.39
 

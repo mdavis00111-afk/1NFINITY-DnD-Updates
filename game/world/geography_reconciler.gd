@@ -562,7 +562,7 @@ func sensory_lines(text: String) -> PackedStringArray:
 # Invoked with the frozen local controller bundle and known IDs, not a provider
 # action. The receipt, event, revision, all accepted facts and audit are checked
 # and persisted together. No commands from the input dictionary are executed.
-func commit_bundle(id: String, bundle: Dictionary, known_ids: Array, reviewed_prose: bool = false, recap: String = "", conversation: String = "adventure") -> Dictionary:
+func commit_bundle(id: String, bundle: Dictionary, known_ids: Array, reviewed_prose: bool = false, recap: String = "", conversation: String = "adventure", keep_prose_on_conflict: bool = false) -> Dictionary:
 	if not recap.is_empty() and (not reviewed_prose or not DTO.bounded_text(recap,3000)):
 		return {"ok":false,"error":"Invalid narrative recap."}
 	var store = TURN.new()
@@ -590,8 +590,9 @@ func commit_bundle(id: String, bundle: Dictionary, known_ids: Array, reviewed_pr
 	for item in planned["audit"]:
 		if item["status"]!="accepted":
 			clean=false
-	var text = narration["text"] if reviewed_prose and clean else receipt_line(prior["receipt"])
-	if not (reviewed_prose and clean):
+	var preserve_prose = reviewed_prose and (clean or keep_prose_on_conflict)
+	var text = narration["text"] if preserve_prose else receipt_line(prior["receipt"])
+	if not preserve_prose:
 		var flavor = sensory_lines(narration["text"]) if clean else PackedStringArray()
 		var passages: PackedStringArray = [text]
 		passages.append_array(flavor)
@@ -600,7 +601,7 @@ func commit_bundle(id: String, bundle: Dictionary, known_ids: Array, reviewed_pr
 	var game_time = "Unspecified" if state["elapsed_seconds"]==null else "Elapsed "+str(state["elapsed_seconds"])+" seconds (tracked epoch)"
 	var narrative={"turn_id":turn_id,"location_id":state["location_id"],"text":text,"b4_reconciled":true,"dm_conversation":conversation}
 	# Recap is non-authoritative memory, persisted atomically with accepted prose.
-	if reviewed_prose and clean and not recap.is_empty():
+	if preserve_prose and not recap.is_empty():
 		narrative["narrative_recap"]=recap
 	var batch: Array = [store.guard(state),SQL.stmt("INSERT INTO events(turn,game_time,kind,payload) VALUES(?,?,'narration',?)",[state["turn"],game_time,JSON.stringify(narrative)]),SQL.stmt("INSERT INTO turn_narrations(turn_id,event_id,revision) VALUES(?,last_insert_rowid(),?)",[turn_id,state["revision"]+1])]
 	batch.append_array(planned["commands"])
@@ -632,7 +633,7 @@ func standalone_event(id: String,request_id: String) -> Dictionary:
 		return {"ok":false,"error":"Standalone narration provenance corrupt."}
 	return {"ok":true,"found":true,"event_id":DTO.sql_int(row["id"]),"text":data["text"]}
 
-func commit_standalone(id: String,request: Dictionary,candidate: Dictionary,geography: Dictionary,known_ids: Array,player_text: String,reviewed: bool,recap: String = "",conversation: String = "adventure") -> Dictionary:
+func commit_standalone(id: String,request: Dictionary,candidate: Dictionary,geography: Dictionary,known_ids: Array,player_text: String,reviewed: bool,recap: String = "",conversation: String = "adventure", keep_prose_on_conflict: bool = false) -> Dictionary:
 	if not recap.is_empty() and (not reviewed or not DTO.bounded_text(recap,3000)):
 		return {"ok":false,"error":"Invalid narrative recap."}
 	var session=preload("res://persistence/gameplay_session.gd").new()
@@ -652,10 +653,10 @@ func commit_standalone(id: String,request: Dictionary,candidate: Dictionary,geog
 	var planned=plan(state,geography,candidate["text"],known_ids,rid)
 	if not planned.get("ok",false):
 		return planned
-	# Do not silently substitute already-visible prose when geography conflicts.
-	for audit_row in planned["audit"]:
-		if audit_row["status"]!="accepted":
-			return {"ok":false,"error":"Deferred world proposal conflicts; review required."}
+	# The shared relay keeps prose and audits unresolved proposals. Older
+	# review paths still require a clean set of geography proposals.
+	if not keep_prose_on_conflict and planned["audit"].any(func(row): return row["status"]!="accepted"):
+		return {"ok":false,"error":"Deferred world proposal conflicts; review required."}
 	var key="c5_narration:"+rid
 	var game_time="Unspecified" if state["elapsed_seconds"]==null else "Elapsed "+str(state["elapsed_seconds"])+" seconds (tracked epoch)"
 	var narrative={"standalone_request_id":rid,"source_event_id":settled["event_id"],"location_id":state["location_id"],"text":candidate["text"],"player_text":player_text,"b4_reconciled":true,"visibility":"player","dm_conversation":conversation}

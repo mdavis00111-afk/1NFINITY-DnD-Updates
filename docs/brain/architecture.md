@@ -22,6 +22,8 @@ One shared translator, one standing prompt, one real Godot command catalogue, tw
 
 ## Shared translator — owner-approved prompt intent
 
+Each translation request is fresh. It receives the current player input or DM reply, the applicable catalogue and current references. Verified results and explicit consent from the current action may be supplied to bind references and avoid replay. Conversation history belongs to the narrators.
+
 ```text
 You are Godot's natural-language translator.
 Read the supplied text and identify anything requiring a command in the supplied Godot command catalogue.
@@ -35,7 +37,7 @@ This is the intended simple standing instruction, not a mandated literal impleme
 ### Routing examples (behavior, not hardcoded phrases)
 
 - Drink a healing potion: translate item use; Godot checks ownership, applies item RAW healing and consumes it, or returns not-owned error. Direct response and GUI update; no DM or inbound call required.
-- Claim 500 gold without an established source: translate the attempted collection if applicable; Godot validates the actual source and rejects unsupported acquisition. No invented gold.
+- Claim 500 gold without an identifiable source: forward the original request for narration. Collecting gold requires a verified local source or a new, explicit DM award that Godot can settle.
 - Cast a spell in a contextual scene: Godot retrieves the written spell and checks access/slots; builds the DM packet if needed. Godot, not the translator, resolves mechanical outcomes.
 - Ask an NPC a question: empty mechanical command list is valid; Godot sends original text and relevant context to DM.
 - DM confirms a reward or reveals a location: same translator requests the applicable operations; Godot persists them once and updates GUI/map. Offers or previously committed actions are not new awards.
@@ -46,7 +48,7 @@ Godot 4.7.2 executes deterministic 2014 5e RAW plus 2018 Basic Rules, owns dice,
 
 ## Narrators and inbound processing
 
-Adventure DM narrates dialogue, story, circumstances and world events in natural English; it does not emit commands, decide mechanical results or update records. Combat DM is a separate narrator with the same boundary. Display the original response unchanged. Inbound translates applicable events to typed commands, distinguishing offers, hypotheticals and previously committed actions. Godot records new operations once, updates projections and includes actual results in subsequent relevant packets. Do not rewrite narration or force a further DM call after every response. DMs must not assert unresolved mechanical results as fact. Preserve stable IDs, transaction/revision guards, durable operation IDs, retries, readback and replay without duplicate mutations. A no-op is valid. Report unsupported capabilities rather than faking success.
+Adventure DM narrates dialogue, story, circumstances and world events in natural English; it does not emit commands, decide mechanical results or update records. Combat DM is a separate narrator with the same boundary. Display the original response unchanged. Inbound translates applicable events to typed commands, distinguishing offers, hypotheticals and previously committed actions. Godot records new operations once, updates projections and includes actual results in subsequent relevant packets. Do not rewrite narration or force a further DM call after every response. DMs must not assert unresolved mechanical results as fact. Preserve stable IDs, transaction/revision guards, durable operation IDs, retries, readback and replay without duplicate mutations. An empty translation is a valid reply. Unrecognized outbound input goes to the DM. Unusable return proposals are skipped at the translation boundary and the original prose is kept. Confirmed local denials and journal or transaction failures follow the existing local validation and recovery paths.
 
 ## Combat handover
 

@@ -4,9 +4,7 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance blocker
 
-Owner is continuing live testing. Independent Codex evidence and consolidated guidance: [docs/diagnostics/0.0.41/CODEX_REVIEW.md](docs/diagnostics/0.0.41/CODEX_REVIEW.md). Both diagnostic extracts are committed alongside it. Review independently; hold gameplay implementation and publication until owner approval.
-
-Fresh campaign Adventure return schema permits a no-op continuation field that Adventure rejects; see HANDOFF.md. Candidate `9f1411d09f9f5359c795bb7107fdcc92478222d1` committed on `fix/adventure-inbound-schema-041`; source review complete, native shared-adventure/shared-combat verification pending. Published version remains 0.0.41.
+The live 0.0.41 playtest trace showed previous DM prose in both translator requests and an Adventure dialogue reply blocked by a Combat-only `continue:false` field. The shared relay review branch reconciles the earlier schema candidate with the current owner direction. The shared translator receives only the current source text, applicable commands, local references and verified facts needed for that action. Adventure and Combat DMs keep their own histories. If Godot cannot resolve a translation, it forwards the original player input or preserves the original DM reply. Unresolved map proposals are audited without suppressing the prose. Confirmed missing possessions, unavailable spells and exhausted resources still stop the action locally. See TESTING.md for evidence and remaining acceptance. [Owner playtest evidence](docs/diagnostics/0.0.41/CODEX_REVIEW.md)
 
 ## BINDING OWNER DIRECTIVE — FINAL ARCHITECTURE (30 November 2026)
 

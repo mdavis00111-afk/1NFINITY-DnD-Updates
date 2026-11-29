@@ -1,5 +1,19 @@
 # Validation and release evidence
 
+## Stateless shared translator review
+
+The owner’s fresh 0.0.41 trace shows a model reply with `continue:false` and otherwise empty Adventure fields blocking a dialogue turn. The trace also shows earlier narration attached to translation requests. Both were reproduced in the production request and controller paths. The current correction uses role-specific response schemas, ignores unsupported return fields and passes through uncertain player actions. The active DM still gets its own history.
+
+Native headless Godot 4.7.2 used disposable SQLite and scripted provider replies. A temporary runner reused one import and the transport adapter from `design/tools/run_linux_smoke.py`. Each suite ran with its own `user://`. It invoked `godot --headless --path <disposable-project> --script res://tests/<suite>_smoke.gd`, appending `-- --<mode>` for semantic integration modes.
+
+- `gameplay`, `world`, `ai_profile` and `campaign` passed.
+- `dm-map` passed. An uncertain geography claim was audited, original prose was retained, and grounded route, direction, and travel still reached the stored map.
+- `shared-adventure` passed. Relay verification covers confirmed missing potion and unavailable spell, successful local potion and spell execution, unidentified spells, unsupported input, the 0.0.41 no-op envelope, unreadable return JSON, and an unusable command. The fixture checks verbatim persistence, the number of AI requests, and no currency mutation on fabricated input.
+- `shared-combat`, `clipboard-diagnostics` and `escape-outcome` passed. Coverage includes two encounters, a rejected command in the opening brief, independent DM histories, exact clipboard/trace content, provider retry using the recorded DM reply, duplicate award protection, and Adventure return after Combat.
+
+Live Gemini wording and native Windows acceptance are pending. Unsupported shove and unarmed actions still lack local mechanics. Transport failures, stale state, unconfirmed transactions and deferred execution failures retain the existing recovery paths. A narrated discrepancy does not itself modify a character record. This branch carries forward the concise narrator review without publishing a new release.
+
+
 Historical 0.0.39 evidence follows. Current published version 0.0.41. Native Windows acceptance pending. Godot 4.7.2 Linux: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map sqlite campaign gameplay ai_profile semantic_integration` passed on disposable SQLite. Captured dialogue prompt serialized through Gemini's request builder as one user message (18,496 characters). Live Gemini, native Windows, combat and return-visit packet cases remain pending.
 
 ## Shared Combat DM review

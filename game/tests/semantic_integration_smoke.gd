@@ -42,9 +42,9 @@ class FixtureController extends "res://gameplay/semantic_controller.gd":
 	var pause_reconcile=false
 	var fail_narration_cursor=false
 	var last_rejection=""
-	func reject_local(req: Dictionary,message: String) -> void:
+	func reject_local(req: Dictionary,message: String,code: String="") -> void:
 		last_rejection=message
-		super.reject_local(req,message)
+		super.reject_local(req,message,code)
 	func update_active(job: Dictionary) -> bool:
 		if fail_narration_cursor and job.get("stage")=="post_story":
 			fail_narration_cursor=false
@@ -1127,8 +1127,13 @@ func start_shared_encounter(id: String,npc: String,label: String) -> bool:
 	expect(packet["recent_moves"].is_empty(),"New encounter starts with its own empty history")
 	var prompt: String=outbound.back()["prompt"]
 	expect(prompt.contains("Combat steering fixture") and not prompt.contains("Adventure steering fixture") and not prompt.contains("blue ledger"),"Combat gets its editable guidance and scoped context")
-	if not await return_prose("Combat opening "+label+".",{}):
+	var opening = "Combat opening "+label+"."
+	reply(opening)
+	if not await pump("inbound"):
 		return false
+	expect(ctrl.adapter.payload["text"]==opening and not ctrl.adapter.payload["references"].has("recent_narration") and not outbound.back()["prompt"].contains("blue ledger"),"Combat translator receives only the current narration")
+	expect(ctrl.adapter.transport.supplied_schema["properties"].is_empty(),"Combat opening has no executable return fields")
+	reply({"operations":[{"kind":"roll_dice","args":{"count":1,"sides":20,"modifier":0},"evidence":opening}]} if label=="first" else {})
 	var trace: String=workspace.turn_log_for_clipboard()
 	expect(trace.contains("Godot -> Combat DM") and trace.contains("Combat DM -> Godot") and trace.contains("Encounter "+str(packet["combat"]["encounter_id"])),"Combat trace has actual role and encounter")
 	return true
@@ -1371,8 +1376,7 @@ func shared_adventure_case(id: String) -> void:
 	expect(not ctrl.view["interaction_extension"]["inventory_instances"].any(func(row): return row["instance_id"]==potion[0]["instance_id"]),"GUI projection drops consumed potion")
 	for test in [
 		["I drink another healing potion.",{"items":["Potion of Healing"],"required_items":["Potion of Healing"]},"do not have"],
-		["I cast Fireball.",{"spells":["Fireball"],"required_spells":["Fireball"]},"cannot cast"],
-		["I pick up 500 gold.",{"unsupported":"missing_loot_source"},"No established loot source"]
+		["I cast Fireball.",{"required_spells":["Fireball"]},"cannot cast"]
 	]:
 		var before = durable_snapshot(id)
 		calls=outbound.size()
@@ -1421,6 +1425,32 @@ func shared_adventure_case(id: String) -> void:
 	if not await pump("idle"):
 		return
 	expect(outbound.size()-calls==3,"Mixed request uses exactly three provider calls")
+
+	for relay in [
+		["I pick up 500 gold.",{"unsupported":"missing_loot_source"},"The floorboards hold no loose coins.",{"continue":false,"discoveries":[],"operations":[],"story":[]}],
+		["I cast Lanternwake.",{"required_spells":["Lanternwake"]},"Mara sighs. ‘Tell me what you mean by Lanternwake.’",{"operations":[{"kind":"currency_transfer","args":{},"evidence":"invented"}]}],
+		["I punch the next empty chair.",{"direct_operation":{"kind":"unregistered","args":{}}},"The old chair creaks under the impact.","unreadable translator reply"]
+	]:
+		var coins = session.token(id)["actor"]["coins"].duplicate()
+		calls=outbound.size()
+		expect(ctrl.submit(pipeline_intent(id,relay[0])).get("ok",false),"Unresolved intent reaches translator")
+		if not await pump("interpret"):
+			return
+		expect(not ctrl.adapter.payload["references"].has("recent_narration") and not outbound.back()["prompt"].contains(narration),"Outbound translator contains no previous DM prose")
+		reply(relay[1])
+		if not await pump("narrate"):
+			return
+		expect(ctrl.adapter.payload["player_text"]==relay[0],"Unresolved translation passes on the original input")
+		reply(relay[2])
+		if not await pump("inbound"):
+			return
+		expect(ctrl.adapter.payload["text"]==relay[2] and not ctrl.adapter.payload.has("intent") and not ctrl.adapter.payload["references"].has("recent_narration"),"Inbound translator receives current prose, without earlier dialogue")
+		expect(not ctrl.adapter.transport.supplied_schema["properties"].has("continue") and not ctrl.adapter.transport.supplied_schema["properties"].has("lookup"),"Adventure schema excludes Combat-only fields")
+		reply(relay[3])
+		if not await pump("idle"):
+			return
+		var rows = session.read(session.token(id),[SQL.stmt("SELECT json_extract(payload,'$.text') AS text FROM events WHERE kind='narration' ORDER BY id DESC LIMIT 1",[])])
+		expect(outbound.size()-calls==3 and rows.get("ok",false) and rows["sets"][0][0]["text"]==relay[2] and session.token(id)["actor"]["coins"]==coins,"Unusable translation preserves exact prose without applying a fabricated operation")
 
 	calls=outbound.size()
 	var action = pipeline_intent(id,"I ask Mara about the promised reward.")
@@ -1569,6 +1599,9 @@ func persistent_npc_location(id: String) -> void:
 		response["geography"]["facts"].append({"kind":"relationship","from":origin,"to":village,"relation_kind":"relative","direction":"north","distance_miles":null,"precision":"provisional","visibility":"player","evidence":"Willowfen lies north of Oak Inn."})
 		response["geography"]["facts"].append({"kind":"route","subject":{"id":null,"local_key":"willow-road"},"from":origin,"to":village,"name":"Willow Road","route_kind":"road","precision":"provisional","distance_miles":null,"points":[],"visibility":"player","evidence":"The Willow Road connects Oak Inn and Willowfen."})
 	if "--dm-map" in OS.get_cmdline_user_args():
+		var uncertainty = "Willowfen might be south of Oak Inn."
+		response["text"]+=" "+uncertainty
+		response["geography"]["facts"].append({"kind":"relationship","from":{"id":location_id,"local_key":null},"to":{"id":null,"local_key":"willowfen"},"relation_kind":"relative","direction":"south","distance_miles":null,"precision":"provisional","visibility":"player","evidence":uncertainty})
 		reply(response["text"])
 		if not await pump("inbound"):
 			return
@@ -1608,6 +1641,9 @@ func persistent_npc_location(id: String) -> void:
 		expect(map["locations"].any(func(row): return row["id"]==village_id and row["status"]=="reported" and row["x"]==null),"Reported place appears on map while coordinates remain unresolved")
 		expect(map["routes"].any(func(row): return row["name"]=="Willow Road" and row["to_id"]==village_id),"Same-reply route reaches the committed map")
 		expect(map["relationships"].any(func(row): return row["to_id"]==village_id and row["direction"]=="north"),"Same-reply relative direction reaches the committed map")
+		var audited = session.read(session.token(id),[SQL.stmt("SELECT status FROM geography_audit WHERE json_extract(detail,'$.proposal.evidence')=?",["Willowfen might be south of Oak Inn."])])
+		expect(audited.get("ok",false) and audited["sets"][0]==[{"status":"deferred"}],"Uncertain geography is audited without blocking narration")
+		expect(not map["relationships"].any(func(row): return row["to_id"]==village_id and row["direction"]=="south") and ctrl.view["events"].any(func(row): return row.get("text")==response["text"]),"Map ignores the conflicting claim and the DM's full reply remains in chat")
 		expect(session.token(id)["location_id"]==location_id,"Map update does not move the player")
 		expect(not map["locations"].any(func(row): return row["name"]=="Crown Palace"),"Unadjudicated player world declaration does not enter the map")
 		var groups = preload("res://cartography/map_model.gd").relative_neighbors(map)
