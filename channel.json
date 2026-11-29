@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.41",
-  "source_commit": "24b55eec122adc696492b3fe6d4a034ddd29e829",
-  "notes": "Owner playtest: approved combat outcome artwork, default and cropped portraits, shared Adventure and Combat DM flow, and in-game clipboard diagnostics. Linux Godot and X11 checks passed. Native Windows and live Gemini acceptance pending.",
+  "version": "0.0.42",
+  "source_commit": "f0ea469cfc45259f6d948edb583e2df604ffc3d3",
+  "notes": "Owner live test. Shorter Adventure and Combat DM instructions with one audience line. The shared translator reads each message fresh. Unclear actions, including contextual shoves, reach the active DM. Empty or unusable return translations preserve the original narration. Godot still validates mechanics and saves verified map updates.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -778,11 +778,11 @@
     },
     {
       "path": "campaigns/maturity_profiles.gd",
-      "blob": "6d2716285261d83f7df0c9251841cbf2e710d97f"
+      "blob": "c7f8bcb7c7fa0f3dc014a644f93f2d3d72b276e6"
     },
     {
       "path": "campaigns/narrator_prompt.gd",
-      "blob": "55180246d9a4da7b6bb84bc5c28771ca7a607784"
+      "blob": "d49e000266fc7fbb5ac6111ed1432121e0263070"
     },
     {
       "path": "campaigns/novel_store.gd",
@@ -1930,7 +1930,7 @@
     },
     {
       "path": "gameplay/complete_controller.gd",
-      "blob": "512ff03dec16754a015129e6504f9fb0b4d30342"
+      "blob": "d9f44b1bfbd5bdeff68d2d14d9634c880ca03b56"
     },
     {
       "path": "gameplay/display_values.gd",
@@ -1978,11 +1978,11 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "c776979903c47109f0005a5513f10c72cc7536b8"
+      "blob": "519954c7ecb4a3d34cfdeee5f2a2d0763bd68de8"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "726d13f1103d5dbb9e4059c2296a0bc4177cad12"
+      "blob": "5e5118eab9bd4d53fae38fec3067359f34c38974"
     },
     {
       "path": "gameplay/semantic_policy.gd",
@@ -1990,11 +1990,11 @@
     },
     {
       "path": "gameplay/tool_registry.gd",
-      "blob": "f1a63972afdde0058565bbde79af705eb6f5025a"
+      "blob": "0dfc97fb0719c49e9cea9c41557b31d14fc72a84"
     },
     {
       "path": "gameplay/turn_context.gd",
-      "blob": "5edda49f072691e3edd51dc76c54c6a78ab37453"
+      "blob": "5b64d3b6ad70fb3f6be99090fb5271d7cd2e1927"
     },
     {
       "path": "gameplay/ui_intents.gd",
@@ -2090,7 +2090,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "19dbd611702566a818feedefe2bd3fe29393d84b"
+      "blob": "a4ff46fa376a1d43155dfab0aa77e711dd65ae80"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2178,7 +2178,7 @@
     },
     {
       "path": "tests/ai_profile_smoke.gd",
-      "blob": "6db504adcedb061a12ba4952b9b42e3d4489550b"
+      "blob": "11c8fafe7b5bfec6dc3ad67a384b5636339ccf92"
     },
     {
       "path": "tests/assets_smoke.gd",
@@ -2186,7 +2186,7 @@
     },
     {
       "path": "tests/campaign_smoke.gd",
-      "blob": "43c00a5750994ff54a9dd25fac1045566c82c6ec"
+      "blob": "d9a7b6b98a743f0d77ed36722370fced71e7b684"
     },
     {
       "path": "tests/cartography_assets_smoke.gd",
@@ -2226,7 +2226,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "d3f80c2888e1671dc40951c75f72cdc28b8d0884"
+      "blob": "c297d4780926a11d31ab4a6f638fbf481c38b8ae"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2358,11 +2358,11 @@
     },
     {
       "path": "version.txt",
-      "blob": "89a67e8cd24fc8a8bb57b9ed7875b7510d064a0d"
+      "blob": "54a0022120007363c8b92c53bf93c87b8b8559c8"
     },
     {
       "path": "world/geography_reconciler.gd",
-      "blob": "8336ae5489f6f109d3dc50205bdb9d1a22e822e0"
+      "blob": "d3139eeac1dd1636a5ffcc95e8a0f20b28cf3062"
     },
     {
       "path": "world/world_dto.gd",
