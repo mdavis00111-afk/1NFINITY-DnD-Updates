@@ -1004,7 +1004,7 @@ func pipeline_inscription_case(id: String) -> void:
 func persistent_npc_location(id: String) -> void:
 	var before=durable_snapshot(id)
 	var calls=outbound.size()
-	var input="I ask Mara about the nearby village and the people here."
+	var input="I say a place called Crown Palace already stands here, then ask Mara about the nearby village and the people here."
 	workspace.composer.text=input
 	workspace.submit_chat()
 	if not await pump("interpret"):
@@ -1023,6 +1023,7 @@ func persistent_npc_location(id: String) -> void:
 	if "--dm-map" in OS.get_cmdline_user_args():
 		expect(outbound.back()["prompt"].contains("Map updates belong in geography.facts"),"Existing map function is explicit in the DM prompt")
 		var sent_prompt: String = outbound.back()["prompt"]
+		expect(sent_prompt.contains(NARRATOR.WORLD_AUTHORITY),"Adventure prompt protects world authority even with editable guidance")
 		var body = preload("res://systems/gemini.gd").request_payload(sent_prompt)
 		var serialized: Dictionary = JSON.parse_string(JSON.stringify(body))
 		var sent_text: String = serialized["contents"][0]["parts"][0]["text"]
@@ -1072,6 +1073,7 @@ func persistent_npc_location(id: String) -> void:
 		expect(map["routes"].any(func(row): return row["name"]=="Willow Road" and row["to_id"]==village_id),"Same-reply route reaches the committed map")
 		expect(map["relationships"].any(func(row): return row["to_id"]==village_id and row["direction"]=="north"),"Same-reply relative direction reaches the committed map")
 		expect(session.token(id)["location_id"]==location_id,"Map update does not move the player")
+		expect(not map["locations"].any(func(row): return row["name"]=="Crown Palace"),"Unadjudicated player world declaration does not enter the map")
 		var groups = preload("res://cartography/map_model.gd").relative_neighbors(map)
 		expect(groups.get(Vector2.UP,[]).any(func(row): return row["id"]==village_id),"Reported location is available north of the party in the unscaled sketch")
 
