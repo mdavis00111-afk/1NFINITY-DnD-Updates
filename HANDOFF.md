@@ -10,6 +10,8 @@ The corrective changes cover the gameplay semantic controller, adapter, policy, 
 
 ## Next implementation
 
+Codex Cloud Linux is verifying and fixing combat outcome controls on `fix/combat-outcome-controls`, based on `44f10478e0f4d09adae7673d447d4a30f084760d`. Scope covers victory loot authorization, victory dialog lifecycle, escape map handoff and focused verification of death recovery and novel writing. Composer padding remains a separate workstream. The updater serves 0.0.39.
+
 Windows owner acceptance covers upgrading from 0.0.38 and rollback with saved data intact, live Gemini spell resolution and retry, campaign reopen with NPC death persisted, independent DM prompts, automatic combat turns and Adventure aftermath, and the approved 1280×720 layout. Known coverage limits are priced or consumed casting components, triggered reactions and the full level-up choice workflow. The separate composer padding work remains on fix/player-composer-padding.
 
 ## Other workstreams and regression boundaries
