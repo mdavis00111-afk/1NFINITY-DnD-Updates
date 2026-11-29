@@ -14,7 +14,7 @@ ChatGPT lead / GitHub connector. Base 2788eae72aa9104eee8298217ff0ce3f17cd1add; 
 
 ## Current task — final owner architecture correction
 
-Codex Cloud Linux owns the concise narrator prompt review on `fix/concise-narrator-prompts` from live 0.0.41 documentation tip `2788eae`. Scope: narrator wording, audience line, compatibility tests and project notes. No overlapping active work recorded. Review only.
+Codex Cloud Linux owns the concise narrator prompt review on `fix/concise-narrator-prompts` from live 0.0.41 documentation tip `2788eae`. Scope: narrator wording, audience line, compatibility tests and project notes. Ready for review at `9638c7e`. Profile, campaign, Adventure/map and Combat checks passed in Godot Linux with scripted provider replies. Live version is 0.0.41.
 
 Tasks 3 and 4 are complete. Review branch `fix/approved-outcomes-portraits` checkpoint `5c6f4d5` includes the verified clipboard and Combat work. Codex Cloud Linux compared Game Over, Victory/Recovered Loot, Retreat and the crop editor at 1280×720. The owner-authorized 0.0.41 manifest is live from publication commit `eaacf38`, pins `24b55eec122adc696492b3fe6d4a034ddd29e829` and contains 594 verified blobs. The packaging run succeeded. See TESTING.md for the local evidence and pending Windows and live Gemini acceptance.
 
