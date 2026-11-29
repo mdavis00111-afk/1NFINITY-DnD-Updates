@@ -14,6 +14,8 @@ ChatGPT lead / GitHub connector. Base 2788eae72aa9104eee8298217ff0ce3f17cd1add; 
 
 ## Current task — final owner architecture correction
 
+Codex Cloud Linux owns the concise narrator prompt review on `fix/concise-narrator-prompts` from live 0.0.41 documentation tip `2788eae`. Scope: narrator wording, audience line, compatibility tests and project notes. No overlapping active work recorded. Review only.
+
 Tasks 3 and 4 are complete. Review branch `fix/approved-outcomes-portraits` checkpoint `5c6f4d5` includes the verified clipboard and Combat work. Codex Cloud Linux compared Game Over, Victory/Recovered Loot, Retreat and the crop editor at 1280×720. The owner-authorized 0.0.41 manifest is live from publication commit `eaacf38`, pins `24b55eec122adc696492b3fe6d4a034ddd29e829` and contains 594 verified blobs. The packaging run succeeded. See TESTING.md for the local evidence and pending Windows and live Gemini acceptance.
 
 Ordered task 2 is ready for review on `fix/clipboard-turn-diagnostics` from verified Combat checkpoint `ab279e2df0742c13d4fcfebedf4430663515e2bc`. Code: `game_workspace.gd`, `main.gd`, `complete_controller.gd`, `semantic_controller.gd`, `semantic_adapter.gd`, `tool_registry.gd`, `turn_trace.gd`, `sqlite.gd`, `background_job.gd`, `gemini.gd` and `semantic_integration_smoke.gd`. Project records: PROJECT_BRAIN.md, HANDOFF.md, TESTING.md, NEXT_CHAT.md, ROADMAP.md and docs/brain/current-work.md. See TESTING.md for actual diagnostics, native Linux and regression evidence. Next: native Windows and live Gemini acceptance. Published version 0.0.40.
