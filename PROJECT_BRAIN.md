@@ -8,3 +8,6 @@ Unpublished combat baseline cbd76fa; published alpha 0.0.37. Next owner test tar
 
 ## Outcome integration checkpoint
 Initial native outcome dialog and victory corpse visibility wiring added on development/outcome-ui. Not release-ready; approved art/layout, persistent acknowledgement, death/escape actions and native validation remain pending.
+
+## Verified binary artwork workflow
+GitHub fetch_file with encoding=base64, strip whitespace, then create_blob with encoding=base64 preserves binary bytes: panel_gold.png round-trip returned identical Git blob SHA 51d4506815ebdecf78c20e0f1b8d8cb230d10551. Attach verified blob SHA to a tree entry (100644), commit and update branch with expected head. For new local artwork, obtain actual Base64 bytes through an available file bridge and compare Git blob SHA against original bytes before attaching. Local-to-connector transfer remains unverified; do not confuse existing-blob round-trip with successful new artwork upload. No release or runtime test performed.
