@@ -14,6 +14,10 @@ Owner explicitly authorized documentation amendments on 30 November 2026. ChatGP
 
 Published version 0.0.40 pins `62cd07a8e5cdd9ca8d86eac6fc1c05b6b4968732`. The review branch does not change its manifest, save schema, updater or release stamps. Scope and known gaps are documented in docs/brain/current-work.md.
 
+## Task 2 — clipboard diagnostics ready for review
+
+Codex Cloud Linux owns `fix/clipboard-turn-diagnostics` from verified Combat checkpoint `ab279e2df0742c13d4fcfebedf4430663515e2bc`. Task 1 passed the ordered `shared-combat` and gameplay runs before this task began. Final checkpoint `ee49ec471a829c815620fc4c5e998bd4cc26d87b` is pushed. Godot Linux diagnostics, menu, Adventure, Combat, map and escape regressions passed with scripted transport. Both new actions passed Linux/X11 clipboard round trips. See branch-local TESTING.md. Native Windows and live Gemini remain pending. Scope: in-game clipboard actions, read-only gameplay trace, focused tests and documentation. No overlap or release.
+
 ## Historical checkpoints — not active assignments
 
 ## Current checkpoint
