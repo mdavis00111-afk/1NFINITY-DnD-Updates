@@ -10,6 +10,9 @@ The corrective changes cover the gameplay semantic controller, adapter, policy, 
 
 ## Next implementation
 
+Ordered improvement 1 is complete on `feature/dm-authority-profiles`. Combat DM packets carry the committed initiative order and active combatant throughout the encounter. Godot resolves ties before new AI-led encounter entry, advances turns, and indicates whether the DM should choose an NPC action or adjudicate a player input. Godot Linux gameplay and corrective-build smoke tests passed. Files: semantic_adapter.gd, semantic_controller.gd, tool_registry.gd, gameplay_session.gd and semantic_integration_smoke.gd. Next: Adventure DM world authority.
+
+
 Codex Cloud Linux owns the ordered DM authority, NPC attitude, and content-profile improvements on `feature/dm-authority-profiles`, based on live godot `21314184d55279b8999700e89b85299959c077eb` and carrying the tested combat outcome fix `f922fbb8`. Scope covers semantic packets, NPC creation and persistence, and prompt settings. In progress. Composer padding remains separate.
 
 Codex Cloud Linux completed and pushed `f922fbb8fd12ee79e94cb65b7dc077ecf7d437a0` on `fix/combat-outcome-controls`. Godot 4.7.2 Linux passed all 14 suites and focused Victory, Escape, loss, and Adventure aftermath controls with disposable saves. The separate background novelist audit passed. The fix is ready for review and native Windows acceptance. The updater serves published 0.0.39.

@@ -348,7 +348,7 @@ func _encounter_read(state: Dictionary) -> Dictionary:
 		return fail("Encounter turn resources missing or invalid; review required.")
 	return {"ok":true,"encounter":e,"raw":row["payload"]}
 
-func encounter_start(id: String, request: Dictionary) -> Dictionary:
+func encounter_start(id: String, request: Dictionary, automatic_order: bool=false) -> Dictionary:
 	var ctx = begin(id,request,"encounter_start",["participant_ids"])
 	if not ctx.get("ok",false) or ctx.get("replayed",false):
 		return ctx
@@ -409,12 +409,23 @@ func encounter_start(id: String, request: Dictionary) -> Dictionary:
 	for group in groups:
 		tied = tied or group["actor_ids"].size()>1
 		e["order"].append_array(group["actor_ids"])
-	if tied:
+	if automatic_order:
+		e["order"]=automatic_initiative_order(groups)
+		_encounter_activate(e)
+	elif tied:
 		e["order"]=[]
 	else:
 		_encounter_activate(e)
 	commands.append(SQL.stmt("INSERT INTO encounters(id,status,payload) VALUES(?,?,?)",[e["id"],e["status"],JSON.stringify(e)]))
 	return _commit(ctx,commands,{"encounter":e},"Encounter initiative recorded.","player")
+
+static func automatic_initiative_order(groups: Array) -> Array:
+	var order: Array = []
+	for group in groups:
+		var tied: Array = group["actor_ids"].duplicate()
+		tied.sort()
+		order.append_array(tied)
+	return order
 
 func _encounter_activate(e: Dictionary) -> void:
 	e["status"]="active"

@@ -40,6 +40,9 @@ Checkpoints A–C: typed outbound ordinary attack/end-turn dispatch reuses attac
 
 ## Active work
 
+Ordered improvement 1 is complete on `feature/dm-authority-profiles`. Combat DM packets carry the committed initiative order and active combatant throughout the encounter. Godot resolves ties before new AI-led encounter entry, advances turns, and indicates whether the DM should choose an NPC action or adjudicate a player input. Godot Linux gameplay and corrective-build smoke tests passed. Files: semantic_adapter.gd, semantic_controller.gd, tool_registry.gd, gameplay_session.gd and semantic_integration_smoke.gd. Next: Adventure DM world authority.
+
+
 Alpha 0.0.39 is live on godot through publication commit `a79339933b81c8be9e7e7bb97f38cd6c9646b587`. The public updater manifest pins source `34a157f48df66d8c1bf6ad177c88f92906d6f046`. Verified all 410 Git blobs, both served version stamps and the manifest at the updater URL. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46247384653)
 
 Adventure and Combat DM use live, role-specific packets. The typed operation loop uses existing revisions, SQLite settlements and campaign records, and carries verified effects into final narration. Travel refresh, automatic NPC turns, combat aftermath and death recovery are covered by the corrective Linux fixture. Known coverage limits are priced or consumed casting components, triggered reactions and the full level-up choice workflow. Windows owner acceptance covers upgrading from 0.0.38 and rollback with saved data intact, live Gemini spell resolution and retry, campaign reopen with NPC death persisted, independent DM prompts, automatic combat turns and Adventure aftermath, and the approved 1280×720 layout.

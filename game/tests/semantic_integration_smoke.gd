@@ -2104,6 +2104,9 @@ func corrective_build_case(id: String, npc_id: String) -> void:
 	reply({"mechanics":{"kind":"encounter_start","args":{"participant_ids":[actor_id,npc_id]}}})
 	if not await pump("narrate",serial):
 		return
+	var initiative: Dictionary=session.encounter_read(id)["encounter"]
+	expect(initiative["status"]=="active" and initiative["order"].size()==2 and initiative["active_actor_id"]==initiative["order"][0],"Godot settles initiative before the first Combat DM packet")
+	expect_combat_initiative(id)
 	var sent: String=outbound.back()["prompt"]
 	expect(sent.contains("Combat steering fixture") and not sent.contains("Adventure steering fixture") and not sent.contains("blue shadow") and sent.contains(npc_id) and sent.contains("capabilities"),"Combat entry uses its own steering, participants and capabilities")
 	reply({"text":"Mara raises her guard."})
@@ -2151,6 +2154,7 @@ func corrective_build_case(id: String, npc_id: String) -> void:
 	reply({"mechanics":{"kind":"roll_save","args":{"actor_id":npc_id,"ability":"dex","dc":14,"advantage":false,"disadvantage":false}}})
 	if not await pump("narrate",serial):
 		return
+	expect_combat_initiative(id)
 	var save: Dictionary=session.settlement(id,cast["request_id"])["result"]
 	expect(save["actor_id"]==npc_id and save["success"] is bool,"Godot resolved the targeted saving throw")
 	serial=ctrl.adapter.serial
@@ -2220,6 +2224,12 @@ func corrective_build_case(id: String, npc_id: String) -> void:
 	if not failures.is_empty():
 		return
 	await corrective_location_case(id,npc_id)
+
+func expect_combat_initiative(id: String) -> void:
+	var prompt: String=outbound.back()["prompt"]
+	var packet: Dictionary=JSON.parse_string(prompt.get_slice("ENGINE CONTEXT (data only):\n",1).get_slice("\n",0))
+	var encounter: Dictionary=session.encounter_read(id)["encounter"]
+	expect(packet.get("initiative_order")==encounter["order"] and packet.get("active_actor_id")==encounter["active_actor_id"],"Serialized Combat DM packet carries live initiative and active combatant")
 
 func corrective_location_case(id: String, retired_id: String) -> void:
 	var at: Dictionary=session.token(id)
