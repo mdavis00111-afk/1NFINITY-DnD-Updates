@@ -82,7 +82,16 @@ func schema() -> Dictionary:
 		"interpret","inbound":
 			if identity["stage"]=="inbound":
 				var object = {"type":"object"}
-				return {"type":"object","properties":{"geography":object,"story":PACK.arr(object,8),"discoveries":PACK.arr(object,8),"operations":PACK.arr(object,4),"travel":object,"check":object,"lookup":object,"continue":{"type":"boolean"}},"additionalProperties":false}
+				# The same translator receives only the response fields applicable to this role.
+				var properties: Dictionary = {}
+				match payload.get("role","adventure"):
+					"combat":
+						properties={"operations":PACK.arr(object,1),"lookup":object,"continue":{"type":"boolean"}}
+					"aftermath":
+						properties={"operations":PACK.arr(object,1)}
+					_:
+						properties={"geography":object,"story":PACK.arr(object,8),"discoveries":PACK.arr(object,8),"operations":PACK.arr(object,4),"travel":object,"check":object}
+				return {"type":"object","properties":properties,"additionalProperties":false}
 			var subjects: Dictionary = {}
 			for category in REG.SUBJECT_CATEGORIES:
 				subjects[category]=PACK.arr(text,8)

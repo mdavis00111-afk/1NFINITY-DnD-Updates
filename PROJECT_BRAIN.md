@@ -4,7 +4,7 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance blocker
 
-Fresh campaign Adventure return schema permits a no-op continuation field that Adventure rejects; see HANDOFF.md. Scoped correction in progress; published version remains 0.0.41.
+Fresh campaign Adventure return schema permitted a no-op continuation field that Adventure rejected. Candidate scopes the same shared translator response schema to Adventure/Combat/aftermath and accepts only empty legacy Combat fields in Adventure; no actual command is discarded. Focused regression fixtures added; native execution pending. Published version remains 0.0.41.
 
 ## BINDING OWNER DIRECTIVE — FINAL ARCHITECTURE (30 November 2026)
 

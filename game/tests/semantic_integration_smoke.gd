@@ -1101,6 +1101,9 @@ func return_prose(text: String, translation: Dictionary) -> bool:
 	if not await pump("inbound"):
 		return false
 	expect(ctrl.adapter.payload["source"]=="dm" and ctrl.adapter.payload["text"]==text,"Shared translator receives exact source-tagged narration")
+	if ctrl.adapter.payload.get("role")=="combat":
+		var fields: Dictionary = ctrl.adapter.schema()["properties"]
+		expect(fields.has("continue") and fields.has("lookup") and not fields.has("story") and not fields.has("geography"),"Combat schema retains continuation without Adventure fields")
 	reply(translation)
 	return true
 
@@ -1354,6 +1357,24 @@ Is it ready?"
 	expect(workspace.turn_log_for_clipboard().contains("Entry truncated") and workspace.turn_log_for_clipboard().contains("Oversized entries clipped during this session: 1"),"Truncation is disclosed")
 
 func shared_adventure_case(id: String) -> void:
+	# Fresh owner trace: Adventure no-op contained the permitted legacy continue:false.
+	var initial_calls = outbound.size()
+	var dialogue = pipeline_intent(id,"I greet Mara.")
+	expect(ctrl.submit(dialogue).get("ok",false),"Ordinary dialogue accepted")
+	if not await pump("interpret"):
+		return
+	reply({"narrative":true})
+	if not await pump("narrate"):
+		return
+	reply("Mara nods politely.")
+	if not await pump("inbound"):
+		return
+	var schema_fields: Dictionary = ctrl.adapter.schema()["properties"]
+	expect(not schema_fields.has("continue") and not schema_fields.has("lookup") and schema_fields.has("operations") and schema_fields.has("check"),"Adventure schema excludes Combat-only fields")
+	reply({"continue":false,"discoveries":[],"operations":[],"story":[]})
+	if not await pump("idle"):
+		return
+	expect(outbound.size()-initial_calls==3 and session.settlement(id,dialogue["request_id"]).get("status")=="committed","Legacy no-op settles ordinary dialogue without retry or extra AI")
 	var state = session.token(id)
 	var actor_id = state["actor_id"]
 	var potion: Array = ctrl.view["interaction_extension"]["inventory_instances"].filter(func(row): return row["definition_id"]=="magic:potion-of-healing-common")
@@ -1417,7 +1438,7 @@ func shared_adventure_case(id: String) -> void:
 	if not await pump("inbound"):
 		return
 	expect(ctrl.adapter.payload["text"]==narration and ctrl.adapter.payload["committed_operation"]["kind"]=="roll_dice","Shared return translator receives exact prose and committed context")
-	reply({})
+	reply({"continue":false,"lookup":{},"operations":[]})
 	if not await pump("idle"):
 		return
 	expect(outbound.size()-calls==3,"Mixed request uses exactly three provider calls")

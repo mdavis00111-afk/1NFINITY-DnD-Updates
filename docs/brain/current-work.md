@@ -2,6 +2,10 @@
 
 Published 0.0.41 (manifest source 24b55eec122adc696492b3fe6d4a034ddd29e829). The binding owner directive is in PROJECT_BRAIN.md. Review branch `fix/shared-adventure-translator` is based on coordination commit `fc10fee5d5c37ff0e8a8f22d8a9537e3b21ee1ad`.
 
+## Live fresh-campaign inbound blocker
+
+Candidate fixes Adventure response schema mismatch: the common translator schema advertised `continue` and `lookup` even outside Combat. Adventure rejected the returned `continue:false` despite no requested commands. Role-specific fields now match the same controller's applicable operations; compatibility strips only typed empty legacy values, retaining strict rejection of real Combat continuations or lookups. The saved reply can be retried without asking the narrator again. Native acceptance pending; see TESTING.md and HANDOFF.md.
+
 ## Investigation and correction
 
 - The campaign manager binds the production semantic controller with bind_ai. The workspace composer submits a journaled chat intent to that controller. The baseline interpreter supplies names for Godot's pinned SQL lookups and optionally invokes one of four direct operations. The Gemini schema and dispatch both enforce that narrow interface. Godot's completion branch then sends several already-settled chat operations back to the DM anyway.

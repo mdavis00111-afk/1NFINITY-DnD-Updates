@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## Live Adventure no-op schema repair (0.0.41 candidate)
+
+Owner fresh-campaign trace: shared inbound schema accepted `continue:false` with empty discoveries, operations and story; Adventure normalize_narration rejected the field and queued subsequent input behind the saved turn. Candidate role-scopes schema, accepts exact empty legacy continuation/lookup only and retains rejection of real Combat fields in Adventure. Added scripted live-envelope regression and role-schema assertions in shared-adventure/shared-combat. Source inspection and exact patch-anchor checks only; no Godot executable available in this ChatGPT Linux environment. Required: `python3 design/tools/run_linux_smoke.py --semantic-mode shared-adventure semantic_integration` and corresponding `shared-combat` run, then Windows live Retry/queued turn. No tests claimed passed. Published remains 0.0.41.
+
 Historical 0.0.39 evidence follows. Current published version 0.0.41. Native Windows acceptance pending. Godot 4.7.2 Linux: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map sqlite campaign gameplay ai_profile semantic_integration` passed on disposable SQLite. Captured dialogue prompt serialized through Gemini's request builder as one user message (18,496 characters). Live Gemini, native Windows, combat and return-visit packet cases remain pending.
 
 ## Shared Combat DM review

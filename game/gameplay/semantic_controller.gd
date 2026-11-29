@@ -911,7 +911,17 @@ func continue_combat_reply(job: Dictionary) -> void:
 func receive_inbound(identity: Dictionary,result: Dictionary,job: Dictionary) -> Dictionary:
 	if job.get("dm_reply_conversation","adventure")!="adventure":
 		return receive_combat_translation(identity,result,job)
-	if job.get("tool",{}).get("kind")=="outcome_acknowledge" and not result.is_empty() and result!={"operations":[]}:
+	# Earlier shared schemas permitted Combat-only fields in Adventure replies.
+	# Accept exactly their empty values for saved/retried no-ops, never a real continuation.
+	var translated = result.duplicate(true)
+	var continuation = translated.get("continue",false)
+	var lookup = translated.get("lookup",{})
+	if not continuation is bool or continuation or not lookup is Dictionary or not lookup.is_empty():
+		stop("retry","Combat continuation or lookup is not applicable to Adventure.")
+		return failure(status)
+	translated.erase("continue")
+	translated.erase("lookup")
+	if job.get("tool",{}).get("kind")=="outcome_acknowledge" and not translated.is_empty() and translated!={"operations":[]}:
 		stop("retry","The verified aftermath may be narrated without new game operations.")
 		return failure(status)
 	var state = data["state"]
@@ -919,7 +929,6 @@ func receive_inbound(identity: Dictionary,result: Dictionary,job: Dictionary) ->
 	if not context.get("ok",false):
 		stop("retry","Current scene unavailable.")
 		return failure(status)
-	var translated = result.duplicate(true)
 	var operations = translated.get("operations",[])
 	var travel = translated.get("travel",{})
 	var check = translated.get("check",{})

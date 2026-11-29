@@ -2,7 +2,7 @@
 
 ## Live 0.0.41 Adventure inbound schema defect — active
 
-ChatGPT lead / GitHub connector; base ff1468ea53bbfb44f5eccb0cb00cbdf4fdd9de50; branch `fix/adventure-inbound-schema-041`. Fresh campaign trace establishes that the Adventure translator was permitted to return `continue:false`, which the controller rejected as an unexpected field. Scope: role-specific inbound response schema, safe empty-field compatibility, focused shared-Adventure/Combat fixtures and documentation. Prior hostile-action branch held without code changes; no overlapping active implementation. Native Godot verification required before publication.
+ChatGPT lead / GitHub connector; base ff1468ea53bbfb44f5eccb0cb00cbdf4fdd9de50; branch `fix/adventure-inbound-schema-041`. Fresh campaign trace establishes that the Adventure translator was permitted to return `continue:false`, which the controller rejected as an unexpected field. Scope: role-specific inbound response schema, safe empty-field compatibility, focused shared-Adventure/Combat fixtures and documentation. Prior hostile-action branch held without code changes; no overlapping active implementation. Candidate implementation complete; native Godot verification required before publication. Files: `game/gameplay/semantic_adapter.gd`, `game/gameplay/semantic_controller.gd`, `game/tests/semantic_integration_smoke.gd`, PROJECT_BRAIN.md, HANDOFF.md, TESTING.md, docs/brain/current-work.md. Connector source review only, no Godot runtime available. Run shared-adventure and shared-combat suites; verify owner Retry on saved dialogue, then queued turn. No version bump or release request.
 
 ## Live 0.0.41 hostile-action defect — held
 
