@@ -172,3 +172,7 @@ Lookup-only stage now returns spell access and owned item facts even when unavai
 
 ## 0.0.39 owner-confirmed Combat DM packet contract
 Both unresolved and settled combat prompts now carry original action, stored initiative order, active combatant, Godot-retrieved lookup facts and applicable written rules; settled prompt also carries verified outcome. No duplicate rule fields or AI initiative authority. Existing revision-bound lookup pipeline retained. This is a packet-contract change, not new mechanics. NPC ownership scope, unsupported action completion and runtime validation remain outstanding. Source anchors checked; no publication.
+
+
+## 0.0.39 owner authority clarification (supersedes earlier packet design)
+Every valid natural-language action goes to the DM with original input and applicable written rules. Rules-Check identifies lookup subjects only. Godot retrieves data, validates eligibility, executes typed dice and state operations, and maintains initiative; DM adjudicates context and selects operations. Invalid actions should be rejected before DM adjudication where eligibility is established. Combat settled prompt no longer repeats rule/lookup data; unresolved prompt omits full player combat stats and turn resource table, retains participant and equipment IDs for existing typed attack contract. Existing mechanical handlers preserved. Pre-DM semantic eligibility, generic effects including Fireball, remaining literal shortcuts and NPC ownership still incomplete; no native/SQL tests or publication. Source anchors checked.
