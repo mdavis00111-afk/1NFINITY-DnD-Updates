@@ -11,3 +11,6 @@ A 96-byte JPEG sample was reconstructed from two Base64 chunks and create_blob r
 
 ## Victory selection checkpoint
 Added a native corpse-only victory loot entry point using existing per-container quantity and coin selection and authoritative pickup requests. This is interim: no multi-container atomic collection, approved artwork, persistent acknowledgement or native runtime validation. Ordinary loot UI unchanged.
+
+## Victory settlement checkpoint
+Victory per-container pickup now tracks request identity independently of UI acceptance, waits for idle and terminal authoritative request status, then reopens the remaining corpse selector. Rejected/cancelled requests are not reported as successful. Ordinary loot path unchanged. Multi-container selection, durable outcome acknowledgement, approved layout and runtime tests remain pending. Source review only.

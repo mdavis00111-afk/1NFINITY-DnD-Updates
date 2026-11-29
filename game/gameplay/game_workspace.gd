@@ -44,6 +44,8 @@ var inventory_actions: HBoxContainer
 var last_chat_request_id = ""
 var development_controller: Node
 var local_pending_id=""
+var victory_pickup_request=""
+var victory_pickup_waiting=false
 var local_pending_text=""
 var view: Dictionary = {}
 var actor: Dictionary = {}
@@ -273,6 +275,8 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 	var transcript_changed=view.get("events")!=intents.snapshot.get("events") or extension().get("reviewed_preview")!=intents.snapshot.get("interaction_extension",{}).get("reviewed_preview")
 	var map_revision_changed = extension().get("revision")!=intents.snapshot.get("interaction_extension",{}).get("revision")
 	view = intents.snapshot
+	if victory_pickup_waiting:
+		_check_victory_pickup.call_deferred()
 	campaign = view["campaign"]
 	actor = view["actor"]
 	items = view.get("inventory",[])
@@ -2150,7 +2154,7 @@ func show_victory_loot() -> void:
 		var selected: Dictionary=container.duplicate(true)
 		button(list,str(selected.get("name","Corpse"))+" · "+str(selected.get("items",[]).size())+" item stacks",func():
 			popup.queue_free()
-			show_loot_container(selected)
+			show_loot_container(selected,true)
 		)
 	if count==0:
 		label(list,"No disclosed corpse loot remains at this location.")
@@ -2170,7 +2174,7 @@ func show_loot() -> void:
 		label(list,"No disclosed eligible loot at the current location.")
 	popup.popup_centered(Vector2i(560,320))
 
-func show_loot_container(container: Dictionary) -> void:
+func show_loot_container(container: Dictionary,victory: bool=false) -> void:
 	var popup=popup_base(str(container["name"]))
 	var col=vbox(popup,5)
 	col.custom_minimum_size.x=580
@@ -2205,13 +2209,54 @@ func show_loot_container(container: Dictionary) -> void:
 				picks.append({"instance_id":entry["instance_id"],"quantity":int(entry["control"].value)})
 		for denom in money:
 			coins[denom]=int(money[denom].value)
-		dev_submit("loot_pickup",{"container_id":container["container_id"],"source_event_id":container["source_event_id"],"items":picks,"coins":coins})
+		var args={"container_id":container["container_id"],"source_event_id":container["source_event_id"],"items":picks,"coins":coins}
+		if victory:
+			_submit_victory_pickup("loot_pickup",args,popup)
+		else:
+			dev_submit("loot_pickup",args)
 	)
 	take.disabled=not can_choice("loot_pickup")
-	var all=button(actions,"Take all",func(): dev_submit("loot_take_all",{"container_id":container["container_id"],"source_event_id":container["source_event_id"]}))
+	var all=button(actions,"Take all",func():
+		var args={"container_id":container["container_id"],"source_event_id":container["source_event_id"]}
+		if victory:
+			_submit_victory_pickup("loot_take_all",args,popup)
+		else:
+			dev_submit("loot_take_all",args)
+	)
 	all.disabled=not can_choice("loot_take_all")
 	label(col,"Transfers are atomic; capacity and eligibility are checked by C3.",14,GOLD)
 	popup.popup_centered(Vector2i(620,430))
+
+# Acceptance is not settlement. Reopen only after a terminal authoritative result.
+func _submit_victory_pickup(kind: String,args: Dictionary,popup: Window) -> void:
+	if victory_pickup_waiting:
+		return
+	var reply=dev_submit(kind,args)
+	var rid=str(reply.get("request_id",local_pending_id))
+	if rid.is_empty():
+		return
+	victory_pickup_request=rid
+	victory_pickup_waiting=true
+	if is_instance_valid(popup):
+		popup.queue_free()
+	_check_victory_pickup.call_deferred()
+
+func _check_victory_pickup() -> void:
+	if not victory_pickup_waiting or not is_instance_valid(development_controller) or not is_inside_tree():
+		return
+	if extension().get("phase")!="idle":
+		return
+	var result=development_controller.request_status(victory_pickup_request)
+	if not result.get("ok",false) or not result.get("recorded",false):
+		return
+	var settled=str(result.get("status",""))
+	if not settled in ["committed","rejected","cancelled"]:
+		return
+	victory_pickup_waiting=false
+	victory_pickup_request=""
+	show_victory_loot()
+	if settled!="committed":
+		show_status("Loot transfer "+settled+". Review remaining loot and retry if appropriate.")
 
 func show_overview() -> void:
 	var result=development_controller.enquiry("overview",{})
