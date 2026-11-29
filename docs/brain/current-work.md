@@ -132,3 +132,7 @@ Trusted local story-store binding accepts an established single physical item in
 
 ## 0.0.39 quest lifecycle local foundation
 Added local trusted kill-target and gold reward binding methods, atomic kill objective progression from persisted NPC deaths, and single-claim gold reward transaction checking local issuer, funds and all objectives. Quest completion on claim is distinct from objective completion. These are persistence methods only: Adventure DM authoring and player claim dispatch are not yet connected; reward carrying-capacity and issuer eligibility checks require further integration. Gold-only reward slice is interim, not full item/XP rewards. No runtime/SQL tests or release. Source anchors checked.
+
+
+## 0.0.39 quest dispatch links
+Existing reviewed story_update now binds retrieval/kill objectives via structured identity keys and gold promises via issuer participant role, atomically with new story records. Registered quest_claim_reward in Adventure DM catalogue, local policy and verified narration dispatch. Claim currently requires explicit exact quest title wording; authoring requires already established IDs and existing parent quest. No new UI. Native/SQL tests and publication pending. Remaining limitations: natural-language claim breadth, acceptance flow, bound-objective anti-override validation, reward capacity/issuer eligibility and item/XP rewards. Source anchors checked.

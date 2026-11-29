@@ -76,6 +76,15 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 	if not nc.quiet_context(state):
 		return {"ok":false,"error":"Active encounter or unavailable encounter state; noncombat action blocked."}
 	var ruling: Dictionary={}
+	if kind=="quest_claim_reward":
+		var input=str(job["intent"]["args"].get("text","")).strip_edges().to_lower().trim_suffix(".")
+		var q=controller.registry.session.read(state,[SQL.stmt("SELECT title FROM story_records WHERE id=? AND kind='quest' AND visibility='player'",[args["quest_id"]])])
+		if job["intent"]["kind"]!="chat" or not q.get("ok",false) or q["sets"][0].size()!=1:
+			return {"ok":false,"error":"Public quest and explicit player claim required."}
+		var name=str(q["sets"][0][0]["title"]).to_lower()
+		if not input in ["claim reward for "+name,"collect reward for "+name,"claim bounty for "+name,"i claim the reward for "+name]:
+			return {"ok":false,"error":"Specify claim reward for the exact quest title."}
+		return {"ok":true,"ruling":{}}
 	if kind=="encounter_start":
 		if job["intent"]["kind"]!="chat" or not controller.registry.session.same_request(req,job.get("tool")):
 			return {"ok":false,"error":"Encounter start requires the current DM chat request."}

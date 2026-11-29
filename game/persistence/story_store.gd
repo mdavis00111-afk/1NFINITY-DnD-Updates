@@ -103,6 +103,32 @@ func update_story(id: String,request: Dictionary,local_review: bool = false) -> 
 			commands.append(SQL.stmt("UPDATE quests SET status=?,payload=? WHERE id=?",[a["status"],JSON.stringify(quest_payload),record_id]))
 		if a["location_id"]!=null:
 			commands.append(SQL.stmt("INSERT INTO world_links(id,location_id,quest_id,source_event_id) VALUES(?,?,?,"+EVENT+")",[make_id(),a["location_id"],record_id,rid]))
+	# Bind structured quest authoring keys in the same reviewed story write.
+	if old.is_empty() and a["kind"]=="objective":
+		var key: String=a["identity_key"]
+		if key.begins_with("retrieve:"):
+			var target=key.trim_prefix("retrieve:")
+			var item=read(state,[SQL.stmt("SELECT id FROM item_instances WHERE id=? AND quantity=1",[target])])
+			if not DTO.id_valid(target) or not item.get("ok",false) or item["sets"][0].size()!=1:
+				return fail("Retrieval target must be an established unique instance.")
+			commands.append(objective_binding_schema())
+			commands.append(SQL.stmt("INSERT INTO objective_item_bindings(objective_id,instance_id,actor_id) VALUES(?,?,?)",[record_id,target,state["actor_id"]]))
+		elif key.begins_with("kill:"):
+			var target=key.trim_prefix("kill:")
+			var actor=read(state,[SQL.stmt("SELECT id FROM actors WHERE id=? AND kind IN ('npc','enemy')",[target])])
+			if not DTO.id_valid(target) or not actor.get("ok",false) or actor["sets"][0].size()!=1:
+				return fail("Kill target must be an established actor.")
+			commands.append(kill_binding_schema())
+			commands.append(SQL.stmt("INSERT INTO objective_kill_bindings(objective_id,target_actor_id) VALUES(?,?)",[record_id,target]))
+	if old.is_empty() and a["kind"]=="quest":
+		for participant in participants:
+			var role: String=participant["role"]
+			if role.begins_with("reward_gp:"):
+				var amount=role.trim_prefix("reward_gp:")
+				if not amount.is_valid_int() or not DTO.whole(int(amount),1,1000000):
+					return fail("Invalid promised gold reward.")
+				commands.append(reward_binding_schema())
+				commands.append(SQL.stmt("INSERT INTO quest_reward_bindings(quest_id,issuer_id,gp) VALUES(?,?,?)",[record_id,participant["actor_id"],int(amount)]))
 	return _commit(ctx,commands,{"record_id":record_id},"Story record updated: "+a["title"]+".",a["visibility"])
 
 # Trusted local binding only. A unique physical item must already exist.

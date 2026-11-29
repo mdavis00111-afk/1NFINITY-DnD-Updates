@@ -314,7 +314,7 @@ func unresolved_packet(state: Dictionary,job: Dictionary,payload: Dictionary,reg
 	packet["lookup_facts"]=job["lookup_facts"]
 	packet["unresolved_intent"]=true
 	var combat: Dictionary = packet.get("combat",{})
-	var allowed: Array = ["item_use","spell_cast","encounter_start"]
+	var allowed: Array = ["item_use","spell_cast","encounter_start","quest_claim_reward"]
 	if combat.get("active",false):
 		allowed=["encounter_action"] if combat.get("status")=="active" else []
 	packet["mechanical_catalogue"]=catalogue(registry)["tools"].filter(func(row): return row["id"] in allowed)
