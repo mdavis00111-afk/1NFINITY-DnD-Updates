@@ -80,3 +80,6 @@ Death overlay now loads installed death JPEG. Victory and escape dialogs use ins
 
 ## Loot atlas representative mapping
 Workspace now uses AtlasTexture regions measured from the 1536x1024 supplied atlas, preserving existing item-specific and equipment glyphs. Explicit identifier-based representative categories for weapons, potions, scrolls, clothing, jewellery and supplies; unknown items retain text fallback. No rarity inference or mechanical changes. Not exhaustive per-item artwork mapping; native crop rendering untested.
+
+## Recovery crash window safeguard
+Journal exact death_recovery request in existing execute stage before committing relocation. Execute path handles only this local recovery operation, then resumes verified narration; existing settlement replay routes committed chat recovery to standalone narration without repeating mechanics. A crash before or after settlement retains request identity. Source audit only; native restart/retry acceptance remains owner testing. No publication.
