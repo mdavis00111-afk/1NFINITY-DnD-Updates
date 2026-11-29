@@ -3,6 +3,8 @@ Published 0.0.40. Binding final architecture in PROJECT_BRAIN; status in current
 
 ## Current priority — architecture restoration
 Diagnose the existing translator and restore one shared translator with outbound/inbound uses, a direct Godot-only mechanical return path, and Godot-owned narrative packet construction. Prefer smallest verified correction rather than a prescribed rewrite. Verify applicable mechanics, no-op dialogue, persistence and reported map failure end to end. Then separately verify/correct Combat DM handover and encounter isolation. Reuse existing mechanics and GUI. Do not merge roles, parse English in Godot or permit DM command envelopes. No publication until tested and owner approved.
+## Next after shared combat integration — DM tuning diagnostics
+Add Copy Chat and Copy Turn Log alongside existing Copy log in the in-game dropdown; use actual visible transcript and actual per-turn shared pipeline data to support owner-led DM tuning. See queued owner task in PROJECT_BRAIN.md. No gameplay or DM prompt changes in the diagnostic task.
 ## Corrective 0.0.39
 
 The four corrective workstreams were integrated into godot and alpha 0.0.39 is live. See TESTING.md for the scoped evidence, release checks and Windows owner acceptance.

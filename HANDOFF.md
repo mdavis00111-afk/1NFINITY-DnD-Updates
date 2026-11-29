@@ -10,6 +10,10 @@ Owner explicitly authorized documentation amendments on 30 November 2026. ChatGP
 
 Published version 0.0.40; manifest source 62cd07a8e5cdd9ca8d86eac6fc1c05b6b4968732. Source audit found no independent inbound AI stage, DM structured-command envelopes, restricted outbound direct dispatch and lexical death narration checks. Owner reports map non-functional; root cause unverified. These are deviations/defects, not approved architecture. Preserve unrelated inventory/portrait work and saves. Diagnose the existing translator and Adventure path first; prefer the smallest verified correction rather than a prescribed rebuild. Trace map end to end, test, then separately address Combat DM isolation. See NEXT_CHAT.md and TESTING.md. No new runtime tests executed in this documentation task.
 
+## Queued next task — clipboard diagnostics
+
+Owner requested two copy actions in the existing in-game dropdown alongside Copy log: Copy Chat and Copy Turn Log. See PROJECT_BRAIN.md, queued owner task, for the exact scope and pipeline trace. Wait for the completed shared Combat DM checkpoint before implementation; this is a queue entry only, not a transfer of active ownership or authorization to modify gameplay now. ChatGPT lead documentation-only coordination, base ffb24e792230bb14cc0d4a21c559ec83cf79f22d. No code or release changes.
+
 ## Historical checkpoints — not active assignments
 
 ## Current checkpoint

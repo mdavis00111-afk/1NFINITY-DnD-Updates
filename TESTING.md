@@ -10,6 +10,10 @@ Historical 0.0.39 evidence follows. Current published version 0.0.40; native Win
 - Adventure works independently before combat changes. Then verify separate Combat DM history, Godot-generated entry and result briefs, initiative/actor authority, shared mechanics and return to original Adventure conversation without combat-only restrictions leaking.
 - Run syntax, dependencies, SQLite transactions/recovery and targeted Godot suites; distinguish scripted transports from live Gemini and native Windows GUI/updater acceptance. Preserve saves/portraits/settings and existing UI. Check release hashes only on approved publication. Prior tests do not certify the new architecture. No tests run for the documentation-only checkpoint.
 
+## Queued diagnostics acceptance (not yet executed)
+
+After combat integration, confirm all three clipboard actions in the existing in-game dropdown. Copy Chat matches visible transcript, with original wording, speaker labels and chronological order. Copy Turn Log includes actual captured input, outbound translation, Godot retrieval/execution/validation, DM packet and reply, inbound translation, Godot results and displayed output, with Adventure/Combat identity and skips, failures and retries. Check direct potion success/failure, ordinary dialogue, DM reward, combat and aftermath; no invented stages or duplicate operations. Verify campaign isolation, credential redaction, honest capture scope, no new AI calls or gameplay changes, and unchanged existing Copy log. See PROJECT_BRAIN.md.
+
 ## Historical 0.0.39 acceptance
 
 Alpha 0.0.39 is live on godot through publication commit `a79339933b81c8be9e7e7bb97f38cd6c9646b587`. The public updater manifest pins source `34a157f48df66d8c1bf6ad177c88f92906d6f046`. Verified all 410 Git blobs, both served version stamps and the manifest at the updater URL. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46247384653)
