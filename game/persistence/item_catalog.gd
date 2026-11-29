@@ -76,6 +76,8 @@ func custom_valid(proposal: Variant) -> bool:
 	var keys = ["name","category","description","unit_weight_lb","cost_cp","properties","charges_max","attunement_required"]
 	if proposal is Dictionary and proposal.has("mechanical_attributes"):
 		keys.append("mechanical_attributes")
+	if proposal is Dictionary and proposal.has("effects"):
+		keys.append("effects")
 	if not DTO.exact_keys(proposal,keys) or not DTO.bounded_text(proposal["name"],100) or not DTO.bounded_text(proposal["description"],2000):
 		return false
 	if not proposal["category"] in CUSTOM_CATEGORIES or (proposal["unit_weight_lb"]!=null and not DTO.number(proposal["unit_weight_lb"],0,1000000)) or (proposal["cost_cp"]!=null and not DTO.whole(proposal["cost_cp"])) or (proposal["charges_max"]!=null and not DTO.whole(proposal["charges_max"])) or (proposal["attunement_required"]!=null and not proposal["attunement_required"] is bool):
@@ -87,6 +89,8 @@ func custom_valid(proposal: Variant) -> bool:
 		if not DTO.bounded_text(property,100) or property in seen:
 			return false
 		seen.append(property)
+	if proposal.has("effects") and not custom_effects_valid(proposal["effects"]):
+		return false
 	var attrs = proposal.get("mechanical_attributes")
 	if attrs!=null:
 		if not DTO.exact_keys(attrs,["damage","armor_class_base","range_feet","physical_options"]):
@@ -175,3 +179,27 @@ func exact_official_name(name: String) -> Dictionary:
 		return {"ok":false,"error":"Pinned catalogue unavailable."}
 	var result = SQL.run(path,[SQL.stmt("SELECT category,id FROM catalog WHERE category IN ('equipment','magic-items') AND lower(trim(name))=lower(trim(?)) ORDER BY category,id LIMIT 3",[name])],true)
 	return {"ok":true,"records":result["results"][0]} if result.get("ok",false) else {"ok":false,"error":"Pinned definition search failed."}
+
+# Structured proposals are persisted, not executable provider code.
+func custom_effects_valid(effects: Variant) -> bool:
+	if not effects is Array or effects.size()>12:
+		return false
+	var seen: Array=[]
+	for effect in effects:
+		if not DTO.exact_keys(effect,["id","kind","hidden","requires_attunement","parameters"]) or not DTO.bounded_text(effect["id"],80) or effect["id"] in seen or not effect["hidden"] is bool or not effect["requires_attunement"] is bool:
+			return false
+		seen.append(effect["id"])
+		var params=effect["parameters"]
+		match effect["kind"]:
+			"attack_bonus","damage_bonus","armor_class_bonus":
+				if not DTO.exact_keys(params,["amount"]) or not DTO.whole(params["amount"],-5,5):
+					return false
+			"extra_damage_on_hit":
+				if not DTO.exact_keys(params,["count","sides","type"]) or not DTO.whole(params["count"],1,10) or not params["sides"] in [4,6,8,10,12] or not params["type"] in ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"]:
+					return false
+			"curse_attunement_lock":
+				if not params is Dictionary or not params.is_empty() or not effect["requires_attunement"]:
+					return false
+			_:
+				return false
+	return true
