@@ -1,5 +1,9 @@
 # Active development handoff
 
+## Owner-authorized alpha 0.0.42
+
+Codex Cloud Linux is preparing the owner-approved live test from `643ea908c4ee98c8fefdd3ee12edef9e7154208f` on `release/0.0.42-prepare`, based on `0c7a13a`. It includes the reviewed concise narrator prompts, role-scoped schema fix and stateless relay, including contextual shove narration. The separate encounter-entry branch has no gameplay commits. Until the package workflow succeeds, the live version is 0.0.41.
+
 ## Shared translator relay review
 
 Codex Cloud Linux owns `fix/stateless-translator-relay`, based on current godot `0c7a13a` with concise narrator settings carried forward from `9638c7e`. Scope includes `complete_controller.gd`, `semantic_controller.gd`, `semantic_adapter.gd`, `tool_registry.gd`, `turn_context.gd`, `geography_reconciler.gd` and the semantic integration fixture. The branch contains the role-scoped schema correction, fresh translation requests, no-op fallbacks and unchanged narration when a map proposal is deferred. The owner confirmed that contextual actions such as shoving are expected to reach the active DM for narration. See TESTING.md for verification and outstanding acceptance. Published version 0.0.41.

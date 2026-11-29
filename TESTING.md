@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## Alpha 0.0.42 release candidate
+
+Owner authorized the live test. Candidate `643ea908c4ee98c8fefdd3ee12edef9e7154208f` passed all nine Godot 4.7.2 Linux cases with disposable SQLite and scripted provider replies, using the commands described in the shared relay section. Passed suites were gameplay, world, AI profile and campaign. Passed semantic modes were `dm-map`, `shared-adventure`, `shared-combat`, `clipboard-diagnostics` and `escape-outcome`. The production packaging script completed a local rehearsal against a disposable bare Git remote. It verified all 594 manifest entries and both version stamps. The candidate matches the live 0.0.41 path set. Windows and live Gemini are owner acceptance checks.
+
 ## Stateless shared translator review
 
 The owner’s fresh 0.0.41 trace shows a model reply with `continue:false` and otherwise empty Adventure fields blocking a dialogue turn. The trace also shows earlier narration attached to translation requests. Both were reproduced in the production request and controller paths. The current correction uses role-specific response schemas, ignores unsupported return fields and passes through uncertain player actions. The active DM still gets its own history.

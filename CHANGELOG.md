@@ -1,6 +1,13 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.42 owner playtest
+
+- Shortened the editable Adventure and Combat DM defaults and supplied the selected audience guidance once.
+- Removed past conversation from the shared translator requests. Adventure and Combat retain their separate narrator histories.
+- Forwarded uncertain and contextual actions, including shoves, to the active DM. Confirmed inventory, spell and resource denials still finish locally.
+- Kept the original DM reply when return translation yields no valid operations. Persisted supported map facts and audited uncertain proposals.
+
 ## 0.0.41 owner playtest
 
 - Shared Adventure and Combat translation, encounter-only combat history, and Adventure continuation from verified results.
