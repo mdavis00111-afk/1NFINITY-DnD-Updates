@@ -116,7 +116,7 @@ func public_actor(row: Dictionary,disclosures: Array) -> Dictionary:
 			sheet=parsed.duplicate(true)
 			# Current authoritative actor HP/resources, not frozen template HP.
 			sheet["combat"]=data.get("combat")
-	return {"actor_id":row["id"],"kind":row["kind"],"name":data["name"],"occupation":str(data.get("occupation","")),"location_id":row["location_id"],"source_event_id":source_id,"sheet":sheet,"sheet_status":"disclosed" if sheet!=null else ("descriptive_only" if data.get("descriptive_only")==true else "not_disclosed")}
+	return {"current_hp":data.get("combat",{}).get("hp_current"),"active_effects":data.get("combat",{}).get("conditions",[]),"actor_id":row["id"],"kind":row["kind"],"name":data["name"],"occupation":str(data.get("occupation","")),"location_id":row["location_id"],"source_event_id":source_id,"sheet":sheet,"sheet_status":"disclosed" if sheet!=null else ("descriptive_only" if data.get("descriptive_only")==true else "not_disclosed")}
 
 func spell_offers(actor: Dictionary) -> Dictionary:
 	var casting: Dictionary = actor.get("spellcasting",{})

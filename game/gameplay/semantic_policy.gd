@@ -74,7 +74,7 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 			return {"ok":false,"error":"It is not that combatant’s turn."}
 		if (e["active_actor_id"]!=state["actor_id"])!=job.get("automatic_combat",false):
 			return {"ok":false,"error":"Combatant authority does not match the journaled turn."}
-		if e["active_actor_id"]==state["actor_id"] and kind=="encounter_advance" and not str(job["intent"]["args"].get("text","")).strip_edges().to_lower().trim_suffix(".") in ["end turn","end my turn","i end my turn","pass turn"]:
+		if e["active_actor_id"]==state["actor_id"] and kind=="encounter_advance" and not job.get("outbound_direct",false):
 			return {"ok":false,"error":"Only the player may explicitly end their turn."}
 		return {"ok":true,"ruling":{}}
 	if not nc.quiet_context(state):

@@ -1,3 +1,7 @@
+## Runtime checkpoint A — partial outbound direct execution
+
+Implemented typed outbound ordinary attack/end-turn dispatch, removed literal invitation and end-turn shortcuts, and added compact NPC HP/conditions projection and settled combat prompt. Existing attack transaction reused. Remaining: generic spell/effect operations, NPC actor scope, inscription and quest shortcuts, continuation, full packet minimization, death archive and validation. Source anchor checks only; no native tests or publication. Branch corrective-ai-039; base 550d8e4cbb66b48133c0693d156063ea1129da12.
+
 # 1NFINITY D&D — active project brain
 
 ## BINDING OWNER CLARIFICATION — execution and minimal DM packet (0.0.39)

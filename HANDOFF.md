@@ -1,3 +1,7 @@
+## Runtime checkpoint A — partial outbound direct execution
+
+Implemented typed outbound ordinary attack/end-turn dispatch, removed literal invitation and end-turn shortcuts, and added compact NPC HP/conditions projection and settled combat prompt. Existing attack transaction reused. Remaining: generic spell/effect operations, NPC actor scope, inscription and quest shortcuts, continuation, full packet minimization, death archive and validation. Source anchor checks only; no native tests or publication. Branch corrective-ai-039; base 550d8e4cbb66b48133c0693d156063ea1129da12.
+
 # Active coordination — corrective AI integration
 
 Lead developer / GitHub connector; base 85a86af1b2d653ac90e5eaca4b345d7462612a59; feature branch corrective-ai-039; scope gameplay AI adapter/controller/policy/registry/context and necessary existing persistence adapters. Status: implementation in progress; no release. No other active owner identified in current corrective brief.

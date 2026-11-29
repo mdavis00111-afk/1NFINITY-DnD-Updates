@@ -80,14 +80,14 @@ func interpreter_context(state: Dictionary,job: Dictionary) -> Dictionary:
 			return {}
 		var encounter: Dictionary = current["encounter"]
 		if not encounter.is_empty():
-			packet["combat"]={"status":encounter.get("status"),"active_actor_id":encounter.get("active_actor_id"),"participant_ids":encounter.get("order",[]),"automatic_combat":job.get("automatic_combat",false)}
+			packet["combat"]={"status":encounter.get("status"),"encounter_id":encounter.get("id"),"active_actor_id":encounter.get("active_actor_id"),"participant_ids":encounter.get("order",[]),"automatic_combat":job.get("automatic_combat",false)}
+				packet["direct_operations"]=command_catalogue()["tools"].filter(func(row): return row["id"] in ["encounter_attack","encounter_advance"])
 	sample("interpreter_context_build",Time.get_ticks_msec()-clock)
 	return packet
 
 # A plainly worded invitation to a uniquely named visible NPC is already
 # resolved as a reference. Send the exact input straight to the DM.
 func ask_interpreter(state: Dictionary,job: Dictionary) -> void:
-	var text = str(job["intent"]["args"].get("text","")).strip_edges().to_lower().trim_suffix(".").trim_suffix("!").trim_suffix("?")
 	var combat_read = registry.session._encounter_read(state)
 	if not combat_read.get("ok",false):
 		stop("retry","Combat state unavailable.")
@@ -102,8 +102,6 @@ func ask_interpreter(state: Dictionary,job: Dictionary) -> void:
 				tied.sort()
 				order.append_array(tied)
 			operation={"kind":"encounter_order","args":{"encounter_id":e["id"],"order":order}}
-		elif e.get("active_actor_id")==state["actor_id"] and text in ["end turn","end my turn","i end my turn","pass turn"]:
-			operation={"kind":"encounter_advance","args":{"encounter_id":e["id"],"active_actor_id":state["actor_id"]}}
 		if not operation.is_empty():
 			job["tool"]=tool_for(job["intent"],state,operation["kind"],operation["args"])
 			job["stage"]="execute"
@@ -111,31 +109,7 @@ func ask_interpreter(state: Dictionary,job: Dictionary) -> void:
 			if update_active(job):
 				execute_active()
 			return
-	var prefix = "i invite " if text.begins_with("i invite ") else "invite "
-	if job["intent"]["kind"]!="chat" or not text.begins_with(prefix):
-		super.ask_interpreter(state,job)
-		return
-	var target = text.trim_prefix(prefix)
-	for suffix in [" to join my party"," to join our party"," to join the party"," to join me"," to join us"," to come with me"," to come with us"]:
-		if target.ends_with(suffix):
-			target=target.trim_suffix(suffix)
-			break
-	var packet = interpreter_context(state,job)
-	if packet.is_empty():
-		stop("retry","Revision-consistent invitation context unavailable.")
-		return
-	var candidates: Array = packet["references"]["npcs"].filter(func(row): return str(row["name"]).to_lower()==target)
-	if candidates.size()!=1:
-		# Unresolved references keep the normal lookup-only path.
-		ask("interpret",job,packet)
-		return
-	job["lookup_facts"]=[{"category":"world","subject":candidates[0]["name"],"invited_npc":candidates[0],"status":"invitation awaiting NPC response"}]
-	job["lookup_revision"]=state["revision"]
-	job["turn_id"]=job["intent"]["request_id"]
-	job["stage"]="narrate"
-	job["attempt"]={}
-	if update_active(job):
-		ask_unresolved_dm(job)
+	super.ask_interpreter(state,job)
 
 func prepare_dispatch(stage: String,payload: Dictionary,identity: Dictionary) -> Dictionary:
 	if stage!="narrate":
@@ -192,11 +166,17 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 	expanded.erase("loot")
 	expanded.erase("recent_events")
 	expanded["public_actors"]=ext.get("public_actors",[]).slice(0,32)
+	expanded["npc_state"]=expanded["public_actors"].map(func(row): return {"id":row["actor_id"],"name":row["name"],"hp":row.get("current_hp"),"effects":row.get("active_effects",[])})
 	var combat_read = registry.session._encounter_read(state)
 	if not combat_read.get("ok",false):
 		stop("retry","Authoritative combat context unavailable.")
 		return
 	var encounter: Dictionary = combat_read["encounter"]
+	for npc in expanded["npc_state"]:
+		var death = encounter.get("death_states",{}).get(npc["id"],{}).get("state","")
+		if not death.is_empty():
+			npc["status"]=death
+	expanded["concise_outcome"]={"action":job.get("tool",{}).get("kind",""),"npc_state":expanded["npc_state"]}
 	if encounter.is_empty():
 		var aftermath = registry.session.latest_combat_aftermath(state)
 		if not aftermath.get("ok",false):
@@ -259,6 +239,8 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 		return failure(status)
 	var required = {"items":envelope.get("required_items",[]),"spells":envelope.get("required_spells",[])}
 	envelope=envelope.duplicate(true)
+	var direct = envelope.get("direct_operation",{})
+	envelope.erase("direct_operation")
 	envelope.erase("required_items")
 	envelope.erase("required_spells")
 	if not registry.lookup_subjects_valid(envelope) or not registry.lookup_subjects_valid(required) or JSON.stringify(envelope).length()>4096:
@@ -285,6 +267,17 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 	job["lookup_revision"]=state["revision"]
 	job["turn_id"]=job["intent"]["request_id"]
 	job["stage"]="narrate"
+	if not direct is Dictionary:
+		stop("retry","Invalid direct operation.")
+		return failure(status)
+	if not direct.is_empty():
+		if job.get("automatic_combat",false) or not registry.interpreter_action_valid(direct) or not direct["kind"] in ["encounter_attack","encounter_advance"]:
+			stop("retry","Invalid outbound mechanical request.")
+			return failure(status)
+		job["tool"]=tool_for(job["intent"],state,direct["kind"],direct["args"])
+		job["outbound_direct"]=true
+		job["stage"]="execute"
+		job["attempt"]={}
 	var lower = text.strip_edges().to_lower()
 	if lower.begins_with("read the inscription on ") or lower.begins_with("inspect the inscription on "):
 		var target = lower.trim_prefix("read the inscription on ").trim_prefix("inspect the inscription on ").trim_suffix(".").trim_suffix("?").strip_edges()
