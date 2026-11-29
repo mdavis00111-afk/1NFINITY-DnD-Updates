@@ -345,7 +345,10 @@ func update_library() -> void:
 		var novel_store = NOVEL.new()
 		BACKGROUND_JOB.start(get_tree(), novel_store.resume_brief.bind(id), novel_store, synopsis_loaded.bind(id, heading, weakref(synopsis), Time.get_ticks_usec()))
 	synopsis.scroll_vertical=0
-	if is_instance_valid(resume_button): resume_button.disabled=false
+	var completion=NOVEL.new().completion_status(id)
+	if completion.get("completed",false):
+		synopsis.text="Campaign completed — read the saved novel.\n\n"+synopsis.text
+	if is_instance_valid(resume_button): resume_button.disabled=not completion.get("ok",false) or completion.get("completed",false)
 	if is_instance_valid(delete_button): delete_button.disabled=false
 
 func synopsis_loaded(text: String, id: String, heading: String, target: WeakRef, started: int) -> void:
@@ -613,6 +616,10 @@ func resume() -> void:
 	if mode != "library" or active.is_empty() or resume_in_progress:
 		return
 	var id = str(active["id"])
+	var completion=NOVEL.new().completion_status(id)
+	if not completion.get("ok",false) or completion.get("completed",false):
+		show_note("Campaign completed or completion status unavailable. Gameplay cannot resume.")
+		return
 	resume_in_progress = true
 	if is_instance_valid(resume_button):
 		resume_button.disabled = true
@@ -635,6 +642,12 @@ func resume_loaded(record: Dictionary, id: String, read_store: RefCounted, start
 	open_workspace()
 
 func open_workspace() -> void:
+	var completion=NOVEL.new().completion_status(str(active["id"]))
+	if not completion.get("ok",false) or completion.get("completed",false):
+		mode="library"
+		render()
+		show_note("Campaign completed or completion status unavailable. Gameplay cannot resume.")
+		return
 	mode="workspace"
 	render()
 

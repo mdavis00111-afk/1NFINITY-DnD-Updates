@@ -110,3 +110,16 @@ func final_chapter(id: String) -> Dictionary:
 func save_final_chapter(id: String,passage: Dictionary) -> bool:
 	var result=SQL.run(BASE.new().path_for(id),[SQL.stmt("CREATE TABLE IF NOT EXISTS campaign_final_chapter(id INTEGER PRIMARY KEY CHECK(id=1),title TEXT NOT NULL,prose TEXT NOT NULL,synopsis TEXT NOT NULL)"),SQL.stmt("INSERT INTO campaign_final_chapter(id,title,prose,synopsis) VALUES(1,?,?,?) ON CONFLICT(id) DO NOTHING",[passage["title"],passage["prose"],passage["synopsis"]])])
 	return result.get("ok",false) and not final_chapter(id).is_empty()
+
+# Fail closed on database errors; old campaigns without the table remain playable.
+func completion_status(id: String) -> Dictionary:
+	var path=BASE.new().path_for(id)
+	var exists=SQL.run(path,[SQL.stmt("SELECT name FROM sqlite_master WHERE type='table' AND name='campaign_final_chapter'")],true)
+	if not exists.get("ok",false):
+		return {"ok":false}
+	if exists["results"][0].is_empty():
+		return {"ok":true,"completed":false}
+	var result=SQL.run(path,[SQL.stmt("SELECT id FROM campaign_final_chapter WHERE id=1")],true)
+	if not result.get("ok",false):
+		return {"ok":false}
+	return {"ok":true,"completed":not result["results"][0].is_empty()}

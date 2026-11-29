@@ -44,3 +44,6 @@ Added last-visited settlement lookup using world_discovery.last_visit_event_id, 
 
 ## Final chapter checkpoint
 Existing novel writer drains pending passages then requests a final chapter from the manuscript, persists it in a singleton campaign_final_chapter table, and emits saved prose to campaign manager scrollable reader with Exit to Main Menu. Remaining: integrate final record into library/export, prevent resume, persist pending final request, retry UI, validate quest context and runtime. No release.
+
+## Completed campaign resume prevention
+Saved final chapter singleton is the durable completion marker. Library disables Resume; resume and workspace entry recheck marker; production semantic bind refuses completed or unreadable status. Legacy campaigns without final table remain playable. Existing book reading remains available; final chapter library/export integration and durable pending-final handling remain outstanding. Native tests not run.

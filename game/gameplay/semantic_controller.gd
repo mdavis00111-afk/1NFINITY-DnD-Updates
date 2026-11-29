@@ -22,6 +22,9 @@ var timing: Dictionary={}
 var timing_samples: Array=[]
 
 func bind_ai(id: String,context_reviewer: Callable=Callable(),prose_reviewer: Callable=Callable(),transport_factory: Callable=Callable()) -> Dictionary:
+	var completion=preload("res://campaigns/novel_store.gd").new().completion_status(id)
+	if not completion.get("ok",false) or completion.get("completed",false):
+		return {"ok":false,"error":"Campaign completed or completion status unavailable."}
 	if not is_inside_tree() or is_instance_valid(adapter):
 		return failure("Explicit development AI binding required.")
 	policy.controller=self
