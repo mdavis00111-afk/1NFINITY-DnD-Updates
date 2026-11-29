@@ -138,6 +138,7 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 		var encounter: Dictionary = encounter_result["encounter"]
 		# Public presentation only; do not export private participant records.
 		fresh["combat_presentation"]={"active":not encounter.is_empty(),"status":encounter.get("status","none"),"round":encounter.get("round",0)}
+		fresh["combat_presentation"]["player_dead"]=encounter.get("death_states",{}).get(actor_id,{}).get("state")=="dead"
 		committed_view=fresh.duplicate(true)
 		committed_view_key=projection_key
 	var job=active()

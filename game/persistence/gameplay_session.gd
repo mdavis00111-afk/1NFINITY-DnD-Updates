@@ -429,11 +429,21 @@ func encounter_advance(id: String, request: Dictionary) -> Dictionary:
 	var e: Dictionary = current["encounter"]
 	if e.get("id")!=request["args"]["encounter_id"] or e.get("status")!="active" or e.get("active_actor_id")!=request["args"]["active_actor_id"]:
 		return fail("Encounter or active combatant changed.")
-	e["cursor"]=int(e["cursor"])+1
-	if e["cursor"]==e["order"].size():
-		e["cursor"]=0
-		e["round"]=int(e["round"])+1
-	e["active_actor_id"]=e["order"][e["cursor"]]
+	var death_states: Dictionary = e.get("death_states",{})
+	if death_states.get(ctx["state"]["actor_id"],{}).get("state")=="dead":
+		return fail("Player death confirmed; encounter advancement stopped.")
+	var found=false
+	for _step in range(e["order"].size()):
+		e["cursor"]=int(e["cursor"])+1
+		if e["cursor"]==e["order"].size():
+			e["cursor"]=0
+			e["round"]=int(e["round"])+1
+		e["active_actor_id"]=e["order"][e["cursor"]]
+		if death_states.get(e["active_actor_id"],{}).get("state")!="dead":
+			found=true
+			break
+	if not found:
+		return fail("No surviving combatant; encounter completion required.")
 	var resources: Dictionary = e["resources"][e["active_actor_id"]]
 	resources["action"]=true
 	resources["bonus_action"]=true
@@ -506,6 +516,10 @@ func encounter_spend_resource(e: Dictionary,actor_id: String,kind: String,cost: 
 	if e.get("status")!="active" or not _encounter_resources_valid(e) or not e["resources"].has(actor_id):
 		return false
 	if kind!="reaction" and e["active_actor_id"]!=actor_id:
+		return false
+	if e.get("death_states",{}).get(actor_id,{}).get("state","alive")!="alive":
+		return false
+	if e.get("death_states",{}).values().any(func(d): return not COMBAT_DEATH.valid(d)):
 		return false
 	var r: Dictionary = e["resources"][actor_id]
 	if kind=="movement":

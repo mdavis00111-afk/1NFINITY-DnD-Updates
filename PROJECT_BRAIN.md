@@ -1,3 +1,7 @@
+## Unpublished death-state turn guard checkpoint
+
+Dead combatants are skipped in initiative advancement; confirmed controlled actor death stops further advancement. Resource spending rejects dying, stable and dead actors including movement. Development controller projection exposes confirmed player_dead from the persisted encounter. This is a presentation flag only; production screen mounting, respawn, novel finalization, healing and damage-at-zero remain outstanding. Native tests not run; no publication.
+
 ## Unpublished automatic death save checkpoint
 
 Turn advancement now rolls a dying incoming actor's death save in Godot and commits the face, outcome, actor HP/condition and encounter state in the existing guarded request transaction. Non-alive incoming actors have action, bonus action and reaction disabled. Stable/dead actors do not roll. Native tests not run. Dead actor skipping, movement restrictions, saving throw modifiers, damage at zero, healing, player death screen mounting and novel finalization remain outstanding. Approved screen wording: Return to the village (title only); The final chapter: Every adventurer's story must eventually come to an end. Discover how your story concludes, how your actions shaped the world and what becomes of those you leave behind. Your completed story will be preserved, available to revisit and read whenever you wish. Gemini must finish the existing novel beyond death, resolve narrative threads and preserve established history. No publication.
