@@ -2306,6 +2306,10 @@ func _check_victory_pickup() -> void:
 		_submit_next_victory_pickup()
 		return
 	victory_batch.clear()
+	if settled=="committed":
+		if development_controller.acknowledge_current_outcome():
+			return
+		show_status("Loot saved. Outcome acknowledgement not confirmed; retry Continue.")
 	show_victory_loot()
 	if settled!="committed":
 		show_status("Loot transfer "+settled+". Review remaining loot and retry if appropriate.")
