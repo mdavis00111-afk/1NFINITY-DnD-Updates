@@ -58,6 +58,13 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 	var args=req["args"]
 	var nc=controller.registry.noncombat
 	var dm_selected = job.get("dm_selected",false) and controller.registry.session.same_request(req,job.get("tool"))
+	if job.get("shared_adventure",false) and controller.registry.session.same_request(req,job.get("story_request")) and controller.committed_job_source(job,state):
+		if kind in controller.INBOUND_TRANSFERS:
+			dm_selected=controller.discovery_request_valid(req,job,state)
+		elif kind=="loot_take_all":
+			dm_selected=args["source_event_id"]==job.get("narration_event_id") and args["container_id"]==job.get("award_container")
+	if kind=="roll_dice" and job.get("direct_adventure",false) and not nc.quiet_context(state):
+		return {"ok":false,"error":"Adventure dice request is unavailable during an encounter."}
 	if kind in ["roll_dice","roll_save","apply_mechanics"]:
 		if job["intent"]["kind"]!="chat" or not controller.registry.session.same_request(req,job.get("tool")):
 			return {"ok":false,"error":"Operation must match the current DM action."}
@@ -158,7 +165,7 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 	elif kind in ["loot_pickup","loot_take_all"]:
 		if not nc.can_handle_loot(state):
 			return {"ok":false,"error":"Actor cannot handle the loot."}
-		if dm_selected:
+		if dm_selected or (job.get("direct_adventure",false) and controller.registry.session.same_request(req,job.get("tool"))):
 			if not controller.registry.source_valid(state,int(args["source_event_id"])):
 				return {"ok":false,"error":"Committed local container source unavailable."}
 		else:

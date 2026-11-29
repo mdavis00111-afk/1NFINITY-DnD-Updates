@@ -321,6 +321,13 @@ func run() -> void:
 		ctrl.queue_free()
 		finish()
 		return
+	if "--shared-adventure" in OS.get_cmdline_user_args():
+		await shared_adventure_case(id)
+		ctrl.close_session()
+		workspace.queue_free()
+		ctrl.queue_free()
+		finish()
+		return
 	if "--dm-map" in OS.get_cmdline_user_args():
 		await persistent_npc_location(id)
 		ctrl.close_session()
@@ -1001,6 +1008,84 @@ func pipeline_inscription_case(id: String) -> void:
 			return
 		expect(outbound.size()-calls==(1 if already_saved else 2) and ctrl.status.contains("Morning tide"),"Inscription uses one bounded proposal only on first read and no narration")
 
+func shared_adventure_case(id: String) -> void:
+	var state = session.token(id)
+	var actor_id = state["actor_id"]
+	var potion: Array = ctrl.view["interaction_extension"]["inventory_instances"].filter(func(row): return row["definition_id"]=="magic:potion-of-healing-common")
+	if not expect(potion.size()==1,"Fixture healing potion exists"):
+		return
+	var calls = outbound.size()
+	expect(ctrl.submit(pipeline_intent(id,"I drink my healing potion.")).get("ok",false),"Potion intent accepted")
+	if not await pump("interpret"):
+		return
+	expect(outbound.back()["prompt"].contains("item_use"),"Outbound catalogue exposes item use")
+	reply({"items":["Potion of Healing"],"required_items":["Potion of Healing"],"direct_operation":{"kind":"item_use","args":{"instance_id":potion[0]["instance_id"],"quantity":1,"target_id":actor_id}}})
+	if not await pump("idle"):
+		return
+	expect(outbound.size()-calls==1 and session.token(id)["actor"]["combat"]["hp_current"]>4,"Potion heals in Godot with one translator call")
+	expect(not ctrl.view["interaction_extension"]["inventory_instances"].any(func(row): return row["instance_id"]==potion[0]["instance_id"]),"GUI projection drops consumed potion")
+	for test in [
+		["I drink another healing potion.",{"items":["Potion of Healing"],"required_items":["Potion of Healing"]},"do not have"],
+		["I cast Cure Wounds.",{"spells":["Cure Wounds"],"required_spells":["Cure Wounds"]},"cannot cast"],
+		["I pick up 500 gold.",{"unsupported":"missing_loot_source"},"No established loot source"]
+	]:
+		var before = durable_snapshot(id)
+		calls=outbound.size()
+		expect(ctrl.submit(pipeline_intent(id,test[0])).get("ok",false),"Invalid mechanical attempt reaches translator")
+		if not await pump("interpret"):
+			return
+		reply(test[1])
+		if not await pump("idle"):
+			return
+		expect(outbound.size()-calls==1 and ctrl.status.contains(test[2]) and durable_snapshot(id)==before,"Unavailable operation terminates without mutation or DM call: "+test[0])
+
+	var dice = {"kind":"roll_dice","args":{"count":1,"sides":20,"modifier":0}}
+	var narration = "Mara tells you the watch changes at dusk."
+	calls=outbound.size()
+	expect(ctrl.submit(pipeline_intent(id,"Roll a d20 and ask Mara about the watch.")).get("ok",false),"Mixed intent accepted")
+	if not await pump("interpret"):
+		return
+	reply({"direct_operation":dice,"narrative":true})
+	if not await pump("narrate"):
+		return
+	expect(ctrl.last_dm_packet["concise_outcome"].has("total"),"Mixed DM packet carries verified Godot roll")
+	reply(narration)
+	if not await pump("inbound"):
+		return
+	expect(ctrl.adapter.payload["text"]==narration and ctrl.adapter.payload["committed_operation"]["kind"]=="roll_dice","Shared return translator receives exact prose and committed context")
+	reply({})
+	if not await pump("idle"):
+		return
+	expect(outbound.size()-calls==3,"Mixed request uses exactly three provider calls")
+
+	calls=outbound.size()
+	var action = pipeline_intent(id,"I ask Mara about the promised reward.")
+	expect(ctrl.submit(action).get("ok",false),"Dialogue accepted")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate"):
+		return
+	var gift = "Mara awards you one dagger and two gold pieces."
+	reply(gift)
+	if not await pump("inbound"):
+		return
+	var stale = ctrl.inflight.duplicate(true)
+	var award = {"kind":"loot_discover","award":true,"evidence":gift,"args":{"location_id":state["location_id"],"name":"Mara’s reward","items":[{"definition_id":"dagger","quantity":1,"charges":null,"condition":"intact","attunement":"not_required"}],"coins":money(2)}}
+	reply({"discoveries":[award]})
+	if not await pump("idle"):
+		return
+	expect(outbound.size()-calls==3 and session.token(id)["actor"]["coins"]["gp"]==7,"Explicit item and gold award settles with no fourth call")
+	var count: int = 0
+	for row in ctrl.view["interaction_extension"]["inventory_instances"]:
+		if row["definition_id"]=="dagger":
+			count+=int(row["quantity"])
+	expect(count==3,"Awarded item is owned after pickup")
+	expect(not ctrl.receive(stale,{"discoveries":[award]}).get("ok",false),"Old return callback rejected")
+	expect(session.token(id)["actor"]["coins"]["gp"]==7,"Callback replay cannot duplicate currency")
+	expect(ctrl.view["events"].any(func(row): return row.get("text")==gift),"Exact DM prose is in the committed transcript")
+	expect(BASE.new().gameplay_view(id)["actor"]["coins"]["gp"]==7,"Award survives a new campaign store read")
+
 func persistent_npc_location(id: String) -> void:
 	var before=durable_snapshot(id)
 	var calls=outbound.size()
@@ -1021,7 +1106,7 @@ func persistent_npc_location(id: String) -> void:
 		{"kind":"npc_description","subject":{"id":null,"local_key":"tessa"},"location":{"id":location_id,"local_key":null},"name":"Tessa","occupation":"weaver","visibility":"player","evidence":npc_evidence}
 	]
 	if "--dm-map" in OS.get_cmdline_user_args():
-		expect(outbound.back()["prompt"].contains("Map updates belong in geography.facts"),"Existing map function is explicit in the DM prompt")
+		expect(ctrl.adapter.transport.supplied_schema.is_empty(),"Adventure narrator uses prose transport")
 		var sent_prompt: String = outbound.back()["prompt"]
 		expect(sent_prompt.contains(NARRATOR.WORLD_AUTHORITY),"Adventure prompt protects world authority even with editable guidance")
 		var body = preload("res://systems/gemini.gd").request_payload(sent_prompt)
@@ -1038,11 +1123,16 @@ func persistent_npc_location(id: String) -> void:
 		response["geography"]["facts"].append({"kind":"relationship","from":origin,"to":village,"relation_kind":"relative","direction":"north","distance_miles":null,"precision":"provisional","visibility":"player","evidence":"Willowfen lies north of Oak Inn."})
 		response["geography"]["facts"].append({"kind":"route","subject":{"id":null,"local_key":"willow-road"},"from":origin,"to":village,"name":"Willow Road","route_kind":"road","precision":"provisional","distance_miles":null,"points":[],"visibility":"player","evidence":"The Willow Road connects Oak Inn and Willowfen."})
 	if "--dm-map" in OS.get_cmdline_user_args():
-		response["geography"]={"facts":response["geography"]["facts"]}
-	reply(response)
+		reply(response["text"])
+		if not await pump("inbound"):
+			return
+		expect(outbound.back()["prompt"].contains("Map updates belong in geography.facts"),"Return translator receives map contract")
+		reply({"geography":{"facts":response["geography"]["facts"]}})
+	else:
+		reply(response)
 	if not await pump("idle"):
 		return
-	expect(outbound.size()-calls==2,"Persistent world turn exactly two provider requests")
+	expect(outbound.size()-calls==3,"Persistent world turn uses player translator, plain DM and return translator")
 	var after=durable_snapshot(id)
 	expect(after["actor"]==before["actor"] and after["owned"]==before["owned"],"Descriptive world creation preserves player mechanics")
 	var statements=[

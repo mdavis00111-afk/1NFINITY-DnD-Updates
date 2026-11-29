@@ -240,8 +240,10 @@ static func generation_text(data: Dictionary, require_complete: bool = false, ma
 	# Structured parts are chunks of a single JSON document; inserting a newline
 	# can corrupt a split string or escape sequence. Preserve prose behavior.
 	var separator = "" if require_complete else "\n"
-	var output = separator.join(texts).strip_edges()
-	if output.is_empty() or (require_complete and output.length()>max_chars):
+	var output = separator.join(texts)
+	if not require_complete:
+		output=output.strip_edges()
+	if output.strip_edges().is_empty() or (require_complete and output.length()>max_chars):
 		return failure
 	return {"ok":true,"message":output.left(max_chars)}
 

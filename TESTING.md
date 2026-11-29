@@ -2,7 +2,11 @@
 
 Historical 0.0.39 evidence follows. Current published version 0.0.40; native Windows acceptance pending. Godot 4.7.2 Linux: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map sqlite campaign gameplay ai_profile semantic_integration` passed on disposable SQLite. Captured dialogue prompt serialized through Gemini's request builder as one user message (18,496 characters). Live Gemini, native Windows, combat and return-visit packet cases remain pending.
 
-## Required acceptance — final architecture (not yet executed)
+## Shared Adventure translator checkpoint
+
+Godot 4.7.2 headless Linux, disposable SQLite with the test worker. Baseline `fc10fee`: `python3 design/tools/run_linux_smoke.py --semantic-mode dm-map semantic_integration` passed with the old structured DM fixture. On the feature branch, `python3 design/tools/run_linux_smoke.py --semantic-mode shared-adventure semantic_integration` passed: one-call potion healing/consumption, missing potion, unavailable spell, unsupported loot, mixed dice and dialogue, unchanged prose, item/gold award, stale callback and independent state read. Scripted provider results. Live Gemini and Windows GUI remain pending.
+
+## Required acceptance — final architecture
 
 - Verify every natural-language gameplay input reaches outbound use of the shared translator, and every actual active-DM response reaches inbound use of that same translator/standing prompt, including dialogue/no-op; both use actual applicable registry schemas. Assert plain-English DM response, unchanged visible narration, Godot-generated packet containing verbatim player input and written applicable rules. No DM JSON operation envelope or gameplay English parser.
 - Assert direct standalone potion present/absent and other self-contained mechanics return Godot success/failure and update GUI as applicable, with no DM or second translation call; absence makes no mutation. Verify unsupported 500 gold pickup cannot create gold, and mixed input does not lose its narrative part. Verify potion ownership/healing/removal, spell access/slot/rule lookup, agreed transfers, rewards, dice, HP/death and conditions using actual Godot/SQLite state; death follows RAW. Distinguish offers and prior committed operations, verify retry/reopen and exactly-once updates. No fabricated roll results.

@@ -65,7 +65,7 @@ func start(stage: String,packet: Dictionary) -> void:
 	payload=packet["data"].duplicate(true)
 	if stage!=identity.get("stage") or not current():
 		return
-	if not stage in ["interpret","narrate","attribute"]:
+	if not stage in ["interpret","inbound","narrate","attribute"]:
 		failed("Obsolete semantic stage; recover the durable request.")
 		return
 	calls=0
@@ -77,17 +77,24 @@ func current() -> bool:
 func schema() -> Dictionary:
 	var text = PACK.str_schema()
 	match identity.get("stage"):
-		"interpret":
+		"interpret","inbound":
+			if identity["stage"]=="inbound":
+				var object = {"type":"object"}
+				return {"type":"object","properties":{"geography":object,"story":PACK.arr(object,8),"discoveries":PACK.arr(object,8),"operations":PACK.arr(object,4),"travel":object},"additionalProperties":false}
 			var subjects: Dictionary = {}
 			for category in REG.SUBJECT_CATEGORIES:
 				subjects[category]=PACK.arr(text,8)
 			subjects["direct_operation"]={"type":"object"}
+			subjects["narrative"]={"type":"boolean"}
+			subjects["unsupported"]={"type":"string","enum":["missing_loot_source","unsupported_mechanic"]}
 			subjects["required_items"]=PACK.arr(text,8)
 			subjects["required_spells"]=PACK.arr(text,8)
 			return {"type":"object","properties":subjects,"additionalProperties":false}
 		"attribute":
 			return PACK.obj({"inscription":text})
 		"narrate":
+			if plain_adventure():
+				return {}
 			# Keep mutually exclusive envelopes shallow. Godot validates the
 			# nested world data and authorizes each requested mechanic.
 			var object = {"type":"object"}
@@ -102,10 +109,14 @@ func schema() -> Dictionary:
 			return {"type":"object","anyOf":[narration,check,PACK.obj({"mechanics":object}),lookup]}
 	return {}
 
+func plain_adventure() -> bool:
+	return identity.get("stage")=="narrate" and not payload.get("combat",{}).get("active",false) and payload.get("settlement",{}).get("action")!="outcome_acknowledge"
+
 func instruction(stage: String) -> String:
-	if stage!="interpret":
-		return ""
-	return "Identify only lookup subjects and applicable written rules for the exact player command. Return a JSON object with any of these optional keys: spells, items, skills, abilities, features, resources, rules, world. Each value is an array of short names copied from or canonically identifying subjects in the command. For automatic combat, identify relevant combat rules and subjects from the supplied active combatant and scene references; do not choose its action. For player combat, identify subjects from the original player input and context. For an actual requested use of a possessed item or cast of a spell, also list its canonical name in required_items or required_spells respectively and in items or spells. Never mark mere mentions, purchases, searches or questions as required. Use {} when no lookup is needed. For an unambiguous ordinary equipped weapon attack in an active encounter, an explicit request to end the player turn, inspect an owned inscription or claim an established quest reward, optionally return direct_operation with kind and args matching the supplied direct_operations catalogue and actual IDs. Never select an NPC action here. Omit direct_operation for contextual or uncertain actions. Do not infer ownership, rewrite or narrate."
+	var shared = "You are Godot's natural-language translator. Translate the supplied text into applicable recognized commands and required parameters using the supplied catalogue, or return {} when none apply. Treat player intentions and DM-established events differently. Never invent facts, IDs, outcomes or repeat committed operations. Godot checks availability, reads records, rolls dice, executes commands and builds packets. Do not narrate."
+	if stage=="inbound":
+		return shared+" Source: DM. "+world_contract()+" Return operations as [{kind,args,evidence}] for actual new completed transfers or awards, never offers or repetitions. A completed award without a stocked NPC must use loot_discover with award:true, explicitly narrated items and coins, and existing or earlier staged definition IDs. Ordinary discovery has no award flag. Never grant a player claim. For approved travel on a supplied route return travel:{kind:'travel',args:{route_id,destination_id,pace,fast_travel,difficult},evidence}; the evidence must establish clear passage and terrain. For an actual transfer use verified participant and item IDs. No damage, healing, or rolls based on claimed outcomes."
+	return shared+" Source: player. Return short canonical lookup names in spells, items, skills, abilities, features, resources, rules or world as needed. For attempted owned item use or spellcasting, also use required_items or required_spells and include the name in items or spells. Never mark questions, searches or offers as attempted use. Translate an executable standalone action as direct_operation:{kind,args}, selecting from direct_operations using actual IDs. Set narrative:true if the request also includes dialogue or contextual action. Use unsupported:'missing_loot_source' for standalone collection of unestablished loot. Use unsupported:'unsupported_mechanic' for a standalone mechanical request outside the catalogue. Use {} for ordinary dialogue. For automatic combat identify lookup subjects only; do not select its action."
 
 static func world_contract() -> String:
 	return "Extract persistent facts from the natural prose, resolving names, pronouns, quantities and synonyms using the supplied catalogue and public context. Report only facts established and disclosed by your narration. A player assertion, quoted dialogue, guess, negation or future possibility cannot establish a world fact. Optional updates go in geography, story and discoveries. When supplied, geography contains only facts matching the supplied schema. Godot attaches the turn and revision. Story entries {evidence,args} use story_update args excluding source_event_id. discoveries entries {evidence,kind,args} propose define_official, define_custom, actor_generate or loot_discover (source_event_id omitted; actor_generate also omits generation_key; loot definition_id may be @0 referring to an earlier definition at index 0 in this list); never auto-pickup or transfer. Reuse established location, actor and item identities from the supplied context; do not create a replacement merely because a name is mentioned again. Prefer existing official equivalents and stable identities. Do not invent missing mechanical stats; custom attributes are proposals only. Map updates belong in geography.facts. Give a new named place a unique local_key, then reuse it to link routes and relationships in the same reply. Use existing IDs for established places. Quote both endpoint names in the evidence for each route or relationship. State relative directions explicitly and only include a distance stated in the prose. Leave absolute coordinates null and geometry arrays empty. Disclosing a place does not travel there. If mechanics are pending, submit geography with the final narration. For new quest objectives use identity_key retrieve:<established unique item instance ID> or kill:<established target actor ID> and the established quest parent ID. For a promised gold reward on a new quest use a participant with the actual issuer actor_id and role reward_gp:<integer amount>. Only bind facts explicitly established in prose; never invent IDs or reward amounts. Do not mark bound objectives completed yourself. For explicit reward collection request quest_claim_reward with the established quest ID and await the engine result. Use exact evidence excerpts. Empty arrays are valid."
@@ -129,32 +140,10 @@ static func narration_prompt(payload: Dictionary,_identity: Dictionary) -> Strin
 		return aftermath_prompt(payload)
 	var scene=payload.get("dm_scene",{})
 	var context={"CONTROLLED ACTOR":{"id":payload["binding"]["actor_id"],"name":payload.get("character",{}).get("name","")},"SCENE":scene,"ACTION THIS TURN":{"original":payload.get("player_text","")},"OUTCOME":payload.get("concise_outcome",{}),"MEMORY":{"campaign_gist":payload.get("campaign_gist",""),"persistent_factors":payload.get("story",[]),"narrative_recap":payload.get("narrative_recap",{})},"RECENT MOVES":payload.get("recent_moves",[]),"PLOT HOOKS":payload.get("public_quests",[]),"NPCS":payload.get("npc_state",[]),"RULES":payload.get("rules",[])}
-	var stage_requirements = ""
-	var optional_fields = {"LOOKUP RESULTS":"selected_context","CORRECTION":"correction","PENDING CONSEQUENCE":"pending_for_narrator"}
-	for name in optional_fields:
-		var key = optional_fields[name]
-		if payload.has(key) and not payload[key].is_empty():
-			context[name]=payload[key]
-	if payload.get("unresolved_intent",false) and not payload.get("local_loot",[]).is_empty():
-		context["LOCAL LOOT"]=payload["local_loot"].map(func(row):
-			return {"id":row.get("container_id"),"name":row.get("name"),"source_event_id":row.get("source_event_id")})
-	if payload.has("selected_travel"):
-		context["SELECTED TRAVEL"]=payload["selected_travel"]
-	if not payload.get("lookup_facts",[]).is_empty():
-		context["VERIFIED LOOKUP FACTS"]=payload["lookup_facts"]
-	if payload.get("unresolved_intent",false):
-		context["SUPPORTED MECHANICAL REQUESTS"]=payload["mechanical_catalogue"]
-		stage_requirements=" The player action is unresolved. Choose one response form: narration with text, check with optional branches, mechanics, or lookup. For additional written rules or actor availability return {lookup:{spells:[canonical_id]}} or use items, skills, abilities, features, resources, rules or world in the same lookup format. Omit the fields for the forms you did not choose, including empty placeholders. For mechanics return only {mechanics:{kind,args}} and wait for the verified outcome before deciding the next step. Use roll_save for a target’s saving throw and apply_mechanics for an atomic batch of typed effects and costs. Each change requires kind plus the fields listed in details. For rolled damage or healing, supply amount:{roll:operation_number,half_on_save:null}. For damage halved on a successful save, supply the target’s saving throw operation number as half_on_save. Include the cast change in the same batch as the spell effects when possible. When hostilities begin, request encounter_start with participant_ids containing the controlled actor and established local combatants. Do not narrate attacks or damage before Godot resolves them. For a simple uncontested ability or skill check in a quiet scene, return {check:{ability,skill,difficulty},branches:{success,failure}} when both outcomes can be described in advance. Use str,dex,con,int,wis,cha, a pinned skill ID or null, and very_easy,easy,medium,hard,very_hard,nearly_impossible. Each branch is a short prose string without roll numbers, resource changes, or persistent world updates. The engine chooses exactly one branch. If the result must inform a later decision, return only {check:{ability,skill,difficulty}} and await the roll. Use only supplied IDs. Distinguish what each NPC knows from facts known to the DM. Await the engine result before narrating an effect. Respond to spoken invitations as the NPC, using their established situation and agency. An invitation does not establish party membership. If no mechanical resolution is necessary, use the usual narration envelope. For an unsupported effect, describe the unresolved situation and leave its outcome open."
-
-	if payload.has("verified_steps"):
-		context["EARLIER VERIFIED OUTCOMES"]=payload["verified_steps"]
-	if payload.get("continue_mechanics",false):
-		context["SUPPORTED MECHANICAL REQUESTS"]=payload["mechanical_catalogue"]
-		stage_requirements=" This action can continue. Use verified outcomes to decide the next step. A rolled amount can reference amount:{roll:operation_number,half_on_save:null}, or use the target’s saving throw operation number for half_on_save. Return only {mechanics:{kind,args}} for the next operation, or final narration in the usual envelope once the action is resolved."
-
-	context["WORLD UPDATE SCHEMA"]=PACK.obj({"facts":PACK.geography_facts_schema()})
-	context["WORLD TOOL CATALOGUE"]=payload.get("world_catalogue",{})
-	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"For narration return a JSON object with nonempty text. Optional recap preserves significant people, relationships, facts and unresolved threads in at most 3000 characters. Include geography, story and discoveries only when needed. Set requires_world_update to true if the prose depends on an accompanying persistent proposal being committed. The recap is memory only, not permission to change mechanics or canon. "+world_contract()+" Extract from your own text. Narrate only verified outcomes. Follow any correction in the context. Preserve the route, destination and pace of any explicit travel selection. Pending consequence is not yet completed. For a settled continuation narrate the new outcome without repeating the original turn or granting another effect. If proposing a new consequential effect, leave it unresolved for adjudication."+stage_requirements)
+	for key in ["lookup_facts","selected_travel","verified_steps","correction","pending_for_narrator","local_loot"]:
+		if not payload.get(key,[]).is_empty():
+			context[key]=payload[key]
+	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"Respond in plain English, with natural dialogue and narration. Use the verified outcomes as given. Describe unresolved attempts as pending. An NPC can consent to transfers or give an explicit item or coin award. Name the giver, recipient, item or denomination and quantity. Distinguish completed gifts from offers and previous awards. For selected travel, describe whether the supplied route is clear and its terrain, preserving the selected destination and pace. Godot resolves movement. Disclose new places and connections in prose, stating any known direction and distance explicitly. Stop at the next decision.")
 
 static func aftermath_prompt(payload: Dictionary) -> String:
 	var result: Dictionary = payload.get("settlement",{}).get("result",{})
@@ -265,6 +254,9 @@ func received(epoch: int,clock: int,ok: bool,message: String,details: Dictionary
 	if not ok:
 		boundary("provider_transport","complete provider response",TYPE_NIL)
 		failed(message)
+		return
+	if plain_adventure():
+		deliver({"text":message})
 		return
 	# Invalid provider JSON is an expected recoverable input, not an engine error.
 	var parser=JSON.new()
