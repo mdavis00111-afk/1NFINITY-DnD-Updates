@@ -204,3 +204,6 @@ Progress dialog remains open on Retry Writing, disables retry during active prov
 See TESTING.md for candidate validation. Windows installation and live acceptance remain owner tests.
 
 Packaged 0.0.38 source 4b9a019f716154a316e3278f9c4c1ead51fee4e5; 410 verified Git blobs. Live acceptance outstanding.
+
+## Alpha 0.0.39 development — first combat action slice
+Local transactional Dash and Disengage actions, per-turn flags, Dash movement allowance, and zero-HP miss preservation. Existing encounter payloads remain readable. No provider exposure or movement geometry/opportunity attack execution yet; Disengage flag is recorded for future movement handler. Native tests and release pending. Not the complete combat milestone.

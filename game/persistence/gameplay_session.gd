@@ -456,6 +456,8 @@ func encounter_advance(id: String, request: Dictionary) -> Dictionary:
 	resources["bonus_action"]=true
 	resources["reaction"]=true
 	resources["movement_spent"]=0
+	if e.has("turn_flags"):
+		e["turn_flags"].erase(e["active_actor_id"])
 	var commands: Array = []
 	var saves: Array = []
 	var deaths: Dictionary = e.get("death_states",{})
@@ -535,7 +537,8 @@ func encounter_spend_resource(e: Dictionary,actor_id: String,kind: String,cost: 
 		return false
 	var r: Dictionary = e["resources"][actor_id]
 	if kind=="movement":
-		if cost<=0 or speed_limit<0 or cost>speed_limit-int(r["movement_spent"]):
+		var extra: int = speed_limit if e.get("turn_flags",{}).get(actor_id,{}).get("dash",false) else 0
+		if cost<=0 or speed_limit<0 or cost>speed_limit+extra-int(r["movement_spent"]):
 			return false
 		r["movement_spent"]=int(r["movement_spent"])+cost
 		return true
@@ -547,6 +550,35 @@ func encounter_spend_resource(e: Dictionary,actor_id: String,kind: String,cost: 
 # Trusted local lifecycle operation. The caller must establish that hostilities
 # have ended; this does not itself kill, move, surrender or loot any actor.
 # Keep the final encounter record for recovery and later loot presentation.
+func encounter_action(id: String, request: Dictionary) -> Dictionary:
+	var ctx = begin(id,request,"encounter_action",["encounter_id","actor_id","action"])
+	if not ctx.get("ok",false) or ctx.get("replayed",false):
+		return ctx
+	var current = _encounter_read(ctx["state"])
+	if not current.get("ok",false):
+		return current
+	var e: Dictionary = current["encounter"]
+	var args: Dictionary = request["args"]
+	if e.get("id")!=args["encounter_id"] or e.get("active_actor_id")!=args["actor_id"] or not args["action"] in ["dash","disengage"]:
+		return fail("Unsupported action or inactive combatant.")
+	var q = read(ctx["state"],[SQL.stmt("SELECT payload FROM actors WHERE id=? AND location_id=?",[args["actor_id"],ctx["state"]["location_id"]])])
+	if not q.get("ok",false) or q["sets"][0].size()!=1:
+		return fail("Combat actor unavailable.")
+	var actor = JSON.parse_string(q["sets"][0][0]["payload"])
+	if not actor is Dictionary or not actor.get("combat") is Dictionary:
+		return fail("Invalid combat actor.")
+	var combat: Dictionary = actor["combat"]
+	if not DTO.whole(combat.get("hp_current"),1) or not combat.get("conditions") is Array or not combat["conditions"].is_empty() or not combat.get("active_effects") is Array or not combat["active_effects"].is_empty():
+		return fail("Actor conditions require a dedicated handler.")
+	if not encounter_spend_resource(e,args["actor_id"],"action"):
+		return fail("Action unavailable.")
+	var flags: Dictionary = e.get("turn_flags",{})
+	var actor_flags: Dictionary = flags.get(args["actor_id"],{})
+	actor_flags[args["action"]]=true
+	flags[args["actor_id"]]=actor_flags
+	e["turn_flags"]=flags
+	return _encounter_save(ctx,current,e,"Combat action recorded: "+args["action"])
+
 func encounter_complete(id: String, request: Dictionary) -> Dictionary:
 	var ctx = begin(id,request,"encounter_complete",["encounter_id","active_actor_id","reason"])
 	if not ctx.get("ok",false) or ctx.get("replayed",false):
@@ -707,7 +739,7 @@ func encounter_resolved_attack(id: String,request: Dictionary,spec: Dictionary) 
 	if not damage.get("ok",false):
 		return damage
 	var death: Dictionary = {}
-	if damage["hp_after"]==0:
+	if damage["hp_after"]==0 and (damage["hp_before"]>0 or int(damage["overflow"])>0):
 		# Ordinary enemies die at zero; special cases need a separate handler.
 		if damage["hp_before"]==0:
 			death=COMBAT_DEATH.damage_at_zero(e["death_states"][target],int(damage["overflow"]),int(combat["hp_max"]),result["critical"])

@@ -89,3 +89,6 @@ Closing escape dialog or failed Continue acknowledgement now disposes the old di
 
 ## Final chapter retry audit
 Progress dialog remains open on Retry Writing, disables retry during active provider generation, updates status and disposes on cancel or completed chapter. Durable final request and archived reader remain unchanged. Native dialog behavior not executed. No publication.
+
+## Alpha 0.0.39 development — first combat action slice
+Local transactional Dash and Disengage actions, per-turn flags, Dash movement allowance, and zero-HP miss preservation. Existing encounter payloads remain readable. No provider exposure or movement geometry/opportunity attack execution yet; Disengage flag is recorded for future movement handler. Native tests and release pending. Not the complete combat milestone.

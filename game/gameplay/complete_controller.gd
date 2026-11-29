@@ -977,7 +977,7 @@ func combat_lifecycle(request: Dictionary) -> Dictionary:
 	if not active().is_empty() or not data["work"]["queued"].is_empty() or not inflight.is_empty() or data["state"]["pending_turn_id"]!=null or not idle_database():
 		return failure("Recover the pending turn before changing the encounter.")
 	var kind = request.get("kind")
-	if not kind in ["encounter_start","encounter_order","encounter_advance","encounter_complete"]:
+	if not kind in ["encounter_start","encounter_order","encounter_advance","encounter_complete","encounter_action"]:
 		return failure("Unsupported combat lifecycle operation.")
 	running=true
 	var result: Dictionary
@@ -990,6 +990,8 @@ func combat_lifecycle(request: Dictionary) -> Dictionary:
 			result=registry.session.encounter_advance(campaign_id,request)
 		"encounter_complete":
 			result=registry.session.encounter_complete(campaign_id,request)
+		"encounter_action":
+			result=registry.session.encounter_action(campaign_id,request)
 	running=false
 	if result.get("ok",false):
 		# Refresh only from confirmed durable state, never the proposed request.
