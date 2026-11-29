@@ -10,6 +10,8 @@ The corrective changes cover the gameplay semantic controller, adapter, policy, 
 
 ## Next implementation
 
+Codex Cloud Linux owns the ordered DM authority, NPC attitude, and content-profile improvements on `feature/dm-authority-profiles`, based on live godot `21314184d55279b8999700e89b85299959c077eb` and carrying the tested combat outcome fix `f922fbb8`. Scope covers semantic packets, NPC creation and persistence, and prompt settings. In progress. Composer padding remains separate.
+
 Codex Cloud Linux completed and pushed `f922fbb8fd12ee79e94cb65b7dc077ecf7d437a0` on `fix/combat-outcome-controls`. Godot 4.7.2 Linux passed all 14 suites and focused Victory, Escape, loss, and Adventure aftermath controls with disposable saves. The separate background novelist audit passed. The fix is ready for review and native Windows acceptance. The updater serves published 0.0.39.
 
 Windows owner acceptance covers upgrading from 0.0.38 and rollback with saved data intact, live Gemini spell resolution and retry, campaign reopen with NPC death persisted, independent DM prompts, automatic combat turns and Adventure aftermath, and the approved 1280×720 layout. Known coverage limits are priced or consumed casting components, triggered reactions and the full level-up choice workflow. The separate composer padding work remains on fix/player-composer-padding.
