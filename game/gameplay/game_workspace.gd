@@ -2160,6 +2160,7 @@ func show_victory_loot() -> void:
 		label(list,"No disclosed corpse loot remains at this location.")
 	label(col,"Uncollected items remain in their original containers.",14,GOLD)
 	popup.get_ok_button().text="Leave remaining loot / Continue"
+	popup.confirmed.connect(func(): development_controller.acknowledge_current_outcome())
 	popup.popup_centered(Vector2i(620,430))
 
 func show_loot() -> void:

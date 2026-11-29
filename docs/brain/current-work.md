@@ -17,3 +17,6 @@ Victory per-container pickup now tracks request identity independently of UI acc
 
 ## Victory projection correction
 Source audit found the interim selector filtered for `corpse`, but NPC retirement and loot store actually persist `encounter_outcome`. Corrected selector to match authoritative source_kind. Persistent acknowledgement still pending; no native test or publication.
+
+## Durable outcome acknowledgement
+New completed victory/escape records carry outcome_pending in existing SQLite JSON. Controller recovers pending outcomes after reopen; explicit Continue acknowledges through guarded local transaction, not AI. Legacy records unchanged. Source-only checkpoint; runtime, failure recovery UI and full selection remain unverified. Existing _commit references action_seconds without a declared parameter in this baseline; must resolve before release.

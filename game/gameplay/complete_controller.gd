@@ -148,11 +148,11 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 		fresh["combat_presentation"]["player_dead"]=encounter.get("death_states",{}).get(actor_id,{}).get("state")=="dead"
 		if not encounter.is_empty():
 			observed_encounter_id=str(encounter.get("id",""))
-		elif not observed_encounter_id.is_empty():
-			var completed=registry.session.encounter_completed_read(campaign_id,observed_encounter_id)
-			if completed.get("ok",false):
+		else:
+			var completed=registry.session.pending_outcome(state)
+			if completed.get("ok",false) and not completed["encounter"].is_empty():
 				fresh["combat_presentation"]["outcome"]=completed["encounter"]["completion"].duplicate(true)
-				fresh["combat_presentation"]["outcome_id"]=observed_encounter_id
+				fresh["combat_presentation"]["outcome_id"]=completed["encounter"]["id"]
 		committed_view=fresh.duplicate(true)
 		committed_view_key=projection_key
 	var job=active()
@@ -1006,4 +1006,20 @@ func _sync_outcome_screen() -> void:
 				outcome_dialog.hide()
 				workspace.show_victory_loot()
 		)
+	outcome_dialog.confirmed.connect(func(): acknowledge_current_outcome())
+	outcome_dialog.canceled.connect(func(): shown_outcomes.erase(outcome_id))
 	outcome_dialog.popup_centered(Vector2i(560,320))
+
+func acknowledge_current_outcome() -> bool:
+	if closed or running or not reload() or not active().is_empty() or not idle_database():
+		return false
+	var eid=str(view.get("combat_presentation",{}).get("outcome_id",""))
+	if eid.is_empty():
+		return false
+	var request={"schema_version":"2","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":data["state"]["revision"],"request_id":registry.session.make_id(),"kind":"outcome_acknowledge","args":{"encounter_id":eid}}
+	var result=registry.session.acknowledge_outcome(campaign_id,request)
+	if not result.get("ok",false):
+		shown_outcomes.erase(eid)
+		return false
+	refresh()
+	return true
