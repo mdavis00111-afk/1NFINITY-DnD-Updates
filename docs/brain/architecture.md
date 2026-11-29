@@ -1,5 +1,33 @@
 # Architecture and guardrails
 
+## CORE STRUCTURE AND EXECUTION GATE — binding owner instruction
+
+This is the core architecture of the entire game, not a feature proposal. All historical instructions that conflict with it are superseded.
+
+Player input → outbound AI extracts lookup requests → Godot retrieves SQL records and written rules, verifies requested possession/availability → original input plus relevant results goes to DM → DM adjudicates → inbound AI extracts typed commands → Godot executes dice/data operations and returns results → repeat internally until final narration. No player intervention between operations.
+
+Godot is a librarian, dice service, UI and authoritative record keeper. It does not interpret spells, items, player sentences, contextual rules or choose gameplay outcomes. Adding a spell or item to SQL must not require new GDScript effect code. AI determines what to roll and what changes to request; Godot validates identities, availability, numeric bounds, revisions and transaction integrity, executes and records. No arbitrary SQL or AI-invented dice. Godot maintains initiative sequencing and XP thresholds, presents written level-up choices and records selected changes. This applies to every gameplay system.
+
+### Ordered completion checklist (0.0.39)
+1. Architecture briefs — committed.
+2. Outbound semantic lookup extraction — implemented, untested.
+3. SQL rule and availability lookup — partial; NPC scope and eligibility gaps remain.
+4. Original input and relevant facts to DM — implemented, untested.
+5. Inbound typed command extraction — partial.
+6. Generic roll_dice — committed, untested.
+7. Generic state operations — outstanding: HP/temp HP, inventory/equipment, currency, spells/slots, resources, conditions/effects, XP/progression, NPC/world/quest records, location/time and turn resources. Reuse existing safe persistence, not per-spell or per-item adjudication.
+8. Repeated command/result loop — outstanding: durable operation IDs, actual receipts, continuation until final prose, no duplicate mutations, bounded recovery. Do not finish a turn merely because a roll returned.
+9. Remove legacy hardcoded contextual adjudication, literal player sentence dispatch and spell/item-specific effect restrictions once equivalent generic paths are wired.
+10. Apply and verify the same pipeline across all gameplay systems, including NPC turns and level-up.
+11. Validate syntax, dependencies, SQL schema/transactions, replay/recovery and release hashes. Report only tests actually executed. Owner performs native Windows gameplay and visual acceptance; not a prerequisite to Alpha publication.
+12. Package and publish via existing automatic updater; verify manifest and release hashes before claiming publication.
+
+### Development execution discipline
+When owner authorizes completion, proceed through the entire remaining checklist without requesting approval between steps or returning a progress-only answer instead of doing available work. Do not repeat architecture explanations in place of implementation. Inspect actual source, implement, commit, verify and continue. A prompt change, documentation commit or isolated primitive is not completion. Stop only for a genuine blocker that cannot be resolved with available tools, and identify the exact failed operation and remaining work. Follow repository branch coordination and preserve saves, approved GUI and updater. Update PROJECT_BRAIN.md and current-work on every development commit. Keep statuses evidence-based; do not silently mark partial features complete.
+
+Checkpoint base: c0715b4a683fbea3dabfdc899534b7995b1d88fa. Published 0.0.38; development 0.0.39. This documentation checkpoint does not implement or test the remaining steps.
+
+
 ## AUTHORITATIVE GLOBAL GAMEPLAY CONTRACT — OWNER DIRECTIVE
 This supersedes all conflicting historical design notes and applies to EVERY gameplay system, not just combat. Do not reinterpret this boundary in later sessions.
 
