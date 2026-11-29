@@ -1,6 +1,13 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.39 corrective alpha
+
+- Adventure and Combat DMs use separate editable guidance and narrative histories. Adventure resumes from verified aftermath after combat.
+- DM requests use live location, NPC and written-rule context. Location history refreshes on arrival, return, significant changes and every 15 Adventure requests.
+- Godot executes and records typed mechanics across multiple requests, returning verified rolls and effects before final narration. Recovery preserves committed results.
+- Automatic NPC turns, contextual travel, and persisted death and recovery share the existing campaign records and updater.
+
 ## 0.0.37 Windows playtest
 
 - Read a campaign novel that Gemini writes from the committed adventure in the background.

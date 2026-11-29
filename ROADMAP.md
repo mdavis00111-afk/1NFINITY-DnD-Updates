@@ -1,12 +1,9 @@
 # Roadmap
 Published 0.0.38; unpublished corrective 0.0.39. Binding authority in PROJECT_BRAIN; status in current-work. No new engine or GUI.
-## Ordered corrective work
-1. Action 1: actual minimal DM projection and representative packet evidence (NEXT_CHAT).
-2. Audit registry/persistence; actor-scoped SQL and eligibility including NPCs, rituals/materials/slots/resources; correct contextual/literal restrictions only after safe equivalent paths.
-3. Connect generic typed state operations using existing services; HP/temp HP, inventory/equipment, currency, slots/resources, effects, XP/progression, NPC/world/quest/location/time/turn state. No per-spell effect code.
-4. Durable command/result continuation with distinct IDs, actual receipts, replay protection and bounded recovery until final narration; no player intervention or premature completion.
-5. Verify shared combat lifecycle, separate conversations and steering, automatic NPC turns, bonus-only/unsupported action completion, retreat and existing outcome interfaces. Text-only theatre-of-mind; no tactical geometry in this release. Verify quest acceptance/rewards and progression integration; see current-work for defects.
-6. Validate syntax/dependencies/SQL/recovery, actual packet behavior and release hashes. Owner Windows acceptance; publish only authorized completed candidate via existing updater.
+## Corrective 0.0.39
+
+The four corrective workstreams have a validated Linux candidate on corrective-ai-039. See TESTING.md for the scoped evidence, release checks and Windows owner acceptance.
+
 ## Deferred / separate work
 Performance: preserve existing pinned rules, persistent IPC, background paths and retained UI; review initial binding, remaining main-thread mechanical/reconciliation paths, revision-aware inventory/equipment/spell projections and owner latency. Keep diagnostics safe and bounded.
 Cloud sync optional, separate from gameplay critical path. Preserve campaign portability and local saves; no forced cloud dependency.
