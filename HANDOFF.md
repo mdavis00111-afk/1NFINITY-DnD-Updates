@@ -718,3 +718,7 @@ Existing reviewed story_update now binds retrieval/kill objectives via structure
 
 ## 0.0.39 attack command integration
 Registered encounter_attack in DM catalogue, active combat policy, registry and verified narration. Godot reads equipped official main-hand melee weapon, pinned damage dice, ability modifiers and proficiencies, then reuses existing transactional attack resolver. No provider numerical inputs. Initial slice excludes ranged/ammunition, unarmed, special weapons, complex effects and damage traits; NPCs need compatible persisted equipment/statistics. Theatre-of-mind reach and feature handling still need audit. No native or SQL tests, no publication. Source anchors checked.
+
+
+## 0.0.39 custom item attack dispatch
+Removed official-only restriction for validated custom item definitions. Attack reads persisted mechanical_attributes.damage, properties and applicable typed attack/damage bonuses, respecting attunement. No inferred custom proficiency (explicit definition ID only). Extra damage packets, ranged, official magic item effects and other unsupported mechanics remain outstanding; do not claim all items executable. No native/SQL tests or publication. Source anchors checked.
