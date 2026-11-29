@@ -1,3 +1,7 @@
+## Unpublished zero HP checkpoint
+
+Commits 047ee72388dd2423cc2f21559be071c477824d75 and 6b6a0b4392210cfbefbacaffffad8436e8692245 add combat_death.gd pure zero HP, death save and damage-at-zero transitions and connect initial lethal attack settlement to encounter death_states and actor HP/conditions. Ordinary enemy kind defaults to death; special NPC/monster policy and knockout selection not integrated. Death saves and damage at zero are not yet wired into turn progression, healing, or persistence; screen, artwork, respawn and novel ending remain outstanding. No runtime tests or publication.
+
 ## Unpublished death screen presentation checkpoint
 
 Source commit 9270bdfec69fe4bd10a308c5fb0fa3a643179b92 adds game/campaigns/death_screen.gd with native gold-text choices and duplicate-click guard. Approved artwork must be imported unchanged as game/themes/death_scene.png; fallback is a plain panel, not approved artwork. Screen is not mounted yet. Confirmed RAW death, respawn transaction, campaign archive and existing novel writer final chapter integration remain outstanding. Novel writer currently consumes committed narration events in order; finalization must preserve that cursor and append exactly once. No native tests or publication.
