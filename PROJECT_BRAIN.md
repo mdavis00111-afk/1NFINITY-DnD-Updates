@@ -1,3 +1,7 @@
+## Unpublished development death screen mounting checkpoint
+
+Development controller mounts native death screen on committed player_dead projection, blocks ordinary submissions after death, and emits typed respawn/final_chapter choice signals. Choice consumers, artwork import and production manager integration remain outstanding. Owner confirmed NPC death is permanent: remove active actor record, retain immutable historical death/identity and corpse/loot separately; prevent regeneration. NPC deletion requires schema/foreign-key review and is not implemented. Native tests not run; no publication.
+
 ## Unpublished death-state turn guard checkpoint
 
 Dead combatants are skipped in initiative advancement; confirmed controlled actor death stops further advancement. Resource spending rejects dying, stable and dead actors including movement. Development controller projection exposes confirmed player_dead from the persisted encounter. This is a presentation flag only; production screen mounting, respawn, novel finalization, healing and damage-at-zero remain outstanding. Native tests not run; no publication.

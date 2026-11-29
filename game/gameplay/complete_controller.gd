@@ -2,6 +2,10 @@ extends Node
 const PERF_LOG = preload("res://systems/performance_log.gd")
 ## Explicit development-only binding. No live Gemini, no production manager wiring.
 signal view_changed(snapshot: Dictionary)
+signal death_choice_requested(choice: String)
+const DEATH_SCREEN=preload("res://campaigns/death_screen.gd")
+var death_overlay: Control
+var death_workspace: WeakRef
 signal semantic_requested(stage: String, packet: Dictionary)
 signal semantic_cancelled(identity: Dictionary)
 static var bindings: Dictionary={}
@@ -203,11 +207,21 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 		for opt in packet["preparation_options"]:
 			opt["available"]=true
 			opt["warning"]="Verified rest and complete prepared list required."
+	if fresh.get("combat_presentation",{}).get("player_dead",false):
+		ext["phase"]="blocked"
+		ext["supported_intents"]=[]
+		ext["choice_tools"]=[]
+		ext["can_queue"]=false
+		if packet is Dictionary:
+			packet["phase"]="blocked"
+			packet["supported_intents"]=[]
+			packet["can_queue"]=false
 	fresh["interaction_extension"]=ext
 	view=fresh
 	notifying=true
 	view_changed.emit(fresh.duplicate(true))
 	notifying=false
+	_sync_death_screen.call_deferred()
 
 func acknowledge(intent: Dictionary,ok: bool,message: String) -> Dictionary:
 	return {"ok":ok,"request_id":intent.get("request_id",""),"message":message}
@@ -216,6 +230,9 @@ func submit(intent: Dictionary) -> Dictionary:
 	if closed or running or notifying or not reload():
 		return acknowledge(intent,false,"Controller busy or unavailable.")
 	var state=data["state"]
+	var death_read=registry.session._encounter_read(state)
+	if not death_read.get("ok",false) or death_read["encounter"].get("death_states",{}).get(actor_id,{}).get("state")=="dead":
+		return acknowledge(intent,false,"Player death or encounter state unavailable.")
 	if not (registry.session.request_valid(intent,"1") or registry.session.request_valid(intent,"2")) or intent["campaign_id"]!=campaign_id or intent["actor_id"]!=actor_id or intent["expected_revision"]!=state["revision"]:
 		return acknowledge(intent,false,"Stale or invalid intention.")
 	var kind=intent["kind"]
@@ -831,7 +848,21 @@ func mount_workspace(workspace: Node,leave: Callable,settings: Callable) -> Dict
 	workspace.configure(view,view["campaign"],leave,settings,Callable(),false,"",submit)
 	workspace.bind_development_controller(self)
 	view_changed.connect(workspace.apply_authoritative_view,CONNECT_DEFERRED)
+	death_workspace=weakref(workspace)
+	_sync_death_screen.call_deferred()
 	return {"ok":true}
+
+func _sync_death_screen() -> void:
+	if closed or death_workspace==null or not view.get("combat_presentation",{}).get("player_dead",false):
+		return
+	var workspace=death_workspace.get_ref()
+	if not is_instance_valid(workspace) or not workspace.is_inside_tree() or is_instance_valid(death_overlay):
+		return
+	death_overlay=DEATH_SCREEN.new()
+	death_overlay.z_index=100
+	death_overlay.respawn_requested.connect(func(): death_choice_requested.emit("respawn"))
+	death_overlay.final_chapter_requested.connect(func(): death_choice_requested.emit("final_chapter"))
+	workspace.add_child(death_overlay)
 
 func routes_to(destination: String,revision: int) -> Dictionary:
 	var state=registry.session.token(campaign_id)
