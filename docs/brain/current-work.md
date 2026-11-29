@@ -1,6 +1,6 @@
 # Current implementation status
 
-Branch corrective-ai-039; published 0.0.38, corrective 0.0.39 unpublished. Binding requirements and existing outcome functionality in PROJECT_BRAIN.md; architecture in architecture.md. Status below is source checkpoint evidence, not runtime acceptance.
+Published 0.0.39 on godot after integration from corrective-ai-039. Binding requirements and existing outcome functionality in PROJECT_BRAIN.md; architecture in architecture.md. Status below is source checkpoint evidence, not runtime acceptance.
 
 ## Implemented / partial
 
@@ -10,8 +10,10 @@ The corrective branch now keeps live location memory and separate Adventure and 
 
 ## Outstanding defects / validation
 
-Publish the validated source through the existing godot alpha packaging workflow. Verify the public manifest, immutable source, 410 blob hashes and synchronized version stamps. Owner Windows gameplay, live Gemini, layout and updater rollback remain acceptance tests. Priced or consumed spell components, triggered reactions and full level-up choice application remain outside this candidate's implemented coverage.
+Windows owner acceptance covers upgrading from 0.0.38 and rollback with saved data intact, live Gemini spell resolution and retry, campaign reopen with NPC death persisted, independent DM prompts, automatic combat turns and Adventure aftermath, and the approved 1280×720 layout. Known coverage limits are priced or consumed casting components, triggered reactions and the full level-up choice workflow.
 
 ## Evidence and next step
 
-Godot 4.7.2 Linux import and all 14 smoke suites passed using disposable SQLite with `python3 design/tools/run_linux_smoke.py --semantic-mode corrective-build`. Eight focused semantic modes also passed: dm-map, conditional-check, chat-recovery, dm-first, transport-retry, menu-shortcuts, typed-invite and provider-format. The serialized dialogue request was captured through the Gemini HTTP body builder. The corrective fixture verified persistent lookups and replay, Fireball saves and rounded damage derived by Godot from committed rolls, atomic slot and NPC death updates, automatic NPC turns, distinct steering and memory, local return and 15-turn refresh, and exploration death recovery. The existing alpha packager completed an isolated local 0.0.39 dry run with 410 verified Git blobs and both version stamps synchronized. Live publication and native Windows acceptance are tracked separately.
+Alpha 0.0.39 is live on godot through publication commit `a79339933b81c8be9e7e7bb97f38cd6c9646b587`. The public updater manifest pins source `34a157f48df66d8c1bf6ad177c88f92906d6f046`. Verified all 410 Git blobs, both served version stamps and the manifest at the updater URL. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46247384653)
+
+Linux validation and Windows acceptance are recorded in TESTING.md.

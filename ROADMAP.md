@@ -1,8 +1,8 @@
 # Roadmap
-Published 0.0.38; unpublished corrective 0.0.39. Binding authority in PROJECT_BRAIN; status in current-work. No new engine or GUI.
+Published 0.0.39. Binding authority in PROJECT_BRAIN; status in current-work. No new engine or GUI.
 ## Corrective 0.0.39
 
-The four corrective workstreams have a validated Linux candidate on corrective-ai-039. See TESTING.md for the scoped evidence, release checks and Windows owner acceptance.
+The four corrective workstreams were integrated into godot and alpha 0.0.39 is live. See TESTING.md for the scoped evidence, release checks and Windows owner acceptance.
 
 ## Deferred / separate work
 Performance: preserve existing pinned rules, persistent IPC, background paths and retained UI; review initial binding, remaining main-thread mechanical/reconciliation paths, revision-aware inventory/equipment/spell projections and owner latency. Keep diagnostics safe and bounded.

@@ -3,6 +3,8 @@ Live channel: `godot`. See [channel.json](channel.json) for the current release 
 
 ## 0.0.39 corrective alpha
 
+Alpha 0.0.39 is live on godot through publication commit `a79339933b81c8be9e7e7bb97f38cd6c9646b587`. The public updater manifest pins source `34a157f48df66d8c1bf6ad177c88f92906d6f046`. Verified all 410 Git blobs, both served version stamps and the manifest at the updater URL. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46247384653)
+
 - Adventure and Combat DMs use separate editable guidance and narrative histories. Adventure resumes from verified aftermath after combat.
 - DM requests use live location, NPC and written-rule context. Location history refreshes on arrival, return, significant changes and every 15 Adventure requests.
 - Godot executes and records typed mechanics across multiple requests, returning verified rolls and effects before final narration. Recovery preserves committed results.
