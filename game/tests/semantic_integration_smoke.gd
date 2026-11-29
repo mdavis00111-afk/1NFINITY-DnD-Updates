@@ -307,6 +307,13 @@ func run() -> void:
 		ctrl.queue_free()
 		finish()
 		return
+	if "--escape-outcome" in OS.get_cmdline_user_args():
+		await escape_outcome_case(id,mara)
+		ctrl.close_session()
+		workspace.queue_free()
+		ctrl.queue_free()
+		finish()
+		return
 	if "--corrective-build" in OS.get_cmdline_user_args():
 		await corrective_build_case(id,mara)
 		ctrl.close_session()
@@ -2167,10 +2174,34 @@ func corrective_build_case(id: String, npc_id: String) -> void:
 		if ctrl.view.get("combat_presentation",{}).has("outcome_id"):
 			break
 		await process_frame
-	if not expect(ctrl.acknowledge_current_outcome(),"Existing victory outcome can be acknowledged"):
+	await process_frame
+	var victory: AcceptDialog = workspace.victory_dialog
+	if not expect(is_instance_valid(victory) and victory.visible,"Victory shows the loot selector"):
 		return
+	victory.canceled.emit()
+	await process_frame
+	await process_frame
+	expect(session.pending_outcome(session.token(id)).get("encounter",{}).has("completion"),"Closing Victory preserves the pending outcome")
+	victory=workspace.victory_dialog
+	if not expect(is_instance_valid(victory) and victory.visible,"Victory reopens after cancellation"):
+		return
+	var spinners=victory.find_children("*","SpinBox",true,false)
+	var take=outcome_button(victory,"Take selected & continue")
+	if not expect(not spinners.is_empty() and is_instance_valid(take) and not take.disabled,"Victory offers enabled corpse loot controls"):
+		return
+	var before_loot: Array=session.token(id)["actor"]["inventory"]
+	spinners[0].value=1
+	take.pressed.emit()
 	if not await pump("narrate"):
 		return
+	var after_loot: Array=session.token(id)["actor"]["inventory"]
+	var before_units: int=0
+	var after_units: int=0
+	for row in before_loot:
+		before_units+=int(row["quantity"])
+	for row in after_loot:
+		after_units+=int(row["quantity"])
+	expect(after_units==before_units+1 and not is_instance_valid(workspace.victory_dialog),"One selected unit settles before Adventure aftermath")
 	var aftermath: String=outbound.back()["prompt"]
 	expect(aftermath.contains("Adventure steering fixture") and aftermath.contains("blue shadow") and aftermath.contains("VERIFIED AFTERMATH") and not aftermath.contains("steady breathing") and not aftermath.contains("flames fade"),"Aftermath resumes the Adventure conversation without combat prose")
 	reply({"text":"The room falls quiet again."})
@@ -2266,10 +2297,73 @@ func corrective_location_case(id: String, retired_id: String) -> void:
 	reply({"text":"You die at the foot of the well."})
 	if not await pump("settled"):
 		return
-	ctrl.recover_from_death()
+	await process_frame
+	var overlay=ctrl.death_overlay
+	if not expect(is_instance_valid(overlay) and overlay.visible and not overlay.recovery_button.disabled,"Settled loss shows the enabled recovery choice"):
+		return
+	var final_choice=outcome_button(overlay,"The final chapter")
+	if not expect(is_instance_valid(final_choice),"Loss also offers the final chapter"):
+		return
+	var final_requested: Array = []
+	ctrl.death_choice_requested.connect(func(choice): final_requested.append(choice),CONNECT_ONE_SHOT)
+	final_choice.pressed.emit()
+	expect(final_requested==["final_chapter"],"Final Chapter sends the settled loss choice to campaign management")
+	overlay.allow_retry()
+	overlay.recovery_button.pressed.emit()
 	if not await pump("narrate"):
 		return
 	var recovered = session.token(id)
 	expect(recovered["location_id"]==village and recovered["actor"]["combat"]["hp_current"]==recovered["actor"]["combat"]["hp_max"] and SESSION.player_death_state(recovered,{})=="alive","Existing recovery returns to the last visited settlement and clears off-encounter death")
 	reply({"text":"You wake in the village inn."})
 	await pump("idle")
+
+func outcome_button(parent: Node, prefix: String) -> Button:
+	for node in parent.find_children("*","Button",true,false):
+		if node.text.begins_with(prefix):
+			return node
+	return null
+
+func escape_outcome_case(id: String,npc_id: String) -> void:
+	var state=session.token(id)
+	var actor_id: String=state["actor_id"]
+	var start={"schema_version":"2","campaign_id":id,"actor_id":actor_id,"expected_revision":state["revision"],"request_id":session.make_id(),"kind":"encounter_start","args":{"participant_ids":[actor_id,npc_id]}}
+	if not expect(session.encounter_start(id,start).get("ok",false),"Start escape fixture encounter"):
+		return
+	var e: Dictionary=session.encounter_read(id)["encounter"]
+	if e["status"]=="initiative_pending":
+		var order: Array=[]
+		for group in e["groups"]:
+			order.append_array(group["actor_ids"])
+		var req={"schema_version":"2","campaign_id":id,"actor_id":actor_id,"expected_revision":session.token(id)["revision"],"request_id":session.make_id(),"kind":"encounter_order","args":{"encounter_id":e["id"],"order":order}}
+		if not expect(session.encounter_order(id,req).get("ok",false),"Resolve initiative"):
+			return
+		e=session.encounter_read(id)["encounter"]
+	var before=session.token(id)
+	var end={"schema_version":"2","campaign_id":id,"actor_id":actor_id,"expected_revision":before["revision"],"request_id":session.make_id(),"kind":"encounter_complete","args":{"encounter_id":e["id"],"active_actor_id":e["active_actor_id"],"reason":"retreat"}}
+	if not expect(session.encounter_complete(id,end).get("ok",false),"Commit escape"):
+		return
+	ctrl.refresh()
+	for frame in range(10):
+		await process_frame
+		if is_instance_valid(ctrl.outcome_dialog):
+			break
+	var escape=ctrl.outcome_dialog
+	if not expect(is_instance_valid(escape) and escape.visible and escape.title=="Escaped","Escape popup opens"):
+		print("Escape fixture projection: ",ctrl.view.get("combat_presentation",{})," dialog=",escape," active=",ctrl.active().get("stage","idle"))
+		return
+	expect(outcome_button(escape,"Return to a known location")!=null,"Escape offers known location")
+	escape.custom_action.emit("return")
+	if not await pump("narrate"):
+		return
+	var aftermath: String=outbound.back()["prompt"]
+	expect(aftermath.contains("VERIFIED AFTERMATH") and aftermath.contains('"result":"escape"'),"Escape hands a factual brief to Adventure")
+	reply({"text":"The party reaches a quiet stretch of road."})
+	if not await pump("idle"):
+		return
+	var after=session.token(id)
+	expect(session.pending_outcome(after)["encounter"].is_empty() and outbound.size()==1,"Escape settles one Adventure brief and clears the pending outcome")
+	expect(after["location_id"]==before["location_id"] and after["actor"]==before["actor"],"Escape grants no travel, healing or items")
+	var maps=workspace.find_children("*","Window",true,false).filter(func(window): return window.has_method("request_travel"))
+	if expect(maps.size()==1,"Return button opens the map"):
+		var map=maps[0]
+		expect(map.intent_revision==int(after["revision"]) and map.intent_handler.is_valid(),"Escape opens the map after the committed Adventure brief with travel enabled")

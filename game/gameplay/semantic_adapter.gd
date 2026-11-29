@@ -69,7 +69,7 @@ func start(stage: String,packet: Dictionary) -> void:
 		failed("Obsolete semantic stage; recover the durable request.")
 		return
 	calls=0
-	send.call_deferred()
+	send.call_deferred(identity["attempt_id"])
 
 func current() -> bool:
 	return is_instance_valid(controller) and not controller.closed and not identity.is_empty() and controller.inflight==identity
@@ -192,8 +192,8 @@ static func combat_prompt(payload: Dictionary) -> String:
 		instructions+=" Return final narration with text once no more mechanics are needed."
 	return NARRATOR.build(str(payload.get("maturity_id","standard")),packet,{},instructions,NARRATOR.COMBAT_KEY)
 
-func send() -> void:
-	if not current():
+func send(attempt_id: String) -> void:
+	if not current() or identity["attempt_id"]!=attempt_id or is_instance_valid(transport):
 		return
 	if calls>=MAX_CALLS:
 		failed("Provider retry limit reached.")

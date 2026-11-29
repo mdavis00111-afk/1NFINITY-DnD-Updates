@@ -46,6 +46,7 @@ var development_controller: Node
 var local_pending_id=""
 var victory_pickup_request=""
 var victory_pickup_waiting=false
+var victory_dialog: AcceptDialog
 var victory_batch: Array=[]
 var local_pending_text=""
 var view: Dictionary = {}
@@ -298,9 +299,12 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 		return true
 	full_refreshes+=1
 	# Preserve mounted workspace, transcript container, composer and dice controls.
-	# Close revision-bound dialogs just as the previous full redraw did.
+	# The selected outcome survives refreshes for the same committed encounter.
+	var outcome_id: String = view.get("combat_presentation",{}).get("outcome_id","")
 	for child in get_children():
 		if child is Window:
+			if not outcome_id.is_empty() and child.get_meta("combat_outcome_id","")==outcome_id:
+				continue
 			if child == character_sheet_dialog and character_sheet_actor == actor:
 				child.hide()
 			else:
@@ -2174,7 +2178,11 @@ func show_public_actors() -> void:
 # Victory uses the same authoritative pickup service as ordinary loot.
 # Each container is a separate transaction; never imply accepted means committed.
 func show_victory_loot() -> void:
+	if is_instance_valid(victory_dialog) and not victory_dialog.is_queued_for_deletion():
+		return
 	var popup=popup_base("Victory — collect loot")
+	victory_dialog=popup
+	popup.set_meta("combat_outcome_id",view.get("combat_presentation",{}).get("outcome_id",""))
 	var art=StyleBoxTexture.new()
 	art.texture=preload("res://themes/combat_outcomes/victory_scene.png")
 	art.modulate_color=Color(0.22,0.22,0.22,1.0)
@@ -2210,8 +2218,9 @@ func show_victory_loot() -> void:
 				else: cp+=qty*float(entry["cp"])
 		selected_summary.text="Selected units: "+str(total)+"\nKnown catalogue value: "+String.num(cp/100.0,3)+" gp"+(" (partial; unknown prices)" if unknown else "")
 	var groups: Array=[]
+	var defeated: Array = view.get("combat_presentation",{}).get("outcome",{}).get("defeated_actor_ids",[])
 	for container in extension().get("loot_containers",[]):
-		if container.get("source_kind")!="encounter_outcome":
+		if container.get("source_kind")!="encounter_outcome" or not container.get("source_actor_id") in defeated:
 			continue
 		label(list,str(container.get("name","Corpse")),16,GOLD)
 		var group={"container_id":container["container_id"],"source_event_id":container["source_event_id"],"items":[],"coins":{}}
@@ -2263,11 +2272,13 @@ func show_victory_loot() -> void:
 	label(col,"Each corpse transfer is committed separately. If one fails, remaining selections stop.",14,GOLD)
 	popup.get_ok_button().text="Leave All / Continue"
 	popup.confirmed.connect(func():
+		popup.hide()
 		if not development_controller.acknowledge_current_outcome():
 			show_victory_loot.call_deferred()
 	)
-	# Closing is not consent to leave loot. Keep the pending outcome visible.
-	popup.canceled.connect(func(): show_victory_loot.call_deferred())
+	popup.canceled.connect(func():
+		popup.hide()
+		show_victory_loot.call_deferred())
 	popup.popup_centered(Vector2i(900,600))
 
 func _submit_next_victory_pickup(popup: Window=null) -> void:
@@ -2360,6 +2371,7 @@ func _submit_victory_pickup(kind: String,args: Dictionary,popup: Window) -> void
 	victory_pickup_request=rid
 	victory_pickup_waiting=true
 	if is_instance_valid(popup):
+		popup.hide()
 		popup.queue_free()
 	_check_victory_pickup.call_deferred()
 

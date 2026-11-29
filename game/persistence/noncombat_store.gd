@@ -16,6 +16,11 @@ func safe_actor(state: Dictionary) -> bool:
 	var a = state["actor"]
 	return RAW.actor_ready(a) and a["combat"]["conditions"].is_empty() and a["combat"]["exhaustion"]==0 and a.get("review_required",[]).is_empty()
 
+func can_handle_loot(state: Dictionary) -> bool:
+	var actor: Dictionary = state["actor"]
+	return RAW.actor_ready(actor,false) and not actor["combat"]["conditions"].any(func(condition):
+		return condition in ["incapacitated","paralyzed","petrified","stunned","unconscious"])
+
 func quiet_context(state: Dictionary) -> bool:
 	var q = read(state,[SQL.stmt("SELECT count(*) AS n FROM encounters WHERE status NOT IN ('resolved','completed','closed','defeated')")])
 	return q.get("ok",false) and DTO.sql_int(q["sets"][0][0]["n"])==0

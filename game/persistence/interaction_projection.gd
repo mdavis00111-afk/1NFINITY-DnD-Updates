@@ -35,7 +35,7 @@ func commands(campaign_id: String,actor_id: String,location_id: String) -> Array
 		SQL.stmt(ACTOR_SELECT+" JOIN party_members p ON p.actor_id=a.id WHERE p.status='member' AND p.visibility='player' AND a.id<>? ORDER BY a.id LIMIT ?",[actor_id,MAX_ROWS+1]),
 		SQL.stmt(ACTOR_SELECT+" JOIN locations l ON l.id=a.location_id WHERE a.kind IN ('npc','enemy') AND a.location_id=? AND "+VISIBLE_LOCATION+" AND (i.visibility='player' OR i.actor_id IS NULL) ORDER BY a.id LIMIT ?",[location_id,MAX_ROWS+1]),
 		SQL.stmt("SELECT w.actor_id,e.id AS source_event_id,e.payload FROM world_links w JOIN events e ON e.id=w.source_event_id WHERE w.location_id=? AND w.actor_id IS NOT NULL AND e.kind='narration' ORDER BY w.actor_id,e.id DESC LIMIT ?",[location_id,MAX_ROWS+1]),
-		SQL.stmt("SELECT id,location_id,source_kind,source_event_id,name,status FROM loot_containers WHERE location_id=? AND visibility='player' AND status='available' ORDER BY id LIMIT ?",[location_id,MAX_ROWS+1]),
+		SQL.stmt("SELECT id,location_id,source_kind,source_actor_id,source_event_id,name,status FROM loot_containers WHERE location_id=? AND visibility='player' AND status='available' ORDER BY id LIMIT ?",[location_id,MAX_ROWS+1]),
 		SQL.stmt(INSTANCE_SELECT+" JOIN loot_containers c ON c.id=i.container_id WHERE c.location_id=? AND c.visibility='player' AND c.status='available' ORDER BY i.container_id,i.id LIMIT ?",[location_id,MAX_ROWS+1]),
 		SQL.stmt("SELECT m.container_id,m.denomination,m.quantity FROM loot_currency m JOIN loot_containers c ON c.id=m.container_id WHERE c.location_id=? AND c.visibility='player' AND c.status='available' ORDER BY m.container_id,m.denomination LIMIT ?",[location_id,MAX_ROWS*5+1]),
 		SQL.stmt("SELECT e.id,e.turn,e.kind,e.payload,r.payload AS receipt FROM events e LEFT JOIN turn_receipts r ON r.event_id=e.id WHERE e.kind IN ('campaign_created','narration','mechanical_receipt','gameplay_change') ORDER BY e.id"),
@@ -309,7 +309,7 @@ func project(snapshot: Dictionary,sets: Array) -> Dictionary:
 	var loot: Array = []
 	var containers: Dictionary = {}
 	for row in sets[12]:
-		var container = {"container_id":row["id"],"location_id":row["location_id"],"source_kind":row["source_kind"],"source_event_id":DTO.sql_int(row["source_event_id"]),"name":row["name"],"status":row["status"],"items":[],"coins":{}}
+		var container = {"container_id":row["id"],"location_id":row["location_id"],"source_kind":row["source_kind"],"source_actor_id":row["source_actor_id"],"source_event_id":DTO.sql_int(row["source_event_id"]),"name":row["name"],"status":row["status"],"items":[],"coins":{}}
 		containers[row["id"]]=container
 		loot.append(container)
 	for row in sets[13]:
