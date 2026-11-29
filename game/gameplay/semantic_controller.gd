@@ -175,7 +175,15 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 		var death = encounter.get("death_states",{}).get(npc["id"],{}).get("state","")
 		if not death.is_empty():
 			npc["status"]=death
-	expanded["concise_outcome"]={"action":job.get("tool",{}).get("kind",""),"npc_state":expanded["npc_state"]}
+	# Project verified outcome labels only; retain full receipts internally.
+	var concise: Dictionary = {"action":job.get("tool",{}).get("kind","")}
+	var outcomes: Array = []
+	for result in payload.get("receipt",{}).get("results",[]):
+		if result is Dictionary and result.has("outcome"):
+			outcomes.append({"kind":result.get("kind",""),"outcome":result["outcome"]})
+	if not outcomes.is_empty():
+		concise["results"]=outcomes
+	expanded["concise_outcome"]=concise
 	if encounter.is_empty():
 		var aftermath = registry.session.latest_combat_aftermath(state)
 		if not aftermath.get("ok",false):

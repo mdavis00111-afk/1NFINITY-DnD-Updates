@@ -129,7 +129,8 @@ static func narration_prompt(payload: Dictionary,identity: Dictionary) -> String
 	var stage_requirements = ""
 	if payload.get("unresolved_intent",false):
 		context["OUTCOME"]={}
-		context["NPCS"]=payload.get("public_actors",[])
+		context["NPCS"]=payload.get("npc_state",[])
+		context["LOCAL ACTOR DETAILS"]=payload.get("public_actors",[]).map(func(row): return {"id":row.get("actor_id"),"name":row.get("name"),"occupation":row.get("occupation"),"kind":row.get("kind")})
 		context["SITUATIONAL CONTEXT"]=payload.get("situational_context",{})
 		context["LOCAL LOOT"]=payload.get("local_loot",[])
 	if not payload.get("lookup_facts",[]).is_empty():
@@ -167,7 +168,7 @@ static func combat_prompt(payload: Dictionary) -> String:
 		packet["rules"]=payload.get("rules",[])
 	if payload.get("unresolved_intent",false):
 		packet["turn_command"]="resolve_player_input" if combat.get("active_actor_id")==payload.get("character",{}).get("id") else "choose_npc_action"
-		packet["participants"]=payload.get("public_actors",[]).filter(func(row): return row.get("actor_id",row.get("id")) in combat.get("order",[]))
+		packet["participants"]=payload.get("npc_state",[]).filter(func(row): return row.get("id") in combat.get("order",[]))
 		packet["active_equipment"]=payload.get("active_equipment",[])
 	else:
 		packet["participants"]=payload.get("npc_state",[])
