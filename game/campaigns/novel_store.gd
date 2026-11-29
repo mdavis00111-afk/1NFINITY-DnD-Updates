@@ -99,3 +99,14 @@ func relevant_passages(id: String, subjects: Array) -> Array:
 		arguments.append_array([subject,subject])
 	var result = SQL.run(path,[SQL.stmt("SELECT n.event_id,n.title,substr(n.prose,1,750) AS excerpt FROM campaign_novel n JOIN events e ON e.id=n.event_id WHERE "+PUBLIC_EVENT+" AND ("+" OR ".join(terms)+") ORDER BY n.event_id DESC LIMIT 4",arguments)],true)
 	return result["results"][0] if result.get("ok",false) else []
+
+func final_chapter(id: String) -> Dictionary:
+	var result=SQL.run(BASE.new().path_for(id),[SQL.stmt("SELECT name FROM sqlite_master WHERE type='table' AND name='campaign_final_chapter'")],true)
+	if not result.get("ok",false) or result["results"][0].is_empty():
+		return {}
+	result=SQL.run(BASE.new().path_for(id),[SQL.stmt("SELECT title,prose,synopsis FROM campaign_final_chapter WHERE id=1")],true)
+	return result["results"][0][0] if result.get("ok",false) and not result["results"][0].is_empty() else {}
+
+func save_final_chapter(id: String,passage: Dictionary) -> bool:
+	var result=SQL.run(BASE.new().path_for(id),[SQL.stmt("CREATE TABLE IF NOT EXISTS campaign_final_chapter(id INTEGER PRIMARY KEY CHECK(id=1),title TEXT NOT NULL,prose TEXT NOT NULL,synopsis TEXT NOT NULL)"),SQL.stmt("INSERT INTO campaign_final_chapter(id,title,prose,synopsis) VALUES(1,?,?,?) ON CONFLICT(id) DO NOTHING",[passage["title"],passage["prose"],passage["synopsis"]])])
+	return result.get("ok",false) and not final_chapter(id).is_empty()

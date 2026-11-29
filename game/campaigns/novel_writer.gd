@@ -1,6 +1,8 @@
 extends Node
 
 signal changed(campaign_id: String)
+signal final_ready(passage: Dictionary)
+var final_requested=false
 const STORE = preload("res://campaigns/novel_store.gd")
 const GEMINI = preload("res://systems/gemini.gd")
 const SETTINGS = preload("res://systems/settings_cache.gd")
@@ -69,7 +71,10 @@ func write_next() -> void:
 		pause("The campaign log could not be read. Choose Retry Writing.")
 		return
 	if not source.has("event_id"):
-		set_status("Novel is up to date.")
+		if final_requested:
+			write_final()
+		else:
+			set_status("Novel is up to date.")
 		return
 	pending = source
 	set_status("Writing the next passage…")
@@ -86,6 +91,14 @@ func received(ok: bool, message: String) -> void:
 	if not DTO.exact_keys(passage,["title","prose","synopsis"]) or not DTO.bounded_text(passage["title"],120) or not DTO.bounded_text(passage["prose"],8000) or not DTO.bounded_text(passage["synopsis"],600):
 		pause("The novelist could not finish this passage. Choose Retry Writing.")
 		return
+	if source.get("final",false):
+		if not store.save_final_chapter(campaign_id,passage):
+			pause("Final chapter could not be saved. Retry Writing.")
+			return
+		final_requested=false
+		set_status("Campaign complete.")
+		final_ready.emit(store.final_chapter(campaign_id))
+		return
 	if not store.append_passage(campaign_id,source,passage):
 		pause("The passage could not be saved. Choose Retry Writing.")
 		return
@@ -100,3 +113,21 @@ func set_status(message: String) -> void:
 	if status != message:
 		status = message
 		changed.emit(campaign_id)
+
+func request_final() -> void:
+	var existing=store.final_chapter(campaign_id)
+	if not existing.is_empty():
+		final_ready.emit(existing)
+		return
+	final_requested=true
+	retry()
+
+func write_final() -> void:
+	var book=store.chapters(campaign_id,true)
+	if not book.get("ok",false):
+		pause("Campaign book unavailable. Retry Writing.")
+		return
+	pending={"final":true}
+	set_status("Writing the final chapter…")
+	provider.campaign_maturity=maturity_id
+	provider.generate("Write the final chapter of this completed campaign. The protagonist's death is confirmed. Conclude the story and resolve outstanding narrative threads using the existing manuscript and synopsis. Do not invent a resurrection or change mechanical history. Return title, prose and synopsis. "+MATURITY.guidance(maturity_id)+"\n"+JSON.stringify(book["chapters"]),"","",true,SCHEMA,10000,4096,0.65)

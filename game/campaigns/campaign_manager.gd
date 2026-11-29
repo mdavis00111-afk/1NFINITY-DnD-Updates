@@ -664,6 +664,8 @@ func mount_campaign_workspace(parent: Container) -> void:
 				parent.add_child(workspace)
 				var writer = ensure_novel_writer(active)
 				gameplay_controller.view_changed.connect(writer.wake, CONNECT_DEFERRED)
+				gameplay_controller.death_choice_requested.connect(func(choice):
+					if choice=="final_chapter": request_final_chapter(writer))
 				writer.wake()
 				return
 			workspace.free()
@@ -710,3 +712,23 @@ func confirm_delete() -> void:
 			show_note(error))
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()
+
+func request_final_chapter(writer: Node) -> void:
+	if not writer.final_ready.is_connected(show_final_chapter):
+		writer.final_ready.connect(show_final_chapter)
+	writer.request_final()
+
+func show_final_chapter(passage: Dictionary) -> void:
+	var dialog=AcceptDialog.new()
+	dialog.title=str(passage["title"])
+	dialog.get_ok_button().text="Exit to Main Menu"
+	add_child(dialog)
+	var content=VBoxContainer.new()
+	content.custom_minimum_size=Vector2(680,480)
+	dialog.add_child(content)
+	read_only_text(content,str(passage["prose"]))
+	dialog.confirmed.connect(func():
+		dialog.queue_free()
+		close_gameplay()
+		exit_action.call())
+	dialog.popup_centered(Vector2i(740,550))

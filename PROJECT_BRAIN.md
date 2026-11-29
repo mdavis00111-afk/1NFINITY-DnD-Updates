@@ -47,3 +47,6 @@ Respawn is at the last actually visited village, town or city (not nearest). Res
 
 ## Respawn implementation checkpoint
 Added last-visited settlement lookup using world_discovery.last_visit_event_id, guarded local recovery transaction, death overlay recovery binding and post-commit existing chat narration request. Preserves inventory and other resources; closes encounter. Source only, metadata type and request schema must be verified in integration audit. Final chapter pending.
+
+## Final chapter checkpoint
+Existing novel writer drains pending passages then requests a final chapter from the manuscript, persists it in a singleton campaign_final_chapter table, and emits saved prose to campaign manager scrollable reader with Exit to Main Menu. Remaining: integrate final record into library/export, prevent resume, persist pending final request, retry UI, validate quest context and runtime. No release.
