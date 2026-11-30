@@ -571,6 +571,15 @@ func encounter_lineup_case(id: String,locals: Array) -> void:
 	var drafts: Array=ctrl.active()["encounter_review"]["actors"].filter(func(row): return row.get("draft",false))
 	if not expect(drafts.size()==1 and session.encounter_read(id)["encounter"].is_empty(),"Roll New drafts a local ally before initiative"):
 		return
+	for frame in range(4):
+		await process_frame
+	var ally_scroll=screen.find_child("AllyRoster",true,false) as ScrollContainer
+	var enemy_scroll=screen.find_child("EnemyRoster",true,false) as ScrollContainer
+	if not expect(is_instance_valid(ally_scroll) and is_instance_valid(enemy_scroll),"Each lineup side has a roster scroller"):
+		return
+	ally_scroll.scroll_vertical=1000
+	enemy_scroll.scroll_vertical=1000
+	expect(ally_scroll.scroll_vertical>0 and enemy_scroll.scroll_vertical==0,"The fourth ally scrolls and three opponents fit (ally offset %s, opponent offset %s)" % [ally_scroll.scroll_vertical,enemy_scroll.scroll_vertical])
 	var rolled_name: String=drafts[0]["name"]
 	var before = session.read(session.token(id),[SQL.stmt("SELECT id FROM actors WHERE json_extract(payload,'$.name')=?",[rolled_name])])
 	expect(before.get("ok",false) and before["sets"][0].is_empty(),"Drafting does not create a campaign NPC")

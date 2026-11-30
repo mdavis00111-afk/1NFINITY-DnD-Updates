@@ -1,6 +1,12 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.50 owner playtest
+
+- Uses the supplied YOU vs THEM artwork with live rosters, portraits, and Add Participant and Roll New on either side.
+- Opens the dedicated combat interface after confirmation, with initiative, the active turn and the latest verified roll.
+- Displays the original Victory and Withdraw artwork without window chrome and retains the original Death screen.
+
 ## 0.0.49 owner playtest
 
 - Adds a pre-fight YOU vs THEM screen. Review and edit either side, then confirm the lineup to roll initiative.

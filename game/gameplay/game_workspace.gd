@@ -1167,6 +1167,7 @@ func refresh_intent_controls() -> void:
 		send_button.tooltip_text = "Enter to send · Shift+Enter for a new line" if can_intent("chat") else intent_reason("chat")
 
 const COMBAT_ART = preload("res://themes/combat_outcomes/active_combat.png")
+const LINEUP_ART = preload("res://themes/combat_outcomes/fight_lineup.png")
 const ART_LAYOUT = preload("res://gameplay/outcome_art.gd")
 
 func combat_art_region(region: Vector4) -> VBoxContainer:
@@ -1354,64 +1355,45 @@ func sync_encounter_review() -> void:
 	screen.theme=theme
 	encounter_review_dialog.add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var backdrop=TextureRect.new()
-	backdrop.texture=preload("res://art/castle.jpg")
-	backdrop.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	backdrop.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	screen.add_child(backdrop)
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var shade=ColorRect.new()
-	shade.color=Color(0.035,0.026,0.02,0.63)
-	screen.add_child(shade)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var layout=vbox(screen,10)
-	layout.anchor_left=0.10
-	layout.anchor_right=0.90
-	layout.anchor_top=0.055
-	layout.anchor_bottom=0.945
-	label(layout,"YOU  vs  THEM",48,GOLD,true)
-	label(layout,"Confirm the combatants before initiative is rolled.",21,IVORY,true)
-	var sides_row=hbox(layout,16)
-	sides_row.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	var yours=frame(sides_row,1.0,true,true,14)
-	var opponents=frame(sides_row,1.0,true,false,14)
-	yours.get_parent().modulate=Color("#b4d1ff")
-	opponents.get_parent().modulate=Color("#f6b6a5")
-	label(yours,"YOUR SIDE",28,GOLD,true)
-	label(opponents,"OPPOSING SIDE",28,GOLD,true)
-	var ally_list=vbox(scroll(yours,108),5)
-	var enemy_list=vbox(scroll(opponents,108),5)
-	var ally_picker=OptionButton.new()
-	ally_picker.name="AddAlly"
-	yours.add_child(ally_picker)
-	var enemy_picker=OptionButton.new()
-	enemy_picker.name="AddEnemy"
-	opponents.add_child(enemy_picker)
-	for picker in [ally_picker,enemy_picker]:
-		picker.custom_minimum_size.y=38
-		for state in ["normal","hover","pressed","focus","disabled"]:
-			picker.add_theme_stylebox_override(state,box_style(state in ["hover","pressed","focus"],6))
-	var feedback=label(layout,"",17,GOLD,true)
-	var actions=hbox(layout,12)
-	actions.alignment=BoxContainer.ALIGNMENT_CENTER
+	var surround=ColorRect.new()
+	surround.color=Color("#100c09")
+	screen.add_child(surround)
+	surround.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var stage=ART_LAYOUT.mount(screen,LINEUP_ART)
+	var ally_list=lineup_roster(stage,"AllyRoster",Rect2(221,320,581,317),Color("#101a22"))
+	var enemy_list=lineup_roster(stage,"EnemyRoster",Rect2(875,320,587,317),Color("#201413"))
+	var ally_picker=lineup_picker(stage,"AddAlly",Rect2(313,649,407,69))
+	var enemy_picker=lineup_picker(stage,"AddEnemy",Rect2(974,649,408,69))
+	var feedback=Label.new()
+	feedback.add_theme_font_size_override("font_size",24)
+	feedback.add_theme_color_override("font_color",GOLD)
+	feedback.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	feedback.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	feedback.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var feedback_style=StyleBoxFlat.new()
+	feedback_style.bg_color=Color("#171210")
+	feedback.add_theme_stylebox_override("normal",feedback_style)
+	stage.place(feedback,lineup_region(Rect2(509,757,658,45)))
+	feedback.hide()
 	var sides: Dictionary={}
 	for actor_key in review["participants"]:
 		if actor_key!=actor.get("id"):
 			sides[actor_key]="ally" if actor_key in review["allies"] else "enemy"
-	var confirm=button(actions,"Confirm & Roll Initiative",func():
+	var confirm=stage.action("Confirm & Roll Initiative",lineup_region(Rect2(803,814,503,80)),func():
 		var result=development_controller.resolve_encounter_review(id,sides)
 		if result.get("ok",false):
 			encounter_review_dialog.hide()
 		else:
-			feedback.text=str(result.get("error","Lineup could not be saved.")),22)
+			feedback.text=str(result.get("error","Lineup could not be saved."))
+			feedback.show())
 	confirm.name="ConfirmLineup"
-	var cancel_fight=button(actions,"Back to Adventure",func():
+	stage.action("Back to Adventure",lineup_region(Rect2(376,814,393,80)),func():
 		var result=development_controller.resolve_encounter_review(id,{},true)
 		if result.get("ok",false):
 			encounter_review_dialog.hide()
 		else:
-			feedback.text=str(result.get("error","Lineup could not be cancelled.")),22)
-	actions.move_child(cancel_fight,0)
+			feedback.text=str(result.get("error","Lineup could not be cancelled."))
+			feedback.show())
 	var change=func(actor_key: String, side: String):
 		if side.is_empty():
 			sides.erase(actor_key)
@@ -1420,32 +1402,73 @@ func sync_encounter_review() -> void:
 		render_lineup_side(ally_list,ally_picker,review,sides,"ally")
 		render_lineup_side(enemy_list,enemy_picker,review,sides,"enemy")
 		confirm.disabled=not "enemy" in sides.values()
-		feedback.text=""
+		feedback.hide()
 	for pair in [[ally_list,"ally"],[enemy_list,"enemy"]]:
 		pair[0].set_meta("lineup_change",change)
 	ally_picker.item_selected.connect(func(index): change.call(str(ally_picker.get_item_metadata(index)),"ally"))
 	enemy_picker.item_selected.connect(func(index): change.call(str(enemy_picker.get_item_metadata(index)),"enemy"))
-	for side_panel in [[yours,"ally"],[opponents,"enemy"]]:
-		var side: String=side_panel[1]
-		var roll_new=button(side_panel[0],"Roll New",func():
+	for side in ["ally","enemy"]:
+		var roll_new=button(stage.surface,"Roll New",func():
 			var result=development_controller.roll_new_encounter_actor(id)
 			if not result.get("ok",false):
 				feedback.text=str(result.get("error","A new combatant could not be rolled."))
+				feedback.show()
 				return
 			review["actors"].append(result["actor"])
-			change.call(result["actor"]["id"],side),16)
+			change.call(result["actor"]["id"],side),19)
 		roll_new.name="RollNewAlly" if side=="ally" else "RollNewEnemy"
+		roll_new.position=Vector2(724 if side=="ally" else 1386,669)
+		roll_new.size=Vector2(81,34)
 	render_lineup_side(ally_list,ally_picker,review,sides,"ally")
 	render_lineup_side(enemy_list,enemy_picker,review,sides,"enemy")
 	confirm.disabled=not "enemy" in sides.values()
-	confirm.grab_focus()
+
+# These regions are measured on the original 1672 × 941 artwork.
+func lineup_region(rect: Rect2) -> Vector4:
+	var extent=Vector2(LINEUP_ART.get_size())
+	return Vector4(rect.position.x/extent.x,rect.position.y/extent.y,rect.end.x/extent.x,rect.end.y/extent.y)
+
+func lineup_roster(stage: Control, roster_name: String, region: Rect2, color: Color) -> VBoxContainer:
+	var scroller=ScrollContainer.new()
+	scroller.name=roster_name
+	scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	var fill=StyleBoxFlat.new()
+	fill.bg_color=color
+	scroller.add_theme_stylebox_override("panel",fill)
+	stage.place(scroller,lineup_region(region))
+	return vbox(scroller,5)
+
+func lineup_picker(stage: Control, key: String, region: Rect2) -> OptionButton:
+	var picker=OptionButton.new()
+	picker.name=key
+	picker.tooltip_text="Add Participant"
+	picker.alignment=HORIZONTAL_ALIGNMENT_CENTER
+	picker.add_theme_icon_override("arrow",ImageTexture.create_from_image(Image.create_empty(1,1,false,Image.FORMAT_RGBA8)))
+	for state in ["font_color","font_hover_color","font_focus_color","font_pressed_color","font_disabled_color","font_outline_color"]:
+		picker.add_theme_color_override(state,Color.TRANSPARENT)
+	for state in ["normal","hover","pressed","focus","disabled"]:
+		var style=StyleBoxFlat.new()
+		style.bg_color=Color.TRANSPARENT if state=="normal" else (Color(0,0,0,0.52) if state=="disabled" else Color(1,0.77,0.36,0.14))
+		if state=="focus":
+			style.border_color=GOLD
+			style.set_border_width_all(3)
+		picker.add_theme_stylebox_override(state,style)
+	stage.place(picker,lineup_region(region))
+	return picker
 
 func render_lineup_side(list: VBoxContainer, picker: OptionButton, review: Dictionary, sides: Dictionary, side: String) -> void:
 	for child in list.get_children():
 		list.remove_child(child)
 		child.queue_free()
 	if side=="ally":
-		lineup_row(list,review["player"],"You · "+title_for("classes",actor.get("class_id")),actor_portrait())
+		var player_card=lineup_row(list,review["player"],"You · "+title_for("classes",actor.get("class_id")),actor_portrait())
+		var emblem=AtlasTexture.new()
+		emblem.atlas=LINEUP_ART
+		emblem.region=Rect2(728,348,43,48)
+		var locked=picture(player_card,emblem,Vector2(49,53))
+		locked.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		locked.tooltip_text="The player stays on Your Side."
+		locked.mouse_filter=Control.MOUSE_FILTER_PASS
 	picker.clear()
 	picker.add_item("+ Add Participant")
 	picker.set_item_disabled(0,true)
@@ -1453,7 +1476,14 @@ func render_lineup_side(list: VBoxContainer, picker: OptionButton, review: Dicti
 		var actor_key: String=row["id"]
 		if sides.get(actor_key)==side:
 			var card=lineup_row(list,row["name"],row["role"],PORTRAIT.texture_for(str(row.get("portrait",""))))
-			var remove=button(card,"−",list.get_meta("lineup_change").bind(actor_key,""),20)
+			var remove=button(card,"−",list.get_meta("lineup_change").bind(actor_key,""),32)
+			remove.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+			var red_style=StyleBoxFlat.new()
+			red_style.bg_color=Color("#4d190e")
+			red_style.border_color=Color("#e7b762")
+			red_style.set_border_width_all(2)
+			red_style.set_corner_radius_all(8)
+			remove.add_theme_stylebox_override("normal",red_style)
 			remove.tooltip_text="Remove "+str(row["name"])
 			remove.set_meta("actor_id",actor_key)
 			remove.custom_minimum_size.x=52
@@ -1465,11 +1495,24 @@ func render_lineup_side(list: VBoxContainer, picker: OptionButton, review: Dicti
 	picker.disabled=picker.item_count==1
 
 func lineup_row(parent: VBoxContainer, title: String, role: String, portrait: Texture2D) -> HBoxContainer:
-	var card=hbox(frame(parent,1.0,false,false,6),10)
-	picture(card,portrait,Vector2(65,58))
-	var text=vbox(card,0)
-	one_line(text,title,24,IVORY)
-	one_line(text,role,16,GOLD)
+	var card_panel=PanelContainer.new()
+	var style=StyleBoxFlat.new()
+	style.bg_color=Color("#141517")
+	style.border_color=Color("#74502d")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(8)
+	style.content_margin_left=22
+	style.content_margin_right=20
+	style.content_margin_top=0
+	style.content_margin_bottom=0
+	card_panel.add_theme_stylebox_override("panel",style)
+	parent.add_child(card_panel)
+	var card=hbox(card_panel,21)
+	picture(card,portrait,Vector2(135,100))
+	var names=vbox(card,0)
+	names.alignment=BoxContainer.ALIGNMENT_CENTER
+	one_line(names,title,34,IVORY)
+	one_line(names,role,26,GOLD)
 	return card
 
 func request_intent(kind: String,args: Dictionary) -> Dictionary:

@@ -4,7 +4,7 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance
 
-The v0.0.49 Windows trace confirmed initiative and the Combat DM handover after YOU vs THEM. The screen still used the Adventure workspace. The review branch `fix/active-combat-panel` opens a dedicated view using the owner's Combat artwork, adds Roll New to lineup review and preserves the original Victory, Withdraw and Death artwork. The original YOU vs THEM artwork file is needed to complete the requested screen set. See HANDOFF.md and TESTING.md.
+The v0.0.49 Windows trace confirmed initiative and the Combat DM handover after YOU vs THEM. The screen still used the Adventure workspace. The review branch `fix/active-combat-panel` opens a dedicated view using the owner's Combat artwork and preserves the original Victory, Withdraw and Death artwork. The review screen uses the owner's YOU vs THEM artwork with live participants, Add Participant, Roll New and explicit initiative confirmation. See HANDOFF.md and TESTING.md.
 
 Live v0.0.49 uses a YOU vs THEM lineup review for Adventure encounter entry before initiative. The shared translator uses the current fight and recent references to propose actors and sides. The player can add, remove, or switch established local combatants. Confirmation and encounter sides are durable and initiative remains in Godot. See HANDOFF.md and TESTING.md.
 

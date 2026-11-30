@@ -4,7 +4,7 @@ Published 0.0.49 (manifest source 6fc92e045ca5cd11d86f01704d4b9896fdc4b994). The
 
 ## Active Combat workspace
 
-The v0.0.49 owner trace confirms that the encounter and Combat DM were active while the UI still looked like Adventure. Review branch `fix/active-combat-panel` uses the original Combat art with live information and controls. Roll New adds a local draft to the selected lineup side. Only confirmation can save the actor and roll initiative. Victory, Withdraw and Death were rendered using the repository originals. The YOU vs THEM image file remains required for the approved layout and release. See HANDOFF.md and TESTING.md.
+The v0.0.49 owner trace confirms that the encounter and Combat DM were active while the UI still looked like Adventure. Review branch `fix/active-combat-panel` uses the original Combat art with live information and controls. Roll New adds a local draft to the selected lineup side. Only confirmation can save the actor and roll initiative. Victory, Withdraw and Death were rendered using the repository originals. The owner-supplied YOU vs THEM art now hosts the editable combatant rosters, with Add Participant and Roll New on each side. See HANDOFF.md and TESTING.md.
 
 ## Adventure return schema and DM brief size
 
