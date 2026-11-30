@@ -42,7 +42,10 @@ SUPPLEMENTAL_RAW = {
     ("rule-sections", "getting-into-and-out-of-armor"): (
         "basic-rules-2014", "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/equipment#GettingIntoandOutofArmor")
 }
+CARRYING_LIMITS = {"pounds_per_strength": 15, "push_drag_lift_multiplier": 2,
+                   "larger_step_multiplier": 2, "tiny_divisor": 2, "heavy_push_drag_speed": 5}
 OPCODES = {
+    "carrying_limits": (dict.fromkeys(CARRYING_LIMITS, "integer"), "carrying-limits"),
     "armor_change_cost": (dict.fromkeys(ARMOR_CHANGE, "integer"), "equipment-budget"),
     "equipment_interaction_cost": (dict.fromkeys(EQUIPMENT_INTERACTION, "integer"), "equipment-budget"),
     "ability_modifier": ({"score": "integer", "baseline": "integer", "divisor": "integer"}, "integer"),
@@ -163,7 +166,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -195,7 +198,11 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["armor-change-cost"]:
+    if row["capabilities"] == ["carrying-limits"]:
+        require(category == "rule-sections" and identifier_value == "using-each-ability"
+                and not inputs and opcodes == ["carrying_limits"] and operations[0]["when"] is True
+                and operations[0]["params"] == CARRYING_LIMITS, "Invalid carrying limit plan")
+    elif row["capabilities"] == ["armor-change-cost"]:
         require(category == "rule-sections" and identifier_value == "getting-into-and-out-of-armor"
                 and not inputs and opcodes == ["armor_change_cost"] and operations[0]["when"] is True
                 and operations[0]["params"] == ARMOR_CHANGE, "Invalid armor change plan")

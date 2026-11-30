@@ -255,3 +255,17 @@ static func weapon_attack_context(profile: Dictionary, facts: Dictionary) -> Dic
 	return {"ok":true,"ability":ability,"proficient":facts["proficient"],"damage":weapon["damage"],
 		"disadvantage":distance>normal_range or (ranged and facts["hostile_within_five"]) or ("heavy" in properties and facts["small"]) or (id=="lance" and distance<=5.0),
 		"ammunition_spent":ammunition,"thrown":thrown,"loading_shot_used":ammunition==1 and "loading" in properties}
+
+static func carrying_limits(profile: Dictionary, strength: int, effective_size: String) -> Dictionary:
+	var params = single_parameters(profile,"carrying-limits","carrying_limits")
+	var sizes = ["tiny","small","medium","large","huge","gargantuan"]
+	var size_index = sizes.find(effective_size)
+	if params.is_empty() or strength<1 or strength>30 or size_index<0:
+		return {"ok":false,"error":"Verified carrying statistics are missing."}
+	var carry = float(strength*int(params["pounds_per_strength"]))
+	if effective_size=="tiny":
+		carry/=int(params["tiny_divisor"])
+	elif size_index>2:
+		carry*=pow(int(params["larger_step_multiplier"]),size_index-2)
+	return {"ok":true,"carry_lb":carry,"push_drag_lift_lb":carry*int(params["push_drag_lift_multiplier"]),
+		"over_capacity_push_drag_speed_feet":int(params["heavy_push_drag_speed"])}

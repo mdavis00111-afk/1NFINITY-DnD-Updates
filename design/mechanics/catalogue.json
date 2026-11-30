@@ -431,6 +431,11 @@
       "id": "getting-into-and-out-of-armor",
       "source_revision": "basic-rules-2014",
       "locator": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/equipment#GettingIntoandOutofArmor"
+    },
+    {
+      "key": "using-each-ability",
+      "category": "rule-sections",
+      "id": "using-each-ability"
     }
   ],
   "records": [
@@ -3932,6 +3937,41 @@
           },
           "when": true,
           "output": "cost"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "rule-sections",
+      "id": "using-each-ability",
+      "revision": 1,
+      "name": "Using Each Ability",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "using-each-ability",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "carrying-limits"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "carrying_limits",
+          "version": 1,
+          "params": {
+            "pounds_per_strength": 15,
+            "push_drag_lift_multiplier": 2,
+            "larger_step_multiplier": 2,
+            "tiny_divisor": 2,
+            "heavy_push_drag_speed": 5
+          },
+          "when": true,
+          "output": "limits"
         }
       ],
       "receipt": {

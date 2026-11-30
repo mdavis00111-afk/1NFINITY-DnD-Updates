@@ -24,6 +24,9 @@ func run() -> void:
 	attack_facts["distance_feet"]=10
 	var polearm=PROFILE_CATALOGUE.lookup("equipment","glaive").get("profile",{})
 	expect(EXECUTOR.weapon_attack_context(polearm,attack_facts).get("ok",false),"M04-glaive-extended-reach")
+	var carrying=PROFILE_CATALOGUE.lookup("rule-sections","using-each-ability").get("profile",{})
+	expect(EXECUTOR.carrying_limits(carrying,9,"tiny").get("carry_lb")==67.5,"M04-carry-tiny-fraction")
+	expect(EXECUTOR.carrying_limits(carrying,10,"huge").get("push_drag_lift_lb")==1200,"M04-carry-huge-lift")
 	var armors = {
 		"padded-armor":[9,15],"leather-armor":[9,15],"studded-leather-armor":[10,16],
 		"hide-armor":[10,14],"chain-shirt":[11,15],"scale-mail":[12,16],
