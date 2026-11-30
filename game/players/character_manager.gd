@@ -16,6 +16,7 @@ var store = STORE.new()
 var on_edit: Callable
 var on_exit: Callable
 var on_browser: Callable
+var on_add: Callable
 var roster_scroll: ScrollContainer
 var roster: VBoxContainer
 var roster_buttons: Array[Button] = []
@@ -32,10 +33,11 @@ var archive_button: Button
 var sheet_extent: Control
 var canvas: PanelContainer
 
-func configure(edit: Callable,exit: Callable,browse: Callable) -> void:
+func configure(edit: Callable,exit: Callable,browse: Callable, add: Callable = Callable()) -> void:
 	on_edit = edit
 	on_exit = exit
 	on_browser = browse
+	on_add = add
 
 func style(lit: bool = false) -> StyleBoxTexture:
 	var s = StyleBoxTexture.new()
@@ -84,7 +86,7 @@ func build_layout() -> void:
 	var root = VBoxContainer.new()
 	root.add_theme_constant_override("separation",8)
 	margin.add_child(root)
-	var title = label_text("Character Management",32)
+	var title = label_text("Character Manager",32)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(title)
 	var content = HBoxContainer.new()
@@ -141,6 +143,8 @@ func build_layout() -> void:
 	toolbar.alignment = BoxContainer.ALIGNMENT_BEGIN
 	root.add_child(toolbar)
 	button(toolbar,"Exit",func(): on_exit.call()).custom_minimum_size.x = 94
+	if on_add.is_valid():
+		button(toolbar,"Add Character",on_add)
 	edit_button = button(toolbar,"Edit Character",func():
 		if not active.is_empty(): on_edit.call(active))
 	edit_button.custom_minimum_size.x = 148
