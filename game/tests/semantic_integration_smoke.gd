@@ -1253,8 +1253,8 @@ func portraits_and_loss_case(id: String,npc: String) -> void:
 	for entry in grid.entries:
 		var tile=grid.texture_for(entry["ref"])
 		expect(tile is AtlasTexture and tile.region.size.x>0 and tile.region.size.y>0 and tile.filter_clip,"Valid clipped atlas portrait "+entry["ref"])
-	var chosen=art.path_for({"id":"portrait-test","occupation":"Innkeeper","sex":"Female"})
-	expect(chosen.begins_with(grid.PREFIX) and chosen==art.path_for({"id":"portrait-test","occupation":"Innkeeper","sex":"Female"}),"NPC occupation artwork is stable")
+	var chosen=art.path_for({"id":"portrait-test","occupation":"Guard","sex":"Female"})
+	expect(chosen.begins_with(grid.PREFIX) and chosen==art.path_for({"id":"portrait-test","occupation":"Guard","sex":"Female"}),"NPC occupation artwork is stable")
 	var player_choice=art.path_for({"race_id":"tiefling","class_id":"warlock","sex":"Female"})
 	var player_matches=grid.entries.filter(func(entry):return entry["ref"]==player_choice and entry["species"]=="tiefling" and entry["gender"]=="f" and "warlock" in entry["roles"])
 	expect(player_matches.size()==1,"Player ancestry/class/gender match")
