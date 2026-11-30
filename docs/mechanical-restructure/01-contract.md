@@ -14,3 +14,12 @@
 ## Deliverables and gate
 
 Deliver the record inventory, schema and examples, input/output contracts, save impact proposal, reproducible source identifiers, initial batch sizes and short decision log in Git. Review with the owner before M02. Report ambiguities about range, time, object effects, input authority or rules sourcing as decisions with blockers. Scope is contract and evidence. Runtime loaders, provider changes and release are outside this stage unless separately approved.
+
+
+## Delivered for review
+
+- [Source inventory](m01/inventory.md), [record ledger](m01/record-ledger.csv) and [command inventory](m01/command-inventory.csv)
+- [Executable SQL and Godot contract](m01/contract.md) and [three-pass translator catalogue contract](m01/translator.md)
+- [Four worked records](m01/examples.md), [verification fixtures and decision log](m01/verification.md)
+
+M01 design and evidence are complete and await owner review. M02 awaits separate approval.

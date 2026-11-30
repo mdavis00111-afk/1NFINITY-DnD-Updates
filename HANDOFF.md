@@ -1,8 +1,8 @@
 # Active development handoff
 
-## Mechanical SQL and Godot restructure — planning complete
+## Mechanical SQL and Godot restructure — M01 delivered for review
 
-Codex / workspace and GitHub connector. Documentation-only scope on `docs/mechanical-sql-restructure` from audited godot `dfdfd4bb7f54ebbac66e6a916c900102dd19db05`. The [master build list](docs/mechanical-restructure/README.md) links eight scoped plans and [source/SQLite audit](docs/mechanical-restructure/audit.md). Live baseline v0.0.61. No runtime ownership is claimed and no stage is approved for build. The next discussion is M01. Continue through NEXT_CHAT.md with the assigned stage and its explicit approval. Live Gemini testing remains on hold.
+Codex / workspace and GitHub connector. Owner authorized M01 design and evidence only on `docs/mechanical-m01-contract` from `26be76425753e124ccbcd75bc8c656b67d35c589`. Live baseline v0.0.61. The [M01 package](docs/mechanical-restructure/01-contract.md#delivered-for-review) records the audited inventory, proposed mechanical SQLite and Godot contract, shared translator requirements, source gaps, four dry examples and fixtures. The [master list](docs/mechanical-restructure/README.md) records sequencing. Validate M01 with TESTING.md. Next, review the contract choices and explicitly authorize M02. No runtime ownership or release. Live Gemini remains on hold.
 
 ## Typed payments, verified Adventure brief and SQLite mechanics
 

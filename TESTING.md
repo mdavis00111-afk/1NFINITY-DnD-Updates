@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M01 mechanical SQL contract
+
+Verified the v0.0.61 asset fingerprints, both bundled SQLite integrity checks, the 2,007-entry record ledger against source identities and the 55 command inventory rows against the checked-in registry and SQL profiles. Loaded the proposed DDL in disposable SQLite and checked identity, foreign key, JSON and active-version constraints. Checked Markdown links and documentation-only scope. No game runtime, migration, UI or provider execution. The [M01 package](docs/mechanical-restructure/01-contract.md#delivered-for-review) separates design fixtures from executed document checks.
+
 ## Mechanical SQL restructure planning audit
 
 Fetched GitHub godot at `dfdfd4bb7f54ebbac66e6a916c900102dd19db05` and inspected the shipped v0.0.61 source, both bundled SQLite schemas and representative data. Both SQLite integrity checks returned `ok`. This is planning evidence. No build, gameplay, migration or provider tests were run for this audit. The [stage plans](docs/mechanical-restructure/README.md) list proposed validation gates.
