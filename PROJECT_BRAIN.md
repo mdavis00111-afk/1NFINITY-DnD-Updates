@@ -2,7 +2,7 @@
 
 ## M04 — staged development and open gate
 
-Codex Cloud Linux owns M04 on `feature/mechanical-m04-equipment-icons`, recovered from `0a41c0c3f9783c6fd2c2f7f09ffdf7db61f5cc7f` and clean restart `3ffbeda8837b47c5708303467bf4652755d9fb36`. The owner approved all six steps in build-map order and authorized compilation, native validation and corrections throughout development. The M03 contract and save compatibility apply. M05 follows only after M04 meets its gate. M06–M08, the live updater and live Gemini are outside this checkpoint.
+Codex Cloud Linux owns M04 on `feature/mechanical-m04-equipment-icons`, recovered from `0a41c0c3f9783c6fd2c2f7f09ffdf7db61f5cc7f` and clean restart `3ffbeda8837b47c5708303467bf4652755d9fb36`. The owner approved all six steps in build-map order and authorized source authoring and catalogue compilation, with Godot validation deferred until the staged build is finished. The M03 contract and save compatibility apply. M05 follows only after M04 meets its gate. M06–M08, the live updater and live Gemini are outside this checkpoint.
 
 Step 1 routes equip, quick equip, swap and unequip projections through `rule-sections/wearing-and-wielding-items/1`. Existing owned-instance and physical eligibility checks, derived stats, SQL guards and replay remain with the store. A single shield don/doff in combat uses the existing action budget. Multi-action armour and ordinary draw/stow interactions require further handling from the prescribed weapon and interaction work. Ability-check resolution stops before settlement if its catalogue outcome is unavailable. Catalogue rebuild and SQLite integrity/foreign-key checks pass. Later batches add weapon profiles, core rules, feature components, parity and artwork evidence.
 
@@ -15,6 +15,8 @@ Step 4 feature batch. The gear projection binds pinned AC components for Barbari
 Step 5 parity evidence maps every authored mechanical record and revision to its route, fixtures and known limit. The independent M04 fixture checks all 13 armour/shield calculations, attack and DC projections, proficiency, class AC prerequisites and representative weapon profiles. A compiler-level pinned-data match does not establish full combat or equipment parity. Open families and their missing facts remain explicit in both ledgers.
 
 Step 6 artwork batch. Existing SQL presentation identities now share one texture resolver across inventory, occupied slots, hands, equipment inspection, ordinary and Victory loot, and character creator/sheet item controls. The full corpus report scans 608 source candidates and tracks 14 visually reviewed mappings, 590 unmapped, three requiring art review and one unsuitable candidate. No exclusions have been established. Full artwork and mechanical parity gates are open. M05 has conditional approval and remains pending until M04 passes its gate.
+
+M04 ability modifier batch uses the pinned score-to-modifier rule for RAW checks and saving throws. Compiler, SQL bundle and parity fixtures were updated. Godot execution of fixtures is deferred. Continue remaining M04 work in build-map order.
 
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 

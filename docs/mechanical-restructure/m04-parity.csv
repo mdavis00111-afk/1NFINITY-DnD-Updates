@@ -67,3 +67,4 @@ standard-exchange-rates,rule-sections,2,executable,coin-exchange,noncombat_store
 wearing-and-wielding-items,rule-sections,1,executable,equipment-assignment,noncombat_store.equipment_action,"noncombat equip, quick equip, shield budget, swap and replay",Full combat draw/stow and multi-action armour remain open.
 fire-bolt,spells,1,blocked,,,,No M04 executable route. Retained for provenance or an outstanding dependency.
 mage-hand,spells,1,blocked,,,,No M04 executable route. Retained for provenance or an outstanding dependency.
+ability-scores-and-modifiers,rule-sections,1,executable,ability-modifier,raw_mechanics.modifier_for,"M04-ability-odd-negative, M04-ability-odd-positive, M04-ability-score-out-of-range",Authored fixtures await end-of-build Godot validation.

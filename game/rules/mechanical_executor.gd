@@ -175,3 +175,9 @@ static func proficiency_modifier(profile: Dictionary, bonus: int, multiplier: in
 	if params!={"bonus":{"input":"bonus"},"multiplier":{"input":"multiplier"}} or bonus<0 or bonus>9 or multiplier<0 or multiplier>2:
 		return null
 	return bonus*multiplier
+
+static func ability_modifier(profile: Dictionary, score: int) -> Variant:
+	var params = single_parameters(profile,"ability-modifier","ability_modifier")
+	if params.get("score")!={"input":"score"} or params.get("baseline")!=10 or params.get("divisor")!=2 or score<1 or score>30:
+		return null
+	return floori(float(score-int(params["baseline"]))/float(params["divisor"]))

@@ -36,6 +36,7 @@ FEATURE_AC = {
 FEATURE_AC_PARAMS = {"base": "integer", "con": "boolean", "wis": "boolean",
                      "requires_armor": "boolean", "allows_shield": "boolean"}
 OPCODES = {
+    "ability_modifier": ({"score": "integer", "baseline": "integer", "divisor": "integer"}, "integer"),
     "feature_ac": (FEATURE_AC_PARAMS, "integer"),
     "scale_proficiency": ({"bonus": "integer", "multiplier": "integer"}, "integer"),
     "exchange_rates": (dict.fromkeys(EXCHANGE_RATES, "integer"), "coin-rates"),
@@ -153,7 +154,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -185,7 +186,13 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["feature-ac"]:
+    if row["capabilities"] == ["ability-modifier"]:
+        require(category == "rule-sections" and identifier_value == "ability-scores-and-modifiers"
+                and inputs == {"score": "integer"} and opcodes == ["ability_modifier"]
+                and operations[0]["when"] is True
+                and operations[0]["params"] == {"score": {"input": "score"}, "baseline": 10, "divisor": 2},
+                "Invalid ability modifier plan")
+    elif row["capabilities"] == ["feature-ac"]:
         require(category == "features" and identifier_value in FEATURE_AC and not inputs
                 and opcodes == ["feature_ac"] and operations[0]["when"] is True
                 and operations[0]["params"] == dict(zip(FEATURE_AC_PARAMS, FEATURE_AC[identifier_value])),

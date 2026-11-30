@@ -80,7 +80,11 @@ static func modifier_for(actor: Dictionary, kind: String, ability: String, skill
 		return fail("Missing or inconsistent proficiency statistics.")
 	if not DTO.whole(scores.get(ability),1,30) or not DTO.whole(modifiers.get(ability),-5,10):
 		return fail("Ability score or modifier unavailable.")
-	var base = floori((int(scores[ability])-10)/2.0)
+	var ability_rule = preload("res://rules/mechanics_catalogue.gd").lookup("rule-sections","ability-scores-and-modifiers").get("profile",{})
+	var executor = preload("res://rules/mechanical_executor.gd")
+	var base = executor.ability_modifier(ability_rule,int(scores[ability]))
+	if base==null:
+		return fail("Ability modifier profile unavailable.")
 	if base!=modifiers[ability]:
 		return fail("Saved ability modifier differs from its score.")
 	var modifier = base
@@ -107,7 +111,7 @@ static func modifier_for(actor: Dictionary, kind: String, ability: String, skill
 		if entry.get("proficient")!=trained or entry.get("expertise")!=expert or (expert and not trained):
 			return fail("Skill proficiency state inconsistent.")
 		var default_ability = rule.get("ability_score",{}).get("index")
-		if not default_ability in ABILITIES or entry.get("ability")!=default_ability or not DTO.whole(scores.get(default_ability),1,30) or not DTO.whole(modifiers.get(default_ability),-5,10) or modifiers[default_ability]!=floori((int(scores[default_ability])-10)/2.0):
+		if not default_ability in ABILITIES or entry.get("ability")!=default_ability or not DTO.whole(scores.get(default_ability),1,30) or not DTO.whole(modifiers.get(default_ability),-5,10) or modifiers[default_ability]!=executor.ability_modifier(ability_rule,int(scores[default_ability])):
 			return fail("Skill ability or saved modifier unavailable.")
 		var profile = preload("res://rules/mechanics_catalogue.gd").lookup("rule-sections","proficiency-bonus")
 		var extra = preload("res://rules/mechanical_executor.gd").proficiency_modifier(profile.get("profile",{}),int(pb),2 if expert else (1 if trained else 0))

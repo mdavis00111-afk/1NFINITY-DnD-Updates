@@ -409,6 +409,11 @@
       "key": "fighter-fighting-style-defense",
       "category": "features",
       "id": "fighter-fighting-style-defense"
+    },
+    {
+      "key": "ability-scores-and-modifiers",
+      "category": "rule-sections",
+      "id": "ability-scores-and-modifiers"
     }
   ],
   "records": [
@@ -3799,6 +3804,43 @@
           },
           "when": true,
           "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "rule-sections",
+      "id": "ability-scores-and-modifiers",
+      "revision": 1,
+      "name": "Ability Scores and Modifiers",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "ability-scores-and-modifiers",
+      "rules": [],
+      "inputs": {
+        "score": "integer"
+      },
+      "requires": [],
+      "capabilities": [
+        "ability-modifier"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "ability_modifier",
+          "version": 1,
+          "params": {
+            "score": {
+              "input": "score"
+            },
+            "baseline": 10,
+            "divisor": 2
+          },
+          "when": true,
+          "output": "modifier"
         }
       ],
       "receipt": {

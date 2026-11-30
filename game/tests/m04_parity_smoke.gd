@@ -2,6 +2,10 @@ extends "res://tests/noncombat_smoke.gd"
 
 # Independent M04 arithmetic cases use the production catalogue and executor.
 func run() -> void:
+	var ability=PROFILE_CATALOGUE.lookup("rule-sections","ability-scores-and-modifiers").get("profile",{})
+	expect(EXECUTOR.ability_modifier(ability,9)==-1,"M04-ability-odd-negative")
+	expect(EXECUTOR.ability_modifier(ability,21)==5,"M04-ability-odd-positive")
+	expect(EXECUTOR.ability_modifier(ability,31)==null,"M04-ability-score-out-of-range")
 	var armors = {
 		"padded-armor":[9,15],"leather-armor":[9,15],"studded-leather-armor":[10,16],
 		"hide-armor":[10,14],"chain-shirt":[11,15],"scale-mail":[12,16],
