@@ -1,5 +1,9 @@
 # Active development handoff
 
+## M05 spell and condition inventory — active
+
+The owner authorized beginning M05 inventory on the scoped branch `feature/mechanical-m05-spells-effects` from `fdc70368d296664a876239f1734ad013cca07e07`. Codex Cloud Linux owns the pinned spell and condition inventory, casting requirement and source-gap review, and the focused healing route analysis. The M04 backfill remains tracked on its own branch. Carry forward Fire Bolt's verified distance and target/object eligibility and Mage Hand's verified targeting and effect lifecycle. The live updater remains v0.0.61.
+
 ## M04 equipment and item artwork — active
 
 Codex Cloud Linux owns the entire M04 workstream. Coordination base `7430785992f56a86c9ef1461bd1fabf0109f2aa9`. Resume `feature/mechanical-m04-equipment-icons` from `0a41c0c3f9783c6fd2c2f7f09ffdf7db61f5cc7f` using the clean restart at `3ffbeda8837b47c5708303467bf4652755d9fb36`. The owner approved all six M04 steps in the order prescribed by the build map, including mechanical data, SQL authoring, source implementation, runtime routing, parity fixtures and artwork. Use the M03 executor contract and preserve save and gameplay compatibility. Continue through steps and batches under this approval. Compile, validate and correct implementation during development as needed. The earlier native validation deferral applied only to the ChatGPT connector environment. Commit coherent checkpoints and update the project brain, branch handoff, current-work and this coordination handoff. Carry forward Fire Bolt’s verified range and target/object eligibility and Mage Hand’s verified targeting and durable effect requirements. M05 is separately authorized after M04 passes its gate. M06–M08 remain outside scope. The live updater stays at v0.0.61 and live Gemini testing remains on hold.
