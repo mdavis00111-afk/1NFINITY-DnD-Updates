@@ -13,7 +13,9 @@ static func slug(value: Variant) -> String:
 
 static func path_for(record: Dictionary, template: Dictionary = {}) -> String:
 	var data=record.get("draft",record)
-	var explicit=str(record.get("portrait",data.get("portrait","")))
+	var explicit=str(record.get("portrait",""))
+	if explicit.is_empty():
+		explicit=str(data.get("portrait",""))
 	if not explicit.is_empty():
 		return explicit
 	var race=slug(data.get("race_id",data.get("race","")))
@@ -24,6 +26,13 @@ static func path_for(record: Dictionary, template: Dictionary = {}) -> String:
 	var classified=GRID.path_for(data,template)
 	if not classified.is_empty():
 		return classified
+	var known_ancestry=slug(template.get("subtype",""))
+	if race.is_empty() and not known_ancestry.is_empty():
+		race=known_ancestry
+	if not occupation.is_empty() and not race.is_empty() and race!="human":
+		var ancestry_art=GRID.path_for(data,template,true)
+		if not ancestry_art.is_empty():
+			return ancestry_art
 	var candidates: Array[String]=[]
 	if race in RACES and gender in ["female","male"] and not profession.is_empty():
 		candidates.append("player/"+race+"_"+profession+"_"+gender)

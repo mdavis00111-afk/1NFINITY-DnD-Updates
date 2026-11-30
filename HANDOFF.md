@@ -1,10 +1,17 @@
 # Active development handoff
 
-## Owner portrait grids
+## Owner portrait grids — completed source checkpoint, runtime verification pending
 
-Codex Cloud Linux prepared `fix/classified-portrait-grids` from `94f5ecb`. Scope is `game/assets/portraits/grids/catalogue.json`, `game/players/portrait_grid.gd` and the existing `portrait_art.gd` loader. The vision catalogue covers every tile in grids 1, 3, 4 and 5. Grids 3 and 5 appeared twice in the supplied previews. The sheet originals were visible in chat only and could not be read as binary files from the workspace or Git.
+ChatGPT lead, GitHub connector/local image inspection. Continued `202a8e325ec05cc28327db66110b8fbd12f79d12` on `fix/classified-portrait-grids`; coordination parent `c00bc957ccc105079ab22942187e58386f4b3a57`. Five distinct owner PNGs, 500 indexed portraits (100 per sheet). Original uploaded SHA-1 Git blob identities matched all five branch files; Grid 4/5 paths were reversed and have been corrected by reusing the unchanged blobs. Grid 2 added with visually assigned broad role/ancestry/gender tags; prior obvious visual contradictions corrected. Local Pillow preview review of all 500 tile interiors and Hough/visual separator measurement; conservative nine-pixel insets, top-corner ornaments and bottom banners excluded. All 500 metadata/rectangle checks pass in a source-level JavaScript check. No native engine available in this connector/container environment (Godot.exe is Windows-only; no Linux Godot or Wine, GitHub hostname resolution failed). Focused allocation/atlas checks added to existing portraits-and-loss fixture but not executed. Do not publish until native import, GUI and regression verification.
 
-Next: add the original four sheets under `game/assets/portraits/grids/` as `grid-1.png`, `grid-3.png`, `grid-4.png` and `grid-5.png`, or use the corresponding WebP or JPEG extension. Check separator and border exclusion with the actual art, verify the player and NPC GUI, and include each newly shipped path in the packaging request after the asset scope is complete. Live version 0.0.44.
+Changed: `game/assets/portraits/grids/catalogue.json`, corrected paths `grid-4.png` and `grid-5.png`, `game/players/portrait_grid.gd`, `game/players/portrait_art.gd`, `game/tests/semantic_integration_smoke.gd`, PROJECT_BRAIN.md, HANDOFF.md, TESTING.md, docs/brain/current-work.md. All five originals unchanged at byte level. Next: native `python3 design/tools/run_linux_smoke.py --semantic-mode portraits-and-loss semantic_integration`, representative actual character/party/NPC/workspace UI checks, and review focused allocation assertions. Live version remains 0.0.44. After successful verification, integrate current branch and submit approved alpha 0.0.45 through release-request.json. Approved new distributed paths (relative to game):
+- `assets/portraits/grids/catalogue.json`
+- `assets/portraits/grids/grid-1.png`
+- `assets/portraits/grids/grid-2.png`
+- `assets/portraits/grids/grid-3.png`
+- `assets/portraits/grids/grid-4.png`
+- `assets/portraits/grids/grid-5.png`
+- `players/portrait_grid.gd`
 
 ## Contextual gameplay and campaign cartography
 

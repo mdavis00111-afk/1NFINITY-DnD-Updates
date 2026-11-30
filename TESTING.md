@@ -1,6 +1,10 @@
 # Validation and release evidence
 
-## Classified portrait grid candidate
+## Classified portrait grid candidate — five originals
+
+Five distinct owner PNGs, 500 indexed portraits (100 per sheet). Original uploaded SHA-1 Git blob identities matched all five branch files; Grid 4/5 paths were reversed and have been corrected by reusing the unchanged blobs. Grid 2 added with visually assigned broad role/ancestry/gender tags; prior obvious visual contradictions corrected. Local Pillow preview review of all 500 tile interiors and Hough/visual separator measurement; conservative nine-pixel insets, top-corner ornaments and bottom banners excluded. All 500 metadata/rectangle checks pass in a source-level JavaScript check. No native engine available in this connector/container environment (Godot.exe is Windows-only; no Linux Godot or Wine, GitHub hostname resolution failed). Focused allocation/atlas checks added to existing portraits-and-loss fixture but not executed. Do not publish until native import, GUI and regression verification.
+
+Previous checkpoint evidence (synthetic sheets, not this candidate):
 
 Godot 4.7.2 Linux used a disposable project with four synthetic sheets sized to the visible grid proportions. It imported all four, built 400 tile views, and verified representative player race/class/gender, NPC occupation/gender, and creature choices. It verified stable NPC allocation, custom portrait precedence, and invalid tile rejection. This exercises the selection and atlas loading logic. The existing `python3 design/tools/run_linux_smoke.py --semantic-mode portraits-and-loss semantic_integration` passed with the original bundled art. Actual source cropping and a rendered visual review require the four original sheets.
 
