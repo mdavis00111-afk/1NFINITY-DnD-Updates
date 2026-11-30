@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.50",
-  "source_commit": "692706d756395bf286e6756d26a6d262622a6df4",
-  "notes": "Uses the supplied YOU vs THEM artwork with editable rosters and Roll New. Opens the dedicated Combat screen after initiative and restores the original full-screen Victory and Withdraw artwork.",
+  "version": "0.0.51",
+  "source_commit": "2d0991b8e82904a1bfcd7fdb11084089cc354bbe",
+  "notes": "Godot settles armed and unarmed combat from the shared translator, advances turns and sends the original move and verified result to the Combat DM.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -1954,7 +1954,7 @@
     },
     {
       "path": "gameplay/complete_controller.gd",
-      "blob": "9ea46bc468108ad0acdb5984a26ca7d283009b5d"
+      "blob": "fb8d44301a982ef8b130e450840a71c0b70d5cc3"
     },
     {
       "path": "gameplay/display_values.gd",
@@ -2002,11 +2002,11 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "28b26afa8c012a3e318906844f021fd616b299b5"
+      "blob": "ae0b5e93e263aa836f9e3a18174e05a19e921a1e"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "9a7f9bd1b038f0e5a316e72acb6083f6b6fd1829"
+      "blob": "a5269f9c5eef2d6f188301c5e0c36ae73aa5d9bb"
     },
     {
       "path": "gameplay/semantic_policy.gd",
@@ -2014,11 +2014,11 @@
     },
     {
       "path": "gameplay/tool_registry.gd",
-      "blob": "a0bc48060f1dd7bf2aa70504f4b2ddd166df679d"
+      "blob": "12ad92c87ae844ee745d0805b98433bad725cb27"
     },
     {
       "path": "gameplay/turn_context.gd",
-      "blob": "5b64d3b6ad70fb3f6be99090fb5271d7cd2e1927"
+      "blob": "9b924d6ceab5050474f9b2f82f675a40a62012c2"
     },
     {
       "path": "gameplay/ui_intents.gd",
@@ -2058,7 +2058,7 @@
     },
     {
       "path": "persistence/gameplay_session.gd",
-      "blob": "631c3ffb2b6f849ea4b7b18f19bd512a6547887c"
+      "blob": "1d7a4b47d7cf51c2be9acc59bf0fde3e55b055eb"
     },
     {
       "path": "persistence/interaction_projection.gd",
@@ -2074,7 +2074,7 @@
     },
     {
       "path": "persistence/noncombat_store.gd",
-      "blob": "ec4b8b57c955ca7d3d6c305992f46967d405617f"
+      "blob": "d90e658ad1b18adf814ddfb83d4d860034966b72"
     },
     {
       "path": "persistence/story_store.gd",
@@ -2118,7 +2118,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "2781381198e1cf1e0aa71e49a30295a00e14b8f0"
+      "blob": "43d993c5ddb5cb1d2d6971f642cf25ded5a3e19a"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2254,7 +2254,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "f2c656cfc7d024ed04b4707a3435f6865e14fad0"
+      "blob": "b7e9c8d303bda25d6da85bfc93c5771716e2bd8e"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2366,7 +2366,7 @@
     },
     {
       "path": "turns/combat_attack.gd",
-      "blob": "3cb7e7f2f14bcdb384364b6f70d969f98e9ee9ae"
+      "blob": "7f059fb06985abf5e53f0c98a32db57624803cda"
     },
     {
       "path": "turns/combat_death.gd",
@@ -2394,7 +2394,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "85ab4c643833a29c1ef6f0df1f15aeddd11cac7c"
+      "blob": "c4132bc61dac5cae568dd4a7b5fc86e82f1b579c"
     },
     {
       "path": "world/geography_reconciler.gd",
