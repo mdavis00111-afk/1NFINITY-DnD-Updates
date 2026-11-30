@@ -2,7 +2,7 @@
 
 ## Menu navigation restructure
 
-Codex takeover on `feature/menu-navigation-restructure` from `bcff1d2e2ceb5874086cdd8d0aeac734f85dd9d7`, with integration base `35dca58b9f9f9e0e07c2d9919e692e8228ade5e2`. The two existing manager commits are preserved. Runtime changes are `game/main.gd`, `game/campaigns/campaign_manager.gd`, `game/players/character_manager.gd` and `game/players/character_creator.gd`. Source work is complete and approved for v0.0.55 packaging. Owner next manually checks menu routes, campaign draft save/cancel, developer return paths and settings from gameplay. Build checks are in TESTING.md. Live Gemini remains on hold.
+Codex takeover on `feature/menu-navigation-restructure` from `bcff1d2e2ceb5874086cdd8d0aeac734f85dd9d7`, with integration base `35dca58b9f9f9e0e07c2d9919e692e8228ade5e2`. The two existing manager commits are preserved. Runtime changes are `game/main.gd`, `game/campaigns/campaign_manager.gd`, `game/players/character_manager.gd` and `game/players/character_creator.gd`. Published v0.0.55 at `c1e1454ce65091c8f5f9b700e3410ff577b2b93f`, built from candidate `93c7b250fb61cb2a01e1bfdb4487559fb2beb3a2`. The public updater pins `5c5323ee97303eba87cfecca6a986e57d4334304`; all 603 manifest entries and six changed downloads were verified. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46379551777) Owner next manually checks menu routes, campaign draft save/cancel, developer return paths and settings from gameplay. Build checks are in TESTING.md. Live Gemini remains on hold.
 
 ## Development chat kickoff
 

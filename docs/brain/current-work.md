@@ -2,7 +2,7 @@
 
 ## Menu navigation restructure
 
-The opening screen, Start Quest, direct managers, campaign-draft character loop, Developer menu, API key link and display toggle are implemented using the existing screens and theme. See HANDOFF.md for release status and TESTING.md for build checks and owner acceptance.
+The opening screen, Start Quest, direct managers, campaign-draft character loop, Developer menu, API key link and display toggle are implemented using the existing screens and theme. Published as v0.0.55. See HANDOFF.md for the release evidence and TESTING.md for the pending owner checks.
 
 ## Portrait species audit
 

@@ -4,6 +4,8 @@
 
 Godot 4.7.2 headless imported the project resources. The editor reported optional debug socket failures in the sandbox. A separate headless startup (`--quit-after 12 -- --recovery-windowed`) exited successfully, and `--script ... --check-only` passed for all four changed runtime scripts. The source diff retains the previous artwork and persistence systems.
 
+The [packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46379551777) published `c1e1454ce65091c8f5f9b700e3410ff577b2b93f`. The public manifest matched all 603 blobs in source `5c5323ee97303eba87cfecca6a986e57d4334304`. Direct downloads for all four changed scripts and both version stamps matched their Git blob hashes. The only packaged differences from the checked candidate were the version stamps.
+
 Manual acceptance is pending. Check opening layout and the corner full-screen toggle, Start Quest and the manager Exit routes, ordinary character save/cancel, repeated campaign draft save/cancel with a newly ready character selected, the Developer return paths, the Google AI Studio link, and Settings from a running campaign. Draft and needs-review characters remain ineligible for campaign selection. No automated playtest or Gemini request was run.
 
 ## Default release checks and owner acceptance
