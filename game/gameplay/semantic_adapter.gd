@@ -82,30 +82,10 @@ func current() -> bool:
 func schema() -> Dictionary:
 	var text = PACK.str_schema()
 	match identity.get("stage"):
-		"interpret","inbound":
-			if identity["stage"]=="inbound":
-				var object = {"type":"object"}
-				var properties: Dictionary = {}
-				match payload.get("role","adventure"):
-					"aftermath":
-						pass
-					"combat":
-						if not payload.get("opening",false):
-							properties={"operations":PACK.arr(object,1),"lookup":object,"continue":{"type":"boolean"}}
-					_:
-						# Keep provider constraints shallow. Godot validates the typed
-						# arguments, evidence, and map facts after translation.
-						properties={
-							"geography":object,
-							"story":{"type":"array","items":object},
-							"discoveries":{"type":"array","items":object},
-							"operations":{"type":"array","items":object},
-							"travel":object,
-							"check":object,
-							"wait":object,
-							"map_focus":object,
-						}
-				return {"type":"object","properties":properties,"additionalProperties":false}
+		"inbound":
+			if payload.get("role")=="aftermath" or payload.get("opening",false):
+				return PACK.obj({})
+		"interpret":
 			var subjects: Dictionary = {}
 			for category in REG.SUBJECT_CATEGORIES:
 				subjects[category]=PACK.arr(text,8)
@@ -117,8 +97,6 @@ func schema() -> Dictionary:
 			subjects["required_items"]=PACK.arr(text,8)
 			subjects["required_spells"]=PACK.arr(text,8)
 			return {"type":"object","properties":subjects,"additionalProperties":false}
-		"map":
-			return map_schema()
 		"attribute":
 			return PACK.obj({"inscription":text})
 	return {}
@@ -146,19 +124,16 @@ func instruction(stage: String) -> String:
 			return shared+" Source: DM briefing narration. Return {}."
 		if payload.get("role")=="combat":
 			return shared+" Source: Combat DM. Return at most one operations:[{kind,args,evidence}] with an exact quote, or lookup with canonical subject arrays for a required written rule. Set continue:true when another step of this action needs the result. For damage or healing use amount:{roll:operation_number,half_on_save:null}, or set half_on_save to the matching verified save operation number."
-		return shared+" Source: Adventure DM. "+world_contract()+" Use operations:[{kind,args,evidence}] for completed consented transfers, party changes, rests or attunements, or encounter_start when hostilities actually begin, including an NPC attempting a strike. Include the controlled actor, use existing local IDs, and use @0 for a participant introduced by actor_generate at discovery index 0. Use the pinned guard template for an ordinary established guard when applicable. For a newly materialized combatant, include a disclosed equipped weapon by its canonical equipment ID when the prose establishes it, such as a spear in the main hand. A threat or weapon draw alone is not combat. Return map_focus:{evidence,destination} for newly established geographic references, with destination null unless the current player requests to go there and the DM establishes a clear journey. Copy an exact excerpt from this reply. Use wait:{seconds,evidence} for an evidenced safe elapsed duration, stopping at any interruption. A player debit must match player_transfer and an accepted offer. For approved passage on a supplied route use travel:{kind:'travel',args:{route_id,destination_id,pace,fast_travel,difficult},evidence}. Use object_interact only for a safely usable local object with an existing object ID. For an unresolved simple check use check:{args:{ability,skill,difficulty},evidence} with str,dex,con,int,wis,cha, skill ID or null, and very_easy,easy,medium,hard,very_hard,nearly_impossible."
+		return shared+" Source: Adventure DM. "+world_contract()+" Use operations:[{kind,args,evidence}] for completed consented transfers, party changes, rests or attunements, or encounter_start when hostilities actually begin, including an NPC attempting a strike. For a confirmed fight return kind encounter_start, args {participant_ids:[controlled actor ID, opponent ID]}, and an exact evidence quote from the DM. Use existing local IDs, and use @0 for a participant introduced by actor_generate at discovery index 0. Use the pinned guard template for an ordinary established guard when applicable. For a newly materialized combatant, include a disclosed equipped weapon by its canonical equipment ID when the prose establishes it, such as a spear in the main hand. A threat or weapon draw alone is not combat. Return map_focus:{evidence,destination} for newly established geographic references, with destination null unless the current player requests to go there and the DM establishes a clear journey. Copy an exact excerpt from this reply. Use wait:{seconds,evidence} for an evidenced safe elapsed duration, stopping at any interruption. A player debit must match player_transfer and an accepted offer. For approved passage on a supplied route use travel:{kind:'travel',args:{route_id,destination_id,pace,fast_travel,difficult},evidence}. Use object_interact only for a safely usable local object with an existing object ID. For an unresolved simple check use check:{args:{ability,skill,difficulty},evidence} with str,dex,con,int,wis,cha, skill ID or null, and very_easy,easy,medium,hard,very_hard,nearly_impossible."
 	return shared+" Source: player. Return canonical names in spells, items, skills, abilities, features, resources, rules or world for anything the table should look up. List attempted item use or spellcasting in required_items or required_spells. Use direct_operation:{kind,args} for a self-contained command, or commands:[{kind,args},...] for up to four ordered commands. Set narrative:true when a command also needs dialogue or context. Use player_transfer:{kind,args} when the current player explicitly authorizes an owned item or coin transfer, including acceptance of an unambiguous quoted offer in recent context. Resolve the exact amount and recipient from that offer. Use destination for a requested journey, including an uncharted destination. Use the recorded equipment and explicit target for an attempted weapon strike. Leave contextual actions such as shoving to the DM when no supplied command matches. An explicit player request may end their own turn."
 
 static func world_contract() -> String:
 	return "Translate only facts disclosed and established in the DM reply, with exact evidence quotes. Reuse known IDs. Map updates belong in geography.facts. Use every field for the selected kind in geography_fields. Add kind, visibility:'player', and evidence to each fact. A ref is {id,local_key}, with exactly one set and the other null. A point is {x,y}. Use local keys for new places, quote both endpoints of a link, and keep absolute positions null and geometry arrays empty. Include only stated distances and directions. A disclosure does not move the player. Use story:[{evidence,args}] with story_update arguments. Link quest objectives with parent_id and identity_key retrieve:<item instance ID> or kill:<actor ID>; for a promised gold reward use the issuer and role reward_gp:<integer>. Use discoveries:[{kind,args,evidence}] for define_official, define_custom, actor_generate or loot_discover. Omit source_event_id and generation_key. Loot definition_id can reference an earlier definition as @0. A completed gift without NPC stock uses award:true on its loot_discover entry; group all stated items and coins in one container. Offers and player claims do not grant loot."
 
-static func map_schema() -> Dictionary:
-	var text=PACK.str_schema()
-	var point=PACK.obj({"x":{"type":"number"},"y":{"type":"number"}})
-	return PACK.obj({"facts":PACK.geography_facts_schema(),"positions":PACK.arr(PACK.obj({"key":text,"x":{"type":"number"},"y":{"type":"number"}}),24),"terrain":PACK.arr(PACK.obj({"key":text,"outline":PACK.arr(point,24)}),8)})
-
 static func map_prompt(context: Dictionary) -> String:
-	return "You are the campaign cartographer. Arrange disclosed places, terrain and connecting routes as a coherent local region. Anchor to the supplied map and keep established coordinates and IDs. When the supplied map marks itself unanchored, treat its current origin as (0, 0). Use both axes and the terrain described; avoid rows of unrelated pins. Return geographical facts only from exact excerpts in current_text with proposal-local keys. For an established but unnamed place, use a clear label from the prose such as the woods. Keep geometry null or empty inside facts. Separately give positions and terrain outlines keyed by those local keys, in approximate miles east and north. An unnamed encountered landmark may use its stated label, such as the woods. Do not invent movement, hazards, player actions, undisclosed place names or IDs. Return only JSON. Context: "+JSON.stringify(context)
+	var data = context.duplicate()
+	data["geography_fields"]=PACK.geography_fact_fields()
+	return "You are the campaign cartographer. Arrange disclosed places, terrain and routes as a coherent local region. Keep established coordinates and IDs. An unanchored map starts at (0, 0). Use exact current_text quotes for new facts and a clear name for an unnamed landmark. Return one JSON object with facts, positions and terrain arrays. For each fact use its fields in geography_fields plus kind, visibility:'player', and evidence. A ref is {id,local_key}, with one set and the other null. Leave geometry inside facts null or empty. Use positions:[{key,x,y}] and terrain:[{key,outline:[{x,y}]}], keyed by the corresponding local keys in approximate miles east and north. Do not invent movement or undisclosed places. Omit empty arrays. Context: "+JSON.stringify(data)
 
 static func map_geometry(result: Dictionary) -> Dictionary:
 	var positions: Dictionary={}
@@ -310,6 +285,7 @@ func send(attempt_id: String) -> void:
 	if transport.has_method("set_campaign_maturity"):
 		transport.set_campaign_maturity(str(controller.data["state"]["campaign"].get("maturity_id","standard")))
 	var response_schema=schema()
+	var json_output=identity["stage"] in ["inbound","map"]
 	var tokens=8192 if prose else 4096
 	var temperature=0.8 if prose else 0.2
 	if controller.turn_trace!=null:
@@ -319,9 +295,9 @@ func send(attempt_id: String) -> void:
 				trace_model=model
 				trace_provider("Actual provider request",body,true))
 		else:
-			trace_provider("Transport request",{"prompt":input,"response_schema":response_schema,"require_complete":true,"max_chars":65536,"output_tokens":tokens,"temperature":temperature},true)
+			trace_provider("Transport request",{"prompt":input,"response_schema":response_schema,"json_output":json_output,"require_complete":true,"max_chars":65536,"output_tokens":tokens,"temperature":temperature},true)
 	deadline.start(RESPONSE_DEADLINE)
-	transport.generate(input,"","",true,response_schema,65536,tokens,temperature)
+	transport.generate(input,"","",true,response_schema,65536,tokens,temperature,json_output)
 
 func response_timed_out() -> void:
 	if not current():

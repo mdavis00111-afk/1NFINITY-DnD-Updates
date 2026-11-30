@@ -721,7 +721,10 @@ func show_equipped_weapons() -> void:
 			label(col,hand.replace("_"," ").capitalize()+": "+str(assigned.get("name","Empty")))
 	for hand in ["main_hand","off_hand","shield"]:
 		var key = hand
-		button(col,key.replace("_"," ").capitalize(),func(): popup.queue_free(); show_slot(key))
+		button(col,key.replace("_"," ").capitalize(),func():
+			popup.hide()
+			popup.queue_free()
+			show_slot(key))
 	popup.popup_centered(Vector2i(600,260))
 
 func display_items() -> Array:
@@ -900,7 +903,10 @@ func equip_from_inventory(id: String) -> void:
 		label(col,"No compatible slot is recorded. Equipment compatibility requires an authoritative item definition.")
 	for slot in slots:
 		var key = str(slot)
-		button(col,key.replace("_"," ").capitalize(),func(): popup.queue_free(); show_slot(key,id))
+		button(col,key.replace("_"," ").capitalize(),func():
+			popup.hide()
+			popup.queue_free()
+			show_slot(key,id))
 	label(col,"No equipment changes occur until the controller resolves and commits the selected intent.",14,GOLD)
 	popup.popup_centered(Vector2i(450,260))
 

@@ -1,5 +1,11 @@
 # Active development handoff
 
+## v0.0.46 missing inbound commands, mapper rejection and equipment modal
+
+Branch `fix/live-json-and-equipment-modal`, based on `2b788d4`. The owner confirmed v0.0.46 installed and the previous folder remained. The private Turn Log shows four inbound HTTP 200 responses containing `{"operations":[{}]}`. The third followed a clear NPC strike attempt and an explicit fight announcement. Godot rejected the empty operation and recorded observation without a mechanical change. The second turn also shows a mapper HTTP 400 for excessive schema states. The Windows console records two conflicting exclusive equipment dialogs.
+
+The adapter requests JSON output without a provider response schema for actionable inbound and mapping. The command catalogue, evidence, geographic fields and Godot validators still define accepted output. Combat opening and aftermath remain no-operation briefs. Hand selection hides its current window before showing slot selection from both equipment entry points. The v0.0.46 channel remains live, with the candidate pending live provider acceptance and publication. Original playtest logs stay private.
+
 ## Adventure first-turn rejection and concise DM briefs
 
 Published v0.0.46 at `1243b7c` and verified the public updater and changed downloads. The next step is the owner Windows and live Gemini test. See NEXT_CHAT.md.

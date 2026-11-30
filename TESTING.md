@@ -1,5 +1,13 @@
 # Validation and release evidence
 
+## v0.0.46 Windows playtest correction
+
+The owner confirmed v0.0.46 installed and the previous folder was retained. Private diagnostic entries 152, 611, 1253 and 1714 show four HTTP 200 inbound replies carrying an empty operation object. Entry 1253 followed an explicit fight announcement and attempted strike. Godot rejected the object and recorded observation without a mechanical change. On the preceding outdoor turn, mapper entry 639 shows Gemini HTTP 400 for schema constraint complexity. The separate Windows console error occurred while replacing the equipment modal.
+
+The candidate serializes actionable inbound and both mapper entry points using `responseMimeType: application/json` with the response shape described in the prompt. Godot applies the existing command and evidence checks. The checked opening campaign mapper call uses the same mode. The slot picker closes the previous window before showing its own dialog.
+
+Godot 4.7.2 Linux imported the project. Rendered X11 `workspace-fit` passed after triggering the equipped-weapons Main Hand button and checking that the first dialog was hidden and the slot dialog visible. Headless `dm-map`, `ai_profile`, `contextual-cartography`, `gemini-outage`, `clipboard-diagnostics`, `shared-adventure` and `shared-combat` passed with disposable SQLite and scripted provider replies. The tests serialize the actual Gemini request, check JSON MIME mode with no provider schema, and verify the explicit fight announcement reaches encounter execution. Live Gemini and Windows verification are pending.
+
 ## Alpha 0.0.46 live publication
 
 The public updater serves v0.0.46 from publication `1243b7c` and pins `66e496a3969733bb9e4af962e063161fab2836a9`. All 601 manifest entries match the pinned source tree. The seven changed public downloads match their Git blob hashes, including both version stamps. Only those stamps differ from tested candidate `00148fe` under `game/`. Windows and live Gemini playtesting are pending. [Packaging workflow](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46343499098)

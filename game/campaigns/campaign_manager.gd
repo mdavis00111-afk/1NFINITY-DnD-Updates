@@ -652,7 +652,7 @@ func start_opening_chart(id: String) -> bool:
 		render()
 		show_note("Opening and regional map saved." if saved else "Opening saved. The region can be charted as you explore.")
 	)
-	mapper.generate(MAP_AI.map_prompt({"current_text":event["text"],"origin":state["campaign"]["map_origin_id"],"map":chart}),"","",true,MAP_AI.map_schema(),65536,4096,0.2)
+	mapper.generate(MAP_AI.map_prompt({"current_text":event["text"],"origin":state["campaign"]["map_origin_id"],"map":chart}),"","",true,{},65536,4096,0.2,true)
 	return true
 
 func resume() -> void:

@@ -65,12 +65,14 @@ class MockTransport:
 	signal completed(ok: bool,message: String)
 	var prompt=""
 	var supplied_schema: Dictionary={}
+	var json_output=false
 	var cancelled=false
 	var recorder: Callable
 	var diagnostic: Dictionary={}
-	func generate(value: String,_key: String="",_model: String="",_complete: bool=false,_schema: Dictionary={},_chars: int=4000,_tokens: int=2048,_temperature: float=0.8) -> void:
+	func generate(value: String,_key: String="",_model: String="",_complete: bool=false,_schema: Dictionary={},_chars: int=4000,_tokens: int=2048,_temperature: float=0.8,_json_output: bool=false) -> void:
 		prompt=value
 		supplied_schema=_schema.duplicate(true)
+		json_output=_json_output
 		if recorder.is_valid():
 			recorder.call(value)
 	func cancel_generation() -> void:
@@ -553,6 +555,9 @@ func contextual_cartography_case(id: String,npc: String,opening_event: int) -> v
 	if not await return_prose(passage,{"map_focus":{"destination":"Alder Woods","evidence":passage}}) or not await pump("map"):
 		return
 	expect(ctrl.adapter.payload["current_text"]==passage and ctrl.adapter.payload["current_player_action"]==requested,"Mapper receives the current map evidence and action")
+	var mapper = ctrl.adapter.transport
+	var config: Dictionary = preload("res://systems/gemini.gd").request_payload(mapper.prompt,mapper.supplied_schema,4096,0.2,"",mapper.json_output)["generationConfig"]
+	expect(config.get("responseMimeType")=="application/json" and not config.has("responseJsonSchema") and mapper.prompt.contains("geography_fields"),"Mapper uses JSON mode with geographic field guidance and no nested provider schema")
 	reply({"facts":[chart_place("Alder Woods","forest","woods",passage)],"positions":[{"key":"woods","x":1.5,"y":0.5}],"terrain":[]})
 	if not await pump("narrate"):
 		return
@@ -674,6 +679,16 @@ func workspace_fit_case() -> void:
 	for item in workspace.inventory_cells.values():
 		expect(item.get_theme_stylebox("normal").get_margin(SIDE_LEFT)>=10,"Inventory captions clear the sloped border")
 	await capture_outcome("workspace-fit")
+	workspace.show_equipped_weapons()
+	var parent_dialog = workspace.get_child(-1)
+	var main_hand = parent_dialog.find_children("*","Button",true,false).filter(func(node): return node.text=="Main Hand")
+	if not expect(main_hand.size()==1 and parent_dialog.visible,"Equipped weapons opens with the main-hand choice"):
+		return
+	main_hand[0].pressed.emit()
+	var slot_dialog = workspace.get_child(-1)
+	expect(not parent_dialog.visible and slot_dialog!=parent_dialog and slot_dialog.visible,"Slot dialog takes over after the original exclusive window is hidden")
+	slot_dialog.hide()
+	slot_dialog.queue_free()
 
 func transport_retry_case(id: String) -> void:
 	var before = SQL.metrics()["calls"]
@@ -1347,7 +1362,7 @@ func start_shared_encounter(id: String,npc: String,label: String) -> bool:
 	if not await pump("narrate"):
 		return false
 	expect(ctrl.inspect_dm_packet()["player_text"]==player_text and outbound.back()["prompt"].contains("If a fight actually starts, say so plainly"),"Adventure gets the original input and the plain-English fight handover instruction")
-	var prose = "A fight breaks out between you and Mara. Mara lunges."
+	var prose = "Mara lunges with a sudden slash aimed at your ribs. A fight has started between you and Mara."
 	if not await combat_operation(prose,"encounter_start",{"participant_ids":[ctrl.actor_id,npc]}):
 		return false
 	if not await pump("narrate"):
@@ -1622,11 +1637,9 @@ func adventure_schema_recovery(id: String) -> bool:
 	if not await pump("inbound"):
 		return false
 	var gemini = preload("res://systems/gemini.gd")
-	var body = gemini.request_payload(ctrl.adapter.transport.prompt,ctrl.adapter.transport.supplied_schema)
-	var schema: Dictionary = body["generationConfig"]["responseJsonSchema"]
-	var properties: Dictionary = schema["properties"]
-	expect(JSON.stringify(schema).length()<500 and not schema.has("required"),"Serialized Adventure return schema stays small and accepts a no-op")
-	expect(properties.keys().size()==8 and properties["operations"]=={"type":"array","items":{"type":"object"}} and properties["geography"]=={"type":"object"},"Provider receives shallow shapes for typed commands and geography")
+	var body = gemini.request_payload(ctrl.adapter.transport.prompt,ctrl.adapter.transport.supplied_schema,4096,0.2,"",ctrl.adapter.transport.json_output)
+	var generation: Dictionary = body["generationConfig"]
+	expect(generation.get("responseMimeType")=="application/json" and not generation.has("responseJsonSchema"),"Adventure uses JSON mode without provider constraints that produced empty operation objects")
 	var geography: Dictionary=ctrl.adapter.payload["geography_fields"]
 	expect(geography.size()==7 and geography["place"]["subject"]=="ref" and geography["route"]["distance_miles"]=="number|null" and JSON.stringify(geography).length()<2000 and ctrl.adapter.instruction("inbound").contains("A player debit must match player_transfer"),"Compact geography fields and consent stay in the translator prompt")
 	var transport = ctrl.adapter.transport
@@ -1638,7 +1651,7 @@ func adventure_schema_recovery(id: String) -> bool:
 		return false
 	if not expect(ctrl.retry().get("ok",false),"Retry active turn resumes after a provider schema rejection") or not await pump("inbound"):
 		return false
-	expect(ctrl.adapter.payload["text"]==prose and ctrl.adapter.transport.supplied_schema==schema,"Retry sends the saved DM response with the compact schema")
+	expect(ctrl.adapter.payload["text"]==prose and ctrl.adapter.transport.supplied_schema.is_empty() and ctrl.adapter.transport.json_output,"Retry sends the saved DM response in JSON mode")
 	reply({})
 	if not await pump("idle"):
 		return false
@@ -1764,7 +1777,7 @@ func shared_adventure_case(id: String) -> void:
 		if not await pump("inbound"):
 			return
 		expect(ctrl.adapter.payload["text"]==relay[2] and not ctrl.adapter.payload.has("intent") and ctrl.adapter.payload["current_player_action"]==relay[0],"Inbound translator distinguishes current narration from current player intent and historical reference")
-		expect(not ctrl.adapter.transport.supplied_schema["properties"].has("continue") and not ctrl.adapter.transport.supplied_schema["properties"].has("lookup"),"Adventure schema excludes Combat-only fields")
+		expect(ctrl.adapter.transport.json_output and ctrl.adapter.transport.supplied_schema.is_empty(),"Adventure return translation uses JSON without a provider schema")
 		reply(relay[3])
 		if not await pump("idle"):
 			return

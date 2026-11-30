@@ -63,16 +63,17 @@ func list_page(token: String) -> void:
 		fail("Could not start model discovery.")
 
 # Only trusted engine callers supply a schema. Plain-prose callers keep their existing payload.
-static func request_payload(prompt: String, response_schema: Dictionary = {}, output_tokens: int = 2048, temperature: float = 0.8, maturity_id: String = "") -> Dictionary:
+static func request_payload(prompt: String, response_schema: Dictionary = {}, output_tokens: int = 2048, temperature: float = 0.8, maturity_id: String = "", json_output: bool = false) -> Dictionary:
 	var payload = {"contents":[{"role":"user","parts":[{"text":prompt}]}],"generationConfig":{"temperature":clampf(temperature,0.0,1.0),"maxOutputTokens":clampi(output_tokens,1,8192)}}
-	if not response_schema.is_empty():
+	if json_output or not response_schema.is_empty():
 		payload["generationConfig"]["responseMimeType"] = "application/json"
+	if not response_schema.is_empty():
 		payload["generationConfig"]["responseJsonSchema"] = response_schema.duplicate(true)
 	if not maturity_id.is_empty():
 		payload["safetySettings"] = MATURITY.safety_settings(maturity_id)
 	return payload
 
-func generate(prompt: String, key_override: String = "", model_override: String = "", require_complete: bool = false, response_schema: Dictionary = {}, max_chars: int = 4000, output_tokens: int = 2048, temperature: float = 0.8) -> void:
+func generate(prompt: String, key_override: String = "", model_override: String = "", require_complete: bool = false, response_schema: Dictionary = {}, max_chars: int = 4000, output_tokens: int = 2048, temperature: float = 0.8, json_output: bool = false) -> void:
 	if active:
 		return
 	last_response_diagnostic={}
@@ -91,13 +92,13 @@ func generate(prompt: String, key_override: String = "", model_override: String 
 		last_response_diagnostic={"category":"invalid_model_id"}
 		completed.emit(false,"Enter a valid Gemini model ID in Settings.")
 		return
-	var payload = request_payload(prompt,response_schema,output_tokens,temperature,maturity_id)
+	var payload = request_payload(prompt,response_schema,output_tokens,temperature,maturity_id,json_output)
 	response_limit = clampi(max_chars,1,65536)
 	active = true
 	mode = "generate"
 	current_key = key
 	current_model = model
-	complete_response_required = require_complete or not response_schema.is_empty()
+	complete_response_required = require_complete or json_output or not response_schema.is_empty()
 	var body=JSON.stringify(payload)
 	generation_request.emit(model,body)
 	var err = request.request(BASE+"models/"+model+":generateContent",PackedStringArray(["Content-Type: application/json","x-goog-api-key: "+key]),HTTPClient.METHOD_POST,body)
