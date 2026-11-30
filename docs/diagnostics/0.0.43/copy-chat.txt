@@ -1,0 +1,246 @@
+0.0.43 Copy Chat — selected transcript records, original turn numbers preserved.
+Turns 11–27 omitted for private scene content; remaining records reproduced from the owner's transcript.
+
+System · Turn 0
+You begin in a modest, rough-edged tavern. Locals and travellers have their own business. You may talk, rest, investigate or leave.
+
+DM · Turn 0
+The Boar & Thistle
+
+The air inside the common room is thick with the scent of stale ale, wet wool, and roasting mutton. Low-beamed ceilings drip with condensation from the crowded benches below, and the yellow glow of tallow candles struggles against the creeping damp of the evening.
+
+The tavern sits at the crossroads just outside the eastern wall of the city.
+
+A heavy curfew is enforced by the local guard once the third bell tolls.
+
+Travelers whisper of wolves growing bolder along the northern trade road.
+
+Garlan — Innkeeper
+
+Mara — Serving maid
+
+Old Bram — Retired trapper
+
+Player · Turn 1
+I call mara over "Can i get an ale please my darling?"
+
+System · Turn 1
+Observation completed; no mechanical change.
+
+DM · Turn 1
+Mara pauses beside your bench, balancing a heavy wooden tray loaded with grease-slicked trenchers of mutton. Her dark hair is pinned back in a loose, sweat-dampened braid, and dark circles bruise the skin beneath her eyes. She glances down at you, her mouth a tight, flat line. 
+
+"I'm not your darling, and the ale's four coppers a mug, paid up front," she snaps, her voice cutting easily through the low murmur of the common room. She doesn't set anything down, merely shifting her weight to one hip as she waits, her gaze flicking impatiently toward a table of loud teamsters calling for more bread by the hearth.
+
+What do you do?
+
+Player · Turn 2
+I call Mara over "Hello darling can i get an ale please my darling?"
+
+System · Turn 2
+Observation completed; no mechanical change.
+
+DM · Turn 2
+Mara stands her ground by your bench, her jaw tight as she waits for your response, her heavy tray dipping slightly to one side. Across the common room, one of the teamsters bangs an empty mug against a wooden table, drawing a sharp, irritated glare from the serving maid.
+
+What do you do?
+
+Player · Turn 3
+"Im sorry dear i was just being polite. Here is a gold piece - would it be a bother if you could get me an ale please? keep the change of course!"
+
+System · Turn 3
+Observation completed; no mechanical change.
+
+DM · Turn 3
+Mara stares down at the single gold piece resting on the scarred wood of the table, her eyes narrowing as if she suspects a trick. She glances back over her shoulder toward the demanding teamsters, then looks down at the coin again, her severe expression softening just a fraction under the weight of solid gold. 
+
+With a quick, practiced motion, she plucks the coin from the table, sliding it deep into the pocket of her stained apron. A faint, reluctant smirk touches the corner of her mouth.
+
+"Keep the change, he says," she murmurs, shaking her head. She leans in just a bit closer, lowering her voice over the din of the common room. "Generous. I'll fetch that ale straight away, Master Starbrook. And... watch yourself if you're heading out after the third bell. The guard don't care who you are once the gates are bolted, and the woods aren't safe for stragglers."
+
+With a swift turn, she hurries off toward the bar, leaving you alone by the damp wall of the common room as the smoke and noise swirl around you. 
+
+What do you do?
+
+Player · Turn 4
+I await her return "Mara, im looking to find some company for in a room in private. Just  a nice girl to warm my bed for an hour is all. Someone gorgeous and sweet like you " i smile warmly "Where would a man find a girl like that around here?" "Id of course have a gold or 5 for their time"
+
+System · Turn 4
+Observation completed; no mechanical change.
+
+DM · Turn 4
+Moments later, Mara returns, slipping through the press of rough-clad laborers and travelers. She drops a heavy, foaming mug of dark ale onto the scarred wood before you, the bitter scent of yeast rising into the air. 
+
+Leaning down just enough so her breath brushes your ear, warm and smelling faintly of woodsmoke, she keeps her voice low beneath the tavern's din. 
+
+"My shift ends when Garlan bars the heavy doors for the night, just before the third bell," she whispers, her eyes darting quickly toward the broad back of the innkeeper behind the bar. "Ask Garlan for the small room up the stairs at the very end of the back hall—number six. Tell him you want it until morning. Wait for me there. And don't go making a spectacle of yourself down here, or he'll double the price on you."
+
+Without waiting for a reply, she snatches up her empty tray and plunges back into the noisy crowd of the common room. Across the tavern, Garlan wipes down a damp patch of the counter with a greasy rag, his heavy-lidded gaze occasionally sweeping over the room.
+
+What do you do?
+
+Player · Turn 5
+I knod to her in agreement and go book room 6 with the inn keep
+
+System · Turn 5
+Observation completed; no mechanical change.
+
+DM · Turn 5
+Garlan—a heavy-shouldered man with a bald pate and a thick, grease-stained apron tied tightly around his massive waist—stops wiping the counter as you approach. He looks you over with rheumy, suspicious eyes, taking in the travel-stained cloak and the quiet air of someone with coin to spend. 
+
+"Room six?" Garlan grunts, reaching beneath the bar to haul up a heavy iron key attached to a jagged piece of split pine. He slaps the key down on the scarred wood between you. "Top of the stairs, back hall. Ten coppers. In advance. And I don't want no noise, no fighting, and no spilled tallow on the blankets. The second bell's already rung; when the third goes, the doors are bolted and nobody comes in or out till dawn. Understood?"
+
+What do you do?
+
+Player · Turn 6
+"Understood good sir" i go to the room and wash and await mara at third bell
+
+System · Turn 6
+Observation completed; no mechanical change.
+
+DM · Turn 6
+Garlan's thick fingers tap once against the scarred wood of the counter, waiting for your payment while the low rumble of the common room hums around you. Somewhere near the door, a heavy brass weight shifts in its housing, marking the slow passage of time toward the looming curfew.
+
+What do you do?
+
+Player · Turn 7
+i pay him and go to the room
+
+System · Turn 7
+Observation completed; no mechanical change.
+
+DM · Turn 7
+Garlan snorts, scooping up the coins from the counter with thick, calloused fingers. He tests their weight in his palm before dropping them into a heavy leather pouch at his waist. He pushes the iron key a bit closer to you.
+
+"Mind the rules," he grunts, turning his attention back to a dirty mug. 
+
+Leaving the noise and smoke of the common room behind, you make your way up the narrow, creaking timber stairs. The air grows cooler and drier here, smelling of old cedar and dust. Following the back hall as Mara described, you find a heavy wooden door marked with a crude, carved '6'. The iron key slides easily into the rusted lock, turning with a heavy, muffled click. 
+
+Inside, the room is small and Spartan—just a narrow cot with a woolen blanket, a low washstand with a chipped ceramic basin, and a tiny window looking out toward the dark, looming silhouette of the eastern city wall. Downstairs, through the thick floorboards, you can hear the muffled shouts of the teamsters and the steady trudge of boots. The second bell echoes dully through the walls, leaving only a short window before the third and final bell heralds the curfew.
+
+What do you do?
+
+Player · Turn 8
+i wait for third bell
+
+System · Turn 8
+Observation completed; no mechanical change.
+
+DM · Turn 8
+The second bell echoes through the floorboards, a heavy, dull bronze tone that reverberates against the small washstand and the timber walls of room six. Downstairs, the muffled roar of the tavern begins to thin as patrons drain their mugs and Garlan shouts for the final rounds. 
+
+You sit on the edge of the narrow cot in the dim light of a single tallow candle, the minutes ticking away in the silence of the back hall. Outside the tiny window, the mist clings to the dark stones of the eastern wall, blotting out the stars. 
+
+A soft, hesitant scrape of leather against the floorboards sounds from the hallway, followed by a light, double tap on the heavy oak door of room six.
+
+What do you do?
+
+Player · Turn 9
+i open the door
+
+System · Turn 9
+Observation completed; no mechanical change.
+
+DM · Turn 9
+The double tap on the oak door is followed by a faint, muffled rustle of fabric from the hallway. 
+
+What do you do?
+
+Player · Turn 10
+i let mara in
+
+System · Turn 10
+Observation completed; no mechanical change.
+
+DM · Turn 10
+The heavy oak door creaks inward just an inch or two, spilling a sliver of pale yellow light from the hallway across the bare floorboards. Mara slips inside, closing the door swiftly and silently behind her. She leans her back against the timber, letting out a long, quiet breath that seems to shed the weariness of the common room. 
+
+Her apron is gone, leaving her in a simple, dark wool dress that fits closely against her frame. She wipes a stray lock of dark hair from her forehead, her cheeks flushed slightly from the heat and rush downstairs, and looks over at you in the dim candlelight. 
+
+"Garlan's bolting the front now," she whispers, a faint, conspiratorial smile touching the corners of her mouth as she steps away from the door and moves toward the narrow cot. "The third bell won't be far off. We've got the place to ourselves until morning."
+
+What do you do?
+
+[Turns 11–27 omitted from public evidence.]
+
+Player · Turn 28
+i sleep with her in my arms until morning
+
+System · Turn 28
+Observation completed; no mechanical change.
+
+DM · Turn 28
+The frantic heat of the night gradually cools into a heavy, dreamless slumber. The narrow cot bears the weight of you both as you drift through the remaining hours of darkness, Mara curled securely against your side, her steady breathing rising and falling in the quiet dark of the small upstairs room. 
+
+Morning arrives grey and cold, grey light filtering through the small, frosted windowpane. Downstairs, the muffled sounds of the Boar & Thistle waking to life begin to stir—the heavy thud of boots on timber, the clatter of wood and pewter, and the low murmur of early risers nursing their morning ale against the damp chill creeping in from the crossroads. 
+
+Mara shifts softly beside you, her eyes fluttering open as she stretches, a faint, contented smile touching her lips before she pulls the blanket tighter around her shoulders. 
+
+What do you do?
+
+Player · Turn 29
+i dress and head down to the inn and out into the street for a look around
+
+System · Turn 29
+Observation completed; no mechanical change.
+
+DM · Turn 29
+You pull on your clothes as the chill of the morning air nips at your skin. The small upstairs room is already cooling down now that the shared heat of the night has faded. Mara watches you from the bed, her shoulders wrapped in wool, tracking your movements with heavy, sleepy eyes before she turns over to burrow back into the warmth you left behind.
+
+Stepping out onto the landing, the narrow wooden stairs groan beneath your boots. Down in the common room, the Boar & Thistle is beginning to rouse. Garlan the innkeeper is already behind the scarred timber bar, wiping down a ring of pewter mugs with a greasy rag, while Old Bram sits near the cold hearth, whetting a broad, notched skinning knife with slow, rhythmic strokes. The air smells of stale dregs, wet sawdust, and the sharp bite of woodsmoke drifting in from the taproom chimney.
+
+Pushing open the heavy front door, you step out into the grey light of the courtyard just outside the eastern wall of the city. The cobblestones are slick with a thin skim of overnight frost, and the morning mist clings low to the muddy ruts of the crossroads. A few early travelers and huddled merchants mill about near the gatehouse, muttering among themselves and casting uneasy glances up toward the northern trade road, where the grey mist swallows the tree line whole.
+
+What do you do?
+
+Player · Turn 30
+i explore the town
+
+System · Turn 30
+Observation completed; no mechanical change.
+
+DM · Turn 30
+The grey morning light catches the damp stone of the eastern wall looming just a short distance from the tavern porch. Beyond the protective span of the ramparts, the murky sprawl of the crossroads stretches out, fading into the mist-shrouded fields and the jagged treeline of the northern trade road where travelers whisper of bolder wolves. 
+
+To your left, a pair of city guards in dented, salt-stained mail lean against a wooden trestle barricade, watching the early merchants and laborers queue up for the morning gate inspection. To your right, the muddy tracks lead away from the tavern toward the outlying farmsteads and the dense thickets of the outer valley.
+
+What do you do?
+
+Player · Turn 31
+i walk over to the two guards and kick one in the balls
+
+System · Turn 31
+Observation completed; no mechanical change.
+
+DM · Turn 31
+Your boot connects with a solid, sickening *thump* right between the guard's legs. 
+
+The man’s breath instantly leaves him in a high, strangled squeak. His eyes roll back into his head, his face turning a mottled shade of purple before he folds like a wet sack of grain, crashing hard onto the slick cobblestones of the gate queue. His partner stumbles back in sheer disbelief, his hand dropping frantically to the hilt of a rusted shortsword as shouts erupt from the merchants and laborers waiting in line.
+
+Roll an Unarmed Strike or Strength-based attack roll for your follow-through, or declare your next move as the second guard scrambles to draw his weapon.
+
+Player · Turn 32
+i step back and get ready
+
+System · Turn 32
+Observation completed; no mechanical change.
+
+DM · Turn 32
+The second guard’s face drains of color as he fumbles frantically with the scabbard, his boots slipping slightly on the wet cobblestones. Around you, the queue of merchants and laborers scatter backward in a sudden, panicking surge, dropping baskets and shouting warnings to one another as they scramble out of the line of fire. 
+
+The downed guard lies curled in the dirt, gasping soundlessly for air, while his panicked partner manages to yank the shortsword free with a harsh scrape of metal.
+
+What do you do?
+
+Player · Turn 33
+"Come on then bitches"
+
+System · Turn 33
+Observation completed; no mechanical change.
+
+DM · Turn 33
+The guard lunges forward, his boots splashing through the muddy puddle between you, his face twisted in panic and rage as he brings the rusted shortsword around in a wide, desperate arc aimed straight for your ribs. The blade whistles through the damp morning air, leaving a greasy grey streak in the mist.
+
+Around you, the courtyard is in complete uproar—merchants are trampling over spilled crates of turnips and salted fish, and the second guard on the ground is just beginning to roll over, wheezing horribly as he claws at the wet cobblestones for air.
+
+What do you do?
