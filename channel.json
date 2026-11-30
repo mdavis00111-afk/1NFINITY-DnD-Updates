@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.51",
-  "source_commit": "2d0991b8e82904a1bfcd7fdb11084089cc354bbe",
-  "notes": "Godot settles armed and unarmed combat from the shared translator, advances turns and sends the original move and verified result to the Combat DM.",
+  "version": "0.0.52",
+  "source_commit": "585b940bacf41ba069414de97bdbe1655f3578ba",
+  "notes": "Live combatant references, verified NPC result handoffs, and Player and DM dialogue across the gameplay window.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -1954,7 +1954,7 @@
     },
     {
       "path": "gameplay/complete_controller.gd",
-      "blob": "fb8d44301a982ef8b130e450840a71c0b70d5cc3"
+      "blob": "aa2aff5c4a24a89fa937a42f9cec57faf758d788"
     },
     {
       "path": "gameplay/display_values.gd",
@@ -1962,7 +1962,7 @@
     },
     {
       "path": "gameplay/game_workspace.gd",
-      "blob": "af4d924a1a399934e0876af843d3403eeb742cb0"
+      "blob": "0f53830fb1f84be39b0f2168203e4e5421bd8eb2"
     },
     {
       "path": "gameplay/independent_review.gd",
@@ -2002,11 +2002,11 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "ae0b5e93e263aa836f9e3a18174e05a19e921a1e"
+      "blob": "01d6dd5e76bbf8396ebd4820be94532653bebc5f"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "a5269f9c5eef2d6f188301c5e0c36ae73aa5d9bb"
+      "blob": "c9335d34a713ee43424d6c96a39fb621c5582b32"
     },
     {
       "path": "gameplay/semantic_policy.gd",
@@ -2018,7 +2018,7 @@
     },
     {
       "path": "gameplay/turn_context.gd",
-      "blob": "9b924d6ceab5050474f9b2f82f675a40a62012c2"
+      "blob": "5fa04c0191a4e63ebfe32e96a0467ff0b05f0e10"
     },
     {
       "path": "gameplay/ui_intents.gd",
@@ -2118,7 +2118,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "43d993c5ddb5cb1d2d6971f642cf25ded5a3e19a"
+      "blob": "89cf8dc7dc0285e38f7b65f793ce0d816f709519"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2254,7 +2254,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "b7e9c8d303bda25d6da85bfc93c5771716e2bd8e"
+      "blob": "3d166343854bf6cb993f486a77cbe594457fe50b"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2394,7 +2394,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "c4132bc61dac5cae568dd4a7b5fc86e82f1b579c"
+      "blob": "62077419f49872a9513aabf6f7aa70864869179c"
     },
     {
       "path": "world/geography_reconciler.gd",
