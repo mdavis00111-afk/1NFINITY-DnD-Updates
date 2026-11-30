@@ -4,7 +4,7 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance
 
-The v0.0.50 owner logs showed combat entry working with ordinary language. A punch came back as narration only, NPC strikes returned empty operations, and pursuit repeated without spending a turn. The translator's combat catalogue required a weapon ID even for a bare-handed attack. Later returns used invalid field names and an invalid retreat reason. The scoped combat candidate uses a short shared translation instruction and lets Godot select the weapon, roll and persist the attack. The Combat DM gets the original move and the applicable confirmed result. See HANDOFF.md and TESTING.md.
+The v0.0.50 owner logs showed combat entry working with ordinary language. A punch came back as narration only, NPC strikes returned empty operations, and pursuit repeated without spending a turn. The translator's combat catalogue required a weapon ID even for a bare-handed attack. Later returns used invalid field names and an invalid retreat reason. Live v0.0.51 uses a short shared translation instruction and lets Godot select the weapon, roll and persist the attack. The Combat DM gets the original move and the applicable confirmed result. See HANDOFF.md and TESTING.md.
 
 The v0.0.49 Windows trace confirmed initiative and the Combat DM handover after YOU vs THEM. The screen still used the Adventure workspace. Live v0.0.50 opens a dedicated view using the owner's Combat artwork and preserves the original Victory, Withdraw and Death artwork. The review screen uses the owner's YOU vs THEM artwork with live participants, Add Participant, Roll New and explicit initiative confirmation. See HANDOFF.md and TESTING.md.
 

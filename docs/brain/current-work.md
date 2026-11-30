@@ -1,10 +1,10 @@
 # Current work and evidence
 
-Published 0.0.50 (manifest source 692706d756395bf286e6756d26a6d262622a6df4). The binding owner directive is in PROJECT_BRAIN.md. Review branch `fix/shared-adventure-translator` is based on coordination commit `fc10fee5d5c37ff0e8a8f22d8a9537e3b21ee1ad`.
+Published 0.0.51 (manifest source 2d0991b8e82904a1bfcd7fdb11084089cc354bbe). The binding owner directive is in PROJECT_BRAIN.md. Review branch `fix/shared-adventure-translator` is based on coordination commit `fc10fee5d5c37ff0e8a8f22d8a9537e3b21ee1ad`.
 
 ## Active Combat workspace
 
-The v0.0.50 follow-up targets unarmed and equipped attacks, Godot's turn scheduling, verified results in the Combat DM packet and the pursuit loop. See the latest section in HANDOFF.md for the implementation and TESTING.md for the evidence.
+Live v0.0.51 corrects unarmed and equipped attacks, Godot's turn scheduling, verified results in the Combat DM packet and the pursuit loop. See the latest section in HANDOFF.md for the implementation and TESTING.md for the evidence.
 
 The v0.0.49 owner trace confirms that the encounter and Combat DM were active while the UI still looked like Adventure. Live v0.0.50 uses the original Combat art with live information and controls. Roll New adds a local draft to the selected lineup side. Only confirmation can save the actor and roll initiative. Victory, Withdraw and Death were rendered using the repository originals. The owner-supplied YOU vs THEM art now hosts the editable combatant rosters, with Add Participant and Roll New on each side. See HANDOFF.md and TESTING.md.
 

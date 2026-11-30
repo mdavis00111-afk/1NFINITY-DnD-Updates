@@ -1,6 +1,8 @@
 # Active development handoff
 
-## v0.0.50 combat turn correction
+## Combat turn correction
+
+Published as v0.0.51. Public updater and changed downloads verified. The Windows and live Gemini playtest is in NEXT_CHAT.md.
 
 Codex on Linux, branch `fix/combat-turn-resolution` from `d676a90`. Two owner traces show an ordinary insult or physical action can trigger combat. In the retained tail, an unarmed strike returned narrative only. NPC weapon attempts returned empty translations. Repeated waiting and hiding did not advance initiative. Two inbound attempts used `arguments` or `id` and `reason:encounter_end` instead of registered fields and a valid reason. The logs had dropped older entries, so they do not establish the cause of every earlier armed strike.
 

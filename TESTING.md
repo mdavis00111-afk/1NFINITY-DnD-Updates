@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## Alpha 0.0.51 live publication
+
+The public updater serves v0.0.51 from publication `f871c19` and pins source `2d0991b8e82904a1bfcd7fdb11084089cc354bbe`. All 603 manifest entries match the pinned tree. All eleven changed public downloads match their manifest hashes, including both version stamps. The packaged game differs from tested candidate `087f5d5` only in those stamps. [Packaging workflow](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46362210126)
+
 ## Combat relay and verified brief
 
 Godot 4.7.2 Linux imported a clean disposable project. Native X11 `shared-combat`, `lineup-review` and `escape-outcome` passed. Headless `descriptive-combat`, `gameplay`, `noncombat`, `contextual-cartography` and `shared-adventure` passed. The smoke scripts ran with `godot --path <disposable-project> --audio-driver Dummy --script res://tests/<suite>_smoke.gd`, plus `--headless` or a semantic mode as applicable. AI replies were scripted and the SQLite transport was isolated in the Linux test copy.
