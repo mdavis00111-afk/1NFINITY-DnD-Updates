@@ -6,6 +6,8 @@ Codex Cloud Linux owns the entire M04 workstream. Coordination base `7430785992f
 
 Step 1 implementation checkpoint `a3434720572d34e5c161901a93f4fd5f043bbd46` is on the development branch. Assignment projection, guarded Combat shield handling, ability-check failure handling and the rebuilt SQLite catalogue are committed. Godot Linux passed noncombat, world and gameplay checks, plus a focused shield rerun. See the branch-local testing and handoff. Canonical weapon handling is next, with unsupported spatial and action contexts still explicit.
 
+Step 2 weapon profile batch `3a275bcd436ab5f03200030df04ea561a18cdb39` is on the development branch. All 37 canonical weapon profiles compile and the existing melee path binds SQL damage and grip data. A focused Godot rerun passed an equipped dagger attack and replay, versatile damage and grip rejection. Full spatial, ammunition, special weapon and carrying coverage remains open. Step 3 is underway.
+
 ## M03 potion and item artwork checkpoint
 
 Codex / workspace and GitHub connector. Scope approved for M03 on `feature/mechanical-m03-slices`, reconciling coordination base `21f65d6dff92119a0ab4d8d3af41e766898a1476` with the verified M02 foundation `1189399d70d2a2cd6702bc578e7fb2e9a175e524`. The owner confirmed use of the existing atlas. No ZIP dependency. [M03 evidence](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/blob/2d97922ff358975f6b3c0c73b089d75f98c73e2f/docs/mechanical-restructure/03-engine-slices.md#development-checkpoint) covers the executable potion, GUI SQL mapping and reproducible report. Both spell slices still need typed, verified local facts. Mage Hand also needs durable effect lifecycle support. No release or live Gemini.
