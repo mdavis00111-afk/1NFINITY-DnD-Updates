@@ -22,6 +22,10 @@ Step 5 parity evidence maps every authored mechanical record and revision to its
 
 Changed the M04 parity matrix, native parity fixture, Linux runner and active documentation.
 
+Step 6 artwork batch. Existing SQL presentation identities now share one texture resolver across inventory, occupied slots, hands, equipment inspection, ordinary and Victory loot, and character creator/sheet item controls. The full corpus report scans 608 source candidates and tracks 14 visually reviewed mappings, 590 unmapped, three requiring art review and one unsuitable candidate. No exclusions have been established. Full artwork and mechanical parity gates are open. M05 has conditional approval and remains pending until M04 passes its gate.
+
+Changed catalogue, SQL database/digest, compiler, icon reporter and review data, presentation resolver, workspace, interaction projection, character creator/sheet, noncombat and parity fixtures, icon coverage report and project documents.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 Changed files: PROJECT_BRAIN.md, HANDOFF.md, TESTING.md, docs/brain/current-work.md, docs/mechanical-restructure/04-equipment-and-rules.md, design/mechanics/catalogue.json, design/tools/build_mechanics_catalogue.py, game/data/mechanics_catalogue.db, game/data/mechanics_catalogue.sha256, game/persistence/noncombat_store.gd, game/rules/mechanical_executor.gd, game/turns/turn_resolver.gd and game/tests/noncombat_smoke.gd.

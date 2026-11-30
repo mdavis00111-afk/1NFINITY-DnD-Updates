@@ -1,5 +1,6 @@
 extends VBoxContainer
 ## Full saved-character sheet; presentation only. No mechanical values are overwritten.
+const ITEM_ART = preload("res://gameplay/item_art.gd")
 const CAT = preload("res://rules/catalog.gd")
 const DISPLAY = preload("res://gameplay/display_values.gd")
 const FRAME = preload("res://themes/parts/panel_gold.png")
@@ -380,7 +381,9 @@ func item_sections(parent: Container) -> void:
 		var equipped = bool(item.get("equipped",false))
 		var target = gear if equipped else inventory
 		var r = row(target,3)
-		ref_button(r,"equipment",id,"",18)
+		var entry = ref_button(r,"equipment",id,"",18)
+		entry.icon=ITEM_ART.texture(ITEM_ART.reference_for(item))
+		entry.add_theme_constant_override("icon_max_width",18)
 		add_number(r,number(item.get("quantity")),18)
 		rule(target)
 	if gear.get_child_count()<=2:

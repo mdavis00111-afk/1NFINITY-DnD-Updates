@@ -178,7 +178,12 @@ func run() -> void:
 	var workspace=WORKSPACE.new()
 	var icon=workspace.item_icon("magic:potion-of-healing-common")
 	expect(icon=="loot:10:0" and workspace.item_icon("potion-of-healing-common")==icon and workspace.loot_atlas_texture(icon)!=null,"Potion presentation lookup failed")
-	expect(workspace.item_icon("shortsword")=="shortsword","Legacy icon fallback changed")
+	expect(workspace.item_icon("shortsword")=="texture:res://gameplay/reference_shortsword.png","M04 canonical shortsword art unavailable")
+	var art = preload("res://gameplay/item_art.gd")
+	var sword={"origin":"official","catalog_revision":CAT.REVISION,"catalog_category":"equipment","catalog_id":"shortsword","definition_id":"fixture-legacy-alias"}
+	expect(art.texture(art.reference_for(sword))==workspace.resolved_item_texture(workspace.item_icon("shortsword")),"M04 stored canonical and legacy artwork disagree")
+	sword["catalog_revision"]="unverified"
+	expect(art.reference_for(sword).is_empty(),"M04 stale artwork identity received a canonical mapping")
 	workspace.free()
 	for spell in ["fire-bolt","mage-hand"]:
 		var blocked=PROFILE_CATALOGUE.lookup("spells",spell)

@@ -4,11 +4,13 @@ import json
 from pathlib import Path
 import runpy
 import sqlite3
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 
 BUILDER = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/build_mechanics_catalogue.py"))
 COMPILE = BUILDER["compile_catalogue"]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 ICON_REPORT = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/report_item_icons.py"))["issues"]
 
 

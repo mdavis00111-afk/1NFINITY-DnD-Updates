@@ -14,6 +14,8 @@ Step 4 feature batch. The gear projection binds pinned AC components for Barbari
 
 Step 5 parity evidence maps every authored mechanical record and revision to its route, fixtures and known limit. The independent M04 fixture checks all 13 armour/shield calculations, attack and DC projections, proficiency, class AC prerequisites and representative weapon profiles. A compiler-level pinned-data match does not establish full combat or equipment parity. Open families and their missing facts remain explicit in both ledgers.
 
+Step 6 artwork batch. Existing SQL presentation identities now share one texture resolver across inventory, occupied slots, hands, equipment inspection, ordinary and Victory loot, and character creator/sheet item controls. The full corpus report scans 608 source candidates and tracks 14 visually reviewed mappings, 590 unmapped, three requiring art review and one unsuitable candidate. No exclusions have been established. Full artwork and mechanical parity gates are open. M05 has conditional approval and remains pending until M04 passes its gate.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 ## Mechanical SQL and Godot restructure

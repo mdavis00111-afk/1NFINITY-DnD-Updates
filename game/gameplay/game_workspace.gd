@@ -25,6 +25,7 @@ const COMPASS = preload("res://gameplay/reference_compass.png")
 const EMPTY_PARTY = preload("res://gameplay/reference_party.png")
 const SLOT_ATLAS = preload("res://gameplay/reference_slots.png")
 const SLOT_NAMES = ["Head","Cloak","Body","Hands","Feet","Neck","Ring","Accessory","Belt","Shield"]
+const ITEM_ART = preload("res://gameplay/item_art.gd")
 const SHORTSWORD = preload("res://gameplay/reference_shortsword.png")
 const BACKPACK = preload("res://gameplay/reference_backpack.png")
 const PORTRAIT_FRAME = preload("res://themes/parts/portrait_empty.png")
@@ -453,7 +454,7 @@ func button(parent: Node, caption: String, callback: Callable, px: int = 16, ima
 	for state in ["normal","disabled","hover","pressed","focus"]:
 		b.add_theme_stylebox_override(state,box_style(state in ["hover","pressed","focus"],4))
 	if not image_id.is_empty():
-		b.icon = loot_atlas_texture(image_id) if image_id.begins_with("loot:") else (load(image_id) if image_id.begins_with("res://") else glyph(image_id))
+		b.icon = resolved_item_texture(image_id)
 		b.add_theme_constant_override("icon_max_width",18)
 	if callback.is_valid():
 		b.pressed.connect(callback)
@@ -676,17 +677,20 @@ func build_left(parent: VBoxContainer) -> void:
 	doll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var weapons: Array = gear.get("weapon_ids",[])
 	var weapon_caption: PackedStringArray = []
+	var hand_art = item_icon(str(weapons[0])) if weapons.size()==1 else ""
 	for id in weapons:
 		weapon_caption.append(title_for("equipment",id))
 	if not intents.interaction.is_empty():
 		weapon_caption.clear()
+		hand_art=""
 		var shown_instances = {}
 		for hand in ["main_hand","off_hand"]:
 			var hand_item = intents.instance(str(intents.interaction["slot_assignments"].get(hand,"")))
 			if not hand_item.is_empty() and not shown_instances.has(hand_item["instance_id"]):
 				weapon_caption.append(str(hand_item["name"]))
+				hand_art=row_item_icon(hand_item) if weapon_caption.size()==1 else ""
 				shown_instances[hand_item["instance_id"]] = true
-	var weapon = button(middle,"Weapon: "+(", ".join(weapon_caption) if not weapon_caption.is_empty() else "Empty"),func(): show_equipped_weapons(),14,item_icon(str(weapons[0])) if weapons.size()==1 else "")
+	var weapon = button(middle,"Weapon: "+(", ".join(weapon_caption) if not weapon_caption.is_empty() else "Empty"),func(): show_equipped_weapons(),14,hand_art)
 	weapon.tooltip_text = "Inspect or choose main/off hand equipment"
 	for slot in ["Neck","Ring","Accessory","Belt","Shield"]:
 		slot_card(right,slot,str(gear.get("shield_id","")) if slot=="Shield" else "")
@@ -699,14 +703,16 @@ func slot_card(parent: Node, slot: String, id: String) -> void:
 	var slot_id = slot.to_lower()
 	var caption = title_for("equipment",id) if not id.is_empty() else "Empty"
 	var occupied = not id.is_empty()
+	var icon_key = item_icon(id) if occupied else ""
 	if not intents.interaction.is_empty():
 		var assigned = intents.instance(str(intents.interaction["slot_assignments"].get(slot_id,"")))
 		occupied = not assigned.is_empty()
 		caption = str(assigned["name"]) if occupied else "Empty"
+		icon_key=row_item_icon(assigned) if occupied else ""
 	if is_instance_valid(development_controller) and intents.interaction.is_empty():
 		caption=current_slot_text(slot_id)
 		occupied=caption not in ["Unresolved","Not established"]
-	var b = button(parent,caption,func(): show_slot(slot_id),12,"armor" if slot=="Body" and occupied else ("shield" if slot=="Shield" and occupied else ""))
+	var b = button(parent,caption,func(): show_slot(slot_id),12,icon_key if occupied else "")
 	b.custom_minimum_size.y = 40
 	b.tooltip_text = slot+" — "+caption+" · Inspect / choose owned equipment"
 	if not occupied:
@@ -734,10 +740,11 @@ func show_equipped_weapons() -> void:
 			label(col,hand.replace("_"," ").capitalize()+": "+str(assigned.get("name","Empty")))
 	for hand in ["main_hand","off_hand","shield"]:
 		var key = hand
+		var assigned = intents.instance(str(intents.interaction.get("slot_assignments",{}).get(hand,"")))
 		button(col,key.replace("_"," ").capitalize(),func():
 			popup.hide()
 			popup.queue_free()
-			show_slot(key))
+			show_slot(key),16,row_item_icon(assigned) if not assigned.is_empty() else "")
 	popup.popup_centered(Vector2i(600,260))
 
 func display_items() -> Array:
@@ -883,7 +890,7 @@ func show_slot(slot: String, preferred_id: String = "") -> void:
 		var caption = item_name(item)+" ×"+number(item.get("quantity"))
 		if not opt.is_empty():
 			caption += " · "+str(opt["grip"]).replace("_"," ")
-		list.add_item(caption)
+		list.add_item(caption,resolved_item_texture(row_item_icon(item)))
 	list.item_selected.connect(show_option)
 	if options.is_empty():
 		detail.text = "No compatible owned items are recorded for this slot. No item or assignment will be invented."
@@ -1849,31 +1856,23 @@ func equipped(id: String) -> bool:
 			return item.get("equipped")==true
 	return false
 
-# Atlas coordinates measured against the 1536 x 1024 owner artwork.
-# Explicit representative cells only; never imply rarity or mechanical properties.
 func loot_atlas_texture(key: String) -> Texture2D:
-	var parts=key.split(":")
-	if parts.size()!=3 or not parts[1].is_valid_int() or not parts[2].is_valid_int():
-		return null
-	var row=int(parts[1])
-	var col=int(parts[2])
-	var edges=[0,55,109,163,216,269,321,372,423,474,524,574,624,674,724,774,824,875,914]
-	if row<0 or row>=18 or col<0 or col>=34:
-		return null
-	var texture=AtlasTexture.new()
-	texture.atlas=preload("res://themes/loot/loot_atlas.jpeg")
-	var x=184.0+col*38.65
-	texture.region=Rect2((x+3)*1.024,(edges[row]+3)*1.024,32*1.024,(edges[row+1]-edges[row]-6)*1.024)
-	texture.filter_clip=true
-	return texture
+	return ITEM_ART.texture(key) if key.begins_with("loot:") else null
+
+func resolved_item_texture(key: String) -> Texture2D:
+	if key.begins_with("res://"):
+		return load(key) as Texture2D
+	var mapped = ITEM_ART.texture(key)
+	return mapped if mapped!=null else glyph(key)
+
+func row_item_icon(item: Dictionary) -> String:
+	var reference = ITEM_ART.reference_for(item)
+	return reference if ITEM_ART.texture(reference)!=null else fallback_item_icon(item_definition(item))
 
 func item_icon(id: String) -> String:
-	var canonical = id.trim_prefix("magic:")
-	var reference = PRESENTATION.item_icon_ref("equipment",canonical) if canonical==id else ""
-	if reference.is_empty():
-		reference=PRESENTATION.item_icon_ref("magic-items",canonical)
-	if reference.begins_with("loot:") and loot_atlas_texture(reference)!=null:
-		return reference
+	return row_item_icon({"definition_id":id})
+
+func fallback_item_icon(id: String) -> String:
 	var path="res://themes/loot/by_id/"+id.replace(":","_")+".png"
 	if ResourceLoader.exists(path): return path
 	if id=="shortsword": return "shortsword"
@@ -1938,7 +1937,7 @@ func build_inventory() -> void:
 			continue
 		shown.append(item)
 		var caption = item_name(item)+"  ×"+number(item.get("quantity"))+(" • E" if equipped(id) else "")
-		var art_id = item_icon(item_definition(item))
+		var art_id = row_item_icon(item)
 		var cell = button(item_list,caption,func(): select_item(id),14,art_id)
 		cell.custom_minimum_size = Vector2(0,32)
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2722,7 +2721,7 @@ func show_victory_loot() -> void:
 			var row=hbox(list,5)
 			row.custom_minimum_size.y=53
 			var description=item_name(item)+"\nAvailable: "+number(item["quantity"])+"\n"+item_description(item)
-			var icon=item_icon(item_definition(item))
+			var icon=row_item_icon(item)
 			var entry_button=button(row,item_name(item)+" · "+number(item["quantity"]),func(): details.text=description,26,icon)
 			entry_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 			entry_button.alignment=HORIZONTAL_ALIGNMENT_LEFT
@@ -2819,6 +2818,9 @@ func show_loot_container(container: Dictionary,victory: bool=false) -> void:
 	var selected: Array=[]
 	for item in container["items"]:
 		var row=hbox(list,5)
+		var art = resolved_item_texture(row_item_icon(item))
+		if art!=null:
+			picture(row,art,Vector2(24,24))
 		label(row,item_name(item)+" · available "+number(item["quantity"]),16)
 		var amount=SpinBox.new()
 		amount.min_value=0

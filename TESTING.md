@@ -1,5 +1,11 @@
 # Validation and release evidence
 
+## M04 Step 6 integration and artwork evidence
+
+On Godot 4.7.2 Linux, the disposable SQLite bridge run passed project import, noncombat, world, gameplay, character, layout and M04 parity. The initial integration import detected a presentation method name that collided with Godot's built-in reference method. The corrected run passed. A focused parity rerun resolved and loaded the textures for all fourteen mapped canonical identities in Godot. The report scans 608 candidates with 14 reviewed mappings, 590 unmapped, three needing visual review and one unsuitable candidate. Manual visual inspection of every screen and release acceptance remain open.
+
+The mechanical catalogue and digest rebuild byte for byte. The read-only SQLite integrity check returned `ok`, the foreign-key check returned no rows, and the separate digest comparison matched. The bundle contains 65 executable projection or action records, one contextual revision and two blocked spell records. These counts include weapon projections whose full attack context remains unsupported. The live updater files match the recovered checkpoint. No Windows or live Gemini run was performed. The M04 completion gate remains open.
+
 ## M04 Step 5 parity evidence
 
 The independent `m04_parity` Godot 4.7.2 Linux fixture passed all 13 armour/shield formulas at both negative and positive Dexterity, feature AC prerequisites, bounded proficiency, DC comparisons and representative weapon projections through the disposable SQLite bridge. The [record parity matrix](docs/mechanical-restructure/m04-parity.csv) names evidence and remaining parity limitations by revision. The compiler and all eleven authoring checks passed. Full parity across all families remains open.

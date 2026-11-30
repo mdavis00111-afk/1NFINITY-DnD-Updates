@@ -48,3 +48,8 @@ The report also prints scanned, applicable, valid and excluded totals. Record di
 **M04** audits the full corpus, records explicitly appropriate mappings from current art, and applies the shared lookup consistently to inventory and filtered inventory, occupied equipment and hands, item detail/inspection, ordinary loot and Victory loot, and applicable character sheet/creator or other item-selection views. Preserve empty-slot glyphs, portraits, cropping, layout and interaction behavior. For text-only surfaces, retain the approved layout and use existing artwork controls where available. Verify representative shared mappings across views and the actual content of the missing-icon report. Track artwork gaps to the final coverage gate.
 
 Start M03 from the [verified M02 engine foundation](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/commit/1189399d70d2a2cd6702bc578e7fb2e9a175e524) with the latest staged docs on `godot`. Reconcile those references before editing M03. This contract update leaves the M02 checkpoint intact.
+
+
+## M04 development coverage
+
+Run `python -B design/tools/report_item_icons.py` from the repository root for all candidates or add `--issues-only` for gaps. The [checked-in report](m04-item-icon-coverage.csv) uses the pinned source, compiled SQL mappings and explicit visual evidence in `design/mechanics/item_art_review.json`. The initial sweep reviewed 14 mappings for use. It recorded 590 unmapped candidates, three candidates needing art review and one rejected art candidate. The scan is conservative about applicability and records no exclusions without evidence. The full coverage gate is open.

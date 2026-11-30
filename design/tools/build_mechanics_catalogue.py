@@ -258,6 +258,22 @@ def add_record(db, row, sources):
                    (key, field, encoded({"field": field}), visibility))
 
 
+def icon_reference_valid(ref):
+    if type(ref) is not str:
+        return False
+    match = re.fullmatch(r"loot:(0|[1-9][0-9]*):(0|[1-9][0-9]*)", ref)
+    if match:
+        return int(match[1]) < 18 and int(match[2]) < 34
+    if ref.startswith("theme:"):
+        rects = json.loads((ROOT / "game/themes/parts/icons.json").read_text())
+        return ref.removeprefix("theme:") in rects
+    resource = ref.removeprefix("texture:res://")
+    if ref == resource or not re.fullmatch(r"[A-Za-z0-9_/-]+\.(?:png|jpg|jpeg|webp|svg)", resource):
+        return False
+    path = ROOT / "game" / resource
+    return path.is_file() and path.resolve().is_relative_to(ROOT / "game")
+
+
 def compile_catalogue(source, target):
     data = json.loads(source.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     fields(data, "sources records item_presentation")
@@ -303,8 +319,7 @@ def compile_catalogue(source, target):
                     f"Unknown canonical item: {category}/{entry}")
             ref = row["icon_ref"]
             if ref is not None:
-                match = re.fullmatch(r"loot:(0|[1-9][0-9]*):(0|[1-9][0-9]*)", ref) if type(ref) is str else None
-                require(match and int(match[1]) < 18 and int(match[2]) < 34, f"Invalid existing loot atlas cell for {entry}")
+                require(icon_reference_valid(ref), f"Invalid existing loot atlas cell or artwork reference for {entry}")
             db.execute("INSERT INTO item_presentation VALUES (?,?,?,?,?)",
                        (RULESET, RAW_REVISION, category, entry, ref))
         require(bool(sources) and bool(data["records"]), "Catalogue is empty")

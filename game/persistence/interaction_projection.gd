@@ -108,7 +108,7 @@ func instance_view(row: Dictionary) -> Dictionary:
 	var weight = DTO.sql_number(row["unit_weight_lb"])
 	if not attrs is Dictionary or not DTO.id_valid(row["id"]) or qty==null or qty<1 or (row["charges"]!=null and charge==null) or (row["unit_weight_lb"]!=null and weight==null):
 		return {}
-	return {"instance_id":row["id"],"definition_id":row["definition_id"],"name":row["name"],"description":text_of_definition(row,attrs),"quantity":qty,"unit_weight_lb":weight,"charges":charge,"condition":row["condition"],"attunement_status":row["attunement"],"origin":row["origin"],"source_event_id":DTO.sql_int(row["source_event_id"]),"equip_options":[]}
+	return {"instance_id":row["id"],"definition_id":row["definition_id"],"name":row["name"],"description":text_of_definition(row,attrs),"quantity":qty,"unit_weight_lb":weight,"charges":charge,"condition":row["condition"],"attunement_status":row["attunement"],"origin":row["origin"],"catalog_id":row.get("catalog_id"),"catalog_category":row.get("catalog_category"),"catalog_revision":row.get("catalog_revision"),"source_event_id":DTO.sql_int(row["source_event_id"]),"equip_options":[]}
 
 func story_view(row: Dictionary) -> Dictionary:
 	return {"id":row["id"],"kind":row["kind"],"title":row["title"],"description":row["description"],"status":row["status"],"certainty":row["certainty"],"location_id":row["location_id"],"parent_id":row["parent_id"],"source_event_id":DTO.sql_int(row["source_event_id"]),"updated_event_id":DTO.sql_int(row["updated_event_id"]),"progress_current":DTO.sql_int(row["progress_current"]),"progress_max":DTO.sql_int(row["progress_max"]),"participants":[]}

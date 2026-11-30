@@ -28,7 +28,7 @@ Keep working after interim updates. Proceed with routine decisions and recoverab
 
 # Mechanical restructure sessions
 
-For this workstream, use the [master build list](docs/mechanical-restructure/README.md), source audit and the assigned M01–M08 file with the prompt above. Agree the stage or record batch before building. The stage documentation is a plan awaiting approval. Open a stage-specific handoff with exact scope and evidence, resume from its Git checkpoint, and respect the documented release hold. Use ordinary ChatGPT with Git access for suitable work and carry the same branch to a Godot/SQLite workspace when execution evidence is needed.
+For this workstream, use the [master build list](docs/mechanical-restructure/README.md), source audit and the assigned M01–M08 file with the prompt above. Agree the stage or record batch before building. Use the documented owner approval for the active stage. Codex owns M04 and can validate throughout development. M05 is approved after the M04 gate. See the active handoff for the remaining coverage. Open a stage-specific handoff with exact scope and evidence, resume from its Git checkpoint, and respect the documented release hold. Use ordinary ChatGPT with Git access for suitable work and carry the same branch to a Godot/SQLite workspace when execution evidence is needed.
 
 # Owner live test
 

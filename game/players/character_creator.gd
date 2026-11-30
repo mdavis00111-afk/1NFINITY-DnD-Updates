@@ -1,5 +1,6 @@
 extends Control
 ## Four horizontal character-sheet screens. Every value is live; portraits are optional.
+const ITEM_ART = preload("res://gameplay/item_art.gd")
 const RULES = preload("res://rules/character_rules.gd")
 const STORE = preload("res://players/character_store.gd")
 const GEMINI = preload("res://systems/gemini.gd")
@@ -978,6 +979,10 @@ func reference_link(parent: Container,table: String,id: String,caption: String="
 	b.text = caption if not caption.is_empty() else rules.cat.title(table,id)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.icon = icon_texture({"spells":"wand","equipment":"pack","skills":"focus","ability-scores":"shield"}.get(table,"diamond"))
+	if table=="equipment":
+		var mapped = ITEM_ART.texture(ITEM_ART.reference_for({"definition_id":id}))
+		if mapped!=null:
+			b.icon=mapped
 	b.add_theme_constant_override("icon_max_width",14)
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.add_theme_font_size_override("font_size",16)

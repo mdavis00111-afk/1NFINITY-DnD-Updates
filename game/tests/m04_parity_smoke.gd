@@ -32,4 +32,10 @@ func run() -> void:
 	expect(EXECUTOR.feature_ac(defense,mods,true,true).get("armor_class")==1,"M04-defense-armored-bonus")
 	expect(EXECUTOR.feature_ac(defense,mods,false,true).get("applies")==false,"M04-defense-requires-armor")
 	weapon_projection_fixture()
+	var art = preload("res://gameplay/item_art.gd")
+	var loaded=PROFILE_CATALOGUE.load_bundle()
+	expect(loaded.get("ok",false),"M04-art-catalogue-loaded")
+	for identity in PROFILE_CATALOGUE.bundle.get("icons",{}):
+		var ref = art.reference_for({"origin":"official","catalog_revision":CAT.REVISION,"catalog_category":identity[0],"catalog_id":identity[1]})
+		expect(art.texture(ref)!=null,"M04-art-"+str(identity))
 	finish()

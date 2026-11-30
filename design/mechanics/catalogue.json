@@ -3811,6 +3811,71 @@
       "category": "magic-items",
       "id": "potion-of-healing-common",
       "icon_ref": "loot:10:0"
+    },
+    {
+      "category": "equipment",
+      "id": "backpack",
+      "icon_ref": "texture:res://gameplay/reference_backpack.png"
+    },
+    {
+      "category": "equipment",
+      "id": "shortsword",
+      "icon_ref": "texture:res://gameplay/reference_shortsword.png"
+    },
+    {
+      "category": "equipment",
+      "id": "shield",
+      "icon_ref": "loot:4:0"
+    },
+    {
+      "category": "equipment",
+      "id": "plate-armor",
+      "icon_ref": "loot:3:0"
+    },
+    {
+      "category": "equipment",
+      "id": "book",
+      "icon_ref": "loot:17:16"
+    },
+    {
+      "category": "equipment",
+      "id": "hourglass",
+      "icon_ref": "loot:17:5"
+    },
+    {
+      "category": "equipment",
+      "id": "robes",
+      "icon_ref": "loot:8:5"
+    },
+    {
+      "category": "magic-items",
+      "id": "spell-scroll",
+      "icon_ref": "loot:11:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "cape-of-the-mountebank",
+      "icon_ref": "loot:8:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "potion-of-healing-greater",
+      "icon_ref": "loot:10:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "potion-of-healing-superior",
+      "icon_ref": "loot:10:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "potion-of-healing-supreme",
+      "icon_ref": "loot:10:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "potion-of-healing",
+      "icon_ref": "loot:10:0"
     }
   ]
 }

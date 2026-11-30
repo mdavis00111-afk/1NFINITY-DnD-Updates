@@ -1,0 +1,609 @@
+catalog_id,name,category,catalog_revision,icon_ref,issue,detail
+abacus,Abacus,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+acid-vial,Acid (vial),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+alchemists-fire-flask,Alchemist's fire (flask),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+alchemists-supplies,Alchemist's Supplies,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+alms-box,Alms box,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+amulet,Amulet,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+animal-feed-1-day,Animal Feed (1 day),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+antitoxin-vial,Antitoxin (vial),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+arrow,Arrow,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+backpack,Backpack,equipment,srd51-2018-r2,texture:res://gameplay/reference_backpack.png,valid,Existing Backpack pixel artwork.
+bagpipes,Bagpipes,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ball-bearings-bag-of-1000,"Ball bearings (bag of 1,000)",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+barding-breastplate,Barding: Breastplate,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+barding-chain-mail,Barding: Chain mail,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+barding-chain-shirt,Barding: Chain shirt,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+barding-half-plate,Barding: Half plate,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+barding-hide,Barding: Hide,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+barding-leather,Barding: Leather,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+barding-padded,Barding: Padded,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+barding-plate,Barding: Plate,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+barding-ring-mail,Barding: Ring mail,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+barding-scale-mail,Barding: Scale mail,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+barding-splint,Barding: Splint,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+barding-studded-leather,Barding: Studded Leather,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+barrel,Barrel,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+basket,Basket,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+battleaxe,Battleaxe,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bedroll,Bedroll,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bell,Bell,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bit-and-bridle,Bit and bridle,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+blanket,Blanket,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+block-and-tackle,Block and tackle,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+block-of-incense,Block of incense,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+blowgun,Blowgun,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+blowgun-needle,Blowgun needle,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+book,Book,equipment,srd51-2018-r2,loot:17:16,valid,Bound book with visible clasps.
+bottle-glass,"Bottle, glass",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+breastplate,Breastplate,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+brewers-supplies,Brewer's Supplies,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bucket,Bucket,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+burglars-pack,Burglar's Pack,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+calligraphers-supplies,Calligrapher's Supplies,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+caltrops,Caltrops,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+camel,Camel,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+candle,Candle,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+carpenters-tools,Carpenter's Tools,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+carriage,Carriage,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+cart,Cart,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+cartographers-tools,Cartographer's Tools,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+case-crossbow-bolt,"Case, crossbow bolt",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+case-map-or-scroll,"Case, map or scroll",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+censer,Censer,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+chain-10-feet,Chain (10 feet),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+chain-mail,Chain Mail,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+chain-shirt,Chain Shirt,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+chalk-1-piece,Chalk (1 piece),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+chariot,Chariot,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+chest,Chest,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+climbers-kit,Climber's Kit,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+clothes-common,"Clothes, common",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+clothes-costume,"Clothes, costume",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+clothes-fine,"Clothes, fine",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+clothes-travelers,"Clothes, traveler's",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+club,Club,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+cobblers-tools,Cobbler's Tools,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+colleague-letter,Colleague's Letter,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+component-pouch,Component pouch,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+cooks-utensils,Cook's utensils,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+crossbow-bolt,Crossbow bolt,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+crossbow-hand,"Crossbow, hand",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+crossbow-heavy,"Crossbow, heavy",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+crossbow-light,"Crossbow, light",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+crowbar,Crowbar,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+crystal,Crystal,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dagger,Dagger,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dark-common-clothes,Dark Common Clothes,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dart,Dart,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dice-set,Dice Set,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+diplomats-pack,Diplomat's Pack,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+disguise-kit,Disguise Kit,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+donkey,Donkey,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+drum,Drum,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dulcimer,Dulcimer,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dungeoneers-pack,Dungeoneer's Pack,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+elephant,Elephant,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+emblem,Emblem,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+enemy-trophy,Enemy Trophy,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+entertainers-pack,Entertainer's Pack,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+explorers-pack,Explorer's Pack,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+fishing-tackle,Fishing tackle,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+flail,Flail,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+flask-or-tankard,Flask or tankard,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+flute,Flute,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+forgery-kit,Forgery Kit,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+galley,Galley,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+glaive,Glaive,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+glassblowers-tools,Glassblower's Tools,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+grappling-hook,Grappling hook,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+greataxe,Greataxe,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+greatclub,Greatclub,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+greatsword,Greatsword,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+halberd,Halberd,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+half-plate-armor,Half Plate Armor,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+hammer,Hammer,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+hammer-sledge,"Hammer, sledge",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+handaxe,Handaxe,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+healers-kit,Healer's Kit,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+herbalism-kit,Herbalism Kit,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+hide-armor,Hide Armor,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+holy-water-flask,Holy water (flask),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+horn,Horn,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+horse-draft,"Horse, draft",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+horse-riding,"Horse, riding",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+hourglass,Hourglass,equipment,srd51-2018-r2,loot:17:5,valid,Clear hourglass with sand.
+hunting-trap,Hunting trap,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+incense-stick,Incense Stick,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ink-1-ounce-bottle,Ink (1 ounce bottle),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ink-pen,Ink pen,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+iron-pot,Iron Pot,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+javelin,Javelin,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+jewelers-tools,Jeweler's Tools,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+jug-or-pitcher,Jug or pitcher,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+keelboat,Keelboat,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ladder-10-foot,Ladder (10-foot),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+lamp,Lamp,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+lance,Lance,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+lantern-bullseye,"Lantern, bullseye",equipment,srd51-2018-r2,,needs_art_review,Atlas lantern must be checked for the directional bullseye lens.
+lantern-hooded,"Lantern, hooded",equipment,srd51-2018-r2,,needs_art_review,Atlas lantern must be checked for the closing hood.
+leather-armor,Leather Armor,equipment,srd51-2018-r2,,unsuitable,The inspected plate-armour cell depicts metal plates and is unsuitable for leather armour.
+leatherworkers-tools,Leatherworker's Tools,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+light-hammer,Light hammer,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+little-bag-of-sand,Little bag of sand,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+lock,Lock,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+longbow,Longbow,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+longship,Longship,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+longsword,Longsword,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+lute,Lute,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+lyre,Lyre,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+mace,Mace,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+magnifying-glass,Magnifying glass,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+manacles,Manacles,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+masons-tools,Mason's Tools,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+mastiff,Mastiff,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+maul,Maul,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+mess-kit,Mess Kit,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+mirror-steel,"Mirror, steel",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+morningstar,Morningstar,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+mule,Mule,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+navigators-tools,Navigator's Tools,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+net,Net,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+oil-flask,Oil (flask),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+orb,Orb,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+padded-armor,Padded Armor,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+painters-supplies,Painter's Supplies,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+pan-flute,Pan flute,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+paper-one-sheet,Paper (one sheet),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+parchment-one-sheet,Parchment (one sheet),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+pedigree-scroll,Pedigree Scroll,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+perfume-vial,Perfume (vial),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+pick-miners,"Pick, miner's",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+pike,Pike,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+piton,Piton,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+plate-armor,Plate Armor,equipment,srd51-2018-r2,loot:3:0,valid,Steel plate cuirass with articulated metal protection.
+playing-card-set,Playing Card Set,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+poison-basic-vial,"Poison, basic (vial)",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+poisoners-kit,Poisoner's Kit,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+pole-10-foot,Pole (10-foot),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+pony,Pony,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+pot-iron,"Pot, iron",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potters-tools,Potter's Tools,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+pouch,Pouch,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+prayer-book,Prayer Book,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+prayer-wheel,Prayer Wheel,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+priests-pack,Priest's Pack,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+quarterstaff,Quarterstaff,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+quiver,Quiver,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ram-portable,"Ram, portable",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+rank-insignia,Rank Insignia,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+rapier,Rapier,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+rations-1-day,Rations (1 day),equipment,srd51-2018-r2,,needs_art_review,Food atlas candidates need a selection suitable for an adventuring ration pack.
+reliquary,Reliquary,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-mail,Ring Mail,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+robes,Robes,equipment,srd51-2018-r2,loot:8:5,valid,Full-length blue robes.
+rod,Rod,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+rope-hempen-50-feet,"Rope, hempen (50 feet)",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+rope-silk-50-feet,"Rope, silk (50 feet)",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+rowboat,Rowboat,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+sack,Sack,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+saddle-exotic,"Saddle, Exotic",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+saddle-military,"Saddle, Military",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+saddle-pack,"Saddle, Pack",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+saddle-riding,"Saddle, Riding",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+saddlebags,Saddlebags,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+sailing-ship,Sailing ship,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+scale-mail,Scale Mail,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+scale-merchants,"Scale, merchant's",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+scholars-pack,Scholar's Pack,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+scimitar,Scimitar,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+sealing-wax,Sealing wax,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+shawm,Shawm,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+shield,Shield,equipment,srd51-2018-r2,loot:4:0,valid,Steel shield with no magical glow.
+shortbow,Shortbow,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+shortsword,Shortsword,equipment,srd51-2018-r2,texture:res://gameplay/reference_shortsword.png,valid,Existing Shortsword pixel artwork.
+shovel,Shovel,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+sickle,Sickle,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+signal-whistle,Signal whistle,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+signet-ring,Signet ring,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+sled,Sled,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+sling,Sling,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+sling-bullet,Sling bullet,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+small-knife,Small knife,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+smiths-tools,Smith's Tools,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+soap,Soap,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spear,Spear,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spellbook,Spellbook,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spike-iron,"Spike, iron",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+splint-armor,Splint Armor,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+sprig-of-mistletoe,Sprig of mistletoe,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spyglass,Spyglass,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+stabling-1-day,Stabling (1 day),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+staff,Staff,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+string-10-feet,String (10 feet),equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+studded-leather-armor,Studded Leather Armor,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+tent-two-person,"Tent, two-person",equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+thieves-tools,Thieves' Tools,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+tinderbox,Tinderbox,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+tinkers-tools,Tinker's Tools,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+torch,Torch,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+totem,Totem,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+trident,Trident,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+vestments,Vestments,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+vial,Vial,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+viol,Viol,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wagon,Wagon,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand,Wand,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+war-pick,War pick,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+warhammer,Warhammer,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+warhorse,Warhorse,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+warship,Warship,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+waterskin,Waterskin,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+weavers-tools,Weaver's Tools,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+whetstone,Whetstone,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+whip,Whip,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+woodcarvers-tools,Woodcarver's Tools,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wooden-staff,Wooden staff,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+yew-wand,Yew wand,equipment,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+adamantine-armor,Adamantine Armor,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ammunition,"Ammunition, +1, +2, or +3",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ammunition-1,"Ammunition, +1",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ammunition-2,"Ammunition, +2",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ammunition-3,"Ammunition, +3",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+amulet-of-health,Amulet of Health,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+amulet-of-proof-against-detection-and-location,Amulet of Proof against Detection and Location,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+amulet-of-the-planes,Amulet of the Planes,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+animated-shield,Animated Shield,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+apparatus-of-the-crab,Apparatus of the Crab,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+armor,"Armor, +1, +2, or +3",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+armor-1,"Armor, +1",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+armor-2,"Armor, +2",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+armor-3,"Armor, +3",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+armor-of-invulnerability,Armor of Invulnerability,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+armor-of-resistance,Armor of Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+armor-of-vulnerability,Armor of Vulnerability,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+arrow-catching-shield,Arrow-Catching Shield,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+arrow-of-slaying,Arrow of Slaying,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bag-of-beans,Bag of Beans,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bag-of-devouring,Bag of Devouring,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bag-of-holding,Bag of Holding,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bag-of-tricks,Bag of Tricks,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bag-of-tricks-gray,Gray Bag of Tricks,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bag-of-tricks-rust,Rust Bag of Tricks,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bag-of-tricks-tan,Tan Bag of Tricks,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bead-of-force,Bead of Force,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+belt-of-dwarvenkind,Belt of Dwarvenkind,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+belt-of-giant-strength,Belt of Giant Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+belt-of-giant-strength-cloud,Belt of Cloud Giant Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+belt-of-giant-strength-fire,Belt of Fire Giant Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+belt-of-giant-strength-frost,Belt of Frost Giant Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+belt-of-giant-strength-hill,Belt of Hill Giant Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+belt-of-giant-strength-stone,Belt of Stone Giant Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+belt-of-giant-strength-storm,Belt of Storm Giant Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+berserker-axe,Berserker Axe,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+boots-of-elvenkind,Boots of Elvenkind,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+boots-of-levitation,Boots of Levitation,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+boots-of-speed,Boots of Speed,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+boots-of-striding-and-springing,Boots of Striding and Springing,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+boots-of-the-winterlands,Boots of the Winterlands,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bowl-of-commanding-water-elementals,Bowl of Commanding Water Elementals,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bracers-of-archery,Bracers of Archery,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+bracers-of-defense,Bracers of Defense,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+brazier-of-commanding-fire-elementals,Brazier of Commanding Fire Elementals,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+brooch-of-shielding,Brooch of Shielding,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+broom-of-flying,Broom of Flying,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+candle-of-invocation,Candle of Invocation,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+cape-of-the-mountebank,Cape of the Mountebank,magic-items,srd51-2018-r2,loot:8:0,valid,"Red, gold-trimmed cape."
+carpet-of-flying,Carpet of Flying,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+carpet-of-flying-3x5,Carpet of Flying (3 ft. × 5 ft.),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+carpet-of-flying-4x6,Carpet of Flying (4 ft. × 6 ft.),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+carpet-of-flying-5x7,Carpet of Flying (5 ft. × 7 ft.),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+carpet-of-flying-6x9,Carpet of Flying (6 ft. × 9 ft.),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+censer-of-controlling-air-elementals,Censer of Controlling Air Elementals,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+chime-of-opening,Chime of Opening,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+circlet-of-blasting,Circlet of Blasting,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+cloak-of-arachnida,Cloak of Arachnida,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+cloak-of-displacement,Cloak of Displacement,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+cloak-of-elvenkind,Cloak of Elvenkind,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+cloak-of-protection,Cloak of Protection,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+cloak-of-the-bat,Cloak of the Bat,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+cloak-of-the-manta-ray,Cloak of the Manta Ray,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+crystal-ball,Crystal Ball,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+crystal-ball-of-mind-reading,Crystal Ball of Mind Reading,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+crystal-ball-of-telepathy,Crystal Ball of Telepathy,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+crystal-ball-of-true-seeing,Crystal Ball of True Seeing,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+cube-of-force,Cube of Force,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+cubic-gate,Cubic Gate,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dagger-of-venom,Dagger of Venom,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dancing-sword,Dancing Sword,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+decanter-of-endless-water,Decanter of Endless Water,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+deck-of-illusions,Deck of Illusions,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+deck-of-many-things,Deck of Many Things,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+defender,Defender,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+demon-armor,Demon Armor,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dimensional-shackles,Dimensional Shackles,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dragon-scale-mail,Dragon Scale Mail,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dragon-scale-mail-black,Black Dragon Scale Mail,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dragon-scale-mail-blue,Blue Dragon Scale Mail,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dragon-scale-mail-brass,Brass Dragon Scale Mail,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dragon-scale-mail-bronze,Bronze Dragon Scale Mail,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dragon-scale-mail-copper,Copper Dragon Scale Mail,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dragon-scale-mail-gold,Gold Dragon Scale Mail,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dragon-scale-mail-green,Green Dragon Scale Mail,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dragon-scale-mail-red,Red Dragon Scale Mail,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dragon-scale-mail-silver,Silver Dragon Scale Mail,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dragon-scale-mail-white,White Dragon Scale Mail,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dragon-slayer,Dragon Slayer,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dust-of-disappearance,Dust of Disappearance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dust-of-dryness,Dust of Dryness,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dust-of-sneezing-and-choking,Dust of Sneezing and Choking,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dwarven-plate,Dwarven Plate,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+dwarven-thrower,Dwarven Thrower,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+efficient-quiver,Efficient Quiver,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+efreeti-bottle,Efreeti Bottle,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+elemental-gem,Elemental Gem,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+elemental-gem-air,Air Elemental Gem,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+elemental-gem-earth,Earth Elemental Gem,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+elemental-gem-fire,Fire Elemental Gem,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+elemental-gem-water,Water Elemental Gem,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+elven-chain,Elven Chain,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+eversmoking-bottle,Eversmoking Bottle,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+eyes-of-charming,Eyes of Charming,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+eyes-of-minute-seeing,Eyes of Minute Seeing,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+eyes-of-the-eagle,Eyes of the Eagle,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+feather-token,Feather Token,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+feather-token-anchor,Anchor Feather Token,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+feather-token-bird,Bird Feather Token,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+feather-token-fan,Fan Feather Token,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+feather-token-swan-boat,Swan Boat Feather Token,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+feather-token-tree,Tree Feather Token,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+feather-token-whip,Whip Feather Token,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+figurine-of-wondrous-power,Figurine of Wondrous Power,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+figurine-of-wondrous-power-bronze-griffon,Bronze Griffon Figurine of Wondrous Power,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+figurine-of-wondrous-power-ebony-fly,Ebony Fly Figurine of Wondrous Power,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+figurine-of-wondrous-power-golden-lions,Golden Lions Figurine of Wondrous Power,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+figurine-of-wondrous-power-ivory-goats,Ivory Goats Figurine of Wondrous Power,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+figurine-of-wondrous-power-marble-elephant,Marble Elephant Figurine of Wondrous Power,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+figurine-of-wondrous-power-obsidian-steed,Obsidian Steed Figurine of Wondrous Power,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+figurine-of-wondrous-power-onyx-dog,Onyx Dog Figurine of Wondrous Power,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+figurine-of-wondrous-power-serpentine-owl,Serpentine Owl Figurine of Wondrous Power,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+figurine-of-wondrous-power-silver-raven,Silver Raven Figurine of Wondrous Power,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+flame-tongue,Flame Tongue,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+folding-boat,Folding Boat,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+frost-brand,Frost Brand,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+gauntlets-of-ogre-power,Gauntlets of Ogre Power,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+gem-of-brightness,Gem of Brightness,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+gem-of-seeing,Gem of Seeing,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+giant-slayer,Giant Slayer,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+glamoured-studded-leather-armor,Glamoured Studded Leather Armor,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+gloves-of-missile-snaring,Gloves of Missile Snaring,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+gloves-of-swimming-and-climbing,Gloves of Swimming and Climbing,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+goggles-of-night,Goggles of Night,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+hammer-of-thunderbolts,Hammer of Thunderbolts,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+handy-haversack,Handy Haversack,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+hat-of-disguise,Hat of Disguise,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+headband-of-intellect,Headband of Intellect,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+helm-of-brilliance,Helm of Brilliance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+helm-of-comprehending-languages,Helm of Comprehending Languages,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+helm-of-telepathy,Helm of Telepathy,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+helm-of-teleportation,Helm of Teleportation,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+holy-avenger,Holy Avenger,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+horn-of-blasting,Horn of Blasting,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+horn-of-valhalla,Horn of Valhalla,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+horn-of-valhalla-brass,Brass Horn of Valhalla,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+horn-of-valhalla-bronze,Bronze Horn of Valhalla,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+horn-of-valhalla-iron,Iron Horn of Valhalla,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+horn-of-valhalla-silver,Silver Horn of Valhalla,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+horseshoes-of-a-zephyr,Horseshoes of a Zephyr,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+horseshoes-of-speed,Horseshoes of Speed,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+immovable-rod,Immovable Rod,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+instant-fortress,Instant Fortress,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone,Ioun Stone,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone-of-absorption,Ioun Stone of Absorption,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone-of-agility,Ioun Stone of Agility,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone-of-awareness,Ioun Stone of Awareness,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone-of-fortitude,Ioun Stone of Fortitude,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone-of-greater-absorption,Ioun Stone of Greater Absorption,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone-of-insight,Ioun Stone of Insight,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone-of-intellect,Ioun Stone of Intellect,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone-of-leadership,Ioun Stone of Leadership,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone-of-mastery,Ioun Stone of Mastery,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone-of-protection,Ioun Stone of Protection,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone-of-regeneration,Ioun Stone of Regeneration,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone-of-reserve,Ioun Stone of Reserve,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone-of-strength,Ioun Stone of Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ioun-stone-of-sustenance,Ioun Stone of Sustenance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+iron-bands-of-binding,Iron Bands of Binding,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+iron-flask,Iron Flask,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+javelin-of-lightning,Javelin of Lightning,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+lantern-of-revealing,Lantern of Revealing,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+luck-blade,Luck Blade,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+mace-of-disruption,Mace of Disruption,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+mace-of-smiting,Mace of Smiting,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+mace-of-terror,Mace of Terror,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+mantle-of-spell-resistance,Mantle of Spell Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+manual-of-bodily-health,Manual of Bodily Health,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+manual-of-gainful-exercise,Manual of Gainful Exercise,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+manual-of-golems,Manual of Golems,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+manual-of-golems-clay,Manual of Clay Golems,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+manual-of-golems-flesh,Manual of Flesh Golems,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+manual-of-golems-iron,Manual of Iron Golems,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+manual-of-golems-stone,Manual of Stone Golems,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+manual-of-quickness-of-action,Manual of Quickness of Action,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+marvelous-pigments,Marvelous Pigments,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+medallion-of-thoughts,Medallion of Thoughts,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+mirror-of-life-trapping,Mirror of Life Trapping,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+mithral-armor,Mithral Armor,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+necklace-of-adaptation,Necklace of Adaptation,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+necklace-of-fireballs,Necklace of Fireballs,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+necklace-of-prayer-beads,Necklace of Prayer Beads,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+nine-lives-stealer,Nine Lives Stealer,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+oathbow,Oathbow,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+oil-of-etherealness,Oil of Etherealness,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+oil-of-sharpness,Oil of Sharpness,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+oil-of-slipperiness,Oil of Slipperiness,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+orb-of-dragonkind,Orb of Dragonkind,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+pearl-of-power,Pearl of Power,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+periapt-of-health,Periapt of Health,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+periapt-of-proof-against-poison,Periapt of Proof against Poison,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+periapt-of-wound-closure,Periapt of Wound Closure,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+philter-of-love,Philter of Love,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+pipes-of-haunting,Pipes of Haunting,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+pipes-of-the-sewers,Pipes of the Sewers,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+plate-armor-of-etherealness,Plate Armor of Etherealness,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+portable-hole,Portable Hole,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-animal-friendship,Potion of Animal Friendship,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-clairvoyance,Potion of Clairvoyance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-climbing,Potion of Climbing,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-diminution,Potion of Diminution,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-flying,Potion of Flying,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-gaseous-form,Potion of Gaseous Form,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-giant-strength,Potion of Giant Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-giant-strength-cloud,Potion of Cloud Giant Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-giant-strength-fire,Potion of Fire Giant Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-giant-strength-frost,Potion of Frost Giant Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-giant-strength-hill,Potion of Hill Giant Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-giant-strength-stone,Potion of Stone Giant Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-giant-strength-storm,Potion of Storm Giant Strength,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-growth,Potion of Growth,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-healing,Potion of Healing,magic-items,srd51-2018-r2,loot:10:0,valid,"Red liquid in a stoppered potion bottle, consistent with healing potion appearance."
+potion-of-healing-common,Potion of Healing,magic-items,srd51-2018-r2,loot:10:0,valid,"Red liquid in a stoppered potion bottle, consistent with healing potion appearance."
+potion-of-healing-greater,Potion of Greater Healing,magic-items,srd51-2018-r2,loot:10:0,valid,"Red liquid in a stoppered potion bottle, consistent with healing potion appearance."
+potion-of-healing-superior,Potion of Superior Healing,magic-items,srd51-2018-r2,loot:10:0,valid,"Red liquid in a stoppered potion bottle, consistent with healing potion appearance."
+potion-of-healing-supreme,Potion of Supreme Healing,magic-items,srd51-2018-r2,loot:10:0,valid,"Red liquid in a stoppered potion bottle, consistent with healing potion appearance."
+potion-of-heroism,Potion of Heroism,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-invisibility,Potion of Invisibility,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-mind-reading,Potion of Mind Reading,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-poison,Potion of Poison,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-resistance,Potion of Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-resistance-acid,Potion of Acid Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-resistance-cold,Potion of Cold Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-resistance-fire,Potion of Fire Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-resistance-force,Potion of Force Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-resistance-lightning,Potion of Lightning Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-resistance-necrotic,Potion of Necrotic Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-resistance-poison,Potion of Poison Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-resistance-psychic,Potion of Psychic Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-resistance-radiant,Potion of Radiant Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-resistance-thunder,Potion of Thunder Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-speed,Potion of Speed,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+potion-of-water-breathing,Potion of Water Breathing,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+restorative-ointment,Restorative Ointment,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-animal-influence,Ring of Animal Influence,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-djinni-summoning,Ring of Djinni Summoning,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-elemental-command,Ring of Elemental Command,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-elemental-command-air,Ring of Air Elemental Command,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-elemental-command-earth,Ring of Earth Elemental Command,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-elemental-command-fire,Ring of Fire Elemental Command,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-elemental-command-water,Ring of Water Elemental Command,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-evasion,Ring of Evasion,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-feather-falling,Ring of Feather Falling,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-free-action,Ring of Free Action,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-invisibility,Ring of Invisibility,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-jumping,Ring of Jumping,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-mind-shielding,Ring of Mind Shielding,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-protection,Ring of Protection,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-regeneration,Ring of Regeneration,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-resistance,Ring of Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-resistance-acid,Ring of Acid Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-resistance-cold,Ring of Cold Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-resistance-fire,Ring of Fire Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-resistance-force,Ring of Force Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-resistance-lightning,Ring of Lightning Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-resistance-necrotic,Ring of Necrotic Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-resistance-poison,Ring of Poison Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-resistance-psychic,Ring of Psychic Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-resistance-radiant,Ring of Radiant Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-resistance-thunder,Ring of Thunder Resistance,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-shooting-stars,Ring of Shooting Stars,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-spell-storing,Ring of Spell Storing,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-spell-turning,Ring of Spell Turning,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-swimming,Ring of Swimming,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-telekinesis,Ring of Telekinesis,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-the-ram,Ring of the Ram,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-three-wishes,Ring of Three Wishes,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-warmth,Ring of Warmth,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-water-walking,Ring of Water Walking,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+ring-of-x-ray-vision,Ring of X-ray Vision,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+robe-of-eyes,Robe of Eyes,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+robe-of-scintillating-colors,Robe of Scintillating Colors,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+robe-of-stars,Robe of Stars,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+robe-of-the-archmagi,Robe of the Archmagi,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+robe-of-useful-items,Robe of Useful Items,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+rod-of-absorption,Rod of Absorption,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+rod-of-alertness,Rod of Alertness,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+rod-of-lordly-might,Rod of Lordly Might,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+rod-of-rulership,Rod of Rulership,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+rod-of-security,Rod of Security,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+rope-of-climbing,Rope of Climbing,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+rope-of-entanglement,Rope of Entanglement,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+scarab-of-protection,Scarab of Protection,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+scimitar-of-speed,Scimitar of Speed,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+shield-of-missile-attraction,Shield of Missile Attraction,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+slippers-of-spider-climbing,Slippers of Spider Climbing,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+sovereign-glue,Sovereign Glue,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spell-scroll,Spell Scroll,magic-items,srd51-2018-r2,loot:11:0,valid,Written parchment scroll.
+spell-scroll-1st,Spell Scroll (1st),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spell-scroll-2nd,Spell Scroll (2nd),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spell-scroll-3rd,Spell Scroll (3rd),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spell-scroll-4th,Spell Scroll (4th),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spell-scroll-5th,Spell Scroll (5th),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spell-scroll-6th,Spell Scroll (6th),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spell-scroll-7th,Spell Scroll (7th),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spell-scroll-8th,Spell Scroll (8th),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spell-scroll-9th,Spell Scroll (9th),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spell-scroll-cantrip,Spell Scroll (Cantrip),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+spellguard-shield,Spellguard Shield,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+sphere-of-annihilation,Sphere of Annihilation,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+staff-of-charming,Staff of Charming,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+staff-of-fire,Staff of Fire,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+staff-of-frost,Staff of Frost,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+staff-of-healing,Staff of Healing,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+staff-of-power,Staff of Power,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+staff-of-striking,Staff of Striking,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+staff-of-swarming-insects,Staff of Swarming Insects,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+staff-of-the-magi,Staff of the Magi,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+staff-of-the-python,Staff of the Python,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+staff-of-the-woodlands,Staff of the Woodlands,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+staff-of-thunder-and-lightning,Staff of Thunder and Lightning,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+staff-of-withering,Staff of Withering,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+stone-of-controlling-earth-elementals,Stone of Controlling Earth Elementals,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+stone-of-good-luck-luckstone,Stone of Good Luck (Luckstone),magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+sun-blade,Sun Blade,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+sword-of-life-stealing,Sword of Life Stealing,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+sword-of-sharpness,Sword of Sharpness,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+sword-of-wounding,Sword of Wounding,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+talisman-of-pure-good,Talisman of Pure Good,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+talisman-of-the-sphere,Talisman of the Sphere,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+talisman-of-ultimate-evil,Talisman of Ultimate Evil,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+tome-of-clear-thought,Tome of Clear Thought,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+tome-of-leadership-and-influence,Tome of Leadership and Influence,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+tome-of-understanding,Tome of Understanding,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+trident-of-fish-command,Trident of Fish Command,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+universal-solvent,Universal Solvent,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+vicious-weapon,Vicious Weapon,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+vorpal-sword,Vorpal Sword,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-binding,Wand of Binding,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-enemy-detection,Wand of Enemy Detection,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-fear,Wand of Fear,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-fireballs,Wand of Fireballs,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-lightning-bolts,Wand of Lightning Bolts,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-magic-detection,Wand of Magic Detection,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-magic-missiles,Wand of Magic Missiles,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-paralysis,Wand of Paralysis,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-polymorph,Wand of Polymorph,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-secrets,Wand of Secrets,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-the-war-mage,"Wand of the War Mage, +1, +2, or +3",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-the-war-mage-1,"Wand of the War Mage, +1",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-the-war-mage-2,"Wand of the War Mage, +2",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-the-war-mage-3,"Wand of the War Mage, +3",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-web,Wand of Web,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wand-of-wonder,Wand of Wonder,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+weapon,"Weapon, +1, +2, or +3",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+weapon-1,"Weapon, +1",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+weapon-2,"Weapon, +2",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+weapon-3,"Weapon, +3",magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+well-of-many-worlds,Well of Many Worlds,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wind-fan,Wind Fan,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+winged-boots,Winged Boots,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork
+wings-of-flying,Wings of Flying,magic-items,srd51-2018-r2,,unmapped,No presentation row or approved artwork

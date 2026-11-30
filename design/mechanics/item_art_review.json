@@ -1,0 +1,128 @@
+[
+  {
+    "category": "equipment",
+    "id": "backpack",
+    "icon_ref": "texture:res://gameplay/reference_backpack.png",
+    "status": "valid",
+    "detail": "Existing Backpack pixel artwork."
+  },
+  {
+    "category": "equipment",
+    "id": "shortsword",
+    "icon_ref": "texture:res://gameplay/reference_shortsword.png",
+    "status": "valid",
+    "detail": "Existing Shortsword pixel artwork."
+  },
+  {
+    "category": "equipment",
+    "id": "shield",
+    "icon_ref": "loot:4:0",
+    "status": "valid",
+    "detail": "Steel shield with no magical glow."
+  },
+  {
+    "category": "equipment",
+    "id": "plate-armor",
+    "icon_ref": "loot:3:0",
+    "status": "valid",
+    "detail": "Steel plate cuirass with articulated metal protection."
+  },
+  {
+    "category": "equipment",
+    "id": "book",
+    "icon_ref": "loot:17:16",
+    "status": "valid",
+    "detail": "Bound book with visible clasps."
+  },
+  {
+    "category": "equipment",
+    "id": "hourglass",
+    "icon_ref": "loot:17:5",
+    "status": "valid",
+    "detail": "Clear hourglass with sand."
+  },
+  {
+    "category": "equipment",
+    "id": "robes",
+    "icon_ref": "loot:8:5",
+    "status": "valid",
+    "detail": "Full-length blue robes."
+  },
+  {
+    "category": "magic-items",
+    "id": "spell-scroll",
+    "icon_ref": "loot:11:0",
+    "status": "valid",
+    "detail": "Written parchment scroll."
+  },
+  {
+    "category": "magic-items",
+    "id": "cape-of-the-mountebank",
+    "icon_ref": "loot:8:0",
+    "status": "valid",
+    "detail": "Red, gold-trimmed cape."
+  },
+  {
+    "category": "magic-items",
+    "id": "potion-of-healing-common",
+    "icon_ref": "loot:10:0",
+    "status": "valid",
+    "detail": "Red liquid in a stoppered potion bottle, consistent with healing potion appearance."
+  },
+  {
+    "category": "magic-items",
+    "id": "potion-of-healing-greater",
+    "icon_ref": "loot:10:0",
+    "status": "valid",
+    "detail": "Red liquid in a stoppered potion bottle, consistent with healing potion appearance."
+  },
+  {
+    "category": "magic-items",
+    "id": "potion-of-healing-superior",
+    "icon_ref": "loot:10:0",
+    "status": "valid",
+    "detail": "Red liquid in a stoppered potion bottle, consistent with healing potion appearance."
+  },
+  {
+    "category": "magic-items",
+    "id": "potion-of-healing-supreme",
+    "icon_ref": "loot:10:0",
+    "status": "valid",
+    "detail": "Red liquid in a stoppered potion bottle, consistent with healing potion appearance."
+  },
+  {
+    "category": "magic-items",
+    "id": "potion-of-healing",
+    "icon_ref": "loot:10:0",
+    "status": "valid",
+    "detail": "Red liquid in a stoppered potion bottle, consistent with healing potion appearance."
+  },
+  {
+    "category": "equipment",
+    "id": "lantern-bullseye",
+    "icon_ref": "",
+    "status": "needs_art_review",
+    "detail": "Atlas lantern must be checked for the directional bullseye lens."
+  },
+  {
+    "category": "equipment",
+    "id": "lantern-hooded",
+    "icon_ref": "",
+    "status": "needs_art_review",
+    "detail": "Atlas lantern must be checked for the closing hood."
+  },
+  {
+    "category": "equipment",
+    "id": "rations-1-day",
+    "icon_ref": "",
+    "status": "needs_art_review",
+    "detail": "Food atlas candidates need a selection suitable for an adventuring ration pack."
+  },
+  {
+    "category": "equipment",
+    "id": "leather-armor",
+    "icon_ref": "",
+    "status": "unsuitable",
+    "detail": "The inspected plate-armour cell depicts metal plates and is unsuitable for leather armour."
+  }
+]
