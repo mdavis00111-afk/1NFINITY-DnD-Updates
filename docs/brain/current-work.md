@@ -4,6 +4,8 @@ Published 0.0.52 (manifest source 585b940bacf41ba069414de97bdbe1655f3578ba). The
 
 ## Active Combat workspace
 
+The Combat DM brief specifies one move per reply and uses the scheduled combatant. The shared inbound translator passes each attempted move to Godot for resolution. See HANDOFF.md.
+
 Live v0.0.52 groups SQLite references by combatant, carries verified results through the NPC initiative chain and uses Player and DM labels across the game window. Backend details remain in Copy Turn Log. See HANDOFF.md.
 
 Live v0.0.51 corrects unarmed and equipped attacks, Godot's turn scheduling, verified results in the Combat DM packet and the pursuit loop. See the latest section in HANDOFF.md for the implementation and TESTING.md for the evidence.

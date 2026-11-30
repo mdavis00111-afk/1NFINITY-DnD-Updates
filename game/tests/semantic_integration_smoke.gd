@@ -606,6 +606,7 @@ func encounter_lineup_case(id: String,locals: Array) -> void:
 	expect(encounter["order"].size()==7 and ids["Ben"] not in encounter["order"] and ids["Etta"] in encounter["order"],"Initiative uses the edited lineup")
 	expect(ids["Ada"] in encounter["allied_ids"] and ids["Etta"] in encounter["allied_ids"] and encounter["allied_ids"].size()==4,"Confirmed encounter sides persist")
 	expect(outbound.size()==calls+1 and ctrl.inspect_dm_packet().get("combat_entry",false),"Confirmation goes straight to initiative and the Combat opening")
+	expect(outbound.back()["prompt"].contains("stop before anyone acts"),"The actual opening brief stops at initiative")
 	var saved = session.read(session.token(id),[SQL.stmt("SELECT id FROM actors WHERE json_extract(payload,'$.name')=?",[rolled_name])])
 	expect(saved.get("ok",false) and saved["sets"][0].size()==1 and saved["sets"][0][0]["id"] in encounter["allied_ids"],"The confirmed draft gets one permanent NPC ID on the chosen side")
 	for frame in range(8):
@@ -630,6 +631,7 @@ func encounter_lineup_case(id: String,locals: Array) -> void:
 	if not await pump("combat_return"):
 		return
 	expect(ctrl.inspect_dm_packet()["handoff_result"].get("actor_id")==sequence.back(),"The final NPC result is sent to the DM on return to the player")
+	expect(outbound.back()["prompt"].contains("Stop and wait for their move"),"The final Combat brief hands control back to the player")
 	if not await return_prose("The fight pauses at your turn.",{}) or not await pump("idle"):
 		return
 	expect(session.encounter_read(id)["encounter"]["active_actor_id"]==ctrl.actor_id,"All six NPCs finish in order before input returns")
@@ -640,6 +642,7 @@ func exercise_lineup_npc(encounter_id: String, expected: String, carry: bool) ->
 	var packet: Dictionary=ctrl.inspect_dm_packet()
 	if not expect(packet["combat"]["active_actor_id"]==expected and packet.get("automatic_combat",false),"Only the scheduled NPC can take this turn"):
 		return false
+	expect(outbound.back()["prompt"].contains("only the named active NPC's move and one action") and outbound.back()["prompt"].contains("wait for the table to resolve"),"Each NPC brief allows one action before resolution")
 	if carry:
 		expect(not packet.get("handoff_result",{}).is_empty() and outbound.back()["prompt"].contains("previous_npc_result"),"The previous NPC's verified result reaches the next NPC turn")
 	return await combat_operation("The active combatant dashes toward the line.","encounter_action",{"encounter_id":encounter_id,"actor_id":expected,"action":"dash"})
@@ -1671,6 +1674,7 @@ func shared_combat_case(id: String,npc: String) -> void:
 			expect(not damage.is_empty() and damage["hp_before"]-damage["hp_after"]==(1 if punch_result["attack_result"]["hit"] else 0) and not punch_result["encounter"]["resources"][player]["action"],"Unarmed hit or miss uses the persisted attack roll and one action")
 			expect(combat_packet["player_text"]=="I hit Mara." and combat_packet["npc_state"].any(func(person):return person["id"]==npc and person["hp"]==damage["hp_after"]) and combat_packet["concise_outcome"].get("attack_total")!=null and punch_result.get("weapon")=="Unarmed strike","Godot selects unarmed and supplies the exact move and target HP")
 			expect(outbound.back()["prompt"].contains('"weapon":"Unarmed strike"') and outbound.back()["prompt"].contains('"target":"Mara"') and not outbound.back()["prompt"].contains("attack_total"),"Actual Combat prompt sends the named result without the attack calculation")
+			expect(outbound.back()["prompt"].contains("supplied player move and its confirmed effects") and outbound.back()["prompt"].contains("confirmed rolls, hits, damage, effects and deaths"),"The player brief assigns outcomes to the table and stays with the submitted move")
 			var punch_prose="Talan lashes out at Mara with an unarmed strike."
 			if not await combat_operation(punch_prose,"encounter_attack",bare_handed) or not await pump("narrate"):
 				return

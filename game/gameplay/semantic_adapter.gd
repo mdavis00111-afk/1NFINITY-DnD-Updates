@@ -280,7 +280,16 @@ static func combat_prompt(payload: Dictionary) -> String:
 		if payload.get("continue_mechanics",false):
 			packet["verified_steps"]=payload.get("verified_steps",[])
 			packet["current_step"]=result
-	var instructions = "Run this D&D 5e encounter. Set the scene on entry. Narrate the current result and move the scene forward. On an NPC turn, narrate previous_npc_result when supplied, then describe only the active NPC’s action. At player_return, narrate the result and ask what the player does next. Leave unresolved mechanics to the table."
+	var instructions = "Describe the supplied player move and its confirmed effects. Leave unresolved parts open for the table, then stop."
+	if opening:
+		instructions="Set the scene briefly and stop before anyone acts."
+	elif handoff:
+		instructions="Narrate the final confirmed result and tell the player it is their turn. Stop and wait for their move."
+	elif npc_turn:
+		if result.is_empty():
+			instructions="Narrate the previous NPC's confirmed result when supplied. Describe only the named active NPC's move and one action, naming any target. Stop and wait for the table to resolve that action."
+		else:
+			instructions="Continue only the active NPC's current action using the supplied result. Stop before a new move or action."
 	return NARRATOR.build(str(payload.get("maturity_id","standard")),packet,{},instructions,NARRATOR.COMBAT_KEY)
 
 func trace_role() -> String:

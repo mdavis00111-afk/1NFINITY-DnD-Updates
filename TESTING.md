@@ -1,5 +1,11 @@
 # Validation and release evidence
 
+## Combat DM one-move brief
+
+Godot 4.7.2 Linux imported the disposable project and passed native X11 `lineup-review` and `shared-combat`. Headless `shared-adventure` and `ai_profile` passed. The integration fixtures used `godot --path <disposable-project> --audio-driver Dummy --script res://tests/semantic_integration_smoke.gd -- --<mode>`, with `--headless` for Adventure. The profile fixture used `res://tests/ai_profile_smoke.gd` headless. AI replies were scripted.
+
+The fixtures inspected the actual outgoing Combat briefs for entry, the submitted player move, individual NPC actions and return to the player. The six-NPC cycle passed each NPC response through inbound translation and Godot resolution in initiative order. The profile check covered legacy defaults and custom Combat settings. Native Windows and live Gemini behavior remain pending.
+
 ## Alpha 0.0.52 live publication
 
 The public updater serves v0.0.52 from publication `21adec7` and pins source `585b940bacf41ba069414de97bdbe1655f3578ba`. All 603 manifest entries match the pinned tree. All eight changed public downloads match their manifest hashes, including both version stamps. The packaged game differs from tested candidate `f4c6bae` only in those stamps. [Packaging workflow](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46364688877)

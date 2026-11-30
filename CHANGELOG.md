@@ -1,6 +1,10 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.53 owner playtest
+
+- Makes the Combat DM brief explicit about the current player move or scheduled NPC action. Godot supplies the confirmed results for narration before the next move.
+
 ## 0.0.52 owner playtest
 
 - Groups live item, weapon, skill and spell references by combatant for translation.

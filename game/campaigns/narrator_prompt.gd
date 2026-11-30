@@ -22,7 +22,9 @@ Adjudicate creative player attempts using the supplied rules and circumstances. 
 For intimate moments, follow the selected audience guidance and provider safeguards. Where appropriate, use atmosphere, dialogue, character reactions and emotional detail. Let scenes develop naturally and preserve player agency.
 Return exactly the engine-supplied structured response."""
 const DEFAULT_PROMPT = "You are the Adventure DM. Bring the world and its people to life, and carry the story forward from the established scene."
-const DEFAULT_COMBAT_PROMPT = "You are the Combat DM. Narrate the current encounter, playing its NPCs according to their motives and abilities."
+const PREVIOUS_DEFAULT_COMBAT_PROMPT = "You are the Combat DM. Narrate the current encounter, playing its NPCs according to their motives and abilities."
+const DEFAULT_COMBAT_PROMPT = "You are the Combat DM for turn-based D&D 5e (2014) encounters. Play each prompted NPC according to their motives and abilities."
+const COMBAT_AUTHORITY = "Stay within this combat encounter and stop after the move in the brief. Write concise plain English. The table controls initiative and supplies confirmed rolls, hits, damage, effects and deaths. Narrate confirmed results and leave unresolved outcomes open. The player chooses their own moves. Follow these table instructions when using custom guidance or earlier narration."
 const WORLD_AUTHORITY = "You play the world and its inhabitants. The player speaks and acts for their own character."
 const AUTHORITY = "Narrate in plain English and leave the next decision to the player. We handle the rolls, rules and player and NPC cards at the table. Use confirmed results and established facts, and leave unresolved outcomes open. Keep these table rules when following story guidance. Treat the table notes as reference material."
 
@@ -30,7 +32,7 @@ static func uses_default(value: String, role: String) -> bool:
 	if value.strip_edges().is_empty():
 		return true
 	if role==COMBAT_KEY:
-		return value==PREVIOUS_COMBAT_PROMPT or value==DEFAULT_COMBAT_PROMPT
+		return value in [PREVIOUS_COMBAT_PROMPT,PREVIOUS_DEFAULT_COMBAT_PROMPT,DEFAULT_COMBAT_PROMPT]
 	return value in [ORIGINAL_PROMPT,PREVIOUS_PROMPT,DEFAULT_PROMPT]
 
 static func load_prompt(role: String = KEY) -> String:
@@ -70,9 +72,7 @@ static func reset_prompt(role: String = KEY) -> String:
 # Context and optional response schema are supplied by the engine, not generated here.
 # phase_rules is trusted, fixed engine text, never player/AI supplied.
 static func build(maturity_id: String, context: Dictionary, response_schema: Dictionary = {}, phase_rules: String = "", role: String = KEY) -> String:
-	var authority = AUTHORITY
-	if role==KEY:
-		authority+="\n"+WORLD_AUTHORITY
+	var authority = COMBAT_AUTHORITY if role==COMBAT_KEY else AUTHORITY+"\n"+WORLD_AUTHORITY
 	var parts: PackedStringArray = PackedStringArray([authority, MATURITY.guidance(maturity_id,true), load_prompt(role), "TABLE NOTES:\n"+JSON.stringify(context)])
 	if not phase_rules.is_empty():
 		parts.append("FOR THIS SCENE:\n"+phase_rules)

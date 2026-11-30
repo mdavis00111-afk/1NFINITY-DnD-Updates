@@ -4,6 +4,8 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance
 
+The Combat DM brief defines turn-based 2014 D&D 5e combat only. The Combat DM stops after the requested move, plays only the active NPC when prompted and narrates confirmed rolls, effects and deaths supplied by Godot. Every actual Combat DM move still passes through the shared return translator. See HANDOFF.md and TESTING.md.
+
 Live v0.0.52 bases item, weapon, skill and spell names on the current participant records in SQLite. A shared-translator availability refusal appears as a normal DM line in Adventure or Combat and ends the attempt without sending a command or contacting a narrator. The gameplay window and Copy Chat show Player and DM. Copy Turn Log retains the actual sources, stages, and backend results. Godot advances initiative and gives the Combat DM each NPC's verified outcome on the next scheduled request, with a final narration before the player acts. See HANDOFF.md and TESTING.md.
 
 The v0.0.50 owner logs showed combat entry working with ordinary language. A punch came back as narration only, NPC strikes returned empty operations, and pursuit repeated without spending a turn. The translator's combat catalogue required a weapon ID even for a bare-handed attack. Later returns used invalid field names and an invalid retreat reason. Live v0.0.51 uses a short shared translation instruction and lets Godot select the weapon, roll and persist the attack. The Combat DM gets the original move and the applicable confirmed result. See HANDOFF.md and TESTING.md.

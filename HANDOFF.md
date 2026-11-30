@@ -1,5 +1,11 @@
 # Active development handoff
 
+## One move per Combat DM reply
+
+Codex Linux, `fix/combat-dm-turn-brief` from `c7b0819`. Combat's standing instructions define a turn-based 2014 D&D 5e encounter and put initiative and mechanical results at the table. The live brief gives the narrator one phase at a time. Entry stops before any action. A player brief covers the submitted move. An NPC brief narrates the previous result when present and describes one action for the scheduled NPC. A continuation stays on that same action. The return reports the final result and waits for the player. Custom Combat wording is retained under the table instructions. Exact legacy defaults load the new default.
+
+Changes are limited to `game/campaigns/narrator_prompt.gd`, `game/gameplay/semantic_adapter.gd`, and assertions in the existing semantic smoke test. The shared inbound translator and Godot scheduler continue to handle the actual NPC prose and resolution. See TESTING.md.
+
 ## Live roster and player-facing dialogue
 
 Published as v0.0.52. Public updater and changed downloads verified. The Windows and live Gemini checks are in NEXT_CHAT.md.
