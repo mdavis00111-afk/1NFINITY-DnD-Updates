@@ -1,6 +1,10 @@
 # Validation and release evidence
 
-## v0.0.46 Windows playtest correction
+## Alpha 0.0.47 live publication
+
+The public updater serves v0.0.47 from publication `01dd00d` and pins source `329b6dd9ad7554cf0e599278d9831935a9bd8f1a`. All 601 manifest entries match the pinned tree. The seven changed downloads match the manifest hashes, including both version stamps. The packaged game differs from tested candidate `47269ae` only in those stamps. Windows and live Gemini playtesting are pending. [Packaging workflow](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46345902619)
+
+### v0.0.46 Windows playtest correction
 
 The owner confirmed v0.0.46 installed and the previous folder was retained. Private diagnostic entries 152, 611, 1253 and 1714 show four HTTP 200 inbound replies carrying an empty operation object. Entry 1253 followed an explicit fight announcement and attempted strike. Godot rejected the object and recorded observation without a mechanical change. On the preceding outdoor turn, mapper entry 639 shows Gemini HTTP 400 for schema constraint complexity. The separate Windows console error occurred while replacing the equipment modal.
 
