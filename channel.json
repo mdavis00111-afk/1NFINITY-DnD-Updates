@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.53",
-  "source_commit": "406c534a24a54bcec0b2ef9a672c2cbf49daf76c",
-  "notes": "Keeps each 2014 D&D 5e Combat DM reply on the prompted player move or NPC action and narrates verified results from Godot.",
+  "version": "0.0.54",
+  "source_commit": "cfecc77c5cc1d882c104846bd3c026240cb2d2d4",
+  "notes": "Corrects four visually mismatched portrait atlas species/role labels. Existing portrait art and saved references are unchanged.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -98,7 +98,7 @@
     },
     {
       "path": "assets/portraits/grids/catalogue.json",
-      "blob": "6e85f5de591137db5ab37175a3a1dbbf59c953fb"
+      "blob": "2fcb50f26bc9f0202dd8f79a782a1ebe0a9bb438"
     },
     {
       "path": "assets/portraits/grids/grid-1.png",
@@ -2118,7 +2118,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "c4cf1c4a24868ff6cdb31477b374f9fd4840fe8c"
+      "blob": "f3b3532f15baa9d532f54e16f719602fd98eefd6"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2394,7 +2394,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "f2e654c1dacea06580b9307334b3de503b38f1ec"
+      "blob": "c97e08fd3a1433a6767d2d3ce65f8c1faa80c573"
     },
     {
       "path": "world/geography_reconciler.gd",
