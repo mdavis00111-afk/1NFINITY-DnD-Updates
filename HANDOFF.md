@@ -1,5 +1,9 @@
 # Active development handoff
 
+## Gemini content threshold label
+
+Codex / workspace and GitHub connector. Base `50dd86c94e1d50a778021c02e208d8b5fd4a6662`, branch `fix/explicit-gemini-block-none`. Scope is the existing content settings dropdown label and release documentation. Live Gemini remains on hold.
+
 ## Menu navigation restructure
 
 Codex takeover on `feature/menu-navigation-restructure` from `bcff1d2e2ceb5874086cdd8d0aeac734f85dd9d7`, with integration base `35dca58b9f9f9e0e07c2d9919e692e8228ade5e2`. The two existing manager commits are preserved. Runtime changes are `game/main.gd`, `game/campaigns/campaign_manager.gd`, `game/players/character_manager.gd` and `game/players/character_creator.gd`. Published v0.0.55 at `c1e1454ce65091c8f5f9b700e3410ff577b2b93f`, built from candidate `93c7b250fb61cb2a01e1bfdb4487559fb2beb3a2`. The public updater pins `5c5323ee97303eba87cfecca6a986e57d4334304`; all 603 manifest entries and six changed downloads were verified. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46379551777) Owner next manually checks menu routes, campaign draft save/cancel, developer return paths and settings from gameplay. Build checks are in TESTING.md. Live Gemini remains on hold.
