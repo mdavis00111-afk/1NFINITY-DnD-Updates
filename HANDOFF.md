@@ -8,6 +8,8 @@ Step 1 implementation checkpoint `a3434720572d34e5c161901a93f4fd5f043bbd46` is o
 
 Step 2 weapon profile batch `3a275bcd436ab5f03200030df04ea561a18cdb39` is on the development branch. All 37 canonical weapon profiles compile and the existing melee path binds SQL damage and grip data. A focused Godot rerun passed an equipped dagger attack and replay, versatile damage and grip rejection. Full spatial, ammunition, special weapon and carrying coverage remains open. Step 3 is underway.
 
+Step 3 core rules: `157d441855b4c5c588d1290f7d05c6b878d659f7`. Step 4 AC feature and proficiency batch: `44c6c825f5c0d5d486e23934a4878b78e12ece41`. Step 5 parity evidence and fixtures: `84c48794c0479d4e4e850123e68e714c166d3ac7`. See branch-local handoff and testing for the verified scope and unresolved families. The artwork batch is undergoing Linux validation. M05 awaits the M04 gate.
+
 ## M03 potion and item artwork checkpoint
 
 Codex / workspace and GitHub connector. Scope approved for M03 on `feature/mechanical-m03-slices`, reconciling coordination base `21f65d6dff92119a0ab4d8d3af41e766898a1476` with the verified M02 foundation `1189399d70d2a2cd6702bc578e7fb2e9a175e524`. The owner confirmed use of the existing atlas. No ZIP dependency. [M03 evidence](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/blob/2d97922ff358975f6b3c0c73b089d75f98c73e2f/docs/mechanical-restructure/03-engine-slices.md#development-checkpoint) covers the executable potion, GUI SQL mapping and reproducible report. Both spell slices still need typed, verified local facts. Mage Hand also needs durable effect lifecycle support. No release or live Gemini.
