@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.58",
-  "source_commit": "67c6b4ee2046ce340b612a7058e4ec149fab0ad2",
-  "notes": "Uses one simple translator instruction and a Godot-owned command list with per-command fields. Gives both directions the last five messages to resolve references such as a quoted price.",
+  "version": "0.0.59",
+  "source_commit": "00c82dd429aacd3da7bbce5847f7be5c86cdc5b4",
+  "notes": "Loads translator commands and requirements from SQLite and sends normal gameplay to the DM after Godot settles the commands. Uses five prior messages per speaker.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -1949,12 +1949,16 @@
       "blob": "ea6ba81a76751fc4e2e478ab7e52be7e4000fa75"
     },
     {
+      "path": "data/translator_catalogue.db",
+      "blob": "84da8723c141b43f52ce970c6ba16894eb5f29c7"
+    },
+    {
       "path": "gameplay/ART_PROVENANCE.md",
       "blob": "f40d51c203e980e7426e646e5763212c829b4034"
     },
     {
       "path": "gameplay/complete_controller.gd",
-      "blob": "aa2aff5c4a24a89fa937a42f9cec57faf758d788"
+      "blob": "3fd6516c6fac9a09c47129c6dbc577731e1fa6cb"
     },
     {
       "path": "gameplay/display_values.gd",
@@ -2002,23 +2006,27 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "ad2a7d38d82503b6aae01a3296cb5836c50cfb61"
+      "blob": "5814547e9845ba553328700125ed934aa1930795"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "69f6628fa16bddfd0ce89402c0da6ab7e6c5a6c0"
+      "blob": "9342d3ea528ea27af455e3de46fcbe716dcc969e"
     },
     {
       "path": "gameplay/semantic_policy.gd",
-      "blob": "9e129e468e661e23563c13fe3db6f4de3afaf445"
+      "blob": "86c888ea4054b55d8047c458964bab0e771c3b9d"
     },
     {
       "path": "gameplay/tool_registry.gd",
-      "blob": "b6575dec62e3c568e2c4cc878bda1cc39e94b3e6"
+      "blob": "12ad92c87ae844ee745d0805b98433bad725cb27"
+    },
+    {
+      "path": "gameplay/translator_command_sheet.gd",
+      "blob": "b6f2b1bca0059dde99747fa7dc03075cb010757c"
     },
     {
       "path": "gameplay/turn_context.gd",
-      "blob": "5fa04c0191a4e63ebfe32e96a0467ff0b05f0e10"
+      "blob": "3162d9fbbd23b2164ba783309f101eda99d5a9a9"
     },
     {
       "path": "gameplay/ui_intents.gd",
@@ -2062,7 +2070,7 @@
     },
     {
       "path": "persistence/interaction_projection.gd",
-      "blob": "11b1de1985aa14e1e9b280d5dccb75e74424f4a2"
+      "blob": "4f4f3d0910023d536819124dece1b492a0659639"
     },
     {
       "path": "persistence/item_catalog.gd",
@@ -2118,7 +2126,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "b8e9f89d0fba9cd80b0839397761a59e01dcc409"
+      "blob": "f7fb715466171e0aeec6fdac2bac480b28e13cea"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2254,7 +2262,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "683759fef12ca76f3f56c0f6fb004a29e8fef0f9"
+      "blob": "da3671bb4a3a499a47731d2b93f0c17df71b08f7"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2394,7 +2402,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "9ebecc78d8df54890b51ea307c49965c5d63b422"
+      "blob": "1e7c77441b5c5274980e253345cd2c19d4c9139d"
     },
     {
       "path": "world/geography_reconciler.gd",
