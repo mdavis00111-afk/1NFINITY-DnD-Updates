@@ -1,6 +1,12 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.46 owner playtest
+
+- Simplifies the Adventure return schema after Gemini rejected the first ale turn. The saved turn remains recoverable through Turn / Retry.
+- Gives both directions of the translator up to five verbatim player and DM exchanges and a compact set of command and geography references.
+- Sends fuller briefings at location arrival and combat entry, with shorter routine Adventure and Combat prompts.
+
 ## 0.0.45 owner playtest
 
 - Adds 500 classified portraits from the five original sheets, with local matching and existing custom portrait priority.

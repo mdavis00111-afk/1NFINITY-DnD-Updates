@@ -1,14 +1,6 @@
 {
-  "version": "0.0.45",
-  "source_commit": "373db83cc4890e7f63e6fa141512b10d14d8a38f",
-  "approved_new_paths": [
-    "assets/portraits/grids/catalogue.json",
-    "assets/portraits/grids/grid-1.png",
-    "assets/portraits/grids/grid-2.png",
-    "assets/portraits/grids/grid-3.png",
-    "assets/portraits/grids/grid-4.png",
-    "assets/portraits/grids/grid-5.png",
-    "players/portrait_grid.gd"
-  ],
-  "notes": "Adds the five original portrait sheets with 500 classified portraits and improved portrait fit. Adventure narration now signals when a fight starts and pauses for the table before the existing combat handover."
+  "version": "0.0.46",
+  "source_commit": "00148fefb44cb87be1358c949014559640288ca6",
+  "approved_new_paths": [],
+  "notes": "Simplifies the Adventure return request that Gemini rejected in 0.0.45. Both translator directions use five verbatim recent exchanges and compact references. Adventure and Combat use shorter routine briefs."
 }

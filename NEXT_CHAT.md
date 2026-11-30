@@ -1,8 +1,9 @@
-# Owner live test for 0.0.45
+# Owner live test for 0.0.46
 
-1. Verify the installed version and start a fresh campaign. Have an ordinary conversation with one nearby NPC.
-2. Try “I go outside and look around.” Record whether the DM progresses the action on the first attempt and whether the map and location update.
-3. In one run, make the intended NPC clear in dialogue, then try “I slap him.” In a separate comparable run, try “I start a fight with [NPC name].” Record what the Adventure DM says, whether initiative starts and, if combat concludes, whether Adventure resumes the existing story.
-4. Before closing each session, use **Copy Log**, **Copy Chat** and **Copy Turn Log**. Upload the three files to `docs/diagnostics/0.0.45/`. Label each test run and remove private details before uploading to the public repository. Keep the original test inputs and the matching translator, DM and Godot entries.
+1. Run the existing launcher and verify v0.0.46 is installed.
+2. Open the affected campaign and use **Menu → Turn / Retry** to resume the saved ale turn. Confirm the pending notice clears and the ale offer appears once. A quoted price alone should leave coins unchanged.
+3. Test a short follow-up that refers to the prior exchange. Then try going outside and looking around. Check the location and map.
+4. Test natural and direct combat entry in separate comparable runs. Check initiative and whether Adventure resumes the same story after combat.
+5. If a turn stalls, export **Copy Log**, **Copy Chat** and **Copy Turn Log** before closing. Keep the matching request and reply entries and remove private details before uploading.
 
-See PROJECT_BRAIN.md, AGENTS.md, HANDOFF.md and TESTING.md before interpreting the playtest.
+Read PROJECT_BRAIN.md, AGENTS.md, HANDOFF.md and TESTING.md before interpreting the results.
