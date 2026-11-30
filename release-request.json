@@ -1,6 +1,6 @@
 {
-  "version": "0.0.60",
-  "source_commit": "c6395564f63ba91ddda7ace3a3e8fa8add2a5ede",
+  "version": "0.0.61",
+  "source_commit": "838c28c753b314d495384c0a7dbbfd4924fe6e9b",
   "approved_new_paths": [],
-  "notes": "Gives the Combat DM verified actor, action and effect facts, and pauses initiative for the player to trigger required saves and checks."
+  "notes": "Agreed coin payments settle before narration, verified Adventure results carry forward, and existing healing, exchange and generation parameters load from SQLite."
 }
