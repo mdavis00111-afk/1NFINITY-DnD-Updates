@@ -21,6 +21,12 @@
 - No Python runtime dependency. Development-only Python checks are permitted; distinguish them from actual game integration tests.
 - Preserve resource paths, scene IDs, imports, SQL parameter binding, stable catalogue IDs and transactional migrations. Never publish secrets, personal saves, unauthorized commercial reference content or generated .godot caches.
 
+## Artwork handoff
+
+- Find the original image in the task's file attachments or shared workspace, or on the relevant Git branches. Download file attachments using their provided reference. An image visible in chat may have a downloadable original. Check before treating it as a preview only.
+- When you can access the bytes, take the artwork through the scoped branch yourself. Use binary-capable Git or an authorized GitHub upload tool. A connector that only edits text does not block terminal Git. Preserve the original pixels and approved layout, verify the committed file, and check it in Godot. Include any new distributed artwork in the existing packaging request when releasing.
+- If the original remains inaccessible after those checks, request it once as a downloadable PNG, a ZIP, or an exact GitHub path. Give the target branch and upload link if the owner chooses GitHub. Resume from the same checkpoint as soon as the file arrives and continue independent work while waiting. Use supplied approved artwork for the final screen.
+
 ## Testing and release control
 - Run relevant tests in the available environment; record exact commands, results and blockers. Do not describe source inspection, engine startup or Python database checks as passing Godot gameplay tests.
 - Cloud Linux has reported headless Godot 4.7.2 and Python SQLite support; Windows powershell.exe / .NET Framework / winsqlite3.dll bridge and Windows updater are not validated by Linux. Do not replace production components merely to pass cloud tests. Windows tests remain required where applicable.
