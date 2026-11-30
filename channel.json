@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.48",
-  "source_commit": "717c51a24ced3f53a1d82da4c0ba65df121d2413",
-  "notes": "Prepares local story-only NPCs with a pinned baseline when a verified encounter starts. Saved encounters blocked on missing Dexterity can resume through Turn / Retry.",
+  "version": "0.0.49",
+  "source_commit": "6fc92e045ca5cd11d86f01704d4b9896fdc4b994",
+  "notes": "Adds a YOU vs THEM fight lineup with portraits and separate add and remove controls for allies and opponents. Godot rolls initiative after the player confirms the lineup.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -1954,7 +1954,7 @@
     },
     {
       "path": "gameplay/complete_controller.gd",
-      "blob": "d4d3d12d0275103aa5a1cb6f0b0fda7a4c831ecb"
+      "blob": "8cdfce7cfd024f0bfba71047a88952a1e32951a6"
     },
     {
       "path": "gameplay/display_values.gd",
@@ -1962,7 +1962,7 @@
     },
     {
       "path": "gameplay/game_workspace.gd",
-      "blob": "9401416fc8b277a69b1347b0c7fd6e1d4f0e71f4"
+      "blob": "204eedb33349d62e942a80e79c2b0aa43a4f8075"
     },
     {
       "path": "gameplay/independent_review.gd",
@@ -2002,19 +2002,19 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "bf282460ca35cff05c0dd649df3833397445d490"
+      "blob": "05796bb34db291690617d781982af6f230e2ad6d"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "40a096d62a2447c2eb27396a0914c4d56cbdc21b"
+      "blob": "dfd21aa54ea76ad0f7cd8832cfb741352d96ee18"
     },
     {
       "path": "gameplay/semantic_policy.gd",
-      "blob": "5fc77236b3c8422ed35f5f6590f06154f2e458a8"
+      "blob": "b3345157c4a48fb083ce8c8e71415d9ee633b027"
     },
     {
       "path": "gameplay/tool_registry.gd",
-      "blob": "0dfc97fb0719c49e9cea9c41557b31d14fc72a84"
+      "blob": "a0bc48060f1dd7bf2aa70504f4b2ddd166df679d"
     },
     {
       "path": "gameplay/turn_context.gd",
@@ -2026,7 +2026,7 @@
     },
     {
       "path": "gameplay/work_journal.gd",
-      "blob": "44be0fcb4f1964021d487d121bc258780f6cdde5"
+      "blob": "13c71b5faad0fd450aa3ebfdd438e2c6b15305b9"
     },
     {
       "path": "main.gd",
@@ -2058,7 +2058,7 @@
     },
     {
       "path": "persistence/gameplay_session.gd",
-      "blob": "813e525708565129009d4c729207be3b7d4e7089"
+      "blob": "631c3ffb2b6f849ea4b7b18f19bd512a6547887c"
     },
     {
       "path": "persistence/interaction_projection.gd",
@@ -2118,7 +2118,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "c4ee2075a6598dceb4fd29f92392d3ae3c37a561"
+      "blob": "f562995ce9f792c6a0288f837837b30e64e7618a"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2254,7 +2254,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "64cf04bc0623fe1448f16db3da6033d7bfc53347"
+      "blob": "6e0bc230eb9095dcc34d1ebb3b50a09ac7cb71ad"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2386,7 +2386,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "a24809adfa571bf70b00c20d67bb45e6033c60f5"
+      "blob": "50f402a45838c3d546e42c47a249abb04b775275"
     },
     {
       "path": "world/geography_reconciler.gd",
