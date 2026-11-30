@@ -1,8 +1,12 @@
 # Validation and release evidence
 
+## M04 Step 3 core rules batch
+
+The compiler and all eleven authoring checks passed. The database and digest rebuilt byte for byte. SQLite integrity returned `ok` and its foreign-key check returned zero violations. Godot 4.7.2 Linux imported the project and passed noncombat, world and gameplay with the disposable SQLite bridge. These suites exercise owned rations, potion settlement, Second Wind replay, short-rest reset and travel. The exchange-rate reference remains available by its original revision. The standalone two-process foundation fixture and Windows SQLite bridge were not run in this batch.
+
 ## M04 Step 2 weapon profile batch
 
-The pinned catalogue compiles all 37 ordinary weapon projections and the shipped database and checksum rebuild byte for byte. Eleven compiler and icon-report tests pass, including rejection of altered canonical weapon dice. Godot 4.7.2 imported the project and passed the existing noncombat and gameplay suites with the weapon route enabled and the disposable SQLite bridge. The first focused fixture found a number-type mismatch in the fixture's range dictionary comparison. A rerun with per-field range checks and an equipped-weapon attack/replay assertion is pending. Spatial and ammunition handling, special weapon execution, and carrying coverage remain open.
+The pinned catalogue compiles all 37 ordinary weapon projections and the shipped database and checksum rebuild byte for byte. Eleven compiler and icon-report tests pass, including rejection of altered canonical weapon dice. Godot 4.7.2 imported the project and passed the existing noncombat and gameplay suites with the weapon route enabled and the disposable SQLite bridge. The first focused fixture found a number-type mismatch in the fixture's range dictionary comparison. The focused rerun passed after changing the assertion to compare numeric fields individually. It also passed an equipped dagger attack and replay, versatile damage, two-handed grip rejection and the net's explicit absence of damage. Spatial and ammunition handling, special weapon execution, and carrying coverage remain open.
 
 ## M04 Step 1 development checkpoint
 

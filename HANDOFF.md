@@ -10,6 +10,10 @@ Step 2 weapon profile batch. The 37 ordinary weapons now compile as canonical we
 
 Base `a3434720572d34e5c161901a93f4fd5f043bbd46`. Changed catalogue, compiler, compiler fixtures, database/digest, gameplay session, shared executor and noncombat fixture, along with the brain, current-work, testing and handoff.
 
+Step 3 core-rules batch. Rations use the shared owned-item debit and existing consumption interval. Second Wind and Lay on Hands bind catalogue healing and action-budget parameters. The current rest handler binds its minimum timing and long-rest interval, the existing travel handler derives duration from the pinned pace projection, and payment authority binds the canonical exchange rates without changing its transactional settlement. Current restrictions and reset behavior carry forward. Broader consumables, magic effects, attunement and interaction families remain open.
+
+Base `3a275bcd436ab5f03200030df04ea561a18cdb39`. Changed catalogue, compiler, compiler fixtures, database/digest, noncombat store, shared executor, RAW mechanics, the foundation fixture and active documentation.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 Changed files: PROJECT_BRAIN.md, HANDOFF.md, TESTING.md, docs/brain/current-work.md, docs/mechanical-restructure/04-equipment-and-rules.md, design/mechanics/catalogue.json, design/tools/build_mechanics_catalogue.py, game/data/mechanics_catalogue.db, game/data/mechanics_catalogue.sha256, game/persistence/noncombat_store.gd, game/rules/mechanical_executor.gd, game/turns/turn_resolver.gd and game/tests/noncombat_smoke.gd.

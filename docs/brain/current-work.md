@@ -8,6 +8,8 @@ Step 1 routes equip, quick equip, swap and unequip projections through `rule-sec
 
 Step 2 weapon profile batch. The 37 ordinary weapons now compile as canonical weapon projections with pinned dice, grip, weapon categories, properties, range and throw range. Existing official melee attacks bind the equipped instance and catalogue revision, then use the projected damage and properties. The established attack and persistence routes remain. Ranged and thrown execution still require verified spatial and ammunition context, special weapons need dedicated execution, and carrying and handling parity are open. Existing compatible paths remain in service.
 
+Step 3 core-rules batch. Rations use the shared owned-item debit and existing consumption interval. Second Wind and Lay on Hands bind catalogue healing and action-budget parameters. The current rest handler binds its minimum timing and long-rest interval, the existing travel handler derives duration from the pinned pace projection, and payment authority binds the canonical exchange rates without changing its transactional settlement. Current restrictions and reset behavior carry forward. Broader consumables, magic effects, attunement and interaction families remain open.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 ## Mechanical SQL and Godot restructure

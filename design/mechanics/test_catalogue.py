@@ -105,7 +105,7 @@ class AuthoringTests(unittest.TestCase):
 
     def test_reject_conflicting_active_revision(self):
         alternative = copy.deepcopy(self.profile)
-        alternative["revision"] = 2
+        alternative.update(revision=3, active=True)
         self.fixture["records"].append(alternative)
         with self.assertRaisesRegex(ValueError, "UNIQUE constraint"):
             self.compile()

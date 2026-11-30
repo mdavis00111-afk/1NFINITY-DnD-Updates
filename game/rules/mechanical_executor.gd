@@ -3,7 +3,7 @@ extends RefCounted
 ## Callers retain action eligibility, revision guards, persistence and replay.
 
 static func owned_consumable(profile: Dictionary,hp: int,hp_max: int,quantity: int,roll_healing: Callable) -> Dictionary:
-	if profile.get("coverage")!="executable" or profile.get("capabilities")!=["owned-consumable"] or hp<0 or hp>hp_max or hp_max<1:
+	if profile.get("coverage")!="executable" or not profile.get("capabilities") in [["owned-consumable"],["owned-ration"]] or hp<0 or hp>hp_max or hp_max<1:
 		return {"ok":false,"error":"Invalid owned-consumable context."}
 	var result = {"ok":true,"consumed":0,"seconds":0,"hp_before":hp,"hp_current":hp,"hp_restored":0,"rolls":[]}
 	var outputs = {}
@@ -129,3 +129,28 @@ static func weapon_profile(profile: Dictionary, two_handed: bool) -> Dictionary:
 	if two_handed and rules["two_handed_damage"]!=null:
 		rules["damage"]=rules["two_handed_damage"]
 	return {"ok":true,"weapon":rules}
+
+static func single_parameters(profile: Dictionary, capability: String, opcode: String) -> Dictionary:
+	var operations: Array = profile.get("operations",[])
+	if profile.get("coverage")!="executable" or profile.get("capabilities")!=[capability] or operations.size()!=1:
+		return {}
+	var operation: Dictionary = operations[0]
+	if operation.get("opcode")!=opcode or operation.get("version")!=1 or operation.get("when")!=true:
+		return {}
+	return operation.get("params",{})
+
+static func class_healing(params: Dictionary, level: int, points: int, roll_healing: Callable) -> Dictionary:
+	if level<1 or level>20 or points<1 or params.is_empty():
+		return {"ok":false}
+	if int(params["sides"])>0:
+		var rolled: Dictionary=roll_healing.call(1,int(params["sides"]),level if params["add_level"] else 0)
+		return {"ok":true,"rolls":[rolled],"total":rolled["total"]}
+	return {"ok":true,"rolls":[],"total":points*int(params["healing_per_point"])}
+
+static func travel_seconds(profile: Dictionary, distance: Variant, pace: String, difficult: bool, max_seconds: int) -> Variant:
+	var dto = preload("res://world/world_dto.gd")
+	var params = single_parameters(profile,"travel-pace","travel_pace")
+	if not pace in ["slow","normal","fast"] or params.is_empty() or not dto.number(distance,0.000001,float(params[pace+"_daily"])):
+		return null
+	var seconds = ceili(float(distance)*3600.0/float(params[pace+"_mph"])*(2.0 if difficult else 1.0))
+	return seconds if dto.whole(seconds,1,max_seconds) else null

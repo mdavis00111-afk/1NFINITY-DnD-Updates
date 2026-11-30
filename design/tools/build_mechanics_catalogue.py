@@ -18,7 +18,21 @@ RULESET = "5e-2014-2018"
 RAW_REVISION = "srd51-2018-r2"
 ASSIGNMENT_INPUTS = {"instance_id": "instance-id", "slot": "equipment-slot",
                      "grip": "equipment-grip", "displaced": "instance-id-list", "remove": "boolean"}
+CLASS_HEALING = {
+    "second-wind": {"sides": 10, "add_level": True, "max_per_level": 0, "healing_per_point": 0,
+                    "bonus_action": True, "seconds": 6},
+    "lay-on-hands": {"sides": 0, "add_level": False, "max_per_level": 5, "healing_per_point": 1,
+                     "bonus_action": False, "seconds": 6},
+}
+REST_CLOCK = {"short_seconds": 3600, "long_seconds": 28800, "long_interval": 86400}
+EXCHANGE_RATES = {"cp": 1, "sp": 10, "ep": 50, "gp": 100, "pp": 1000}
+TRAVEL_PACE = {"slow_mph": 2, "normal_mph": 3, "fast_mph": 4, "slow_daily": 18, "normal_daily": 24, "fast_daily": 30}
 OPCODES = {
+    "exchange_rates": (dict.fromkeys(EXCHANGE_RATES, "integer"), "coin-rates"),
+    "travel_pace": (dict.fromkeys(TRAVEL_PACE, "integer"), "travel-rate"),
+    "class_healing": ({"sides": "integer", "add_level": "boolean", "max_per_level": "integer",
+                       "healing_per_point": "integer", "bonus_action": "boolean", "seconds": "seconds"}, "integer"),
+    "rest_clock": (dict.fromkeys(REST_CLOCK, "integer"), "integer"),
     "resolve_weapon": ({"rules": "weapon-rules", "two_handed": "boolean"}, "weapon-profile"),
     "assign_equipment": (ASSIGNMENT_INPUTS, "equipment-assignments"),
     "armor_class": ({"base": "integer", "dex_bonus": "boolean", "max_bonus": "integer", "dexterity": "integer"}, "integer"),
@@ -129,7 +143,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -161,7 +175,27 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["weapon-profile"]:
+    if row["capabilities"] == ["coin-exchange"]:
+        require(category == "rule-sections" and identifier_value == "standard-exchange-rates" and not inputs
+                and opcodes == ["exchange_rates"] and operations[0]["when"] is True
+                and operations[0]["params"] == EXCHANGE_RATES, "Invalid exchange rate plan")
+    elif row["capabilities"] == ["travel-pace"]:
+        require(category == "rule-sections" and identifier_value == "movement" and not inputs
+                and opcodes == ["travel_pace"] and operations[0]["when"] is True
+                and operations[0]["params"] == TRAVEL_PACE, "Invalid travel pace plan")
+    elif row["capabilities"] == ["owned-ration"]:
+        require(category == "equipment" and identifier_value == "rations-1-day" and not inputs
+                and opcodes == ["consume_item"] and operations[0]["when"] is True
+                and operations[0]["params"] == {"quantity": 1, "seconds": 600}, "Invalid daily ration plan")
+    elif row["capabilities"] == ["class-healing"]:
+        require(category == "features" and not inputs and opcodes == ["class_healing"]
+                and operations[0]["when"] is True and operations[0]["params"] == CLASS_HEALING.get(identifier_value),
+                "Invalid class healing plan")
+    elif row["capabilities"] == ["rest-clock"]:
+        require(category == "rule-sections" and identifier_value == "resting" and not inputs
+                and opcodes == ["rest_clock"] and operations[0]["when"] is True
+                and operations[0]["params"] == REST_CLOCK, "Invalid rest clock plan")
+    elif row["capabilities"] == ["weapon-profile"]:
         require(category == "equipment" and inputs == {"two_handed": "boolean"}
                 and opcodes == ["resolve_weapon"] and operations[0]["when"] is True
                 and operations[0]["params"]["two_handed"] == {"input": "two_handed"},

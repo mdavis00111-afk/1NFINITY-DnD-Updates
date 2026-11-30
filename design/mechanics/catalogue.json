@@ -354,6 +354,41 @@
       "key": "weapon-property-versatile",
       "category": "weapon-properties",
       "id": "versatile"
+    },
+    {
+      "category": "equipment",
+      "id": "rations-1-day",
+      "key": "rations-1-day"
+    },
+    {
+      "category": "rule-sections",
+      "id": "the-environment",
+      "key": "the-environment"
+    },
+    {
+      "category": "features",
+      "id": "second-wind",
+      "key": "second-wind"
+    },
+    {
+      "category": "features",
+      "id": "lay-on-hands",
+      "key": "lay-on-hands"
+    },
+    {
+      "category": "rule-sections",
+      "id": "resting",
+      "key": "resting"
+    },
+    {
+      "category": "rule-sections",
+      "id": "time",
+      "key": "time"
+    },
+    {
+      "category": "rule-sections",
+      "id": "movement",
+      "key": "movement"
     }
   ],
   "records": [
@@ -369,7 +404,7 @@
       "inputs": {},
       "requires": [],
       "capabilities": [],
-      "active": true,
+      "active": false,
       "operations": [],
       "receipt": {}
     },
@@ -3355,6 +3390,235 @@
       ],
       "receipt": {
         "changes": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "equipment",
+      "id": "rations-1-day",
+      "name": "Rations (1 day)",
+      "revision": 1,
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "rations-1-day",
+      "rules": [
+        "the-environment"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "owned-ration"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "consume_item",
+          "version": 1,
+          "params": {
+            "quantity": 1,
+            "seconds": 600
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "changes": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "second-wind",
+      "name": "Second Wind",
+      "revision": 1,
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "second-wind",
+      "rules": [
+        "damage-and-healing",
+        "resting"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "class-healing"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "class_healing",
+          "version": 1,
+          "params": {
+            "sides": 10,
+            "add_level": true,
+            "max_per_level": 0,
+            "healing_per_point": 0,
+            "bonus_action": true,
+            "seconds": 6
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rolls": "table",
+        "outcomes": "table",
+        "resources": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "lay-on-hands",
+      "name": "Lay on Hands",
+      "revision": 1,
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "lay-on-hands",
+      "rules": [
+        "damage-and-healing",
+        "resting"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "class-healing"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "class_healing",
+          "version": 1,
+          "params": {
+            "sides": 0,
+            "add_level": false,
+            "max_per_level": 5,
+            "healing_per_point": 1,
+            "bonus_action": false,
+            "seconds": 6
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rolls": "table",
+        "outcomes": "table",
+        "resources": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "rule-sections",
+      "id": "resting",
+      "name": "Resting",
+      "revision": 1,
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "resting",
+      "rules": [
+        "time"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "rest-clock"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "rest_clock",
+          "version": 1,
+          "params": {
+            "short_seconds": 3600,
+            "long_seconds": 28800,
+            "long_interval": 86400
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "outcomes": "table",
+        "resources": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "rule-sections",
+      "id": "standard-exchange-rates",
+      "name": "Standard Exchange Rates",
+      "revision": 2,
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "exchange-rates",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "coin-exchange"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "exchange_rates",
+          "version": 1,
+          "params": {
+            "cp": 1,
+            "sp": 10,
+            "ep": 50,
+            "gp": 100,
+            "pp": 1000
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "rule-sections",
+      "id": "movement",
+      "name": "Movement",
+      "revision": 1,
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "movement",
+      "rules": [
+        "time"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "travel-pace"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "travel_pace",
+          "version": 1,
+          "params": {
+            "slow_mph": 2,
+            "normal_mph": 3,
+            "fast_mph": 4,
+            "slow_daily": 18,
+            "normal_daily": 24,
+            "fast_daily": 30
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
         "rule_refs": "table"
       }
     }

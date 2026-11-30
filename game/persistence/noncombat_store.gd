@@ -40,7 +40,10 @@ func shared_combat_budget(ctx: Dictionary) -> Dictionary:
 		"spell_cast":
 			budget=str(COMMAND_SHEET.mechanical_profile("spells",args["spell_id"]).get("action_cost","action"))
 		"resource_use":
-			if args["resource_id"]=="second_wind":
+			var params=class_healing_parameters(str(args["resource_id"]))
+			if params.is_empty():
+				return {}
+			if params["bonus_action"]:
 				budget="bonus_action"
 		"item_use":
 			pass
@@ -525,7 +528,7 @@ func consume(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	var item=pack["items"][iid]
 	var def=pack["definitions"][iid]
 	var effect=COMMAND_SHEET.mechanical_profile(str(def.get("catalog_category","")),str(def.get("catalog_id","")))
-	var ration=effect.get("effect")=="ration"
+	var ration=false
 	if item["condition"] in ["damaged","broken"] or item["charges"]!=null or item["attunement"]=="attuned":
 		return {"ok":false,"code":"ineligible","error":"Consumable condition, charges or attunement prevents use."}
 	if def["origin"]!="official":
@@ -535,7 +538,10 @@ func consume(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	var loaded=PROFILES.lookup(def["catalog_category"],def["catalog_id"],0,path(id))
 	if not loaded.get("ok",false) and loaded.get("code")!="catalogue_missing":
 		return fail("Pinned consumable execution catalogue unavailable.")
-	if not loaded.get("executable",false) and (loaded.get("profile",{}).get("coverage")=="blocked" or (not ration and not valid_healing_profile(effect))):
+	ration=loaded.get("profile",{}).get("capabilities")==["owned-ration"]
+	if ration and not quiet_context(state):
+		return fail("Daily ration consumption is not a combat action.")
+	if not loaded.get("executable",false) and (loaded.get("profile",{}).get("coverage")=="blocked" or not valid_healing_profile(effect)):
 		return {"ok":false,"code":"unsupported","error":"Only supported official consumables can be used."}
 	var actor=pack["actor"].duplicate(true)
 	var compiled = {}
@@ -559,6 +565,11 @@ func consume(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	else:
 		item["quantity"]-=consumed
 		commands.append(SQL.stmt("UPDATE item_instances SET quantity=quantity-? WHERE id=?",[consumed,iid]))
+	if ration:
+		commands.append_array(mirror_commands(pack,actor))
+		action_seconds=compiled["seconds"]
+		var changes=[{"kind":"item_quantity","instance_id":iid,"before":original_quantity,"after":original_quantity-consumed}]
+		return _commit(ctx,commands,{"kind":"item_use","profile":compiled["profile"],"instance_id":iid,"definition_id":def["id"],"consumed":consumed,"rolls":[],"food_ration":1,"changes":changes,"rule_refs":compiled["rule_refs"]},"One daily ration consumed.")
 	if not compiled.is_empty():
 		actor["combat"]["hp_current"]=compiled["hp_current"]
 		commands.append_array(mirror_commands(pack,actor))
@@ -574,13 +585,6 @@ func consume(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 			"changes":changes,"rule_refs":compiled["rule_refs"],
 		}
 		return _commit(ctx,commands,result,"Healing potion consumed; restored "+str(compiled["hp_restored"])+" HP.")
-	if ration:
-		if not quiet_context(state):
-			return fail("Daily ration consumption is not a combat action.")
-		commands.append_array(mirror_commands(pack,actor))
-		# Quantity and event only; no invented hydration/exhaustion cure.
-		action_seconds=int(effect["seconds"])
-		return _commit(ctx,commands,{"kind":"item_use","instance_id":iid,"definition_id":def["id"],"consumed":1,"rolls":[],"food_ration":1,"rule_refs":[RAW.rule_ref("the-environment"),{"category":"equipment","id":def["catalog_id"],"ruleset":CAT.RULESET,"revision":CAT.REVISION}]},"One daily ration consumed.")
 	var dice=healing_dice(int(effect["dice_count"]),int(effect["dice_sides"]),int(effect["modifier"]))
 	var restored=heal(actor,dice)
 	commands.append_array(mirror_commands(pack,actor))
@@ -724,6 +728,10 @@ func spell_cast(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	action_seconds=int(effect["seconds"])
 	return _commit(ctx,commands,{"kind":"spell_cast","spell_id":args["spell_id"],"source":args["source"],"attacker_id":state["actor_id"],"target_id":args["target_id"],"slot_level":1,"slot_spent":slot["spent"],"slots_remaining":int(slot["maximum"])-int(slot["spent"]),"rolls":[dice],"hp_restored":restored,"hp_current":actor["combat"]["hp_current"],"rule_refs":[RAW.rule_ref("casting-a-spell"),RAW.rule_ref("damage-and-healing"),{"category":"spells","id":args["spell_id"],"ruleset":CAT.RULESET,"revision":CAT.REVISION}]},"Spell cast; restored "+str(restored)+" HP.")
 
+func class_healing_parameters(resource_id: String) -> Dictionary:
+	var loaded=PROFILES.lookup("features",resource_id.replace("_","-"))
+	return EXECUTOR.single_parameters(loaded.get("profile",{}),"class-healing","class_healing")
+
 func use_resource(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	var ctx=begin(id,req,"resource_use",["resource_id","quantity","target_id"])
 	if not ctx.get("ok",false) or ctx.get("replayed",false):
@@ -742,20 +750,21 @@ func use_resource(id: String,req: Dictionary,clearance: Dictionary) -> Dictionar
 	var amount=int(args["quantity"])
 	if int(entry["spent"])+amount>int(entry["max"]):
 		return fail("Resource already spent or quantity unavailable.")
-	var rolls: Array=[]
-	var actual=0
+	var params=class_healing_parameters(rid)
+	if params.is_empty():
+		return fail("Class resource profile unavailable.")
 	if rid=="second_wind":
 		if actor.get("class_id")!="fighter" or entry["max"]!=1 or amount!=1:
 			return fail("Second Wind eligibility not verified.")
-		var die=healing_dice(1,10,int(actor["level"]))
-		rolls.append(die)
-		actual=heal(actor,die)
-	else:
-		if actor.get("class_id")!="paladin" or entry["max"]!=5*int(actor["level"]) or amount>int(actor["combat"]["hp_max"])-int(actor["combat"]["hp_current"]):
-			return fail("Lay on Hands self-healing amount or eligibility invalid.")
-		actual=heal(actor,{"total":amount})
+	elif actor.get("class_id")!="paladin" or entry["max"]!=int(params["max_per_level"])*int(actor["level"]) or amount>int(actor["combat"]["hp_max"])-int(actor["combat"]["hp_current"]):
+		return fail("Lay on Hands self-healing amount or eligibility invalid.")
+	var projected=EXECUTOR.class_healing(params,int(actor["level"]),amount,healing_dice)
+	if not projected["ok"]:
+		return fail("Class resource projection unavailable.")
+	var actual=heal(actor,projected)
+	var rolls: Array=projected["rolls"]
 	entry["spent"]=int(entry["spent"])+amount
-	action_seconds=6
+	action_seconds=int(params["seconds"])
 	return _commit(ctx,[SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(actor),state["actor_id"]])],{"kind":"resource_use","resource_id":rid,"spent":entry["spent"],"rolls":rolls,"hp_restored":actual,"hp_current":actor["combat"]["hp_current"],"rule_refs":[RAW.rule_ref("damage-and-healing")]},"Class resource used; restored "+str(actual)+" HP.")
 
 func rest(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
@@ -780,6 +789,10 @@ func rest(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 		return fail("Rest spell slot map requires review.")
 	if actor["spellcasting"].get("concentration")!=null:
 		return fail("Rest concentration state requires review.")
+	var rule=PROFILES.lookup("rule-sections","resting")
+	var clock=EXECUTOR.single_parameters(rule.get("profile",{}),"rest-clock","rest_clock")
+	if clock.is_empty():
+		return fail("Rest clock profile unavailable.")
 	var commands: Array=[]
 	var rolls: Array=[]
 	var restored=0
@@ -794,17 +807,17 @@ func rest(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 			combat["hit_dice_spent"]+=1
 		if not restore_short(actor):
 			return fail("Short-rest features unavailable.")
-		action_seconds=3600
+		action_seconds=int(clock["short_seconds"])
 	else:
 		if args["hit_dice"]!=0 or state["elapsed_seconds"]==null:
 			return fail("Long rest requires known tracked time and no short-rest hit dice expenditure.")
 		var history=read(state,[SQL.stmt("SELECT payload FROM events WHERE kind='c3_long_rest' ORDER BY id DESC LIMIT 1")])
 		if not history.get("ok",false):
 			return history
-		var end_time=int(state["elapsed_seconds"])+28800
+		var end_time=int(state["elapsed_seconds"])+int(clock["long_seconds"])
 		if not history["sets"][0].is_empty():
 			var last=JSON.parse_string(history["sets"][0][0]["payload"])
-			if not last is Dictionary or not DTO.whole(last.get("end_elapsed_seconds")) or end_time-int(last["end_elapsed_seconds"])<86400:
+			if not last is Dictionary or not DTO.whole(last.get("end_elapsed_seconds")) or end_time-int(last["end_elapsed_seconds"])<int(clock["long_interval"]):
 				return fail("A long rest benefit is available at most once per 24 hours.")
 		if not DTO.whole(end_time):
 			return fail("Rest exceeds tracked time range.")
@@ -822,7 +835,7 @@ func rest(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 		for slot in actor["spellcasting"]["slots"].values():
 			slot["spent"]=0
 		commands.append(SQL.stmt("INSERT INTO events(turn,game_time,kind,payload) VALUES(?,?,'c3_long_rest',?)",[state["turn"],"Elapsed "+str(end_time)+" seconds (tracked epoch)",JSON.stringify({"request_id":req["request_id"],"actor_id":state["actor_id"],"end_elapsed_seconds":end_time})]))
-		action_seconds=28800+int(preparation.get("seconds",0))
+		action_seconds=int(clock["long_seconds"])+int(preparation.get("seconds",0))
 	commands.append(SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(actor),state["actor_id"]]))
 	return _commit(ctx,commands,{"kind":"rest","rest_kind":args["rest_kind"],"rolls":rolls,"hp_restored":restored,"combat":combat,"resources":actor["resources"],"spellcasting":actor["spellcasting"],"rule_refs":[RAW.rule_ref("resting"),RAW.rule_ref("time")]},"Completed "+args["rest_kind"]+" rest.")
 
@@ -839,7 +852,8 @@ func payment_purse(purse: Dictionary,price: Dictionary,make_change: bool) -> Dic
 		return balance
 	if not make_change:
 		return {}
-	var rates=COMMAND_SHEET.mechanical_profile("rule-sections","standard-exchange-rates")
+	var record=PROFILES.lookup("rule-sections","standard-exchange-rates")
+	var rates=EXECUTOR.single_parameters(record.get("profile",{}),"coin-exchange","exchange_rates")
 	if not DTO.exact_keys(rates,DENOMS) or rates["cp"]!=1:
 		return {}
 	var previous=0

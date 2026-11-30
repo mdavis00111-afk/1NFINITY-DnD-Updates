@@ -25,7 +25,7 @@ func run() -> void:
 		create_fixture()
 
 func create_fixture() -> void:
-	var first=SHEET.lookup("rule-sections","standard-exchange-rates")
+	var first=SHEET.lookup("rule-sections","standard-exchange-rates",1)
 	if not first.get("ok",false):
 		expect(false,"Read-only catalogue failed: "+str(first))
 		finish()
@@ -37,7 +37,7 @@ func create_fixture() -> void:
 	profile["raw"].clear()
 	var exact=SHEET.lookup("rule-sections","standard-exchange-rates",1)
 	expect(not exact.get("profile",{}).get("raw",{}).is_empty() and SQL.metrics()["calls"]==calls,"Catalogue cache or immutable copy failed")
-	expect(SHEET.lookup("rule-sections","standard-exchange-rates",2).get("code")=="catalogue_missing","Unknown revision did not fail")
+	expect(SHEET.lookup("rule-sections","standard-exchange-rates",3).get("code")=="catalogue_missing","Unknown revision did not fail")
 	expect(not SQL.run(SHEET.DATABASE,[SQL.stmt("DELETE FROM record")],true).get("ok",false),"Read-only transport accepted a write")
 	var players=PLAYER.new()
 	var master=players.make_id()

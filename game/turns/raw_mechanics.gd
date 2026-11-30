@@ -10,7 +10,6 @@ const DIFFICULTY = {"very_easy":5,"easy":10,"medium":15,"hard":20,"very_hard":25
 const PACE = {"slow":2,"normal":3,"fast":4}
 # Hourly route legs only. The PHB daily column differs from hourly
 # approximations; do not extrapolate fast pace to 32 miles/day.
-const DAILY_MILES = {"slow":18,"normal":24,"fast":30}
 const MAX_WALK_SECONDS = 28800
 const HANDLERS = ["ability_check","saving_throw","observe","wait","move","travel"]
 const CONDITIONS = ["blinded","charmed","deafened","frightened","grappled","incapacitated","invisible","paralyzed","petrified","poisoned","prone","restrained","stunned","unconscious"]
@@ -203,10 +202,8 @@ static func time_after(effect: Dictionary,current: Dictionary) -> Variant:
 	return int(current["elapsed_seconds"])+int(effect["seconds"])
 
 static func travel_seconds(distance: Variant, pace: String, difficult: bool) -> Variant:
-	if not PACE.has(pace) or not DTO.number(distance,0.000001,float(DAILY_MILES[pace])):
-		return null
-	var seconds = ceili(float(distance)*3600.0/float(PACE[pace])*(2.0 if difficult else 1.0))
-	return seconds if DTO.whole(seconds,1,MAX_WALK_SECONDS) else null
+	var record = preload("res://rules/mechanics_catalogue.gd").lookup("rule-sections","movement")
+	return preload("res://rules/mechanical_executor.gd").travel_seconds(record.get("profile",{}),distance,pace,difficult,MAX_WALK_SECONDS)
 
 static func travel_actor(actor: Dictionary, inventory: Array, cat, instance_load: Variant = null) -> Dictionary:
 	if not actor_ready(actor):
