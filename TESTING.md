@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M04 Step 1 development checkpoint
+
+Godot 4.7.2 Linux imported the project and passed the noncombat, world and gameplay suites using the disposable SQLite bridge. A focused noncombat rerun passed shield equip in Combat, refusal after the action was already spent, AC projection and replay without a second settlement. Existing noncombat cases also cover an unreviewed equip, conflicting replay, explicit two-handed swap, quick-equip armour and the M03 potion. The catalogue and digest rebuilt byte for byte. SQLite integrity returned `ok` and the foreign-key check found zero violations. Coverage at this checkpoint is 17 executable, 39 contextual and two blocked records. Windows, live Gemini, the remaining weapon/interaction work and the full M04 gate remain pending. No release was published.
+
 ## M03 potion execution and atlas lookup
 
 Godot 4.7.2 Linux with the disposable SQLite bridge passed the noncombat integration fixture, including an active encounter, replay at the same revision and the declined unsupported spells. It verified the new potion profile ID, committed HP and item quantity changes, no second roll or debit, HP cap, a same-family parameter change, packet and receipt projection, and matching atlas resolution for canonical and saved potion IDs. The M02 foundation create/reopen fixture passed with a dropped SQLite acknowledgement. Ten compiler and icon-report tests passed. The shipped catalogue and digest rebuilt byte for byte. A full corpus scan counted one structurally valid icon reference and 607 unmapped candidate rows. Native Windows, live Gemini, standalone art inspection in the GUI and executable Fire Bolt/Mage Hand remain unverified. No release was packaged or published.

@@ -107,6 +107,8 @@ func prepare(token: Dictionary, turn_id: String, action: Dictionary, approval: V
 		# before this basic handler. No silently consumed inspiration or reroll.
 		if not context["automatic_failure"]:
 			var roll = RAW.roll_receipt(kind,context["mode"],mod["modifier"],dc)
+			if roll.is_empty():
+				return RAW.fail("Ability check outcome could not be resolved.")
 			receipt["rolls"].append(roll)
 			result["roll_id"]=roll["roll_id"]
 			result["outcome"]=roll["result"]

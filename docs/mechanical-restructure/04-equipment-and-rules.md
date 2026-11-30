@@ -1,6 +1,8 @@
 # M04 — Weapons, armour, items, features and core rules
 
-**Depends on** M03 executor and operation contracts. **Approval** per batch. **Workstream** reviewed data and existing mechanics integration.
+**Depends on** M03 executor and operation contracts. **Approval** all six steps in sequence. **Workstream** reviewed data and existing mechanics integration.
+
+The owner approved mechanical data entry, SQL records, source implementation, runtime routing, fixtures and artwork mapping for all six steps without additional batch approvals. Codex owns M04 and may compile, validate and correct it throughout development. Follow the M03 execution contract and update the brain and Git handoffs at each completed step. M05 may begin after M04 passes its gate. The live updater and live Gemini remain on hold.
 
 ## Build sequence
 
@@ -14,4 +16,4 @@
 
 ## Deliverables and gate
 
-One approved batch at a time with compiled records, runtime routing, written rules links, a parity/coverage matrix and evidence for successful, rejected and retried commands. Cover equipment state and combat action budget in both views. Preserve player-picked equipment, item IDs and custom definitions. Retire each legacy route only at M08's gate. The icon completion gate is valid, visually appropriate references for every applicable item. Keep unresolved visual coverage open when art is still missing.
+Coherent implementation checkpoints with compiled records, runtime routing, written rules links, a parity/coverage matrix and evidence for successful, rejected and retried commands. Cover equipment state and combat action budget in both views. Preserve player-picked equipment, item IDs and custom definitions. Retire each legacy route only at M08's gate. The icon completion gate is valid, visually appropriate references for every applicable item. Keep unresolved visual coverage open when art is still missing.

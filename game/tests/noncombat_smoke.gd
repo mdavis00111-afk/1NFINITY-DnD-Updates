@@ -305,3 +305,17 @@ func combat_potion_fixture(master: String) -> void:
 	expect(after.get("resources",{}).get(actor_id,{}).get("action",true)==false,"Combat potion did not spend the existing action budget")
 	var revision=session.token(id)["revision"]
 	expect(registry.execute(id,potion,review).get("replayed",false) and session.token(id)["revision"]==revision,"Combat potion replay committed twice")
+	var shield_id: String=items(id).get("shield","")
+	var equip_args={"instance_id":shield_id,"slot":"shield","grip":"one_handed"}
+	expect(not action(id,"equip",equip_args).get("ok",false) and session.token(id)["revision"]==revision,"M04 shield equip bypassed spent action")
+	for active_id in [actor_id,opponent]:
+		var next=session.encounter_advance(id,request(id,"encounter_advance",{"encounter_id":active["id"],"active_actor_id":active_id}))
+		if not next.get("ok",false):
+			expect(false,"M04 shield fixture could not advance to the next player turn")
+			return
+	var shield_request=request(id,"equip",equip_args)
+	var equipped=registry.execute(id,shield_request,review)
+	var shield_revision=session.token(id)["revision"]
+	expect(equipped.get("ok",false) and equipped.get("result",{}).get("combat_budget")=="action","M04 shield equip did not settle one action")
+	expect(base.actor_record(id)["combat"]["armor_class"]==14,"M04 shield equip did not project AC")
+	expect(registry.execute(id,shield_request,review).get("replayed",false) and session.token(id)["revision"]==shield_revision,"M04 shield equip replay committed twice")

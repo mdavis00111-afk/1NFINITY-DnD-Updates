@@ -62,3 +62,55 @@ static func check_outcome(profile: Dictionary,total: int,dc: int) -> Dictionary:
 	if ops.size()!=1 or ops[0].get("opcode")!="at_least" or ops[0].get("version")!=1 or ops[0].get("when")!=true or ops[0].get("params")!={"value":{"input":"total"},"threshold":{"input":"dc"}}:
 		return {"ok":false,"error":"Invalid check operation."}
 	return {"ok":true,"success":total>=dc}
+
+# Project assignments against the owned slot snapshot. Eligibility and the
+# guarded commit remain with the store that supplied the verified instances.
+static func equipment_assignment(profile: Dictionary, slots: Dictionary, iid: String, slot: String, grip: String, requested: Variant, removal: bool) -> Dictionary:
+	var ui = preload("res://gameplay/ui_intents.gd")
+	var dto = preload("res://world/world_dto.gd")
+	var operations: Array = profile.get("operations",[])
+	if profile.get("coverage")!="executable" or profile.get("capabilities")!=["equipment-assignment"] or operations.size()!=1:
+		return {"ok":false,"error":"Invalid equipment assignment plan."}
+	var operation: Dictionary = operations[0]
+	var params = {"instance_id":{"input":"instance_id"},"slot":{"input":"slot"},"grip":{"input":"grip"},"displaced":{"input":"displaced"},"remove":{"input":"remove"}}
+	if operation.get("opcode")!="assign_equipment" or operation.get("version")!=1 or operation.get("when")!=true or operation.get("params")!=params:
+		return {"ok":false,"error":"Invalid equipment assignment operation."}
+	if not dto.id_valid(iid) or not slot in ui.SLOTS or not grip in ui.GRIPS or not requested is Array or requested.size()>ui.SLOTS.size() or not requested.all(func(value): return dto.id_valid(value)):
+		return {"ok":false,"error":"Invalid equipment assignment inputs."}
+	var projected = slots.duplicate(true)
+	var removed: Array = []
+	if removal:
+		if slots.get(slot,{}).get("instance_id")!=iid:
+			return {"ok":false,"error":"Selected slot does not contain that item."}
+	else:
+		var relevant = [slot]
+		if grip=="two_handed":
+			if slot!="main_hand":
+				return {"ok":false,"error":"Two-handed equipment must start in the main hand."}
+			relevant=["main_hand","off_hand","shield"]
+		elif slot=="off_hand":
+			relevant.append("shield")
+		elif slot=="shield":
+			relevant.append("off_hand")
+		for occupied in relevant:
+			var other: String = slots.get(occupied,{}).get("instance_id","")
+			if not other.is_empty() and other!=iid and not other in removed:
+				removed.append(other)
+		removed.sort()
+		var choices: Array = requested.duplicate()
+		choices.sort()
+		if removed!=choices:
+			return {"ok":false,"error":"Slot conflict changed; choose an exact atomic swap."}
+	for occupied in slots:
+		var other = slots[occupied]["instance_id"]
+		if other==iid:
+			if not iid in removed:
+				removed.append(iid)
+			projected.erase(occupied)
+		elif other in removed:
+			projected.erase(occupied)
+	if not removal:
+		projected[slot]={"instance_id":iid,"grip":grip}
+		if grip=="two_handed":
+			projected["off_hand"]={"instance_id":iid,"grip":grip}
+	return {"ok":true,"slots":projected,"removed":removed}

@@ -44,6 +44,9 @@ func shared_combat_budget(ctx: Dictionary) -> Dictionary:
 				budget="bonus_action"
 		"item_use":
 			pass
+		"equip","quick_equip","swap","unequip":
+			if args.get("slot")!="shield":
+				return {}
 		_:
 			return {}
 	var current=_encounter_read(state)
@@ -181,11 +184,6 @@ func assigned(pack: Dictionary,iid: String) -> bool:
 		if slotted(pack,slot)==iid:
 			return true
 	return false
-
-func clear_instance(pack: Dictionary,iid: String) -> void:
-	for slot in pack["slots"].keys():
-		if slotted(pack,slot)==iid:
-			pack["slots"].erase(slot)
 
 func protection(pack: Dictionary) -> Variant:
 	var value = 0
@@ -364,63 +362,45 @@ func equipment_action(id: String,req: Dictionary,clearance: Dictionary) -> Dicti
 		row["attunement"]="attuned" if kind=="attune" else "unattuned"
 		seconds=3600
 		commands.append(SQL.stmt("UPDATE item_instances SET attunement=? WHERE id=? AND actor_id=?",[row["attunement"],iid,state["actor_id"]]))
-	elif kind=="unequip":
-		if not args["slot"] in UI.SLOTS or slotted(pack,args["slot"])!=iid:
-			return fail("Selected slot does not contain that item.")
-		seconds=wear_duration(pack,iid,false)
-		clear_instance(pack,iid)
 	else:
-		if not args["slot"] in UI.SLOTS or not args["grip"] in UI.GRIPS or row["condition"] in ["damaged","broken"]:
-			return {"ok":false,"code":"ineligible","error":"Item cannot occupy requested slot/grip."}
-		if def["origin"]=="custom":
-			var category = def["attributes"].get("category")
-			if not category in ITEMS.CUSTOM_CATEGORIES or def["catalog_id"]!=null or def["catalog_category"]!=null or def["catalog_revision"]!=null or not DTO.whole(DTO.sql_int(row["definition_source_event_id"]),1):
-				return {"ok":false,"code":"invalid_data","error":"Custom item category or definition provenance is invalid."}
-			if not category in ITEMS.CUSTOM_HELD_CATEGORIES or not args["slot"] in ["main_hand","off_hand"] or args["grip"]=="worn" or (args["grip"]=="two_handed" and args["slot"]!="main_hand"):
-				return {"ok":false,"code":"unsupported","error":"Custom equipment is limited to descriptive held objects."}
-		elif not official(def):
-			return {"ok":false,"code":"invalid_data","error":"Pinned equipment definition could not be verified."}
-		var relevant = [args["slot"]]
-		if args["grip"]=="two_handed":
-			relevant=["main_hand","off_hand","shield"]
-		elif args["slot"]=="off_hand":
-			relevant.append("shield")
-		elif args["slot"]=="shield":
-			relevant.append("off_hand")
-		var displaced: Array = []
-		for slot in relevant:
-			var other = slotted(pack,slot)
-			if not other.is_empty() and other!=iid and not other in displaced:
-				displaced.append(other)
-		displaced.sort()
-		var requested: Array = []
-		if kind=="swap":
-			if not args["replace_instance_ids"] is Array:
-				return fail("Explicit displaced item choices required.")
-			requested=args["replace_instance_ids"].duplicate()
-			requested.sort()
-		if displaced!=requested:
-			return fail("Slot conflict changed; choose an exact atomic swap.")
-		if def["origin"]=="custom":
-			match catalogue.custom_physical_state(def["attributes"]):
-				ITEMS.AttributeState.ABSENT:
-					return {"ok":false,"code":"eligibility_unknown","error":"Persisted physical options are absent. Slot and grip eligibility could not be established."}
-				ITEMS.AttributeState.NULLABLE:
-					return {"ok":false,"code":"eligibility_unknown","error":"This definition has no mechanical attributes. Slot and grip eligibility could not be established."}
-				ITEMS.AttributeState.INVALID:
-					return {"ok":false,"code":"invalid_data","error":"Persisted physical options are malformed."}
-		if not catalogue.physical_options(def).any(func(opt): return opt["slot"]==args["slot"] and opt["grip"]==args["grip"]):
-			return {"ok":false,"code":"ineligible","error":"Item cannot occupy requested slot/grip."}
-		for other in displaced:
+		var removal = kind=="unequip"
+		if not removal:
+			if not args["slot"] in UI.SLOTS or not args["grip"] in UI.GRIPS or row["condition"] in ["damaged","broken"]:
+				return {"ok":false,"code":"ineligible","error":"Item cannot occupy requested slot/grip."}
+			if def["origin"]=="custom":
+				var category = def["attributes"].get("category")
+				if not category in ITEMS.CUSTOM_CATEGORIES or def["catalog_id"]!=null or def["catalog_category"]!=null or def["catalog_revision"]!=null or not DTO.whole(DTO.sql_int(row["definition_source_event_id"]),1):
+					return {"ok":false,"code":"invalid_data","error":"Custom item category or definition provenance is invalid."}
+				if not category in ITEMS.CUSTOM_HELD_CATEGORIES or not args["slot"] in ["main_hand","off_hand"] or args["grip"]=="worn" or (args["grip"]=="two_handed" and args["slot"]!="main_hand"):
+					return {"ok":false,"code":"unsupported","error":"Custom equipment is limited to descriptive held objects."}
+			elif not official(def):
+				return {"ok":false,"code":"invalid_data","error":"Pinned equipment definition could not be verified."}
+			if def["origin"]=="custom":
+				match catalogue.custom_physical_state(def["attributes"]):
+					ITEMS.AttributeState.ABSENT:
+						return {"ok":false,"code":"eligibility_unknown","error":"Persisted physical options are absent. Slot and grip eligibility could not be established."}
+					ITEMS.AttributeState.NULLABLE:
+						return {"ok":false,"code":"eligibility_unknown","error":"This definition has no mechanical attributes. Slot and grip eligibility could not be established."}
+					ITEMS.AttributeState.INVALID:
+						return {"ok":false,"code":"invalid_data","error":"Persisted physical options are malformed."}
+			if not catalogue.physical_options(def).any(func(opt): return opt["slot"]==args["slot"] and opt["grip"]==args["grip"]):
+				return {"ok":false,"code":"ineligible","error":"Item cannot occupy requested slot/grip."}
+		var record = PROFILES.lookup("rule-sections","wearing-and-wielding-items")
+		if not record.get("executable",false):
+			return fail("Equipment assignment record unavailable.")
+		var requested = args.get("replace_instance_ids",[]) if kind=="swap" else []
+		var projected = EXECUTOR.equipment_assignment(record["profile"],pack["slots"],iid,args["slot"],args.get("grip","worn"),requested,removal)
+		if not projected["ok"]:
+			return projected
+		# Donning or doffing one shield takes one action. A swap, moving
+		# held equipment or changing armour needs more than this budget.
+		if not quiet_context(state) and not (args["slot"]=="shield" and ((removal and projected["removed"]==[iid]) or (not removal and projected["removed"].is_empty()))):
+			return fail("Combat equipment changes require one shield action or a supported interaction budget.")
+		for other in projected["removed"]:
 			seconds+=wear_duration(pack,other,false)
-			clear_instance(pack,other)
-		if assigned(pack,iid):
-			seconds+=wear_duration(pack,iid,false)
-			clear_instance(pack,iid)
-		pack["slots"][args["slot"]]={"instance_id":iid,"grip":args["grip"]}
-		if args["grip"]=="two_handed":
-			pack["slots"]["off_hand"]={"instance_id":iid,"grip":"two_handed"}
-		seconds+=wear_duration(pack,iid,true)
+		if not removal:
+			seconds+=wear_duration(pack,iid,true)
+		pack["slots"]=projected["slots"]
 	var stats = gear_stats(pack,actor)
 	if stats.is_empty():
 		return fail("Equipment combination requires unsupported mechanical effects.")
@@ -1226,6 +1206,8 @@ func roll_actor_d20(id: String, request: Dictionary) -> Dictionary:
 	if not ruling.get("ok",false):
 		return ruling
 	var roll: Dictionary = {} if ruling["automatic_failure"] else RAW.roll_receipt(kind,ruling["mode"],int(modifier),int(a["dc"]))
+	if roll.is_empty() and not ruling["automatic_failure"]:
+		return fail("Ability check outcome could not be resolved.")
 	action_seconds=0
 	var result = {"actor_id":a["actor_id"],"ability":ability,"total":roll.get("total"),"success":roll.get("result")=="success","roll":roll}
 	if not current["encounter"].is_empty():

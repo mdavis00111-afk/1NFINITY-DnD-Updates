@@ -2,17 +2,13 @@
 
 ## M04 — clean restart
 
-M04 step 1: ability check DC comparison authored as existing at_least operation with typed total/DC inputs, compiler capability validation and RAW roll receipt routing. Typical DCs remain 5/10/15/20/25/30; equipment assignment migration remains open. Source only, compilation and native validation pending; check receipt failure handling requires validation.
+Codex Cloud Linux owns M04 on `feature/mechanical-m04-equipment-icons`, recovered from `0a41c0c3f9783c6fd2c2f7f09ffdf7db61f5cc7f` and clean restart `3ffbeda8837b47c5708303467bf4652755d9fb36`. The owner approved all six steps in build-map order and authorized compilation, native validation and corrections throughout development. The M03 contract and save compatibility apply. M05 follows only after M04 meets its gate. M06–M08, the live updater and live Gemini are outside this checkpoint.
 
-M04 step 1: 13 armour/shield records now declare typed AC operations with pinned base, Dexterity applicability and cap; compiler checks exact source parameters, shared executor projects AC, gear_stats binds verified owned assignments. Equipment assignment operation and DC mapping remain open. Source only; compile/digest and native validation pending. Base `64b67d3063275d76f35d2544a4e95a4f8f89c839`. Changed catalogue, compiler, executor, noncombat store and brain/handoff/current-work.
+Step 1 routes equip, quick equip, swap and unequip projections through `rule-sections/wearing-and-wielding-items/1`. Existing owned-instance and physical eligibility checks, derived stats, SQL guards and replay remain with the store. A single shield don/doff in combat uses the existing action budget. Multi-action armour and ordinary draw/stow interactions require further handling from the prescribed weapon and interaction work. Ability-check resolution stops before settlement if its catalogue outcome is unavailable. Catalogue rebuild and SQLite integrity/foreign-key checks pass. The next implementation step is canonical weapon mechanics and handling.
 
-M04 step 1: attack modifier operation authored in existing catalogue grammar, compiler and shared executor; ordinary weapon and unarmed attack routes bind ability and proficiency modifiers. Equipment-specific damage, AC, assignments and DC mapping remain open. No compilation or native tests; rebuild catalogue and digest before runtime validation. Base `d58e5bb82e843404b491ead0b7715d819292df68`. Changed catalogue, compiler, executor, gameplay session and brain/handoff/current-work.
+Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
-M04 step 1 batch: 50 canonical weapon/armour/shield reference records and 3 attack/check/proficiency rule references authored using existing catalogue grammar. Contextual coverage only; executable operations and runtime routing not yet authored. Compilation and native validation pending. No release. Base `3b76c33974d6b232618486dfff18e00d40e8b70f`.
-
-M04 step 1: source route inventory recorded in docs/mechanical-restructure/m04-route-inventory.md. Next ordinary weapons/unarmed, armour/shields, equipment changes and attack/DC records. No runtime tests or release.
-
-ChatGPT lead / GitHub connector; branch `feature/mechanical-m04-equipment-icons`. M04 restarted by explicit owner direction from verified M03 checkpoint `2d97922ff358975f6b3c0c73b089d75f98c73e2f`. All previous M04 implementation discarded from active tree; history retained. Scope exactly the six steps of M04, in order. No other stage or release work. Native validation deferred by owner. Step 1 begins with route inventory.
+Changed files: PROJECT_BRAIN.md, HANDOFF.md, TESTING.md, docs/brain/current-work.md, docs/mechanical-restructure/04-equipment-and-rules.md, design/mechanics/catalogue.json, design/tools/build_mechanics_catalogue.py, game/data/mechanics_catalogue.db, game/data/mechanics_catalogue.sha256, game/persistence/noncombat_store.gd, game/rules/mechanical_executor.gd, game/turns/turn_resolver.gd and game/tests/noncombat_smoke.gd.
 
 ## M03 potion and item artwork checkpoint
 

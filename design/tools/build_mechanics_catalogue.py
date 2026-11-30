@@ -16,7 +16,10 @@ HASH_PATH = BUNDLE.with_suffix(".sha256")
 RULES = ROOT / "game/data/rules.db.gz"
 RULESET = "5e-2014-2018"
 RAW_REVISION = "srd51-2018-r2"
+ASSIGNMENT_INPUTS = {"instance_id": "instance-id", "slot": "equipment-slot",
+                     "grip": "equipment-grip", "displaced": "instance-id-list", "remove": "boolean"}
 OPCODES = {
+    "assign_equipment": (ASSIGNMENT_INPUTS, "equipment-assignments"),
     "armor_class": ({"base": "integer", "dex_bonus": "boolean", "max_bonus": "integer", "dexterity": "integer"}, "integer"),
     "add_integer": ({"left": "integer", "right": "integer"}, "integer"),
     "roll_dice": ({"count": "count", "sides": "sides", "modifier": "modifier"}, "integer"),
@@ -63,10 +66,12 @@ def operand(value, expected, inputs, outputs):
         require(len(value) == 1, "Selector needs one binding")
         name, key = next(iter(value.items()))
         allowed = {"input": inputs, "output": outputs}
-        require(expected in {"boolean", "integer"} and name in allowed
+        require(name in allowed
                 and allowed[name].get(identifier(key)) == expected,
                 f"Unknown, conditional, forward or wrong-type binding: {value}")
         return
+    require(expected in {"boolean", "integer", "count", "modifier", "sides", "quantity", "seconds"},
+            f"Expected bound {expected}")
     if expected == "boolean":
         require(type(value) is bool, "Expected boolean predicate")
         return
@@ -91,11 +96,11 @@ def add_record(db, row, sources):
     require(type(inputs) is dict and len(inputs) <= 16, "Invalid inputs")
     for name, kind in inputs.items():
         identifier(name)
-        require(kind in {"integer", "boolean"}, "Unsupported M02 input type")
+        require(kind in {"integer", "boolean", *ASSIGNMENT_INPUTS.values()}, "Unsupported M02 input type")
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -127,7 +132,13 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["check-outcome"]:
+    if row["capabilities"] == ["equipment-assignment"]:
+        require(category == "rule-sections" and identifier_value == "wearing-and-wielding-items"
+                and inputs == ASSIGNMENT_INPUTS and opcodes == ["assign_equipment"]
+                and operations[0]["when"] is True
+                and operations[0]["params"] == {key: {"input": key} for key in ASSIGNMENT_INPUTS},
+                "Invalid equipment assignment plan")
+    elif row["capabilities"] == ["check-outcome"]:
         require(category == "rule-sections" and identifier_value == "ability-checks"
                 and inputs == {"total": "integer", "dc": "integer"}
                 and opcodes == ["at_least"] and operations[0]["when"] is True

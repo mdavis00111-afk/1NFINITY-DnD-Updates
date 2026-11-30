@@ -294,6 +294,11 @@
       "key": "ability-checks",
       "category": "rule-sections",
       "id": "ability-checks"
+    },
+    {
+      "key": "wearing-and-wielding-items",
+      "category": "rule-sections",
+      "id": "wearing-and-wielding-items"
     }
   ],
   "records": [
@@ -1595,6 +1600,58 @@
       ],
       "receipt": {
         "outcomes": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "rule-sections",
+      "id": "wearing-and-wielding-items",
+      "revision": 1,
+      "name": "Wearing and Wielding Items",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "wearing-and-wielding-items",
+      "rules": [],
+      "inputs": {
+        "instance_id": "instance-id",
+        "slot": "equipment-slot",
+        "grip": "equipment-grip",
+        "displaced": "instance-id-list",
+        "remove": "boolean"
+      },
+      "requires": [],
+      "capabilities": [
+        "equipment-assignment"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "assign_equipment",
+          "version": 1,
+          "params": {
+            "instance_id": {
+              "input": "instance_id"
+            },
+            "slot": {
+              "input": "slot"
+            },
+            "grip": {
+              "input": "grip"
+            },
+            "displaced": {
+              "input": "displaced"
+            },
+            "remove": {
+              "input": "remove"
+            }
+          },
+          "when": true,
+          "output": "assignments"
+        }
+      ],
+      "receipt": {
+        "changes": "table",
         "rule_refs": "table"
       }
     }
