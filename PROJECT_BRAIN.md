@@ -4,6 +4,8 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance
 
+Owner portrait species audit in progress on `fix/portrait-species-audit`; metadata only, no art or save changes. See HANDOFF.md.
+
 The Combat DM brief defines turn-based 2014 D&D 5e combat only. The Combat DM stops after the requested move, plays only the active NPC when prompted and narrates confirmed rolls, effects and deaths supplied by Godot. Every actual Combat DM move still passes through the shared return translator. See HANDOFF.md and TESTING.md.
 
 Live v0.0.52 bases item, weapon, skill and spell names on the current participant records in SQLite. A shared-translator availability refusal appears as a normal DM line in Adventure or Combat and ends the attempt without sending a command or contacting a narrator. The gameplay window and Copy Chat show Player and DM. Copy Turn Log retains the actual sources, stages, and backend results. Godot advances initiative and gives the Combat DM each NPC's verified outcome on the next scheduled request, with a final narration before the player acts. See HANDOFF.md and TESTING.md.

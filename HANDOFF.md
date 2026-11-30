@@ -1,5 +1,10 @@
 # Active development handoff
 
+## Portrait species audit — active
+
+ChatGPT lead / GitHub connector, base `670306b5bb43441bd26a9afffb219e5f7bdb9115`, branch `fix/portrait-species-audit`. Owner requests checking artwork against portrait species labels and correcting obvious mismatches. Scope is catalogue metadata and documentation only; retain all existing asset paths, image bytes and saved portrait references. No active overlapping portrait work found. Native Godot unavailable here; static validation and exact-art visual review. Live v0.0.53.
+
+
 ## One move per Combat DM reply
 
 Published as v0.0.53. Public updater and changed downloads verified. The Windows and Gemini playtest is in NEXT_CHAT.md.
