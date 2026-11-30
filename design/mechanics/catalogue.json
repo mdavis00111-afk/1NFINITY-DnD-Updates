@@ -1563,16 +1563,40 @@
       "id": "ability-checks",
       "revision": 1,
       "name": "Ability Checks",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "ability-checks",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "total": "integer",
+        "dc": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "check-outcome"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "at_least",
+          "version": 1,
+          "params": {
+            "value": {
+              "input": "total"
+            },
+            "threshold": {
+              "input": "dc"
+            }
+          },
+          "when": true,
+          "output": "success"
+        }
+      ],
+      "receipt": {
+        "outcomes": "table",
+        "rule_refs": "table"
+      }
     }
   ],
   "item_presentation": [

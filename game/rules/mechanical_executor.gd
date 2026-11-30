@@ -54,3 +54,11 @@ static func armor_class(profile: Dictionary, dexterity_modifier: int) -> Diction
 	if p.get("dexterity")!={"input":"dexterity_modifier"} or not p.get("dex_bonus") is bool or not int(p.get("max_bonus",0)) in [2,10] or int(p.get("base",0))<2 or int(p.get("base",0))>20:
 		return {"ok":false,"error":"Invalid armor class parameters."}
 	return {"ok":true,"armor_class":int(p["base"])+(mini(dexterity_modifier,int(p["max_bonus"])) if p["dex_bonus"] else 0)}
+
+static func check_outcome(profile: Dictionary,total: int,dc: int) -> Dictionary:
+	if profile.get("coverage")!="executable" or profile.get("capabilities")!=["check-outcome"] or dc<0:
+		return {"ok":false,"error":"Invalid check context."}
+	var ops: Array=profile.get("operations",[])
+	if ops.size()!=1 or ops[0].get("opcode")!="at_least" or ops[0].get("version")!=1 or ops[0].get("when")!=true or ops[0].get("params")!={"value":{"input":"total"},"threshold":{"input":"dc"}}:
+		return {"ok":false,"error":"Invalid check operation."}
+	return {"ok":true,"success":total>=dc}

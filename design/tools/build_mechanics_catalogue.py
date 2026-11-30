@@ -95,7 +95,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -127,7 +127,12 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["armor-class"]:
+    if row["capabilities"] == ["check-outcome"]:
+        require(category == "rule-sections" and identifier_value == "ability-checks"
+                and inputs == {"total": "integer", "dc": "integer"}
+                and opcodes == ["at_least"] and operations[0]["when"] is True
+                and operations[0]["params"] == {"value": {"input": "total"}, "threshold": {"input": "dc"}}, "Invalid check outcome plan")
+    elif row["capabilities"] == ["armor-class"]:
         require(category == "equipment" and inputs == {"dexterity_modifier": "integer"}
                 and opcodes == ["armor_class"] and operations[0]["when"] is True
                 and operations[0]["params"]["dexterity"] == {"input": "dexterity_modifier"}

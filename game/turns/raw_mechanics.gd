@@ -158,13 +158,25 @@ static func selected_die(values: Array, mode: String) -> Variant:
 		return mini(int(values[0]),int(values[1]))
 	return int(values[0])
 
+static func catalogue_check_outcome(total: int,dc: int) -> Dictionary:
+	var record = preload("res://rules/mechanics_catalogue.gd").lookup("rule-sections","ability-checks")
+	if not record.get("ok",false) or not record.get("executable",false):
+		return fail("Ability check record unavailable.")
+	return preload("res://rules/mechanical_executor.gd").check_outcome(record["profile"],total,dc)
+
 static func roll_receipt(kind: String, mode: String, modifier: int, dc: int) -> Dictionary:
 	var values: Array = []
 	for i in range(1 if mode=="normal" else 2):
 		values.append(randi_range(1,20))
 	var selected = selected_die(values,mode)
 	var total = int(selected)+modifier
-	return {"roll_id":Crypto.new().generate_random_bytes(16).hex_encode(),"kind":kind,"sides":20,"mode":mode,"values":values,"selected":selected,"modifier":modifier,"total":total,"target":dc,"result":"success" if total>=dc else "failure"}
+	var success = total>=dc
+	if kind=="ability_check":
+		var outcome = catalogue_check_outcome(total,dc)
+		if not outcome.get("ok",false):
+			return {}
+		success=outcome["success"]
+	return {"roll_id":Crypto.new().generate_random_bytes(16).hex_encode(),"kind":kind,"sides":20,"mode":mode,"values":values,"selected":selected,"modifier":modifier,"total":total,"target":dc,"result":"success" if success else "failure"}
 
 static func roll_valid(roll: Variant, kind: String, mode: String, modifier: int, dc: int) -> bool:
 	if not DTO.exact_keys(roll,["roll_id","kind","sides","mode","values","selected","modifier","total","target","result"]) or not DTO.id_valid(roll["roll_id"]) or roll["kind"]!=kind or roll["sides"]!=20 or roll["mode"]!=mode or not roll["values"] is Array:

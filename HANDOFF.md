@@ -2,6 +2,8 @@
 
 ## M04 — clean restart
 
+M04 step 1: ability check DC comparison authored as existing at_least operation with typed total/DC inputs, compiler capability validation and RAW roll receipt routing. Typical DCs remain 5/10/15/20/25/30; equipment assignment migration remains open. Source only, compilation and native validation pending; check receipt failure handling requires validation.
+
 M04 step 1: 13 armour/shield records now declare typed AC operations with pinned base, Dexterity applicability and cap; compiler checks exact source parameters, shared executor projects AC, gear_stats binds verified owned assignments. Equipment assignment operation and DC mapping remain open. Source only; compile/digest and native validation pending. Base `64b67d3063275d76f35d2544a4e95a4f8f89c839`. Changed catalogue, compiler, executor, noncombat store and brain/handoff/current-work.
 
 M04 step 1: attack modifier operation authored in existing catalogue grammar, compiler and shared executor; ordinary weapon and unarmed attack routes bind ability and proficiency modifiers. Equipment-specific damage, AC, assignments and DC mapping remain open. No compilation or native tests; rebuild catalogue and digest before runtime validation. Base `d58e5bb82e843404b491ead0b7715d819292df68`. Changed catalogue, compiler, executor, gameplay session and brain/handoff/current-work.
