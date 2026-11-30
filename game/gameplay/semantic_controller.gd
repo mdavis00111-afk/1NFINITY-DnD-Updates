@@ -177,18 +177,6 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 		return
 	expanded["recent_moves"]=memory["moves"].map(func(row): return {"player_text":row["player_text"].left(800),"text":row["text"].left(1000)})
 	expanded["narrative_recap"]=memory["recap"].get("text","")
-	if not encounter_id.is_empty():
-		var changes=registry.session.read(state,[SQL.stmt("SELECT kind,result_payload FROM gameplay_requests WHERE actor_id=? AND status='committed' AND kind IN (SELECT value FROM json_each(?)) AND event_id>(SELECT event_id FROM gameplay_requests WHERE kind='encounter_start' AND status='committed' AND json_extract(result_payload,'$.encounter.id')=? LIMIT 1) ORDER BY event_id DESC LIMIT 4",[state["actor_id"],JSON.stringify(COMBAT_RETURN),encounter_id])])
-		if not changes.get("ok",false):
-			stop("retry","Combat outcome history unavailable.")
-			return
-		expanded["combat_results"]=[]
-		for change in changes["sets"][0]:
-			var result = JSON.parse_string(change["result_payload"])
-			if not result is Dictionary:
-				stop("retry","Stored combat result is invalid.")
-				return
-			expanded["combat_results"].push_front(context_builder.concise_outcome(change["kind"],{"settlement":{"result":result}}))
 	if not sets[2].is_empty():
 		var retired=registry.session.read(state,[INTERACTION.retired_actors_statement(state["location_id"])])
 		if not retired.get("ok",false):
@@ -275,22 +263,27 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 		if local_last_request!=rid:
 			local_turns+=1
 			local_last_request=rid
-		if local_memory.get("records")!=local_records or local_turns>=LOCAL_REFRESH_TURNS or job.get("tool",{}).get("kind")=="outcome_acknowledge":
+		var previous = local_memory.get("records",{})
+		var brief_request = rid if previous.get("brief",{}).get("id")!=at else local_memory.get("brief_request","")
+		if previous!=local_records or local_turns>=LOCAL_REFRESH_TURNS or job.get("tool",{}).get("kind")=="outcome_acknowledge":
 			var local_rows=registry.session.read(state,[INTERACTION.local_history_statement(state["actor_id"],at)])
 			if not local_rows.get("ok",false):
 				stop("retry","Verified local history unavailable.")
 				return
-			local_memory={"records":local_records.duplicate(true),"history":local_rows["sets"][0]}
+			local_memory={"records":local_records.duplicate(true),"history":local_rows["sets"][0],"brief_request":brief_request}
 			local_turns=0
+		expanded["location_briefing"]=brief_request==rid
 		var move_ids: Array = memory["moves"].map(func(row): return row["event_id"])
 		expanded["local_history"]=local_memory["history"].filter(func(row): return not DTO.sql_int(row["id"]) in move_ids).map(func(row): return row["text"]).slice(0,4)
 	expanded["dm_scene"]={"location":local_records["brief"],"adjacent_places":local_records["adjacent_places"],"routes":local_records["routes"],"relationships":local_records["relationships"],"location_history":expanded.get("local_history",[])}
 	if encounter.is_empty():
-		var map = WORLD.new().known_chart(state)
-		if map.get("ok",false):
-			expanded["local_map"]={"current":state["location_id"],"places":map["places"]}
-		if job.get("tool",{}).get("kind") in ["travel","move"]:
+		var arriving = job.get("tool",{}).get("kind") in ["travel","move"]
+		if arriving:
 			expanded["arrival_page"]={"location":local_records["brief"],"people":expanded["npc_state"],"routes":local_records["routes"],"facts":local_records["story"],"quests":local_records["quests"],"history":expanded.get("local_history",[])}
+		if expanded["location_briefing"] or arriving or job.has("requested_destination") or job["intent"]["kind"]=="travel":
+			var map = WORLD.new().known_chart(state)
+			if map.get("ok",false):
+				expanded["local_map"]={"current":at,"places":map["places"]}
 	expanded["selected_context"]=job.get("selected_context",[])
 	expanded["lookup_facts"]=job.get("lookup_facts",[])
 	if not job.get("chronicle",[]).is_empty():

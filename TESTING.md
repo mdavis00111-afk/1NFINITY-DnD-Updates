@@ -1,5 +1,13 @@
 # Validation and release evidence
 
+## Adventure return schema and concise DM prompts
+
+The owner’s live 0.0.45 Turn Log records a successful first Adventure narration and a Gemini 400 before inbound translation. The rejected request carried a 15,437-character JSON response schema. The revised production serializer sends a 363-character Adventure schema. The typed catalogue, exact evidence and detailed geography contract stay in the request text and Godot still validates the result. The no-op fixture reproduces the ale offer with a scripted 400. Retry uses the stored narration without another DM call and commits it once, with no unapproved debit.
+
+The same `dm-map` fixture serialized 2,391 characters for its first Adventure prompt on live source and 1,789 for the candidate. Routine Adventure requests include up to three recent exchanges and a brief local reference. A first location and later confirmed arrivals get the fuller briefing. Routine Combat uses up to two exchanges from its encounter. Tests check the actual request text and that the Adventure aftermath retains relevant Adventure history while fight prose stays scoped to Combat.
+
+Godot 4.7.2 Linux imported the disposable project and passed `ai_profile`, `gameplay` and the semantic modes `dm-map`, `contextual-cartography`, `gemini-outage`, `clipboard-diagnostics`, `shared-adventure` and `shared-combat`. The focused combat rerun used `python3 design/tools/run_linux_smoke.py --semantic-mode shared-combat semantic_integration`. The other modes ran through the same Linux SQLite transport and isolated user data with scripted responses. Live Gemini acceptance of the new schema and Windows behavior require a playtest.
+
 ## Alpha 0.0.45 live publication
 
 The public updater manifest serves 0.0.45 from publication `6d658c6` and pins source `886fee11de542486d44a98c811f9100ca65c4ff4`. All 601 manifest entries match the pinned source tree. Twelve direct public downloads, including the five originals and both version stamps, match the manifest hashes. Only the two version stamps differ from verified candidate `373db83` under `game/`. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46339758831)

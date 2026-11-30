@@ -93,14 +93,25 @@ func schema() -> Dictionary:
 						if not payload.get("opening",false):
 							properties={"operations":PACK.arr(object,1),"lookup":object,"continue":{"type":"boolean"}}
 					_:
-						properties={"geography":PACK.obj({"facts":PACK.geography_facts_schema()}),"story":PACK.arr(object,8),"discoveries":PACK.arr(operation_schema(payload.get("operations",[]),true,true),8),"operations":PACK.arr(operation_schema(payload.get("operations",[])),4),"travel":travel_schema(),"check":PACK.obj({"args":PACK.obj({"ability":PACK.enum_text(["str","dex","con","int","wis","cha"]),"skill":PACK.nullable(text),"difficulty":PACK.enum_text(["very_easy","easy","medium","hard","very_hard","nearly_impossible"])}),"evidence":text}),"wait":PACK.obj({"seconds":{"type":"integer","minimum":1,"maximum":86400},"evidence":text}),"map_focus":PACK.obj({"evidence":text,"destination":PACK.nullable(text)})}
+						# Keep provider constraints shallow. Godot validates the typed
+						# arguments, evidence, and map facts after translation.
+						properties={
+							"geography":object,
+							"story":{"type":"array","items":object},
+							"discoveries":{"type":"array","items":object},
+							"operations":{"type":"array","items":object},
+							"travel":object,
+							"check":object,
+							"wait":object,
+							"map_focus":object,
+						}
 				return {"type":"object","properties":properties,"additionalProperties":false}
 			var subjects: Dictionary = {}
 			for category in REG.SUBJECT_CATEGORIES:
 				subjects[category]=PACK.arr(text,8)
 			subjects["direct_operation"]={"type":"object"}
 			subjects["commands"]=PACK.arr({"type":"object"},4)
-			subjects["player_transfer"]=operation_schema(payload.get("transfer_operations",[]),false)
+			subjects["player_transfer"]=player_transfer_schema(payload.get("transfer_operations",[]))
 			subjects["destination"]=text
 			subjects["narrative"]={"type":"boolean"}
 			subjects["required_items"]=PACK.arr(text,8)
@@ -112,47 +123,21 @@ func schema() -> Dictionary:
 			return PACK.obj({"inscription":text})
 	return {}
 
-# Generate the common command schemas from the catalogue supplied to this call.
-static func operation_schema(catalogue: Array, needs_evidence: bool=true, discovery: bool=false) -> Dictionary:
+# The outbound consent contract is limited to the two transfer commands.
+static func player_transfer_schema(catalogue: Array) -> Dictionary:
 	var variants: Array=[]
+	var text=PACK.str_schema()
+	var integer={"type":"integer"}
+	var coins=PACK.obj({"cp":integer,"sp":integer,"ep":integer,"gp":integer,"pp":integer})
 	for row in catalogue:
-		var allowed=["actor_generate","define_official","define_custom","loot_discover"] if discovery else ["encounter_start","currency_transfer","item_transfer","rest","attune","unattune","party_membership","object_interact"]
-		if needs_evidence and not row["id"] in allowed:
-			continue
 		var fields: Dictionary={}
 		for key in row["arguments"]:
-			if needs_evidence and key in ["source_event_id","generation_key"]:
-				continue
-			var spec: String=row["arguments"][key]
-			var str_value=PACK.str_schema()
-			var nullable_str=PACK.nullable(str_value)
-			var coins=PACK.obj({"cp":{"type":"integer"},"sp":{"type":"integer"},"ep":{"type":"integer"},"gp":{"type":"integer"},"pp":{"type":"integer"}})
-			match spec:
-				"ids","texts": fields[key]=PACK.arr(PACK.str_schema(),64)
-				"positive","integer": fields[key]={"type":"integer"}
+			match row["arguments"][key]:
+				"positive": fields[key]=integer
 				"coins": fields[key]=coins
-				"coins?": fields[key]=PACK.nullable(coins)
-				"id?","text?": fields[key]=nullable_str
-				"attitude?": fields[key]=PACK.nullable({"type":"integer"})
-				"actor_kind": fields[key]=PACK.enum_text(["npc","enemy"])
-				"object_operation": fields[key]=PACK.enum_text(["open","close"])
-				"actor_possessions": fields[key]=PACK.arr(PACK.obj({"definition_id":str_value,"quantity":{"type":"integer"},"equipped_slot":nullable_str,"grip":nullable_str}),12)
-				"possessions": fields[key]=PACK.arr(PACK.obj({"definition_id":str_value,"quantity":{"type":"integer"},"charges":PACK.nullable({"type":"integer"}),"condition":str_value,"attunement":str_value}),16)
-				"definition": fields[key]={"type":"object"}
-				"rest_kind": fields[key]=PACK.enum_text(["short","long"])
-				"texts?": fields[key]=PACK.nullable(PACK.arr(PACK.str_schema(),64))
-				_: fields[key]=PACK.str_schema()
-		var operation={"kind":PACK.enum_text([row["id"]]),"args":PACK.obj(fields)}
-		if needs_evidence:
-			operation["evidence"]=PACK.str_schema()
-		var schema=PACK.obj(operation)
-		if row["id"]=="loot_discover":
-			schema["properties"]["award"]={"type":"boolean"}
-		variants.append(schema)
+				_: fields[key]=text
+		variants.append(PACK.obj({"kind":PACK.enum_text([row["id"]]),"args":PACK.obj(fields)}))
 	return {"anyOf":variants} if not variants.is_empty() else PACK.obj({})
-
-static func travel_schema() -> Dictionary:
-	return PACK.obj({"kind":PACK.enum_text(["travel"]),"evidence":PACK.str_schema(),"args":PACK.obj({"route_id":PACK.str_schema(),"destination_id":PACK.str_schema(),"pace":PACK.enum_text(["slow","normal","fast"]),"fast_travel":{"type":"boolean"},"difficult":{"type":"boolean"}})})
 
 func instruction(stage: String) -> String:
 	var shared = "Read the entire current source text and identify what is attempted, offered, completed, or still unresolved, including multiple actions. Infer ordinary references from the supplied recent turns and records. Recent turns are reference only: translate operations from this turn only. Return applicable commands, needed lookups, or {} if nothing applies. Do not narrate or repeat a verified result."
@@ -208,12 +193,28 @@ static func narration_prompt(payload: Dictionary,_identity: Dictionary) -> Strin
 		return combat_prompt(payload)
 	if payload.get("settlement",{}).get("action")=="outcome_acknowledge":
 		return aftermath_prompt(payload)
-	var scene=payload.get("dm_scene",{})
-	var context={"CONTROLLED ACTOR":{"id":payload["binding"]["actor_id"],"name":payload.get("character",{}).get("name","")},"SCENE":scene,"LOCAL":payload.get("local_map",{}),"ARRIVAL":payload.get("arrival_page",{}),"ACTION THIS TURN":{"original":payload.get("player_text","")},"OUTCOME":payload.get("concise_outcome",{}),"MEMORY":{"campaign_gist":payload.get("campaign_gist",""),"persistent_factors":payload.get("story",[]),"narrative_recap":payload.get("narrative_recap",{})},"RECENT MOVES":payload.get("recent_moves",[]),"PLOT HOOKS":payload.get("public_quests",[]),"NPCS":payload.get("npc_state",[]),"RULES":payload.get("rules",[])}
-	for key in ["lookup_facts","selected_travel","verified_steps","recent_outcomes","correction","pending_for_narrator","local_loot"]:
+	var place = payload.get("location_brief",{})
+	var character = payload.get("character",{})
+	var context = {"ACTION THIS TURN":{"original":payload.get("player_text","")},"SCENE":{"location":{"id":place.get("id"),"name":place.get("name","")}},"Player":character.get("name",""),"Recent":payload.get("recent_moves",[]).slice(-3)}
+	if payload.get("location_briefing",false) or payload.has("arrival_page"):
+		context["Player"]={"name":character.get("name",""),"ancestry":character.get("race_id",""),"class":character.get("class_id","")}
+		context["SCENE"]["location"]=place
+		context["Location briefing"]={
+			"routes":payload.get("dm_scene",{}).get("routes",[]),
+			"facts":payload.get("story",[]),
+			"quests":payload.get("public_quests",[]),
+			"history":payload.get("local_history",[]).slice(0,2),
+			"premise":payload.get("campaign_gist",""),
+		}
+	var locals: Array = payload.get("npc_state",[])
+	if not locals.is_empty():
+		context["People nearby"]=locals.map(func(npc): return {"name":npc.get("name",""),"role":npc.get("occupation",""),"attitude":npc.get("attitude"),"status":npc.get("status")})
+	if payload.has("local_map"):
+		context["Local map"]=payload["local_map"]["places"].map(func(row): return {"name":row["name"],"x":row.get("x"),"y":row.get("y")})
+	for key in ["concise_outcome","lookup_facts","selected_travel","verified_steps","rules","correction","pending_for_narrator","local_loot"]:
 		if not payload.get(key,[]).is_empty():
 			context[key]=payload[key]
-	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"Carry clear routine actions through in this reply and state any genuine obstacle. For uncertain attempts, name the ability or skill and difficulty. Distinguish offers from completed gifts, with participants and amounts. For chosen travel, describe whether the route is clear and what the terrain is like. Give known directions and distances for new places. If a fight actually starts, say so plainly, name who is involved, and pause before resolving the first blow. The table handles the fight and will bring you back with the result.")
+	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"Follow through on clear actions. Give NPCs their own motives and let them disagree. State offers, obstacles and new places plainly. Name any check and its difficulty. If a fight actually starts, say so plainly, name who is involved, and pause for the table to handle it.")
 
 static func aftermath_prompt(payload: Dictionary) -> String:
 	var result: Dictionary = payload.get("settlement",{}).get("result",{})
@@ -234,22 +235,30 @@ static func aftermath_prompt(payload: Dictionary) -> String:
 
 static func combat_prompt(payload: Dictionary) -> String:
 	var combat: Dictionary = payload["combat"]
+	var opening: bool = payload.get("combat_entry",false)
+	var active = combat.get("active_actor_id")
 	var packet = {
-		"encounter":combat, "entry":payload.get("combat_entry",false),
-		"circumstances":payload.get("combat_circumstances",""),
-		"action":payload.get("player_text","") if not payload.get("automatic_combat",false) else "",
-		"location":payload.get("location_brief",{}),
-		"turn": "opening" if payload.get("combat_entry",false) else ("npc" if payload.get("automatic_combat",false) else "player"),
-		"verified_outcome":payload.get("concise_outcome",{}),
-		"earlier_verified_outcomes":payload.get("verified_steps",[]),
-		"recent_combat_results":payload.get("combat_results",[]),
-		"participants":payload.get("npc_state",[]).filter(func(row): return combat.get("resources",{}).has(row.get("id"))),
-		"rules":payload.get("rules",[]), "lookup_facts":payload.get("lookup_facts",[]),
-		"recent_combat_moves":payload.get("recent_moves",[]),
-		"equipment":payload.get("combat_equipment",[]),
-		"capabilities":payload.get("combat_capabilities",[]),
+		"round":combat.get("round",0),
+		"active_actor_id":active,
+		"turn":"opening" if opening else ("npc" if payload.get("automatic_combat",false) else "player"),
+		"participants":payload.get("npc_state",[]).filter(func(row): return combat.get("resources",{}).has(row.get("id"))).map(func(row): return {"id":row["id"],"name":row["name"],"hp":row.get("hp"),"status":row.get("status"),"conditions":row.get("conditions",[])}),
+		"recent_moves":payload.get("recent_moves",[]).slice(-2),
 	}
-	var instructions = "Set the scene briefly on entry. On an NPC turn, describe one intended action or a pass. On a player turn, follow their stated intent. Name the actor and target when a roll or rule is needed."
+	if opening:
+		packet["initiative_order"]=combat.get("order",[])
+		packet["circumstances"]=payload.get("combat_circumstances","")
+		packet["location"]=payload.get("location_brief",{}).get("name","")
+	else:
+		if not payload.get("automatic_combat",false):
+			packet["action"]=payload.get("player_text","")
+		if not payload.get("rules",[]).is_empty():
+			packet["rules"]=payload["rules"]
+	for key in ["concise_outcome","verified_steps","lookup_facts","correction"]:
+		if not payload.get(key,[]).is_empty():
+			packet[key]=payload[key]
+	packet["equipment"]=payload.get("combat_equipment",[]).filter(func(row): return opening or row["actor_id"]==active)
+	packet["capabilities"]=payload.get("combat_capabilities",[]).filter(func(row): return opening or row["id"]==active)
+	var instructions = "On entry, set the scene briefly. On later turns, stay with the active combatant and one action. Play opponents to their own aims. Name the actor and target, then leave any unresolved result to the table."
 	return NARRATOR.build(str(payload.get("maturity_id","standard")),packet,{},instructions,NARRATOR.COMBAT_KEY)
 
 func trace_role() -> String:

@@ -535,7 +535,10 @@ func contextual_cartography_case(id: String,npc: String,opening_event: int) -> v
 	if not await pump("interpret"):
 		return
 	reply({})
-	if not await pump("narrate") or not await return_prose(wait_text,{"wait":{"seconds":300,"evidence":wait_text}}) or not await pump("idle"):
+	if not await pump("narrate"):
+		return
+	expect(not outbound.back()["prompt"].contains("Location briefing") and outbound.back()["prompt"].contains("Oak Inn"),"Routine Adventure turn uses the place name and recent context without replaying its briefing")
+	if not await return_prose(wait_text,{"wait":{"seconds":300,"evidence":wait_text}}) or not await pump("idle"):
 		return
 	expect(session.token(id)["elapsed_seconds"]==300,"Godot advances a verified wait")
 	var requested="I head for Alder Woods."
@@ -554,6 +557,7 @@ func contextual_cartography_case(id: String,npc: String,opening_event: int) -> v
 	if not await pump("narrate"):
 		return
 	var arrival=ctrl.inspect_dm_packet().get("arrival_page",{})
+	expect(outbound.back()["prompt"].contains("Location briefing") and outbound.back()["prompt"].contains("Alder Woods"),"Actual Adventure prompt includes the confirmed arrival update")
 	expect(arrival.get("location",{}).get("name")=="Alder Woods" and session.token(id)["location_id"]!=state["location_id"],"Godot commits travel before the destination page is sent")
 	if not await return_prose("You are at the edge of Alder Woods.",{}) or not await pump("idle"):
 		return
@@ -1435,6 +1439,7 @@ func shared_combat_case(id: String,npc: String) -> void:
 			if not await pump("narrate"):
 				return
 			expect(ctrl.inspect_dm_packet()["player_text"]==shove,"Shove reaches the Combat DM verbatim")
+			expect(not outbound.back()["prompt"].contains('"initiative_order"') and outbound.back()["prompt"].contains("active combatant and one action"),"Routine combat keeps the one-action reminder without repeating the opening initiative packet")
 			if not await return_prose(shove_prose,{}) or not await pump("idle"):
 				return
 			expect(outbound.slice(calls).map(func(row): return row["stage"])==["interpret","narrate","inbound"],"A shove uses the normal narration pipeline")
@@ -1445,7 +1450,7 @@ func shared_combat_case(id: String,npc: String) -> void:
 			reply({})
 			if not await pump("narrate"):
 				return
-			expect(outbound.back()["prompt"].contains("Combat opening first"),"Current combat dialogue enters only its encounter history")
+			expect(outbound.back()["prompt"].contains(shove_prose) and not outbound.back()["prompt"].contains("blue ledger"),"Routine combat receives recent dialogue from its own encounter")
 			if not await combat_operation("Mara lowers her blade and agrees to end the fight.","encounter_complete",{"encounter_id":e["id"],"active_actor_id":player,"reason":"hostilities_ended"}):
 				return
 		else:
@@ -1519,7 +1524,8 @@ func shared_combat_case(id: String,npc: String) -> void:
 	if not await pump("narrate"):
 		return
 	var resumed: String=outbound.back()["prompt"]
-	expect(resumed.contains("blue ledger") and resumed.contains("first encounter") and resumed.contains("second encounter") and not resumed.contains("Combat opening"),"Adventure history retains both factual handoffs and excludes both fight transcripts")
+	expect(resumed.contains("first encounter") and resumed.contains("second encounter") and not resumed.contains("Combat opening"),"Routine Adventure prompt retains the recent factual handoffs without the fight transcripts")
+	expect(ctrl.inspect_dm_packet()["recent_moves"].any(func(row): return row["text"].contains("blue ledger")),"Older Adventure history remains available to the controller")
 	if await return_prose("You are back at the open ledger.",{}):
 		await pump("idle")
 
@@ -1600,7 +1606,48 @@ Is it ready?"
 	ctrl.turn_trace.record("Godot","Godot","Size limit fixture","x".repeat(132*1024),context)
 	expect(workspace.turn_log_for_clipboard().contains("Entry truncated") and workspace.turn_log_for_clipboard().contains("Oversized entries clipped during this session: 1"),"Truncation is disclosed")
 
+func adventure_schema_recovery(id: String) -> bool:
+	var calls = outbound.size()
+	var coins = session.token(id)["actor"]["coins"].duplicate()
+	var request = pipeline_intent(id,"i go to the bar and get an ale")
+	expect(ctrl.submit(request).get("ok",false),"First Adventure action starts")
+	if not await pump("interpret"):
+		return false
+	reply({})
+	if not await pump("narrate"):
+		return false
+	expect(outbound.back()["prompt"].contains("Location briefing"),"First Adventure request includes a location briefing")
+	var prose = "Bram slides a tankard across the bar. 'That'll be two coppers,' he says, waiting for payment."
+	reply(prose)
+	if not await pump("inbound"):
+		return false
+	var gemini = preload("res://systems/gemini.gd")
+	var body = gemini.request_payload(ctrl.adapter.transport.prompt,ctrl.adapter.transport.supplied_schema)
+	var schema: Dictionary = body["generationConfig"]["responseJsonSchema"]
+	var properties: Dictionary = schema["properties"]
+	expect(JSON.stringify(schema).length()<500 and not schema.has("required"),"Serialized Adventure return schema stays small and accepts a no-op")
+	expect(properties.keys().size()==8 and properties["operations"]=={"type":"array","items":{"type":"object"}} and properties["geography"]=={"type":"object"},"Provider receives shallow shapes for typed commands and geography")
+	expect(ctrl.adapter.payload["geography_schema"]["items"].has("anyOf") and ctrl.adapter.instruction("inbound").contains("A player debit must match player_transfer"),"Full grounding and map contract stay in the translator prompt")
+	var transport = ctrl.adapter.transport
+	transport.diagnostic = {"category":"schema_rejected","http_result":0,"http_status":400}
+	transport.completed.emit(false,"Gemini HTTP 400. The specified schema produces a constraint that has too many states for serving.")
+	for frame in range(4):
+		await process_frame
+	if not expect(ctrl.active().get("stage")=="retry" and not session.settlement(id,request["request_id"]).get("found",false),"Schema rejection keeps the turn recoverable without settlement"):
+		return false
+	if not expect(ctrl.retry().get("ok",false),"Retry active turn resumes after a provider schema rejection") or not await pump("inbound"):
+		return false
+	expect(ctrl.adapter.payload["text"]==prose and ctrl.adapter.transport.supplied_schema==schema,"Retry sends the saved DM response with the compact schema")
+	reply({})
+	if not await pump("idle"):
+		return false
+	expect(outbound.slice(calls).map(func(row): return row["stage"])==["interpret","narrate","inbound","inbound"],"Recovery only resends inbound translation")
+	expect(session.token(id)["actor"]["coins"]==coins and ctrl.view["events"].filter(func(row): return row.get("text")==prose).size()==1,"An unpaid ale offer settles the prose once with no debit")
+	return true
+
 func shared_adventure_case(id: String) -> void:
+	if not await adventure_schema_recovery(id):
+		return
 	var state = session.token(id)
 	var actor_id = state["actor_id"]
 	var potion: Array = ctrl.view["interaction_extension"]["inventory_instances"].filter(func(row): return row["definition_id"]=="magic:potion-of-healing-common")
@@ -3093,7 +3140,7 @@ func expect_combat_initiative(id: String) -> void:
 	var prompt: String=outbound.back()["prompt"]
 	var packet: Dictionary=JSON.parse_string(prompt.get_slice("TABLE NOTES:\n",1).get_slice("\n",0))
 	var encounter: Dictionary=session.encounter_read(id)["encounter"]
-	expect(packet.get("initiative_order")==encounter["order"] and packet.get("active_actor_id")==encounter["active_actor_id"],"Serialized Combat DM packet carries live initiative and active combatant")
+	expect(packet.get("active_actor_id")==encounter["active_actor_id"] and (packet.get("initiative_order")==encounter["order"] if packet.get("turn")=="opening" else not packet.has("initiative_order")),"Serialized Combat DM packet carries the active combatant and only sends initiative on entry")
 
 func corrective_location_case(id: String, retired_id: String) -> void:
 	var at: Dictionary=session.token(id)

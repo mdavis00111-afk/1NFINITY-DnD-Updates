@@ -4,6 +4,8 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance
 
+The v0.0.45 Windows playtest stopped on the first Adventure return. Gemini rejected the 15,437-character response schema before translation. The development fix uses a 363-character return schema and keeps typed validation in Godot. A separate prompt change gives Adventure a fuller first-location or arrival briefing and a short recent history on ordinary turns. Combat receives its fuller entry briefing followed by short active-turn prompts. The live channel stays at 0.0.45 pending a new publication. See HANDOFF.md and TESTING.md.
+
 The owner authorized the v0.0.45 live playtest. The update integrates all five original portrait sheets as 500 classified tiles and fits the selected image inside the character frames. The compact workspace frame can shorten for wider art. Adventure narration now explicitly signals when a fight begins and pauses for the table. Godot still validates encounter entry and passes confirmed results back to Adventure. See HANDOFF.md, TESTING.md and NEXT_CHAT.md.
 
 The owner authorized bounded prior-turn references and a separate Gemini mapper alongside the shared translator. The current player input and current DM reply alone can authorize new operations. Recent role-scoped turns resolve references. The mapper proposes geography in an independent request, and Godot binds discoveries to evidence, validates and saves approximate geometry, and executes travel. A new opening establishes the surrounding area at the map origin. Confirmed arrival supplies the place’s saved facts and local history to the Adventure DM. See HANDOFF.md and TESTING.md.

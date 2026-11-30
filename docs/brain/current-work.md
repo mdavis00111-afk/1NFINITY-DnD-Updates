@@ -2,6 +2,10 @@
 
 Published 0.0.45 (manifest source 886fee11de542486d44a98c811f9100ca65c4ff4). The binding owner directive is in PROJECT_BRAIN.md. Review branch `fix/shared-adventure-translator` is based on coordination commit `fc10fee5d5c37ff0e8a8f22d8a9537e3b21ee1ad`.
 
+## Adventure return schema and DM brief size
+
+Live 0.0.45 failed on the inbound schema for a first-turn ale offer. On the development branch, Gemini receives a shallow return envelope while Godot applies the existing typed and source-bound checks. Adventure gets a location briefing on first use or confirmed arrival, plus a brief recent history. Combat gets the opening briefing once and follows with the active turn and recent encounter context. The original narration is still relayed through inbound translation.
+
 ## Classified portrait grids
 
 The five unchanged artwork blobs provide 500 classified portraits, with Grid 4 and 5 paths corrected. The workspace fits the selected image and shortens the frame for wider art. Character and NPC views preserve the selected image proportions. Explicit portraits take precedence and the manual crop remains available. The Adventure scene asks for a clear natural-language handover when a fight begins. Windows and live provider behavior are owner acceptance checks. See TESTING.md.
