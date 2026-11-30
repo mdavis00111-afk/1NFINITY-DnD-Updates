@@ -30,3 +30,16 @@ static func owned_consumable(profile: Dictionary,hp: int,hp_max: int,quantity: i
 			_:
 				return {"ok":false,"error":"Unknown consumable step."}
 	return result
+
+# Typed attack modifier projection; the caller binds verified actor statistics.
+static func attack_modifier(profile: Dictionary, ability_modifier: int, proficiency_modifier: int) -> Dictionary:
+	if profile.get("coverage")!="executable" or profile.get("capabilities")!=["attack-modifier"] or ability_modifier < -5 or ability_modifier > 10 or proficiency_modifier < 0 or proficiency_modifier > 9:
+		return {"ok":false,"error":"Invalid attack modifier context."}
+	var inputs = {"ability_modifier":ability_modifier,"proficiency_modifier":proficiency_modifier}
+	var operations: Array = profile.get("operations",[])
+	if operations.size()!=1:
+		return {"ok":false,"error":"Invalid attack modifier plan."}
+	var op: Dictionary = operations[0]
+	if op.get("opcode")!="add_integer" or op.get("version")!=1 or op.get("when")!=true or op.get("params")!={"left":{"input":"ability_modifier"},"right":{"input":"proficiency_modifier"}}:
+		return {"ok":false,"error":"Invalid attack modifier operation."}
+	return {"ok":true,"modifier":inputs[op["params"]["left"]["input"]]+inputs[op["params"]["right"]["input"]]}

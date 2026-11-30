@@ -1,5 +1,7 @@
 # Current work and evidence
 
+M04 step 1: attack modifier operation authored in existing catalogue grammar, compiler and shared executor; ordinary weapon and unarmed attack routes bind ability and proficiency modifiers. Equipment-specific damage, AC, assignments and DC mapping remain open. No compilation or native tests; rebuild catalogue and digest before runtime validation.
+
 M04 step 1 batch: 50 canonical weapon/armour/shield reference records and 3 attack/check/proficiency rule references authored using existing catalogue grammar. Contextual coverage only; executable operations and runtime routing not yet authored. Compilation and native validation pending. No release.
 
 M04 step 1: source route inventory recorded in docs/mechanical-restructure/m04-route-inventory.md. Next ordinary weapons/unarmed, armour/shields, equipment changes and attack/DC records. No runtime tests or release.

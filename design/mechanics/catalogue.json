@@ -1220,16 +1220,41 @@
       "id": "making-an-attack",
       "revision": 1,
       "name": "Making an Attack",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "making-an-attack",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "proficiency-bonus"
+      ],
+      "inputs": {
+        "ability_modifier": "integer",
+        "proficiency_modifier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "attack-modifier"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "add_integer",
+          "version": 1,
+          "params": {
+            "left": {
+              "input": "ability_modifier"
+            },
+            "right": {
+              "input": "proficiency_modifier"
+            }
+          },
+          "when": true,
+          "output": "attack_modifier"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "rule-sections",

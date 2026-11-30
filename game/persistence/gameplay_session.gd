@@ -800,7 +800,10 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 		if selected!=null and selected!="equipped":
 			return {"ok":false,"code":"ineligible","error":"The combatant does not have that weapon equipped."}
 		var strength=int(mods["str"])
-		var unarmed_spec={"modifier":strength+proficiency,"advantage":false,"disadvantage":false,"count":0,"sides":0,"damage_modifier":1+strength,"damage_type":"bludgeoning","resistant":false,"vulnerable":false,"immune":false}
+		var modifier_result = _catalogue_attack_modifier(strength,proficiency)
+		if not modifier_result.get("ok",false):
+			return modifier_result
+		var unarmed_spec={"modifier":modifier_result["modifier"],"advantage":false,"disadvantage":false,"count":0,"sides":0,"damage_modifier":1+strength,"damage_type":"bludgeoning","resistant":false,"vulnerable":false,"immune":false}
 		return _apply_encounter_attack(ctx,a,unarmed_spec,"player","Unarmed strike")
 	var catalog=preload("res://persistence/item_catalog.gd").new()
 	if weapon.is_empty() or row["condition"] in ["damaged","broken"]:
@@ -863,8 +866,17 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 				proficient=proficient or sheet.get("stat_block",{}).get("actions",[]).any(func(action): return str(action.get("name","")).nocasecmp_to(row["name"])==0)
 	if dice.size()!=2 or not dice[0].is_valid_int() or not dice[1].is_valid_int():
 		return fail("Unsupported weapon damage.")
-	var spec={"modifier":mod+attack_bonus+(proficiency if proficient else 0),"advantage":false,"disadvantage":false,"count":int(dice[0]),"sides":int(dice[1]),"damage_modifier":mod+damage_bonus,"damage_type":dtype,"resistant":false,"vulnerable":false,"immune":false}
+	var modifier_result = _catalogue_attack_modifier(mod,proficiency if proficient else 0)
+	if not modifier_result.get("ok",false):
+		return modifier_result
+	var spec={"modifier":int(modifier_result["modifier"])+attack_bonus,"advantage":false,"disadvantage":false,"count":int(dice[0]),"sides":int(dice[1]),"damage_modifier":mod+damage_bonus,"damage_type":dtype,"resistant":false,"vulnerable":false,"immune":false}
 	return _apply_encounter_attack(ctx,a,spec,"player",row["name"])
+
+func _catalogue_attack_modifier(ability_modifier: int, proficiency_modifier: int) -> Dictionary:
+	var record = preload("res://rules/mechanics_catalogue.gd").lookup("rule-sections","making-an-attack")
+	if not record.get("ok",false) or not record.get("executable",false):
+		return fail("Attack modifier record unavailable.")
+	return preload("res://rules/mechanical_executor.gd").attack_modifier(record["profile"],ability_modifier,proficiency_modifier)
 
 func encounter_resolved_attack(id: String,request: Dictionary,spec: Dictionary) -> Dictionary:
 	var ctx = begin(id,request,"encounter_resolved_attack",["encounter_id","attacker_id","target_id","spec"])
