@@ -11,6 +11,10 @@ func run() -> void:
 	var exchange=EXECUTOR.equipment_interaction_cost(interaction,2,1,1)
 	expect(exchange.get("free_interactions_spent")==1 and exchange.get("actions_spent")==1,"M04-equipment-stow-and-draw")
 	expect(not EXECUTOR.equipment_interaction_cost(interaction,1,0,0).get("ok",false),"M04-equipment-spent-budget")
+	var timing=PROFILE_CATALOGUE.lookup("rule-sections","getting-into-and-out-of-armor").get("profile",{})
+	expect(EXECUTOR.armor_change_cost(timing,"heavy",true,true).get("seconds")==600,"M04-heavy-don-duration")
+	expect(EXECUTOR.armor_change_cost(timing,"heavy",false,true).get("seconds")==150,"M04-heavy-assisted-doffing")
+	expect(EXECUTOR.armor_change_cost(timing,"shield",false,true).get("actions")==1,"M04-shield-doff-action")
 	var armors = {
 		"padded-armor":[9,15],"leather-armor":[9,15],"studded-leather-armor":[10,16],
 		"hide-armor":[10,14],"chain-shirt":[11,15],"scale-mail":[12,16],

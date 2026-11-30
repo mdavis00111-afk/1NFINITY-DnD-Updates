@@ -195,3 +195,15 @@ static func equipment_interaction_cost(profile: Dictionary, interactions: int, f
 	if actions_spent>actions_remaining:
 		return {"ok":false,"error":"Equipment interaction budget is insufficient."}
 	return {"ok":true,"free_interactions_spent":free_spent,"actions_spent":actions_spent}
+
+# The complete build supplies verified assistance and owns turn/time settlement.
+static func armor_change_cost(profile: Dictionary, category: String, donning: bool, assisted: bool) -> Dictionary:
+	var params = single_parameters(profile,"armor-change-cost","armor_change_cost")
+	if params.is_empty() or not category in ["light","medium","heavy","shield"]:
+		return {"ok":false,"error":"Invalid armor change context."}
+	if category=="shield":
+		return {"ok":true,"seconds":0,"actions":int(params["shield_actions"])}
+	var seconds = int(params[category+("_don" if donning else "_doff")])
+	if assisted and not donning:
+		seconds = seconds / int(params["assisted_doff_divisor"])
+	return {"ok":true,"seconds":seconds,"actions":0}

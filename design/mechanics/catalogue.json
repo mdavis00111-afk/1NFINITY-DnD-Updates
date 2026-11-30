@@ -424,6 +424,13 @@
       "key": "actions-in-combat",
       "category": "rule-sections",
       "id": "actions-in-combat"
+    },
+    {
+      "key": "getting-into-and-out-of-armor",
+      "category": "rule-sections",
+      "id": "getting-into-and-out-of-armor",
+      "source_revision": "basic-rules-2014",
+      "locator": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/equipment#GettingIntoandOutofArmor"
     }
   ],
   "records": [
@@ -3885,6 +3892,46 @@
           },
           "when": true,
           "output": "budget"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "rule-sections",
+      "id": "getting-into-and-out-of-armor",
+      "revision": 1,
+      "name": "Getting Into and Out of Armor",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "getting-into-and-out-of-armor",
+      "rules": [
+        "wearing-and-wielding-items"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "armor-change-cost"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "armor_change_cost",
+          "version": 1,
+          "params": {
+            "light_don": 60,
+            "light_doff": 60,
+            "medium_don": 300,
+            "medium_doff": 60,
+            "heavy_don": 600,
+            "heavy_doff": 300,
+            "shield_actions": 1,
+            "assisted_doff_divisor": 2
+          },
+          "when": true,
+          "output": "cost"
         }
       ],
       "receipt": {

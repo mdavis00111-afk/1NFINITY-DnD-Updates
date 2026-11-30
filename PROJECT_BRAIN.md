@@ -18,7 +18,7 @@ Step 6 artwork batch. Existing SQL presentation identities now share one texture
 
 M04 ability modifier batch uses the pinned score-to-modifier rule for RAW checks and saving throws. Compiler, SQL bundle and parity fixtures were updated. Godot execution of fixtures is deferred. Continue remaining M04 work in build-map order.
 
-M04 Step 1 has an ordinary draw/stow resource-cost projection backed by the Order of Combat and Actions in Combat records. It projects the free object interaction and any action cost from verified turn resources. No legacy turn routing was added. Multi-turn armour changes remain open. The pinned rules bundle lacks the donning and doffing timing table, so its written source still needs to be pinned. Godot fixtures remain deferred until the full build.
+M04 Step 1 has an ordinary draw/stow resource-cost projection backed by the Order of Combat and Actions in Combat records. It projects the free object interaction and any action cost from verified turn resources. No legacy turn routing was added. The armour change projection now pins the official 2014 Basic Rules equipment section as a supplemental public link. It projects armour duration, assisted removal and the shield action. The complete build supplies verified assistance, clocks and settlement. Godot fixtures remain deferred until the full build.
 
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 

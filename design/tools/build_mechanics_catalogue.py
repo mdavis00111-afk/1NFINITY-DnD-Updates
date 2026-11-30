@@ -36,7 +36,14 @@ FEATURE_AC = {
 FEATURE_AC_PARAMS = {"base": "integer", "con": "boolean", "wis": "boolean",
                      "requires_armor": "boolean", "allows_shield": "boolean"}
 EQUIPMENT_INTERACTION = {"free_interactions": 1, "interactions_per_action": 1}
+ARMOR_CHANGE = {"light_don": 60, "light_doff": 60, "medium_don": 300, "medium_doff": 60,
+                "heavy_don": 600, "heavy_doff": 300, "shield_actions": 1, "assisted_doff_divisor": 2}
+SUPPLEMENTAL_RAW = {
+    ("rule-sections", "getting-into-and-out-of-armor"): (
+        "basic-rules-2014", "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/equipment#GettingIntoandOutofArmor")
+}
 OPCODES = {
+    "armor_change_cost": (dict.fromkeys(ARMOR_CHANGE, "integer"), "equipment-budget"),
     "equipment_interaction_cost": (dict.fromkeys(EQUIPMENT_INTERACTION, "integer"), "equipment-budget"),
     "ability_modifier": ({"score": "integer", "baseline": "integer", "divisor": "integer"}, "integer"),
     "feature_ac": (FEATURE_AC_PARAMS, "integer"),
@@ -156,7 +163,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -188,7 +195,11 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["equipment-interaction-cost"]:
+    if row["capabilities"] == ["armor-change-cost"]:
+        require(category == "rule-sections" and identifier_value == "getting-into-and-out-of-armor"
+                and not inputs and opcodes == ["armor_change_cost"] and operations[0]["when"] is True
+                and operations[0]["params"] == ARMOR_CHANGE, "Invalid armor change plan")
+    elif row["capabilities"] == ["equipment-interaction-cost"]:
         require(category == "rule-sections" and identifier_value == "the-order-of-combat" and not inputs
                 and "actions-in-combat" in row["rules"] and opcodes == ["equipment_interaction_cost"]
                 and operations[0]["when"] is True and operations[0]["params"] == EQUIPMENT_INTERACTION,
@@ -305,12 +316,19 @@ def compile_catalogue(source, target):
         }.items()))
         sources = {}
         for row in sorted(data["sources"], key=lambda item: item["key"]):
-            fields(row, "key category id")
+            supplemental = "locator" in row or "source_revision" in row
+            fields(row, "key category id source_revision locator" if supplemental else "key category id")
             key, category, entry = (identifier(row[k]) for k in ("key", "category", "id"))
-            require(raw.execute("SELECT 1 FROM catalog WHERE category=? AND id=?", (category, entry)).fetchone(),
-                    f"Unknown pinned RAW: {category}/{entry}")
+            revision, locator = RAW_REVISION, f"{category}/{entry}"
+            if supplemental:
+                revision, locator = row["source_revision"], row["locator"]
+                require(SUPPLEMENTAL_RAW.get((category, entry)) == (revision, locator),
+                        f"Unknown supplemental RAW: {category}/{entry}")
+            else:
+                require(raw.execute("SELECT 1 FROM catalog WHERE category=? AND id=?", (category, entry)).fetchone(),
+                        f"Unknown pinned RAW: {category}/{entry}")
             db.execute("INSERT INTO rule_source VALUES (?,?,?,?,?,?,?)",
-                       (key, RULESET, RAW_REVISION, category, entry, f"{category}/{entry}", "public-link"))
+                       (key, RULESET, revision, category, entry, locator, "public-link"))
             sources[key] = (category, entry)
         for row in sorted(data["records"], key=lambda item: (item["category"], item["id"], item["revision"])):
             try:
