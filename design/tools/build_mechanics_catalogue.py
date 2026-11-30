@@ -17,6 +17,7 @@ RULES = ROOT / "game/data/rules.db.gz"
 RULESET = "5e-2014-2018"
 RAW_REVISION = "srd51-2018-r2"
 OPCODES = {
+    "armor_class": ({"base": "integer", "dex_bonus": "boolean", "max_bonus": "integer", "dexterity": "integer"}, "integer"),
     "add_integer": ({"left": "integer", "right": "integer"}, "integer"),
     "roll_dice": ({"count": "count", "sides": "sides", "modifier": "modifier"}, "integer"),
     "consume_item": ({"quantity": "quantity", "seconds": "seconds"}, "integer"),
@@ -94,7 +95,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -126,7 +127,15 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["attack-modifier"]:
+    if row["capabilities"] == ["armor-class"]:
+        require(category == "equipment" and inputs == {"dexterity_modifier": "integer"}
+                and opcodes == ["armor_class"] and operations[0]["when"] is True
+                and operations[0]["params"]["dexterity"] == {"input": "dexterity_modifier"}
+                and type(operations[0]["params"]["base"]) is int
+                and 2 <= operations[0]["params"]["base"] <= 20
+                and type(operations[0]["params"]["dex_bonus"]) is bool
+                and operations[0]["params"]["max_bonus"] in {2, 10}, "Invalid armor class plan")
+    elif row["capabilities"] == ["attack-modifier"]:
         require(category == "rule-sections" and identifier_value == "making-an-attack"
                 and inputs == {"ability_modifier": "integer", "proficiency_modifier": "integer"}
                 and opcodes == ["add_integer"] and operations[0]["when"] is True
@@ -170,6 +179,9 @@ def compile_catalogue(source, target):
             sources[key] = (category, entry)
         for row in sorted(data["records"], key=lambda item: (item["category"], item["id"], item["revision"])):
             try:
+                if row["capabilities"] == ["armor-class"]:
+                    pinned = json.loads(raw.execute("SELECT payload FROM catalog WHERE category=? AND id=?", (row["category"], row["id"])).fetchone()[0])["armor_class"]
+                    require(row["operations"][0]["params"] == {"base": pinned["base"], "dex_bonus": pinned.get("dex_bonus", False), "max_bonus": pinned.get("max_bonus", 10), "dexterity": {"input": "dexterity_modifier"}}, "Armor parameters differ from pinned source")
                 add_record(db, row, sources)
             except (ValueError, TypeError, sqlite3.IntegrityError) as exc:
                 raise ValueError(f"{row['category']}/{row['id']}: {exc}") from exc

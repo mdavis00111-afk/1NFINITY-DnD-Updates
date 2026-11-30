@@ -251,9 +251,10 @@ func gear_stats(pack: Dictionary,actor: Dictionary) -> Dictionary:
 		var spec = armor.get("armor_class")
 		if not spec is Dictionary or not DTO.whole(spec.get("base"),10,20) or not armor.get("armor_category") in ["Light","Medium","Heavy"] or not spec.get("dex_bonus") is bool:
 			return {}
-		ac=int(spec["base"])
-		if spec["dex_bonus"]:
-			ac+=mini(dex,int(spec.get("max_bonus",99)))
+		var projected = _catalogue_armor_class(def,dex)
+		if not projected.get("ok",false):
+			return {}
+		ac=int(projected["armor_class"])
 	else:
 		if role=="barbarian":
 			ac+=int(mods["con"])
@@ -263,7 +264,10 @@ func gear_stats(pack: Dictionary,actor: Dictionary) -> Dictionary:
 			ac=13+dex
 	if not shield.is_empty():
 		shield_id=pack["definitions"][shield]["id"]
-		ac+=2
+		var projected = _catalogue_armor_class(pack["definitions"][shield],dex)
+		if not projected.get("ok",false):
+			return {}
+		ac+=int(projected["armor_class"])
 	if not armor_id.is_empty() and "fighter-fighting-style-defense" in features:
 		ac+=1
 	ac+=int(bonus)
@@ -284,6 +288,14 @@ func gear_stats(pack: Dictionary,actor: Dictionary) -> Dictionary:
 	for ability in RAW.ABILITIES:
 		saves[ability]=int(mods[ability])+(int(actor["proficiency_bonus"]) if "saving-throw-"+ability in profs else 0)+int(bonus)
 	return {"equipment":{"armor_id":armor_id,"shield_id":shield_id,"weapon_ids":weapons,"armor_proficient":armor_proficient,"shield_proficient":shield_proficient,"armor_penalty":not armor_proficient or not shield_proficient,"protection_bonus":bonus},"armor_class":ac,"speed_feet":speed,"saving_throws":saves}
+
+func _catalogue_armor_class(def: Dictionary,dex: int) -> Dictionary:
+	if not official(def) or def.get("catalog_category")!="equipment":
+		return {"ok":false,"error":"Unverified armor definition."}
+	var record = PROFILES.lookup("equipment",def["catalog_id"])
+	if not record.get("ok",false) or not record.get("executable",false):
+		return {"ok":false,"error":"Armor record unavailable."}
+	return EXECUTOR.armor_class(record["profile"],dex)
 
 func same_gear(stats: Dictionary,actor: Dictionary) -> bool:
 	if stats.is_empty() or stats["armor_class"]!=actor["combat"].get("armor_class") or stats["speed_feet"]!=actor["combat"].get("speed_feet") or not typed_equal(stats["saving_throws"],actor.get("saving_throws")):

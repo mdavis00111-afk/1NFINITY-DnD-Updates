@@ -1,5 +1,7 @@
 # 1NFINITY D&D — active project brain
 
+M04 step 1: 13 armour/shield records now declare typed AC operations with pinned base, Dexterity applicability and cap; compiler checks exact source parameters, shared executor projects AC, gear_stats binds verified owned assignments. Equipment assignment operation and DC mapping remain open. Source only; compile/digest and native validation pending.
+
 M04 step 1: attack modifier operation authored in existing catalogue grammar, compiler and shared executor; ordinary weapon and unarmed attack routes bind ability and proficiency modifiers. Equipment-specific damage, AC, assignments and DC mapping remain open. No compilation or native tests; rebuild catalogue and digest before runtime validation.
 
 M04 step 1 batch: 50 canonical weapon/armour/shield reference records and 3 attack/check/proficiency rule references authored using existing catalogue grammar. Contextual coverage only; executable operations and runtime routing not yet authored. Compilation and native validation pending. No release.

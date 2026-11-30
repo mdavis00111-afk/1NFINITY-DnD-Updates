@@ -43,3 +43,14 @@ static func attack_modifier(profile: Dictionary, ability_modifier: int, proficie
 	if op.get("opcode")!="add_integer" or op.get("version")!=1 or op.get("when")!=true or op.get("params")!={"left":{"input":"ability_modifier"},"right":{"input":"proficiency_modifier"}}:
 		return {"ok":false,"error":"Invalid attack modifier operation."}
 	return {"ok":true,"modifier":inputs[op["params"]["left"]["input"]]+inputs[op["params"]["right"]["input"]]}
+
+static func armor_class(profile: Dictionary, dexterity_modifier: int) -> Dictionary:
+	if profile.get("coverage")!="executable" or profile.get("capabilities")!=["armor-class"] or dexterity_modifier < -5 or dexterity_modifier > 10:
+		return {"ok":false,"error":"Invalid armor class context."}
+	var ops: Array = profile.get("operations",[])
+	if ops.size()!=1 or ops[0].get("opcode")!="armor_class" or ops[0].get("version")!=1 or ops[0].get("when")!=true:
+		return {"ok":false,"error":"Invalid armor class plan."}
+	var p: Dictionary = ops[0]["params"]
+	if p.get("dexterity")!={"input":"dexterity_modifier"} or not p.get("dex_bonus") is bool or not int(p.get("max_bonus",0)) in [2,10] or int(p.get("base",0))<2 or int(p.get("base",0))>20:
+		return {"ok":false,"error":"Invalid armor class parameters."}
+	return {"ok":true,"armor_class":int(p["base"])+(mini(dexterity_modifier,int(p["max_bonus"])) if p["dex_bonus"] else 0)}

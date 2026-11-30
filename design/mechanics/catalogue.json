@@ -1012,208 +1012,494 @@
       "id": "padded-armor",
       "revision": 1,
       "name": "Padded Armor",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-padded-armor",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "dexterity_modifier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "armor-class"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "armor_class",
+          "version": 1,
+          "params": {
+            "base": 11,
+            "dex_bonus": true,
+            "max_bonus": 10,
+            "dexterity": {
+              "input": "dexterity_modifier"
+            }
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "leather-armor",
       "revision": 1,
       "name": "Leather Armor",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-leather-armor",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "dexterity_modifier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "armor-class"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "armor_class",
+          "version": 1,
+          "params": {
+            "base": 11,
+            "dex_bonus": true,
+            "max_bonus": 10,
+            "dexterity": {
+              "input": "dexterity_modifier"
+            }
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "studded-leather-armor",
       "revision": 1,
       "name": "Studded Leather Armor",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-studded-leather-armor",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "dexterity_modifier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "armor-class"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "armor_class",
+          "version": 1,
+          "params": {
+            "base": 12,
+            "dex_bonus": true,
+            "max_bonus": 10,
+            "dexterity": {
+              "input": "dexterity_modifier"
+            }
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "hide-armor",
       "revision": 1,
       "name": "Hide Armor",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-hide-armor",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "dexterity_modifier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "armor-class"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "armor_class",
+          "version": 1,
+          "params": {
+            "base": 12,
+            "dex_bonus": true,
+            "max_bonus": 2,
+            "dexterity": {
+              "input": "dexterity_modifier"
+            }
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "chain-shirt",
       "revision": 1,
       "name": "Chain Shirt",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-chain-shirt",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "dexterity_modifier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "armor-class"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "armor_class",
+          "version": 1,
+          "params": {
+            "base": 13,
+            "dex_bonus": true,
+            "max_bonus": 2,
+            "dexterity": {
+              "input": "dexterity_modifier"
+            }
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "scale-mail",
       "revision": 1,
       "name": "Scale Mail",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-scale-mail",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "dexterity_modifier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "armor-class"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "armor_class",
+          "version": 1,
+          "params": {
+            "base": 14,
+            "dex_bonus": true,
+            "max_bonus": 2,
+            "dexterity": {
+              "input": "dexterity_modifier"
+            }
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "breastplate",
       "revision": 1,
       "name": "Breastplate",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-breastplate",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "dexterity_modifier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "armor-class"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "armor_class",
+          "version": 1,
+          "params": {
+            "base": 14,
+            "dex_bonus": true,
+            "max_bonus": 2,
+            "dexterity": {
+              "input": "dexterity_modifier"
+            }
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "half-plate-armor",
       "revision": 1,
       "name": "Half Plate Armor",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-half-plate-armor",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "dexterity_modifier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "armor-class"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "armor_class",
+          "version": 1,
+          "params": {
+            "base": 15,
+            "dex_bonus": true,
+            "max_bonus": 2,
+            "dexterity": {
+              "input": "dexterity_modifier"
+            }
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "ring-mail",
       "revision": 1,
       "name": "Ring Mail",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-ring-mail",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "dexterity_modifier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "armor-class"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "armor_class",
+          "version": 1,
+          "params": {
+            "base": 14,
+            "dex_bonus": false,
+            "max_bonus": 10,
+            "dexterity": {
+              "input": "dexterity_modifier"
+            }
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "chain-mail",
       "revision": 1,
       "name": "Chain Mail",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-chain-mail",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "dexterity_modifier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "armor-class"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "armor_class",
+          "version": 1,
+          "params": {
+            "base": 16,
+            "dex_bonus": false,
+            "max_bonus": 10,
+            "dexterity": {
+              "input": "dexterity_modifier"
+            }
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "splint-armor",
       "revision": 1,
       "name": "Splint Armor",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-splint-armor",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "dexterity_modifier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "armor-class"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "armor_class",
+          "version": 1,
+          "params": {
+            "base": 17,
+            "dex_bonus": false,
+            "max_bonus": 10,
+            "dexterity": {
+              "input": "dexterity_modifier"
+            }
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "plate-armor",
       "revision": 1,
       "name": "Plate Armor",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-plate-armor",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "dexterity_modifier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "armor-class"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "armor_class",
+          "version": 1,
+          "params": {
+            "base": 18,
+            "dex_bonus": false,
+            "max_bonus": 10,
+            "dexterity": {
+              "input": "dexterity_modifier"
+            }
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "shield",
       "revision": 1,
       "name": "Shield",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-shield",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "dexterity_modifier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "armor-class"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "armor_class",
+          "version": 1,
+          "params": {
+            "base": 2,
+            "dex_bonus": false,
+            "max_bonus": 10,
+            "dexterity": {
+              "input": "dexterity_modifier"
+            }
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "rule-sections",
