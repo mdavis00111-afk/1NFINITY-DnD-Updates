@@ -1,5 +1,9 @@
 # Active development handoff
 
+## Owner portrait grids — active completion
+
+ChatGPT lead / GitHub connector and local image inspection; base godot `94f5ecb189b263b647d5ed3bf45559877e71a3f8`, existing scoped branch `fix/classified-portrait-grids` at `202a8e325ec05cc28327db66110b8fbd12f79d12` (owner checkpoint 40150b4 plus uploaded binaries). Scope: existing five original grid PNG paths, grid catalogue, portrait matcher/loader, focused portrait test and related project records. All five uploaded files matched Git blobs byte-for-byte; visual titles reveal Grid 4/5 paths reversed. No gameplay or save schema changes. Owner authorizes release only after verification. No overlapping active implementation recorded; native Godot unavailable in this environment. Published 0.0.44.
+
 ## Contextual gameplay and campaign cartography
 
 Codex Cloud Linux continued from `4d22d38` on `fix/contextual-turns-cartography`. Runtime scope covers campaign opening and mapping, the existing semantic adapter/controller and policy, interaction projection, NPC transfer and generation, and the existing world store and geography reconciler. The candidate carries a contextual cartography fixture, adapted map/arrival and input reference assertions, and an attributed 2014 Guard core record. The live updater serves 0.0.44 at publication `9f607a9` from `e121a859288ac2f265a2aa3ff385e859eabb07e8`. Eleven Godot Linux checks passed. All 594 Git blob hashes and both served version stamps were verified. Windows and live Gemini remain owner acceptance checks. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46335411241)
