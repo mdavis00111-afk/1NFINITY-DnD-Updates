@@ -2,7 +2,7 @@
 
 ## v0.0.58 shared translator simplification
 
-Godot 4.7.2 passed syntax checks for the three changed runtime scripts and the revised semantic fixture. Startup passed. Twelve focused local assertions verified request ordering, the five individual verbatim messages, currency guidance in the command entry, identical standing instructions, the response schema and source-quote routing. No live Gemini requests or automated playthroughs were run. Owner acceptance is pending for payment references, simple dialogue, unavailable items, mixed action and dialogue, and Combat return translation.
+Godot 4.7.2 passed syntax checks for the three changed runtime scripts and the revised semantic fixture. Startup passed. Twelve focused local assertions verified request ordering, the five individual verbatim messages, currency guidance in the command entry, identical standing instructions, the response schema and source-quote routing. The public v0.0.58 manifest matches all 603 source blobs and all six changed downloads match their hashes. No live Gemini requests or automated playthroughs were run. Owner acceptance is pending for payment references, simple dialogue, unavailable items, mixed action and dialogue, and Combat return translation.
 
 ## v0.0.57 purse payments and encounter recovery
 
