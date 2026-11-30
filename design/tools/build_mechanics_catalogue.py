@@ -19,6 +19,7 @@ RAW_REVISION = "srd51-2018-r2"
 ASSIGNMENT_INPUTS = {"instance_id": "instance-id", "slot": "equipment-slot",
                      "grip": "equipment-grip", "displaced": "instance-id-list", "remove": "boolean"}
 OPCODES = {
+    "resolve_weapon": ({"rules": "weapon-rules", "two_handed": "boolean"}, "weapon-profile"),
     "assign_equipment": (ASSIGNMENT_INPUTS, "equipment-assignments"),
     "armor_class": ({"base": "integer", "dex_bonus": "boolean", "max_bonus": "integer", "dexterity": "integer"}, "integer"),
     "add_integer": ({"left": "integer", "right": "integer"}, "integer"),
@@ -61,7 +62,35 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def weapon_rules(pinned):
+    return {
+        "category": pinned["weapon_category"],
+        "attack_kind": pinned["weapon_range"],
+        "range": pinned["range"],
+        "throw_range": pinned.get("throw_range"),
+        "properties": [row["index"] for row in pinned["properties"]],
+        "damage": weapon_damage(pinned.get("damage")),
+        "two_handed_damage": weapon_damage(pinned.get("two_handed_damage")),
+    }
+
+
+def weapon_damage(source):
+    if source is None:
+        return None
+    dice = source["damage_dice"]
+    if dice == "1":
+        count, sides, fixed = 0, 0, 1
+    else:
+        count, sides = map(int, dice.split("d"))
+        require(1 <= count <= 10 and sides in {4, 6, 8, 10, 12}, "Invalid weapon damage dice")
+        fixed = 0
+    return {"count": count, "sides": sides, "fixed": fixed, "type": source["damage_type"]["index"]}
+
+
 def operand(value, expected, inputs, outputs):
+    if expected == "weapon-rules":
+        fields(value, "category attack_kind range throw_range properties damage two_handed_damage")
+        return
     if type(value) is dict:
         require(len(value) == 1, "Selector needs one binding")
         name, key = next(iter(value.items()))
@@ -100,7 +129,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -132,7 +161,12 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["equipment-assignment"]:
+    if row["capabilities"] == ["weapon-profile"]:
+        require(category == "equipment" and inputs == {"two_handed": "boolean"}
+                and opcodes == ["resolve_weapon"] and operations[0]["when"] is True
+                and operations[0]["params"]["two_handed"] == {"input": "two_handed"},
+                "Invalid weapon projection plan")
+    elif row["capabilities"] == ["equipment-assignment"]:
         require(category == "rule-sections" and identifier_value == "wearing-and-wielding-items"
                 and inputs == ASSIGNMENT_INPUTS and opcodes == ["assign_equipment"]
                 and operations[0]["when"] is True
@@ -195,6 +229,12 @@ def compile_catalogue(source, target):
             sources[key] = (category, entry)
         for row in sorted(data["records"], key=lambda item: (item["category"], item["id"], item["revision"])):
             try:
+                if row["capabilities"] == ["weapon-profile"]:
+                    payload = raw.execute("SELECT payload FROM catalog WHERE category=? AND id=?",
+                                          (row["category"], row["id"])).fetchone()
+                    require(payload is not None, "Unknown pinned weapon")
+                    require(encoded(row["operations"][0]["params"]["rules"]) == encoded(weapon_rules(json.loads(payload[0]))),
+                            "Weapon projection differs from pinned source")
                 if row["capabilities"] == ["armor-class"]:
                     pinned = json.loads(raw.execute("SELECT payload FROM catalog WHERE category=? AND id=?", (row["category"], row["id"])).fetchone()[0])["armor_class"]
                     require(row["operations"][0]["params"] == {"base": pinned["base"], "dex_bonus": pinned.get("dex_bonus", False), "max_bonus": pinned.get("max_bonus", 10), "dexterity": {"input": "dexterity_modifier"}}, "Armor parameters differ from pinned source")

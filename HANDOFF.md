@@ -6,6 +6,10 @@ Codex Cloud Linux owns M04 on `feature/mechanical-m04-equipment-icons`, recovere
 
 Step 1 routes equip, quick equip, swap and unequip projections through `rule-sections/wearing-and-wielding-items/1`. Existing owned-instance and physical eligibility checks, derived stats, SQL guards and replay remain with the store. A single shield don/doff in combat uses the existing action budget. Multi-action armour and ordinary draw/stow interactions require further handling from the prescribed weapon and interaction work. Ability-check resolution stops before settlement if its catalogue outcome is unavailable. Catalogue rebuild and SQLite integrity/foreign-key checks pass. The next implementation step is canonical weapon mechanics and handling.
 
+Step 2 weapon profile batch. The 37 ordinary weapons now compile as canonical weapon projections with pinned dice, grip, weapon categories, properties, range and throw range. Existing official melee attacks bind the equipped instance and catalogue revision, then use the projected damage and properties. The established attack and persistence routes remain. Ranged and thrown execution still require verified spatial and ammunition context, special weapons need dedicated execution, and carrying and handling parity are open. Existing compatible paths remain in service.
+
+Base `a3434720572d34e5c161901a93f4fd5f043bbd46`. Changed catalogue, compiler, compiler fixtures, database/digest, gameplay session, shared executor and noncombat fixture, along with the brain, current-work, testing and handoff.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 Changed files: PROJECT_BRAIN.md, HANDOFF.md, TESTING.md, docs/brain/current-work.md, docs/mechanical-restructure/04-equipment-and-rules.md, design/mechanics/catalogue.json, design/tools/build_mechanics_catalogue.py, game/data/mechanics_catalogue.db, game/data/mechanics_catalogue.sha256, game/persistence/noncombat_store.gd, game/rules/mechanical_executor.gd, game/turns/turn_resolver.gd and game/tests/noncombat_smoke.gd.

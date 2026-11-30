@@ -773,7 +773,7 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 	var a: Dictionary=request["args"]
 	var state: Dictionary=ctx["state"]
 	var selected=a["weapon_instance_id"]
-	var q=read(state,[SQL.stmt("SELECT a.payload AS actor,g.sheet,d.catalog_id,d.origin,d.name,d.attributes,e.grip,i.id AS instance_id,i.condition,i.attunement,d.id AS definition_id FROM actors a LEFT JOIN actor_instances g ON g.actor_id=a.id LEFT JOIN equipment_assignments e ON e.actor_id=a.id AND e.slot IN ('main_hand','off_hand') LEFT JOIN item_instances i ON i.id=e.instance_id AND i.actor_id=a.id LEFT JOIN item_definitions d ON d.id=i.definition_id WHERE a.id=? AND a.location_id=? ORDER BY CASE e.slot WHEN 'main_hand' THEN 0 ELSE 1 END",[a["attacker_id"],state["location_id"]])])
+	var q=read(state,[SQL.stmt("SELECT a.payload AS actor,g.sheet,d.catalog_id,d.catalog_category,d.catalog_revision,d.origin,d.name,d.attributes,e.grip,i.id AS instance_id,i.condition,i.attunement,d.id AS definition_id FROM actors a LEFT JOIN actor_instances g ON g.actor_id=a.id LEFT JOIN equipment_assignments e ON e.actor_id=a.id AND e.slot IN ('main_hand','off_hand') LEFT JOIN item_instances i ON i.id=e.instance_id AND i.actor_id=a.id LEFT JOIN item_definitions d ON d.id=i.definition_id WHERE a.id=? AND a.location_id=? ORDER BY CASE e.slot WHEN 'main_hand' THEN 0 ELSE 1 END",[a["attacker_id"],state["location_id"]])])
 	if not q.get("ok",false):
 		return q
 	var equipped: Array=q["sets"][0]
@@ -812,6 +812,7 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 	var attack_bonus: int=0
 	var damage_bonus: int=0
 	var properties: Array=[]
+	var weapon_profile: Dictionary={}
 	if custom:
 		if not catalog.custom_valid(weapon):
 			return fail("Invalid stored custom definition.")
@@ -831,11 +832,18 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 				"damage_bonus": damage_bonus+=int(effect["parameters"]["amount"])
 				"extra_damage_on_hit": return fail("Item requires additional damage packet handling.")
 	else:
-		if row["origin"]!="official" or not typed_equal(weapon,catalog.official("equipment",row["catalog_id"])):
+		if row["origin"]!="official" or row["catalog_category"]!="equipment" or row["catalog_revision"]!=preload("res://rules/catalog.gd").REVISION or not typed_equal(weapon,catalog.official("equipment",row["catalog_id"])):
 			return fail("Unverified official weapon.")
-		if weapon.get("weapon_range")!="Melee" or not weapon.get("properties") is Array:
-			return fail("This attack requires a supported melee weapon.")
-		properties=weapon["properties"].map(func(p): return p.get("index",""))
+		var record = preload("res://rules/mechanics_catalogue.gd").lookup("equipment",row["catalog_id"])
+		if not record.get("executable",false):
+			return fail("Canonical weapon profile unavailable.")
+		var projected = preload("res://rules/mechanical_executor.gd").weapon_profile(record["profile"],row["grip"]=="two_handed")
+		if not projected["ok"]:
+			return projected
+		weapon_profile=projected["weapon"]
+		if weapon_profile["attack_kind"]!="Melee":
+			return fail("Ranged attacks require verified distance and applicable ammunition handling.")
+		properties=weapon_profile["properties"]
 	if "special" in properties or ("heavy" in properties and actor.get("size","").to_lower() in ["small","tiny"]):
 		return fail("Weapon requires additional combat rules.")
 	var profs=actor.get("proficiency_ids",[])
@@ -844,32 +852,35 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 	var mod=int(mods["str"])
 	if "finesse" in properties:
 		mod=maxi(mod,int(mods["dex"]))
-	var proficient= str(weapon.get("weapon_category","")).to_lower()+"-weapons" in profs
+	var proficient= str(weapon_profile.get("category","")).to_lower()+"-weapons" in profs
 	for pid in profs:
 		var record=catalog.official("proficiencies",str(pid))
 		if record.get("reference",{}).get("index")==row["catalog_id"]:
 			proficient=true
-	var dice: PackedStringArray
+	var count: int
+	var sides: int
 	var dtype: String
 	if custom:
 		var damage: Dictionary=weapon["mechanical_attributes"]["damage"]
-		dice=PackedStringArray([str(damage["count"]),str(damage["sides"])])
+		count=int(damage["count"])
+		sides=int(damage["sides"])
 		dtype=damage["type"]
 		proficient=row["definition_id"] in profs
 	else:
-		var damage=weapon.get("two_handed_damage",weapon.get("damage",{})) if row["grip"]=="two_handed" else weapon.get("damage",{})
-		dice=str(damage.get("damage_dice","")).split("d")
-		dtype=str(damage.get("damage_type",{}).get("index",""))
+		var damage = weapon_profile["damage"]
+		if not damage is Dictionary or int(damage["fixed"])!=0:
+			return fail("Unsupported weapon damage.")
+		count=int(damage["count"])
+		sides=int(damage["sides"])
+		dtype=damage["type"]
 		if row["sheet"] is String:
 			var sheet=JSON.parse_string(row["sheet"])
 			if sheet is Dictionary:
 				proficient=proficient or sheet.get("stat_block",{}).get("actions",[]).any(func(action): return str(action.get("name","")).nocasecmp_to(row["name"])==0)
-	if dice.size()!=2 or not dice[0].is_valid_int() or not dice[1].is_valid_int():
-		return fail("Unsupported weapon damage.")
 	var modifier_result = _catalogue_attack_modifier(mod,proficiency if proficient else 0)
 	if not modifier_result.get("ok",false):
 		return modifier_result
-	var spec={"modifier":int(modifier_result["modifier"])+attack_bonus,"advantage":false,"disadvantage":false,"count":int(dice[0]),"sides":int(dice[1]),"damage_modifier":mod+damage_bonus,"damage_type":dtype,"resistant":false,"vulnerable":false,"immune":false}
+	var spec={"modifier":int(modifier_result["modifier"])+attack_bonus,"advantage":false,"disadvantage":false,"count":count,"sides":sides,"damage_modifier":mod+damage_bonus,"damage_type":dtype,"resistant":false,"vulnerable":false,"immune":false}
 	return _apply_encounter_attack(ctx,a,spec,"player",row["name"])
 
 func _catalogue_attack_modifier(ability_modifier: int, proficiency_modifier: int) -> Dictionary:

@@ -114,3 +114,18 @@ static func equipment_assignment(profile: Dictionary, slots: Dictionary, iid: St
 		if grip=="two_handed":
 			projected["off_hand"]={"instance_id":iid,"grip":grip}
 	return {"ok":true,"slots":projected,"removed":removed}
+
+static func weapon_profile(profile: Dictionary, two_handed: bool) -> Dictionary:
+	var operations: Array = profile.get("operations",[])
+	if profile.get("coverage")!="executable" or profile.get("capabilities")!=["weapon-profile"] or operations.size()!=1:
+		return {"ok":false,"error":"Invalid weapon projection plan."}
+	var operation: Dictionary = operations[0]
+	var params: Dictionary = operation.get("params",{})
+	if operation.get("opcode")!="resolve_weapon" or operation.get("version")!=1 or operation.get("when")!=true or params.get("two_handed")!={"input":"two_handed"} or not params.get("rules") is Dictionary:
+		return {"ok":false,"error":"Invalid weapon projection operation."}
+	var rules: Dictionary = params["rules"].duplicate(true)
+	if "two-handed" in rules["properties"] and not two_handed:
+		return {"ok":false,"error":"This weapon requires a two-handed grip."}
+	if two_handed and rules["two_handed_damage"]!=null:
+		rules["damage"]=rules["two_handed_damage"]
+	return {"ok":true,"weapon":rules}

@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M04 Step 2 weapon profile batch
+
+The pinned catalogue compiles all 37 ordinary weapon projections and the shipped database and checksum rebuild byte for byte. Eleven compiler and icon-report tests pass, including rejection of altered canonical weapon dice. Godot 4.7.2 imported the project and passed the existing noncombat and gameplay suites with the weapon route enabled and the disposable SQLite bridge. The first focused fixture found a number-type mismatch in the fixture's range dictionary comparison. A rerun with per-field range checks and an equipped-weapon attack/replay assertion is pending. Spatial and ammunition handling, special weapon execution, and carrying coverage remain open.
+
 ## M04 Step 1 development checkpoint
 
 Godot 4.7.2 Linux imported the project and passed the noncombat, world and gameplay suites using the disposable SQLite bridge. A focused noncombat rerun passed shield equip in Combat, refusal after the action was already spent, AC projection and replay without a second settlement. Existing noncombat cases also cover an unreviewed equip, conflicting replay, explicit two-handed swap, quick-equip armour and the M03 potion. The catalogue and digest rebuilt byte for byte. SQLite integrity returned `ok` and the foreign-key check found zero violations. Coverage at this checkpoint is 17 executable, 39 contextual and two blocked records. Windows, live Gemini, the remaining weapon/interaction work and the full M04 gate remain pending. No release was published.

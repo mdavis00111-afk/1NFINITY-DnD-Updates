@@ -42,6 +42,12 @@ class AuthoringTests(unittest.TestCase):
             self.assertEqual(result.execute("SELECT field,visibility FROM receipt_field WHERE record_key='rule-sections/standard-exchange-rates/1'").fetchone(),
                              ("rolls", "table"))
 
+    def test_reject_modified_canonical_weapon_dice(self):
+        dagger = next(row for row in self.fixture["records"] if row["id"] == "dagger")
+        dagger["operations"][0]["params"]["rules"]["damage"]["sides"] = 6
+        with self.assertRaisesRegex(ValueError, "Weapon projection differs from pinned source"):
+            self.compile()
+
     def test_reject_unreviewed_opcode(self):
         self.profile["operations"][0]["opcode"] = "invent"
         with self.assertRaisesRegex(ValueError, "rule-sections/standard-exchange-rates: Unsupported opcode"):

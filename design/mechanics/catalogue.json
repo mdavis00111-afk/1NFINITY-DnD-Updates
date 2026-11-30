@@ -299,6 +299,61 @@
       "key": "wearing-and-wielding-items",
       "category": "rule-sections",
       "id": "wearing-and-wielding-items"
+    },
+    {
+      "key": "weapon-property-ammunition",
+      "category": "weapon-properties",
+      "id": "ammunition"
+    },
+    {
+      "key": "weapon-property-finesse",
+      "category": "weapon-properties",
+      "id": "finesse"
+    },
+    {
+      "key": "weapon-property-heavy",
+      "category": "weapon-properties",
+      "id": "heavy"
+    },
+    {
+      "key": "weapon-property-light",
+      "category": "weapon-properties",
+      "id": "light"
+    },
+    {
+      "key": "weapon-property-loading",
+      "category": "weapon-properties",
+      "id": "loading"
+    },
+    {
+      "key": "weapon-property-monk",
+      "category": "weapon-properties",
+      "id": "monk"
+    },
+    {
+      "key": "weapon-property-reach",
+      "category": "weapon-properties",
+      "id": "reach"
+    },
+    {
+      "key": "weapon-property-special",
+      "category": "weapon-properties",
+      "id": "special"
+    },
+    {
+      "key": "weapon-property-thrown",
+      "category": "weapon-properties",
+      "id": "thrown"
+    },
+    {
+      "key": "weapon-property-two-handed",
+      "category": "weapon-properties",
+      "id": "two-handed"
+    },
+    {
+      "key": "weapon-property-versatile",
+      "category": "weapon-properties",
+      "id": "versatile"
     }
   ],
   "records": [
@@ -425,592 +480,2240 @@
       "id": "club",
       "revision": 1,
       "name": "Club",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-club",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-light",
+        "weapon-property-monk"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Simple",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "light",
+                "monk"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 4,
+                "fixed": 0,
+                "type": "bludgeoning"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "dagger",
       "revision": 1,
       "name": "Dagger",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-dagger",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-finesse",
+        "weapon-property-light",
+        "weapon-property-thrown",
+        "weapon-property-monk"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Simple",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": {
+                "normal": 20,
+                "long": 60
+              },
+              "properties": [
+                "finesse",
+                "light",
+                "thrown",
+                "monk"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 4,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "greatclub",
       "revision": 1,
       "name": "Greatclub",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-greatclub",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-two-handed"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Simple",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "two-handed"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 8,
+                "fixed": 0,
+                "type": "bludgeoning"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "handaxe",
       "revision": 1,
       "name": "Handaxe",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-handaxe",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-light",
+        "weapon-property-thrown",
+        "weapon-property-monk"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Simple",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": {
+                "normal": 20,
+                "long": 60
+              },
+              "properties": [
+                "light",
+                "thrown",
+                "monk"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 6,
+                "fixed": 0,
+                "type": "slashing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "javelin",
       "revision": 1,
       "name": "Javelin",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-javelin",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-thrown",
+        "weapon-property-monk"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Simple",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": {
+                "normal": 30,
+                "long": 120
+              },
+              "properties": [
+                "thrown",
+                "monk"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 6,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "light-hammer",
       "revision": 1,
       "name": "Light hammer",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-light-hammer",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-light",
+        "weapon-property-thrown",
+        "weapon-property-monk"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Simple",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": {
+                "normal": 20,
+                "long": 60
+              },
+              "properties": [
+                "light",
+                "thrown",
+                "monk"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 4,
+                "fixed": 0,
+                "type": "bludgeoning"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "mace",
       "revision": 1,
       "name": "Mace",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-mace",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-monk"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Simple",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "monk"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 6,
+                "fixed": 0,
+                "type": "bludgeoning"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "quarterstaff",
       "revision": 1,
       "name": "Quarterstaff",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-quarterstaff",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-versatile",
+        "weapon-property-monk"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Simple",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "versatile",
+                "monk"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 6,
+                "fixed": 0,
+                "type": "bludgeoning"
+              },
+              "two_handed_damage": {
+                "count": 1,
+                "sides": 8,
+                "fixed": 0,
+                "type": "bludgeoning"
+              }
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "sickle",
       "revision": 1,
       "name": "Sickle",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-sickle",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-light",
+        "weapon-property-monk"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Simple",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "light",
+                "monk"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 4,
+                "fixed": 0,
+                "type": "slashing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "spear",
       "revision": 1,
       "name": "Spear",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-spear",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-thrown",
+        "weapon-property-versatile",
+        "weapon-property-monk"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Simple",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": {
+                "normal": 20,
+                "long": 60
+              },
+              "properties": [
+                "thrown",
+                "versatile",
+                "monk"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 6,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": {
+                "count": 1,
+                "sides": 8,
+                "fixed": 0,
+                "type": "piercing"
+              }
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "crossbow-light",
       "revision": 1,
       "name": "Crossbow, light",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-crossbow-light",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-ammunition",
+        "weapon-property-loading",
+        "weapon-property-two-handed"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Simple",
+              "attack_kind": "Ranged",
+              "range": {
+                "normal": 80,
+                "long": 320
+              },
+              "throw_range": null,
+              "properties": [
+                "ammunition",
+                "loading",
+                "two-handed"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 8,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "dart",
       "revision": 1,
       "name": "Dart",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-dart",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-finesse",
+        "weapon-property-thrown"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Simple",
+              "attack_kind": "Ranged",
+              "range": {
+                "normal": 20,
+                "long": 60
+              },
+              "throw_range": {
+                "normal": 20,
+                "long": 60
+              },
+              "properties": [
+                "finesse",
+                "thrown"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 4,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "shortbow",
       "revision": 1,
       "name": "Shortbow",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-shortbow",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-ammunition",
+        "weapon-property-two-handed"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Simple",
+              "attack_kind": "Ranged",
+              "range": {
+                "normal": 80,
+                "long": 320
+              },
+              "throw_range": null,
+              "properties": [
+                "ammunition",
+                "two-handed"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 6,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "sling",
       "revision": 1,
       "name": "Sling",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-sling",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-ammunition"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Simple",
+              "attack_kind": "Ranged",
+              "range": {
+                "normal": 30,
+                "long": 120
+              },
+              "throw_range": null,
+              "properties": [
+                "ammunition"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 4,
+                "fixed": 0,
+                "type": "bludgeoning"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "battleaxe",
       "revision": 1,
       "name": "Battleaxe",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-battleaxe",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-versatile"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "versatile"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 8,
+                "fixed": 0,
+                "type": "slashing"
+              },
+              "two_handed_damage": {
+                "count": 1,
+                "sides": 10,
+                "fixed": 0,
+                "type": "slashing"
+              }
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "flail",
       "revision": 1,
       "name": "Flail",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-flail",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [],
+              "damage": {
+                "count": 1,
+                "sides": 8,
+                "fixed": 0,
+                "type": "bludgeoning"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "glaive",
       "revision": 1,
       "name": "Glaive",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-glaive",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-heavy",
+        "weapon-property-reach",
+        "weapon-property-two-handed"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "heavy",
+                "reach",
+                "two-handed"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 10,
+                "fixed": 0,
+                "type": "slashing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "greataxe",
       "revision": 1,
       "name": "Greataxe",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-greataxe",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-heavy",
+        "weapon-property-two-handed"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "heavy",
+                "two-handed"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 12,
+                "fixed": 0,
+                "type": "slashing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "greatsword",
       "revision": 1,
       "name": "Greatsword",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-greatsword",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-heavy",
+        "weapon-property-two-handed"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "heavy",
+                "two-handed"
+              ],
+              "damage": {
+                "count": 2,
+                "sides": 6,
+                "fixed": 0,
+                "type": "slashing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "halberd",
       "revision": 1,
       "name": "Halberd",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-halberd",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-heavy",
+        "weapon-property-reach",
+        "weapon-property-two-handed"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "heavy",
+                "reach",
+                "two-handed"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 10,
+                "fixed": 0,
+                "type": "slashing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "lance",
       "revision": 1,
       "name": "Lance",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-lance",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-reach",
+        "weapon-property-special"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "reach",
+                "special"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 12,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "longsword",
       "revision": 1,
       "name": "Longsword",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-longsword",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-versatile"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "versatile"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 8,
+                "fixed": 0,
+                "type": "slashing"
+              },
+              "two_handed_damage": {
+                "count": 1,
+                "sides": 10,
+                "fixed": 0,
+                "type": "slashing"
+              }
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "maul",
       "revision": 1,
       "name": "Maul",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-maul",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-heavy",
+        "weapon-property-two-handed"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "heavy",
+                "two-handed"
+              ],
+              "damage": {
+                "count": 2,
+                "sides": 6,
+                "fixed": 0,
+                "type": "bludgeoning"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "morningstar",
       "revision": 1,
       "name": "Morningstar",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-morningstar",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [],
+              "damage": {
+                "count": 1,
+                "sides": 8,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "pike",
       "revision": 1,
       "name": "Pike",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-pike",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-heavy",
+        "weapon-property-reach",
+        "weapon-property-two-handed"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "heavy",
+                "reach",
+                "two-handed"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 10,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "rapier",
       "revision": 1,
       "name": "Rapier",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-rapier",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-finesse"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "finesse"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 8,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "scimitar",
       "revision": 1,
       "name": "Scimitar",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-scimitar",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-finesse",
+        "weapon-property-light"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "finesse",
+                "light"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 6,
+                "fixed": 0,
+                "type": "slashing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "shortsword",
       "revision": 1,
       "name": "Shortsword",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-shortsword",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-finesse",
+        "weapon-property-light",
+        "weapon-property-monk"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "finesse",
+                "light",
+                "monk"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 6,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "trident",
       "revision": 1,
       "name": "Trident",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-trident",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-thrown",
+        "weapon-property-versatile"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": {
+                "normal": 20,
+                "long": 60
+              },
+              "properties": [
+                "thrown",
+                "versatile"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 6,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": {
+                "count": 1,
+                "sides": 8,
+                "fixed": 0,
+                "type": "piercing"
+              }
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "war-pick",
       "revision": 1,
       "name": "War pick",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-war-pick",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [],
+              "damage": {
+                "count": 1,
+                "sides": 8,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "warhammer",
       "revision": 1,
       "name": "Warhammer",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-warhammer",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-versatile"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "versatile"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 8,
+                "fixed": 0,
+                "type": "bludgeoning"
+              },
+              "two_handed_damage": {
+                "count": 1,
+                "sides": 10,
+                "fixed": 0,
+                "type": "bludgeoning"
+              }
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "whip",
       "revision": 1,
       "name": "Whip",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-whip",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-finesse",
+        "weapon-property-reach"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Melee",
+              "range": {
+                "normal": 5
+              },
+              "throw_range": null,
+              "properties": [
+                "finesse",
+                "reach"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 4,
+                "fixed": 0,
+                "type": "slashing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "blowgun",
       "revision": 1,
       "name": "Blowgun",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-blowgun",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-ammunition",
+        "weapon-property-loading"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Ranged",
+              "range": {
+                "normal": 25,
+                "long": 100
+              },
+              "throw_range": null,
+              "properties": [
+                "ammunition",
+                "loading"
+              ],
+              "damage": {
+                "count": 0,
+                "sides": 0,
+                "fixed": 1,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "crossbow-hand",
       "revision": 1,
       "name": "Crossbow, hand",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-crossbow-hand",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-ammunition",
+        "weapon-property-light",
+        "weapon-property-loading"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Ranged",
+              "range": {
+                "normal": 30,
+                "long": 120
+              },
+              "throw_range": null,
+              "properties": [
+                "ammunition",
+                "light",
+                "loading"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 6,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "crossbow-heavy",
       "revision": 1,
       "name": "Crossbow, heavy",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-crossbow-heavy",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-ammunition",
+        "weapon-property-heavy",
+        "weapon-property-loading",
+        "weapon-property-two-handed"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Ranged",
+              "range": {
+                "normal": 100,
+                "long": 400
+              },
+              "throw_range": null,
+              "properties": [
+                "ammunition",
+                "heavy",
+                "loading",
+                "two-handed"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 10,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "longbow",
       "revision": 1,
       "name": "Longbow",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-longbow",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-ammunition",
+        "weapon-property-heavy",
+        "weapon-property-two-handed"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Ranged",
+              "range": {
+                "normal": 150,
+                "long": 600
+              },
+              "throw_range": null,
+              "properties": [
+                "ammunition",
+                "heavy",
+                "two-handed"
+              ],
+              "damage": {
+                "count": 1,
+                "sides": 8,
+                "fixed": 0,
+                "type": "piercing"
+              },
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",
       "id": "net",
       "revision": 1,
       "name": "Net",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "equipment-net",
-      "rules": [],
-      "inputs": {},
+      "rules": [
+        "making-an-attack",
+        "proficiency-bonus",
+        "weapon-property-thrown",
+        "weapon-property-special"
+      ],
+      "inputs": {
+        "two_handed": "boolean"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "weapon-profile"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "resolve_weapon",
+          "version": 1,
+          "when": true,
+          "output": "weapon",
+          "params": {
+            "rules": {
+              "category": "Martial",
+              "attack_kind": "Ranged",
+              "range": {
+                "normal": 5,
+                "long": 15
+              },
+              "throw_range": {
+                "normal": 5,
+                "long": 15
+              },
+              "properties": [
+                "thrown",
+                "special"
+              ],
+              "damage": null,
+              "two_handed_damage": null
+            },
+            "two_handed": {
+              "input": "two_handed"
+            }
+          }
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "equipment",

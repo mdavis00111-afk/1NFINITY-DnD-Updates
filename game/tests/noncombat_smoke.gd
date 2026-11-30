@@ -269,8 +269,22 @@ func run() -> void:
 		expect(not action(cid,"spell_cast",{"spell_id":"fireball","source":"prepared","slot_level":3,"target_id":session.token(cid)["actor_id"]}).get("ok",false),"Unsupported spell accepted")
 	else:
 		expect(false,"Caster campaign migration failed")
+	weapon_projection_fixture()
 	combat_potion_fixture(master)
 	finish()
+
+func weapon_projection_fixture() -> void:
+	var spear=PROFILE_CATALOGUE.lookup("equipment","spear").get("profile",{})
+	var one=EXECUTOR.weapon_profile(spear,false).get("weapon",{})
+	var two=EXECUTOR.weapon_profile(spear,true).get("weapon",{})
+	expect(one.get("damage",{}).get("sides")==6 and two.get("damage",{}).get("sides")==8,"M04 versatile weapon dice differ from canonical grip")
+	var thrown: Dictionary=two.get("throw_range",{})
+	expect(thrown.get("normal")==20 and thrown.get("long")==60,"M04 spear throw range differs from canonical data")
+	var greatsword=PROFILE_CATALOGUE.lookup("equipment","greatsword").get("profile",{})
+	expect(not EXECUTOR.weapon_profile(greatsword,false).get("ok",false),"M04 weapon projection accepted a one-handed greatsword")
+	var net=PROFILE_CATALOGUE.lookup("equipment","net").get("profile",{})
+	var net_rules=EXECUTOR.weapon_profile(net,false).get("weapon",{})
+	expect(net_rules.has("damage") and net_rules["damage"]==null and "special" in net_rules.get("properties",[]),"M04 net acquired invented damage or lost its special property")
 
 func combat_potion_fixture(master: String) -> void:
 	var campaign=base.create_campaign("M03 combat potion",master,"tavern","standard")
@@ -288,6 +302,10 @@ func combat_potion_fixture(master: String) -> void:
 		expect(false,"Combat potion opponent unavailable")
 		return
 	var potion_id: String=items(id).get("magic:potion-of-healing-common","")
+	var dagger_id: String=items(id).get("dagger","")
+	if not action(id,"equip",{"instance_id":dagger_id,"slot":"main_hand","grip":"one_handed"}).get("ok",false):
+		expect(false,"M04 dagger could not be equipped")
+		return
 	var encounter=session.encounter_start(id,request(id,"encounter_start",{"participant_ids":[actor_id,opponent]}),true)
 	if potion_id.is_empty() or not encounter.get("ok",false):
 		expect(false,"Combat potion initiative failed")
@@ -319,3 +337,12 @@ func combat_potion_fixture(master: String) -> void:
 	expect(equipped.get("ok",false) and equipped.get("result",{}).get("combat_budget")=="action","M04 shield equip did not settle one action")
 	expect(base.actor_record(id)["combat"]["armor_class"]==14,"M04 shield equip did not project AC")
 	expect(registry.execute(id,shield_request,review).get("replayed",false) and session.token(id)["revision"]==shield_revision,"M04 shield equip replay committed twice")
+	for active_id in [actor_id,opponent]:
+		var next=session.encounter_advance(id,request(id,"encounter_advance",{"encounter_id":active["id"],"active_actor_id":active_id}))
+		if not next.get("ok",false):
+			expect(false,"M04 weapon fixture could not advance to the next player turn")
+			return
+	var attack_request=request(id,"encounter_attack",{"encounter_id":active["id"],"attacker_id":actor_id,"target_id":opponent,"weapon_instance_id":dagger_id})
+	var attack=session.encounter_attack(id,attack_request)
+	expect(attack.get("ok",false),"M04 equipped dagger attack failed: "+str(attack.get("error","")))
+	expect(session.encounter_attack(id,attack_request).get("replayed",false),"M04 weapon action did not replay")
