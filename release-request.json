@@ -1,6 +1,9 @@
 {
-  "version": "0.0.49",
-  "source_commit": "21ad0e67a5c47712f119a902b60ee83e2019d831",
-  "approved_new_paths": [],
-  "notes": "Adds a YOU vs THEM fight lineup with portraits and separate add and remove controls for allies and opponents. Godot rolls initiative after the player confirms the lineup."
+  "version": "0.0.50",
+  "source_commit": "fa07ab40305c5f18a10459ab08dd890f68ab9024",
+  "approved_new_paths": [
+    "themes/combat_outcomes/active_combat.png",
+    "themes/combat_outcomes/fight_lineup.png"
+  ],
+  "notes": "Uses the supplied YOU vs THEM artwork with editable rosters and Roll New. Opens the dedicated Combat screen after initiative and restores the original full-screen Victory and Withdraw artwork."
 }
