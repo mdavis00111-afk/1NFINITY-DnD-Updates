@@ -28,6 +28,8 @@ M04 ordered Steps 4–6 checkpoint `2a3cea464925b99857ba3200fb79a8277ba87db6`: r
 
 Owner gate clarification and sourced feature checkpoint `1ed68bf8b1c398c9188315f3a9dbefcb7969e553`. Missing or unsuitable artwork remains tracked for backfill. Rules genuinely absent from approved source may carry forward with recorded evidence. Eight additional sourced feature projections passed authoring and focused Godot checks. The remaining 421 missing mechanics need individual review. The artwork backlog no longer blocks the staged build. Live stays v0.0.61.
 
+M04 missing-items checkpoint `fdc70368d296664a876239f1734ad013cca07e07` accounts for all 421 unresolved mechanics, links the 544-item artwork backlog and preserves the Fire Bolt and Mage Hand carry-forwards. Twenty-six records have a specific reviewed next action and 395 retain pinned RAW review tasks. The exact ledger match and deterministic report are exercised by the authoring checks. Live remains v0.0.61.
+
 ## M03 potion and item artwork checkpoint
 
 Codex / workspace and GitHub connector. Scope approved for M03 on `feature/mechanical-m03-slices`, reconciling coordination base `21f65d6dff92119a0ab4d8d3af41e766898a1476` with the verified M02 foundation `1189399d70d2a2cd6702bc578e7fb2e9a175e524`. The owner confirmed use of the existing atlas. No ZIP dependency. [M03 evidence](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/blob/2d97922ff358975f6b3c0c73b089d75f98c73e2f/docs/mechanical-restructure/03-engine-slices.md#development-checkpoint) covers the executable potion, GUI SQL mapping and reproducible report. Both spell slices still need typed, verified local facts. Mage Hand also needs durable effect lifecycle support. No release or live Gemini.
