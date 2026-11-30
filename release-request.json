@@ -1,6 +1,6 @@
 {
-  "version": "0.0.56",
-  "source_commit": "74803996ef0154b191426c8d6b1e6cd4b54e8600",
+  "version": "0.0.57",
+  "source_commit": "f37834e381a4396cbbd71de0f82e064f5ed5f42f",
   "approved_new_paths": [],
-  "notes": "Labels the Gemini BLOCK_NONE setting explicitly in the Developer content rules menu."
+  "notes": "Shows the full player purse, makes change at 2014 coin rates for confirmed local payments, and recovers incomplete encounter lineups."
 }
