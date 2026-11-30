@@ -1,5 +1,9 @@
 # Active development handoff
 
+## M02 mechanical foundation — active
+
+Codex / workspace and GitHub connector. Owner authorized M02 from `132a108777802fe57c04757c754513effeb1e47d`, branch `feature/mechanical-m02-foundation`. Write scope is the mechanical catalogue schema, builder, loader, receipt adapter, isolated fixtures and handoff docs. M03 gameplay routing and publication remain pending. Live Gemini is on hold.
+
 ## Mechanical SQL and Godot restructure — M01 delivered for review
 
 Codex / workspace and GitHub connector. Owner authorized M01 design and evidence only on `docs/mechanical-m01-contract` from `26be76425753e124ccbcd75bc8c656b67d35c589`. Live baseline v0.0.61. The [M01 package](docs/mechanical-restructure/01-contract.md#delivered-for-review) records the audited inventory, proposed mechanical SQLite and Godot contract, shared translator requirements, source gaps, four dry examples and fixtures. The [master list](docs/mechanical-restructure/README.md) records sequencing. Validate M01 with TESTING.md. Next, review the contract choices and explicitly authorize M02. No runtime ownership or release. Live Gemini remains on hold.
