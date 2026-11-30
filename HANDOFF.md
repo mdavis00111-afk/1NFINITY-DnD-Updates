@@ -2,6 +2,8 @@
 
 ## Owner-authorized 0.0.45 playtest
 
+Published on the live Godot updater channel at `6d658c6`, pinned source `886fee11de542486d44a98c811f9100ca65c4ff4`. The manifest and representative direct downloads were verified. The next step is the owner's Windows and live Gemini playtest. See NEXT_CHAT.md.
+
 Integrated portrait checkpoint `3cd818b` from `fix/classified-portrait-grids`. The five original sheets retain their original blobs. The game distributes the five PNGs, the 500-entry catalogue and the grid loader. The in-game header can shorten to fit wider portraits. Character creator, character sheet and NPC cards fit the portrait without stretching or cover-cropping. The manual crop workflow still saves the selected crop and original separately. Adventure's scene prompt asks the DM to name the participants and pause when hostilities actually start. The existing translator, encounter validation, separate Combat history and verified Adventure aftermath handle the handover. The owner will test conversation, outdoors and mapping, and two ways to start a fight on Windows with live Gemini. See NEXT_CHAT.md and TESTING.md.
 
 ## Contextual gameplay and campaign cartography

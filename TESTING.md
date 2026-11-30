@@ -1,6 +1,10 @@
 # Validation and release evidence
 
-## Alpha 0.0.45 candidate verification
+## Alpha 0.0.45 live publication
+
+The public updater manifest serves 0.0.45 from publication `6d658c6` and pins source `886fee11de542486d44a98c811f9100ca65c4ff4`. All 601 manifest entries match the pinned source tree. Twelve direct public downloads, including the five originals and both version stamps, match the manifest hashes. Only the two version stamps differ from verified candidate `373db83` under `game/`. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46339758831)
+
+### Candidate verification
 
 All five original PNG Git blob identities were checked. The catalogue has 500 bounded entries and 500 unique crops by pixel hash. Godot 4.7.2 Linux imported the exact sheets and loaded all 500 atlas entries. The rendered X11 `portraits-and-loss` fixture passed, checking representative player and NPC allocation, stable NPC results, custom portrait precedence, crop placement and saving, unchanged source bytes, and Game Over. The headless `shared-adventure`, `shared-combat`, `contextual-cartography` and `clipboard-diagnostics` fixtures passed with disposable SQLite and scripted replies. The combat fixture passes the original natural and direct fight inputs through the Adventure prompt and checks both handovers, isolated combat context and Adventure recovery. Rendered X11 `workspace-fit` passed on a fresh disposable profile at 1268 × 716, and the capture shows the shorter player portrait frame. The first combined runner reused a fixture profile, so the workspace fixture refused to start and was rerun in isolation. These checks ran `godot --path <disposable-project> --script res://tests/semantic_integration_smoke.gd -- --<mode>` with `--headless` for the nonvisual modes. The live provider's interpretation and the Windows installer are owner acceptance checks.
 
