@@ -1,6 +1,12 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.44 owner playtest
+
+- Bounded prior-turn context helps the shared translator resolve current references, including accepted quoted payments.
+- An independent Gemini mapper charts the starting region and newly disclosed geography. Godot saves the chart and confirms travel before briefing the Adventure DM on arrival or return.
+- Evidence-backed waits advance the clock. Established object interactions, scoped coin transfers and new Guard encounter entry reuse the existing mechanics.
+
 ## 0.0.43 owner playtest
 
 - Gameplay Gemini HTTP 404 and server errors trigger up to three resends, ten seconds apart. **Try again** resumes the saved turn if all resends fail.

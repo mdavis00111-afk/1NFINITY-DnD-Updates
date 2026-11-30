@@ -1,6 +1,6 @@
 {
-  "version": "0.0.43",
-  "source_commit": "bb8cc2dcbb4ab6aa2762d6cbc7d031f0b719e780",
+  "version": "0.0.44",
+  "source_commit": "9d365d6dbb17d33b226e87f88623f575828d2a25",
   "approved_new_paths": [],
-  "notes": "Gameplay Gemini HTTP 404 and server errors retry up to three times, ten seconds apart. Try again resumes the saved turn if Gemini is still unavailable. The workspace has clearer header, dice, equipment, spell-slot and inventory spacing, and party portraits and names fit their cards."
+  "notes": "Recent turns help the shared translator resolve references without replaying them. Godot records accepted coin transfers and waits. A dedicated mapper charts the starting region and places disclosed during play. Confirmed travel supplies the saved destination briefing. Newly introduced guards can enter initiative."
 }
