@@ -1,6 +1,6 @@
 {
-  "version": "0.0.47",
-  "source_commit": "47269ae9516c8959e9a8c4adfacbb6def1d68e07",
+  "version": "0.0.48",
+  "source_commit": "69e14afcd3da3fe566890070fec0dc98a60e4b00",
   "approved_new_paths": [],
-  "notes": "Uses JSON mode for DM return translation and mapping, addressing empty combat commands and mapper schema rejection. Fixes the equipment-slot dialog opening over an existing modal."
+  "notes": "Prepares local story-only NPCs with a pinned baseline when a verified encounter starts. Saved encounters blocked on missing Dexterity can resume through Turn / Retry."
 }
