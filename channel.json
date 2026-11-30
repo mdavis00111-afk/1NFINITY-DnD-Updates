@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.57",
-  "source_commit": "c700113b1203a0b306ffc3c0fa74d5015a6ace46",
-  "notes": "Shows the full player purse, makes change at 2014 coin rates for confirmed local payments, and recovers incomplete encounter lineups.",
+  "version": "0.0.58",
+  "source_commit": "67c6b4ee2046ce340b612a7058e4ec149fab0ad2",
+  "notes": "Uses one simple translator instruction and a Godot-owned command list with per-command fields. Gives both directions the last five messages to resolve references such as a quoted price.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -2002,11 +2002,11 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "6b6ec4d48e8c6155f293dd53bafc18b45a04f843"
+      "blob": "ad2a7d38d82503b6aae01a3296cb5836c50cfb61"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "64d6a72fe2c266918606a07b810b4c11c6885d49"
+      "blob": "69f6628fa16bddfd0ce89402c0da6ab7e6c5a6c0"
     },
     {
       "path": "gameplay/semantic_policy.gd",
@@ -2014,7 +2014,7 @@
     },
     {
       "path": "gameplay/tool_registry.gd",
-      "blob": "12ad92c87ae844ee745d0805b98433bad725cb27"
+      "blob": "b6575dec62e3c568e2c4cc878bda1cc39e94b3e6"
     },
     {
       "path": "gameplay/turn_context.gd",
@@ -2118,7 +2118,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "e2341daf6b40be77ea9c9e0a1c6b0ee5e14d1b8a"
+      "blob": "b8e9f89d0fba9cd80b0839397761a59e01dcc409"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2254,7 +2254,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "6a6356fd46276de295fd200dd2f46e1f858a5a40"
+      "blob": "683759fef12ca76f3f56c0f6fb004a29e8fef0f9"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2394,7 +2394,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "a758e3a841b137329ece39f22dfa7b4809c1cbea"
+      "blob": "9ebecc78d8df54890b51ea307c49965c5d63b422"
     },
     {
       "path": "world/geography_reconciler.gd",
