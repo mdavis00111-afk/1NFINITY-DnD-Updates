@@ -2,7 +2,7 @@
 
 ## v0.0.56 Gemini content threshold label
 
-Godot 4.7.2 passed the headless syntax check for `main.gd`. A local request-payload check with disposable settings saved `BLOCK_NONE` for one Standard category, confirmed that exact value in `safetySettings`, and confirmed another category retained `BLOCK_ONLY_HIGH`. No provider call was made. Owner UI acceptance is pending.
+Godot 4.7.2 passed the headless syntax check for `main.gd`. A local request-payload check with disposable settings saved `BLOCK_NONE` for one Standard category, confirmed that exact value in `safetySettings`, and confirmed another category retained `BLOCK_ONLY_HIGH`. No provider call was made. The v0.0.56 public manifest matched all 603 entries in the pinned tree. The menu script and both version stamps matched their public download hashes. Owner UI acceptance is pending.
 
 ## v0.0.55 menu restructure
 

@@ -2,7 +2,7 @@
 
 ## Gemini content threshold label
 
-Codex / workspace and GitHub connector. Base `50dd86c94e1d50a778021c02e208d8b5fd4a6662`, branch `fix/explicit-gemini-block-none`. The four existing threshold menus explicitly label `BLOCK_NONE (no category filter)`. The existing save and request path was verified locally. Ready for v0.0.56 packaging and owner UI acceptance. Live Gemini remains on hold.
+Codex / workspace and GitHub connector. Base `50dd86c94e1d50a778021c02e208d8b5fd4a6662`, branch `fix/explicit-gemini-block-none`. The four existing threshold menus explicitly label `BLOCK_NONE (no category filter)`. The existing save and request path was verified locally. Published v0.0.56 at `35b1a925b3c91b749b45fb68d3e2bea607169257`, pinned source `21788f7fa53f899d0a217940cbae0b699435607a`. All 603 updater manifest entries and the three changed downloads were verified. Owner UI acceptance is pending. Live Gemini remains on hold.
 
 ## Menu navigation restructure
 
