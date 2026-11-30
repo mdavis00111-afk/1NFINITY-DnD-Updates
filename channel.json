@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.54",
-  "source_commit": "cfecc77c5cc1d882c104846bd3c026240cb2d2d4",
-  "notes": "Corrects four visually mismatched portrait atlas species/role labels. Existing portrait art and saved references are unchanged.",
+  "version": "0.0.55",
+  "source_commit": "5c5323ee97303eba87cfecca6a986e57d4334304",
+  "notes": "Reorganizes the opening menu, campaign and character managers, and Developer settings. Preserves unfinished campaign setup when creating a character and adds a fullscreen toggle and Google AI Studio link.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -786,7 +786,7 @@
     },
     {
       "path": "campaigns/campaign_manager.gd",
-      "blob": "35d80a0946c84b0edcc8e8334d733c791fb2be3e"
+      "blob": "39423fe7c5534b417d6abdc1d4d7a18196758c4d"
     },
     {
       "path": "campaigns/campaign_starts.gd",
@@ -2030,7 +2030,7 @@
     },
     {
       "path": "main.gd",
-      "blob": "d4b5ea0a7e8249cd3fbe87c9b95cbafad04965e1"
+      "blob": "b9ec5c1cb8ec0973dc0a684b45821bbca6e51d08"
     },
     {
       "path": "main.tscn",
@@ -2086,11 +2086,11 @@
     },
     {
       "path": "players/character_creator.gd",
-      "blob": "6359f8d2889ab4117ca8a160fd822bd5d0d8640e"
+      "blob": "1f975cba057290a31eb23f39b08070b7bd318f1a"
     },
     {
       "path": "players/character_manager.gd",
-      "blob": "44183b2d74501f37afbab46e3d9266dcfdc84e3d"
+      "blob": "adb33ac61ff84daba9efb768038f74838f5b7bed"
     },
     {
       "path": "players/character_sheet.gd",
@@ -2118,7 +2118,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "f3b3532f15baa9d532f54e16f719602fd98eefd6"
+      "blob": "f82e0a7268d4fd67574292735246fd52c4056d89"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2394,7 +2394,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "c97e08fd3a1433a6767d2d3ce65f8c1faa80c573"
+      "blob": "8e0e3bc2e77e032b271ed7f7cbce42f35c275fca"
     },
     {
       "path": "world/geography_reconciler.gd",
