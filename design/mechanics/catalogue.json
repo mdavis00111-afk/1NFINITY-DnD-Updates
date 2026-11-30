@@ -2656,7 +2656,22 @@
       "heavy_disadvantage_sizes": [
         "small",
         "tiny"
-      ]
+      ],
+      "ammunition_by_weapon": {
+        "crossbow-light": "crossbow-bolt",
+        "shortbow": "arrow",
+        "sling": "sling-bullet",
+        "blowgun": "blowgun-needle",
+        "crossbow-hand": "crossbow-bolt",
+        "crossbow-heavy": "crossbow-bolt",
+        "longbow": "arrow"
+      },
+      "close_hostile_distance_feet": 5,
+      "cover_ac": {
+        "none": 0,
+        "half": 2,
+        "three_quarters": 5
+      }
     }
   }
 }

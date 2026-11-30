@@ -1,5 +1,9 @@
 # Active development handoff
 
+## M04 checkpoint D — source only
+
+ChatGPT lead / GitHub connector; base `e0f63098dd968ea9cd9d8bad64a134dac865fe4c`. M04 D: authored canonical ammunition relationships and pure verified-context weapon projection for melee/ranged/thrown ability, range, cover and visibility. Not wired into encounter execution: current encounter has no verified distance/cover/visibility state; atomic ammo and thrown-item debit, loading and recovery remain outstanding. Existing attack route unchanged. No native or compilation tests. Changed catalogue.json and game/rules/weapon_attack_context.gd plus brain/handoff/current-work. Live unchanged; coordination pending.
+
 ## M04 checkpoint C — source only
 
 ChatGPT lead / GitHub connector; base `76a85756995db85889c92a1caf79accfb4923015`. M04 C: SQL unarmed and weapon attack parameters linked to making-an-attack; ordinary unarmed damage, heavy weapon disadvantage, armour nonproficiency disadvantage and two-handed grip checks routed through existing attack settlement. Ranged/throwing and special weapons remain gated; verified distance, cover, ammunition and atomic debit still required. No compilation/native tests; schema v4 requires DB/digest rebuild. Coordination reconciliation pending. Live v0.0.61 unchanged.

@@ -2,6 +2,8 @@
 
 ## Mechanical SQL and Godot restructure
 
+M04 D: authored canonical ammunition relationships and pure verified-context weapon projection for melee/ranged/thrown ability, range, cover and visibility. Not wired into encounter execution: current encounter has no verified distance/cover/visibility state; atomic ammo and thrown-item debit, loading and recovery remain outstanding. Existing attack route unchanged. No native or compilation tests.
+
 M04 C: SQL unarmed and weapon attack parameters linked to making-an-attack; ordinary unarmed damage, heavy weapon disadvantage, armour nonproficiency disadvantage and two-handed grip checks routed through existing attack settlement. Ranged/throwing and special weapons remain gated; verified distance, cover, ammunition and atomic debit still required. No compilation/native tests; schema v4 requires DB/digest rebuild.
 
 M04 checkpoint B: existing melee attack and armour/shield AC projections read reviewed SQL parameters after canonical verification, retaining legacy fallback, custom definitions and existing transaction boundaries. Compiler compares parameters against pinned RAW payload. Source only; no compilation or native tests. Unarmed, ranged/ammunition, restrictions, resources and icons remain open; rebuild DB/digest before testing.
