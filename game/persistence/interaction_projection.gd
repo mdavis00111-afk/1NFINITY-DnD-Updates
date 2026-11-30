@@ -79,7 +79,7 @@ static func role_memory_commands(actor_id: String, encounter_id: String) -> Arra
 		role_filter = "json_extract(e.payload,'$.dm_conversation')=?"
 		args.append(encounter_id)
 	var base = " FROM events e WHERE e.kind='narration' AND "+PUBLIC+" AND "+LINKED+" AND "+role_filter
-	var moves = SQL.stmt("SELECT e.id,e.turn,e.kind,e.payload"+base+" ORDER BY e.id DESC LIMIT 6",args)
+	var moves = SQL.stmt("SELECT e.id,e.turn,e.kind,e.payload,(SELECT receipt.payload FROM turn_narrations n JOIN turn_receipts tr ON tr.turn_id=n.turn_id JOIN events receipt ON receipt.id=tr.event_id WHERE n.event_id=e.id) AS receipt_event"+base+" ORDER BY e.id DESC LIMIT 6",args)
 	var recap = SQL.stmt("SELECT e.id,json_extract(e.payload,'$.narrative_recap') AS recap"+base+" AND json_type(e.payload,'$.narrative_recap')='text' AND length(json_extract(e.payload,'$.narrative_recap')) BETWEEN 1 AND 3000 ORDER BY e.id DESC LIMIT 1",args)
 	return [moves,recap]
 

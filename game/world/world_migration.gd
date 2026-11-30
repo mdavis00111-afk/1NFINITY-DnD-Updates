@@ -1,5 +1,6 @@
 extends RefCounted
 ## Versioned, additive campaign-local extension. No master data access.
+const DTO = preload("res://world/world_dto.gd")
 const SQL = preload("res://systems/sqlite.gd")
 const BASE = preload("res://campaigns/campaign_store.gd")
 const VERSION = "1"
@@ -55,6 +56,10 @@ func ensure(id: String) -> Dictionary:
 	# Only actual saved player position plus an existing committed start event is
 	# evidence of a visited place. Other legacy locations remain undisclosed.
 	commands.append(SQL.stmt("INSERT INTO world_discovery(id,location_id,status,visibility,first_event_id,last_visit_event_id) SELECT l.id,l.id,'visited','player',e.id,e.id FROM locations l JOIN actors a ON a.location_id=l.id JOIN events e ON e.id=(SELECT min(id) FROM events WHERE kind='campaign_created' AND turn=0) WHERE a.id=? AND a.kind='player' AND l.id=?",[record.get("actor_id",""),record.get("location_id","")]))
+	if DTO.id_valid(record.get("map_origin_id")):
+		commands.append(SQL.stmt("UPDATE world_places SET precision='approximate',uncertainty_miles=0 WHERE location_id IN (?,?) AND EXISTS(SELECT 1 FROM locations l WHERE l.id=world_places.location_id AND l.x=0 AND l.y=0)",[record["map_origin_id"],record.get("location_id","")]))
+		if DTO.id_valid(record.get("map_area_id")):
+			commands.append(SQL.stmt("INSERT OR IGNORE INTO world_discovery(id,location_id,status,visibility,first_event_id) SELECT l.id,l.id,'observed','player',e.id FROM locations l JOIN events e ON e.id=(SELECT min(id) FROM events WHERE kind='narration' AND turn=0) WHERE l.id=?",[record["map_area_id"]]))
 	# Seed only committed turn-zero descriptive data and provenance. Preserve
 	# raw legacy coordinates, actor payloads and original event records.
 	var opening = SQL.run(path,[SQL.stmt("SELECT e.id,e.payload,l.id AS location_id,l.payload AS location_payload FROM events e JOIN locations l ON l.id=? WHERE e.kind='narration' AND e.turn=0 ORDER BY e.id LIMIT 1",[record.get("location_id","")])],true)

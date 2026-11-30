@@ -178,9 +178,12 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 				return verdict
 
 	elif kind=="object_interact":
-		return {"ok":false,"error":"Unlocked and unobstructed object state is not established."}
+		if not dm_selected:
+			return {"ok":false,"error":"Unlocked and unobstructed object state is not established."}
 	elif kind=="wait":
-		return {"ok":false,"error":"Safe uninterrupted duration is not established locally."}
+		if job.get("dm_wait_seconds")!=args["seconds"] or not RAW.actor_ready(state["actor"],false):
+			return {"ok":false,"error":"Safe uninterrupted duration is not established locally."}
+		ruling={"safe_nonmechanical":true,"seconds":args["seconds"],"establish_clock":state["elapsed_seconds"]==null}
 	else:
 		return {"ok":false,"error":"Action has no supported local contextual authorization."}
 	for section in REG.TOOLS[kind][2]:

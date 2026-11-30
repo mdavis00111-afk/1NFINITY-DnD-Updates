@@ -78,7 +78,7 @@ func run() -> void:
 		var schema = OPENING.response_schema(start_id)
 		var properties = schema["properties"]
 		var packet = GEMINI.request_payload(OPENING.prompt({"start_id":start_id,"maturity_id":"family","title":"Fixture campaign"}),schema)
-		expect(schema["required"]==OPENING.KEYS and not schema["additionalProperties"] and properties["start_id"]["enum"]==[start_id],"Opening schema scope "+start_id)
+		expect(schema["required"]==OPENING.KEYS+["starting_area"] and not schema["additionalProperties"] and properties["start_id"]["enum"]==[start_id],"Opening schema scope "+start_id)
 		expect(properties["npcs"]["minItems"]==(1 if start_id in OPENING.POPULATED else 0),"Opening schema NPC bounds "+start_id)
 		expect(packet["generationConfig"].get("responseMimeType")=="application/json" and packet["generationConfig"].get("responseJsonSchema")==schema and not packet.has("safetySettings"),"Structured request config "+start_id)
 		expect(str(packet["contents"][0]["parts"][0]["text"]).contains("FOR THIS SCENE:") and str(packet["contents"][0]["parts"][0]["text"]).contains(OPENING.PHASE_RULES),"Opening phase not trusted instruction "+start_id)

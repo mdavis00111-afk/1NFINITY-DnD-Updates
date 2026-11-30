@@ -806,7 +806,7 @@ func transfer(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	if not DTO.id_valid(from_id) or not DTO.id_valid(to_id) or from_id==to_id or not state["actor_id"] in [from_id,to_id]:
 		return fail("One participant must be the controlled actor.")
 	var npc=to_id if from_id==state["actor_id"] else from_id
-	var visible=read(state,[SQL.stmt("SELECT a.id FROM actors a JOIN actor_instances i ON i.actor_id=a.id WHERE a.id=? AND a.kind='npc' AND a.location_id=? AND i.visibility='player'",[npc,state["location_id"]])])
+	var visible=read(state,[SQL.stmt("SELECT a.id,CASE WHEN i.actor_id IS NULL THEN 1 ELSE 0 END AS descriptive FROM actors a LEFT JOIN actor_instances i ON i.actor_id=a.id WHERE a.id=? AND a.kind='npc' AND a.location_id=? AND (i.visibility='player' OR (?='currency_transfer' AND i.actor_id IS NULL AND json_extract(a.payload,'$.descriptive_only')=1 AND EXISTS(SELECT 1 FROM world_links w JOIN events e ON e.id=w.source_event_id WHERE w.actor_id=a.id AND e.kind='narration' AND (json_extract(e.payload,'$.phase')='opening' OR json_extract(e.payload,'$.b4_reconciled')=1) AND COALESCE(json_extract(e.payload,'$.visibility'),'player')='player' AND COALESCE(json_extract(a.payload,'$.public'),1)=1)))",[npc,state["location_id"],kind])])
 	if not visible.get("ok",false) or visible["sets"][0].size()!=1:
 		return fail("Local disclosed NPC unavailable; no enemy/combat transfers.")
 	var sender=read_owned(state,from_id)
@@ -820,7 +820,10 @@ func transfer(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	var commands=owned_guards(sender)
 	commands.append_array(owned_guards(receiver))
 	var result={"kind":kind,"from_actor_id":from_id,"to_actor_id":to_id}
+	var descriptive=DTO.sql_int(visible["sets"][0][0]["descriptive"])==1
 	if kind=="currency_transfer":
+		if descriptive and to_id==npc and not b.has("coins"):
+			b["coins"]={"cp":0,"sp":0,"ep":0,"gp":0,"pp":0}
 		if not coin_map(args["coins"]) or not coin_map(a.get("coins")) or not coin_map(b.get("coins")):
 			return fail("Currency denominations unavailable.")
 		var total=0
@@ -864,6 +867,11 @@ func transfer(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 		commands.append(SQL.stmt("INSERT INTO item_transfers(id,request_id,source_instance_id,destination_instance_id,definition_id,quantity,destination_actor_id,source_event_id) VALUES(?,?,?,?,?,?,?,"+EVENT+")",[make_id(),req["request_id"],iid,dest,def["id"],amount,to_id,req["request_id"]]))
 		result["instance_id"]=dest
 		result["quantity"]=amount
+	if descriptive and to_id==npc:
+		commands.append_array(mirror_commands(sender,a))
+		commands.append_array(mirror_commands(receiver,b))
+		action_seconds=6
+		return _commit(ctx,commands,result,"Payment recorded.")
 	if not coin_map(b.get("coins")) or not DTO.number(b.get("carrying_capacity_lb"),0,100000000):
 		return {"ok":false,"code":"invalid_data","error":"Recipient currency or carrying capacity is invalid."}
 	for item in receiver["items"].values():

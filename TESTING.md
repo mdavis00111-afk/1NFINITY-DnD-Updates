@@ -1,5 +1,11 @@
 # Validation and release evidence
 
+## Contextual gameplay and cartography
+
+Godot 4.7.2 Linux, disposable SQLite, scripted provider transport. The focused `contextual-cartography` mode checked that a new opening anchors its area, initial geometry settles against the committed opening, prior player and DM text resolves a current quoted payment, the player and descriptive NPC ledgers both update, a confirmed five-minute wait advances the clock, mapper output creates a newly disclosed destination, Godot executes the walking route before the arrival prompt, returning restores the inn and its NPC, and a newly introduced Guard receives its existing canonical equipment and enters initiative.
+
+The production map and combat paths use the existing world database, operation registry and combat scheduler. The added Guard core stats were checked against the attributed SRD 5.1 2014 transcription. Mapper output is approximate and the existing travel resolver applies time, route and actor checks. A live provider request and a native Windows client are owner acceptance checks. [Guard reference](https://github.com/5e-bits/5e-database/blob/main/src/2014/en/5e-SRD-Monsters.json)
+
 ## Alpha 0.0.43 live publication
 
 The approved packaging workflow published `2e22d3d`. The public updater manifest pins `23d77978cd679b0748bc20f7845efd09f27cecba`. All 594 manifest entries match the immutable source tree. Both version stamps and the three changed runtime scripts matched their public download hashes. Only the version stamps differ under `game/` from the tested candidate. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46325511423)

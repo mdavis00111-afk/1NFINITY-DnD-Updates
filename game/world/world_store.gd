@@ -55,6 +55,21 @@ func typed_rows(rows: Array) -> Array:
 
 # Player-safe pages, no raw payloads, private notes, undiscovered IDs or coordinates.
 # Each geometry list is tied to the corresponding page and complete for that page.
+func known_chart(token: Dictionary) -> Dictionary:
+	var result=read_sets(token,[
+		SQL.stmt("SELECT l.id,l.name,l.kind,l.parent_id,CASE WHEN w.precision IN ('approximate','surveyed') THEN l.x END AS x,CASE WHEN w.precision IN ('approximate','surveyed') THEN l.y END AS y FROM locations l JOIN world_places w ON w.location_id=l.id JOIN world_discovery d ON d.location_id=l.id WHERE "+VISIBLE+" ORDER BY l.id=? DESC,l.name LIMIT 96",[token["location_id"]]),
+		SQL.stmt(MAP_ROUTES+" ORDER BY r.id LIMIT 128"),
+		SQL.stmt(MAP_REGIONS+" ORDER BY r.id LIMIT 48")
+	])
+	if not result.get("ok",false):
+		return result
+	var places=typed_rows(result["sets"][0])
+	return {"ok":true,"units":"miles east and north","places":places,"routes":typed_rows(result["sets"][1]),"terrain":typed_rows(result["sets"][2]),"unanchored":not places.any(func(row): return row.get("x")!=null and row.get("y")!=null)}
+
+func charted_routes(token: Dictionary,destination: String) -> Dictionary:
+	var result=read_sets(token,[SQL.stmt("SELECT r.id,l.id AS destination_id FROM world_routes r JOIN world_discovery d ON d.route_id=r.id JOIN locations l ON l.id=CASE WHEN r.from_id=? THEN r.to_id ELSE r.from_id END JOIN world_discovery p ON p.location_id=l.id WHERE ? IN (r.from_id,r.to_id) AND (lower(trim(l.name))=lower(trim(?)) OR lower(trim(l.name))='the '||lower(trim(?)) OR 'the '||lower(trim(l.name))=lower(trim(?))) AND r.kind IN ('road','track','path','trail') AND r.distance_miles>0 AND d.visibility='player' AND d.status<>'unknown' AND p.visibility='player' AND p.status<>'unknown' ORDER BY r.id LIMIT 2",[token["location_id"],token["location_id"],destination,destination,destination])])
+	return {"ok":true,"routes":result["sets"][0]} if result.get("ok",false) else result
+
 func map_view(id: String, page: int = 0, limit: int = LIMIT) -> Dictionary:
 	if page<0 or page>100000 or limit<1 or limit>LIMIT:
 		return failure("Invalid map page.")

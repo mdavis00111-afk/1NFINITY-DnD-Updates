@@ -218,7 +218,7 @@ func generate(id: String,request: Dictionary,local_review: bool = false) -> Dict
 	var walk = str(block.get("speed",{}).get("walk","0")).get_slice(" ",0)
 	sheet["combat"].merge({"hp_temp":0,"active_effects":[],"exhaustion":0,"speed_feet":int(walk) if walk.is_valid_int() else 0})
 	var payload = legacy.duplicate(true)
-	payload.merge({"id":actor_id,"name":name,"occupation":args["occupation"],"location_id":args["location_id"],"descriptive_only":false,"public":args["visibility"]=="player","ruleset":CAT.RULESET,"catalog_revision":selected["revision"],"ability_scores":selected["ability_scores"],"ability_modifiers":modifiers,"combat":sheet["combat"],"coins":args["coins"],"carrying_capacity_lb":capacity,"attitude":legacy.get("attitude",args["attitude"]),"alignment":block.get("alignment"),"equipment":{"armor_id":"","shield_id":"","weapon_ids":[]}},true)
+	payload.merge({"id":actor_id,"name":name,"occupation":args["occupation"],"location_id":args["location_id"],"descriptive_only":false,"public":args["visibility"]=="player","ruleset":CAT.RULESET,"catalog_revision":selected["revision"],"ability_scores":selected["ability_scores"],"ability_modifiers":modifiers,"combat":sheet["combat"],"coins":legacy.get("coins",args["coins"]),"carrying_capacity_lb":capacity,"attitude":legacy.get("attitude",args["attitude"]),"alignment":block.get("alignment"),"equipment":{"armor_id":"","shield_id":"","weapon_ids":[]}},true)
 	if str(payload.get("portrait","")).is_empty():
 		payload["portrait"]=preload("res://players/portrait_art.gd").path_for(payload,block)
 	var commands: Array = []

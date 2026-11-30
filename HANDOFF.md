@@ -1,5 +1,9 @@
 # Active development handoff
 
+## Contextual gameplay and campaign cartography
+
+Codex Cloud Linux continued from `4d22d38` on `fix/contextual-turns-cartography`. Runtime scope covers campaign opening and mapping, the existing semantic adapter/controller and policy, interaction projection, NPC transfer and generation, and the existing world store and geography reconciler. The candidate carries a contextual cartography fixture, adapted map/arrival and input reference assertions, and an attributed 2014 Guard core record. Live Gemini and Windows are owner acceptance checks. See TESTING.md.
+
 ## Owner-authorized alpha 0.0.43
 
 Codex Cloud Linux prepared `release/0.0.43-prepare` from the verified retry and workspace candidate `bb8cc2dcbb4ab6aa2762d6cbc7d031f0b719e780`. Six focused Godot Linux checks passed. See TESTING.md. The owner directed publication when requested updates are complete. The live updater serves 0.0.43 from `2e22d3d` and pins `23d77978cd679b0748bc20f7845efd09f27cecba`. The public manifest, all 594 Git blobs and both served version stamps were verified. Windows and live Gemini remain owner acceptance checks. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46325511423)

@@ -245,7 +245,12 @@ func run() -> void:
 		expect(false,"Opening unavailable")
 		finish()
 		return
-	var raw=JSON.stringify({"start_id":"tavern","location_name":"Oak Inn","atmosphere":"A quiet room.","npcs":[{"name":"Mara","occupation":"Innkeeper","attitude":0}],"world_facts":["The floor is wooden."],"thumbnail_id":"tavern"})
+	var chart_fixture="--contextual-cartography" in OS.get_cmdline_user_args()
+	var opening_scene={"start_id":"tavern","location_name":"Oak Inn","atmosphere":"A quiet room.","npcs":[{"name":"Mara","occupation":"Innkeeper","attitude":0}],"world_facts":["The floor is wooden."],"thumbnail_id":"tavern"}
+	if chart_fixture:
+		opening_scene["starting_area"]={"name":"Oak Hollow","kind":"village"}
+		opening_scene["world_facts"]=["Oak Inn stands in Oak Hollow, a village.","Lark Hill is a hill north of Oak Hollow."]
+	var raw=JSON.stringify(opening_scene)
 	if not expect(base.commit_opening(id,opening["previous"],raw).is_empty(),"Opening"):
 		finish()
 		return
@@ -258,7 +263,7 @@ func run() -> void:
 	var state=session.token(id)
 	var npc_args={"generation_key":session.make_id(),"template_ids":["commoner"],"existing_actor_id":mara,"kind":"npc","name":"Mara","occupation":"Innkeeper","location_id":state["location_id"],"visibility":"player","sheet_visibility":"private","source_event_id":opening_event,"possessions":[{"definition_id":"dagger","quantity":2,"equipped_slot":null,"grip":null}],"coins":money(3),"attitude":null}
 	var npc_req={"schema_version":"2","campaign_id":id,"actor_id":state["actor_id"],"expected_revision":state["revision"],"request_id":session.make_id(),"kind":"actor_generate","args":npc_args}
-	if not expect(GENERATOR.new().generate(id,npc_req,true).get("ok",false),"Canonical disposable NPC upgrade"):
+	if not chart_fixture and not expect(GENERATOR.new().generate(id,npc_req,true).get("ok",false),"Canonical disposable NPC upgrade"):
 		finish()
 		return
 	if not bind(id):
@@ -269,6 +274,13 @@ func run() -> void:
 		if item["definition_id"]=="shield":
 			shield=item["instance_id"]
 	if not expect(not shield.is_empty(),"Owned shield"):
+		finish()
+		return
+	if chart_fixture:
+		await contextual_cartography_case(id,mara,opening_event)
+		ctrl.close_session()
+		workspace.queue_free()
+		ctrl.queue_free()
 		finish()
 		return
 	if "--menu-shortcuts" in OS.get_cmdline_user_args():
@@ -481,6 +493,102 @@ func menu_shortcuts_case(id: String) -> void:
 	await process_frame
 	expect(game.campaign_screen.workspace.composer.text=="Keep this draft after Esc.\nSecond line with spaces.  ","Reopened campaign restores the exact draft")
 	game.queue_free()
+
+func chart_place(name: String,kind: String,key: String,evidence: String) -> Dictionary:
+	return {"kind":"place","subject":{"id":null,"local_key":key},"name":name,"place_kind":kind,"parent":null,"region":null,"position":null,"precision":"provisional","uncertainty_miles":null,"elevation_feet":null,"terrain":null,"footprint":[],"population":null,"occupancy":"unknown","asset_id":null,"description":null,"visibility":"player","evidence":evidence}
+
+func contextual_cartography_case(id: String,npc: String,opening_event: int) -> void:
+	var state=session.token(id)
+	var map_store=preload("res://world/world_store.gd").new()
+	var map=map_store.map_view(id)
+	if not expect(map.get("ok",false) and map["party_location"]["x"]==0 and map["party_location"]["y"]==0 and map["locations"].any(func(row): return row["name"]=="Oak Hollow" and row["x"]==0 and row["y"]==0),"Opening anchors the named surrounding village and inn"):
+		return
+	var hill_text="Lark Hill is a hill north of Oak Hollow."
+	var source=session.source(state,opening_event)
+	var saved=preload("res://world/geography_reconciler.gd").new().commit_opening_chart(state,opening_event,source["data"]["text"],map["locations"].map(func(row): return row["id"]),[chart_place("Lark Hill","hill","hill",hill_text)],{"hill":{"x":0,"y":1.5}})
+	expect(saved,"Starting mapper facts commit against the saved opening")
+	ctrl.refresh()
+	var quote="Mara offers you the key for one gold piece."
+	expect(ctrl.submit(pipeline_intent(id,"What do I owe?")).get("ok",false),"Ask for a price")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate") or not await return_prose(quote,{}) or not await pump("idle"):
+		return
+	expect(ctrl.submit(pipeline_intent(id,"I settle up with her.")).get("ok",false),"Contextual acceptance")
+	if not await pump("interpret"):
+		return
+	var earlier=ctrl.adapter.payload["recent_reference"]
+	expect(earlier.any(func(row): return row["player"]=="What do I owe?" and row["dm"]==quote),"Translator can resolve a current reference from both sides of an earlier turn")
+	var payment={"kind":"currency_transfer","args":{"from_actor_id":state["actor_id"],"to_actor_id":npc,"coins":money(1)}}
+	reply({"player_transfer":payment})
+	if not await pump("narrate"):
+		return
+	var paid="Mara accepts the gold piece."
+	payment["evidence"]=paid
+	if not await return_prose(paid,{"operations":[payment]}) or not await pump("idle"):
+		return
+	var ledger=ctrl.registry.noncombat.read_owned(session.token(id),npc)
+	expect(session.token(id)["actor"]["coins"]["gp"]==4 and ledger.get("actor",{}).get("coins",{}).get("gp")==1,"The existing descriptive NPC and player ledgers settle the single gold once")
+	var wait_text="Five minutes pass without interruption."
+	expect(ctrl.submit(pipeline_intent(id,"I give it five minutes.")).get("ok",false),"Wait intent")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate") or not await return_prose(wait_text,{"wait":{"seconds":300,"evidence":wait_text}}) or not await pump("idle"):
+		return
+	expect(session.token(id)["elapsed_seconds"]==300,"Godot advances a verified wait")
+	var requested="I head for Alder Woods."
+	var passage="The way to Alder Woods is clear. Alder Woods is a forest beyond the crossroads."
+	expect(ctrl.submit(pipeline_intent(id,requested)).get("ok",false),"Uncharted destination accepted")
+	if not await pump("interpret"):
+		return
+	reply({"destination":"Alder Woods"})
+	if not await pump("narrate"):
+		return
+	expect(ctrl.inspect_dm_packet()["local_map"]["places"].any(func(row): return row["name"]=="Lark Hill" and row["y"]==1.5),"DM Local receives established coordinates")
+	if not await return_prose(passage,{"map_focus":{"destination":"Alder Woods","evidence":passage}}) or not await pump("map"):
+		return
+	expect(ctrl.adapter.payload["current_text"]==passage and ctrl.adapter.payload["current_player_action"]==requested,"Mapper receives the current map evidence and action")
+	reply({"facts":[chart_place("Alder Woods","forest","woods",passage)],"positions":[{"key":"woods","x":1.5,"y":0.5}],"terrain":[]})
+	if not await pump("narrate"):
+		return
+	var arrival=ctrl.inspect_dm_packet().get("arrival_page",{})
+	expect(arrival.get("location",{}).get("name")=="Alder Woods" and session.token(id)["location_id"]!=state["location_id"],"Godot commits travel before the destination page is sent")
+	if not await return_prose("You are at the edge of Alder Woods.",{}) or not await pump("idle"):
+		return
+	map=map_store.map_view(id)
+	expect(map["party_location"]["name"]=="Alder Woods" and map["travel"].size()==1,"Visited destination, coordinates and travel survive fresh SQLite readback")
+	var route=map["travel"][0]["route_id"] if not map["travel"].is_empty() else ""
+	if not expect(not route.is_empty(),"Walking route was recorded"):
+		return
+	expect(ctrl.submit(pipeline_intent(id,"Let's go back to the inn.")).get("ok",false),"Return journey accepted")
+	if not await pump("interpret"):
+		return
+	reply({"destination":"Oak Inn"})
+	if not await pump("narrate"):
+		return
+	var return_clear="The way back to Oak Inn is clear."
+	var travel={"kind":"travel","evidence":return_clear,"args":{"route_id":route,"destination_id":state["location_id"],"pace":"normal","fast_travel":false,"difficult":false}}
+	if not await return_prose(return_clear,{"travel":travel}) or not await pump("narrate"):
+		return
+	var back=ctrl.inspect_dm_packet().get("arrival_page",{})
+	expect(back.get("location",{}).get("name")=="Oak Inn" and back.get("people",[]).any(func(row): return row["name"]=="Mara"),"Returning restores the existing place and its residents")
+	if not await return_prose("You are back at Oak Inn.",{}) or not await pump("idle"):
+		return
+	var assault="Elin, the guard, thrusts a spear at you."
+	expect(ctrl.submit(pipeline_intent(id,"I step aside to let the guard pass.")).get("ok",false),"Current action before an NPC attack")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate"):
+		return
+	var actor={"template_ids":["guard"],"existing_actor_id":null,"kind":"npc","name":"Elin","occupation":"guard","location_id":state["location_id"],"visibility":"player","sheet_visibility":"private","possessions":[{"definition_id":"spear","quantity":1,"equipped_slot":"main_hand","grip":"one_handed"}],"coins":null,"attitude":null}
+	var hostile={"operations":[{"kind":"encounter_start","args":{"participant_ids":[state["actor_id"],"@0"]},"evidence":assault}],"discoveries":[{"kind":"actor_generate","args":actor,"evidence":assault}]}
+	if not await return_prose(assault,hostile) or not await pump("narrate"):
+		return
+	expect(ctrl.inspect_dm_packet().get("combat_entry",false) and session.encounter_read(id).get("encounter",{}).get("order",[]).size()==2,"Newly established guard receives a canonical identity before initiative and Combat briefing")
+
 
 func gemini_outage_case(id: String) -> void:
 	var input = "I ask Mara how the old bridge was built."
@@ -1550,7 +1658,7 @@ func shared_adventure_case(id: String) -> void:
 		expect(ctrl.submit(pipeline_intent(id,relay[0])).get("ok",false),"Unresolved intent reaches translator")
 		if not await pump("interpret"):
 			return
-		expect(not ctrl.adapter.payload["references"].has("recent_narration") and not outbound.back()["prompt"].contains(narration),"Outbound translator contains no previous DM prose")
+		expect(ctrl.adapter.payload["intent"]["args"]["text"]==relay[0] and ctrl.adapter.payload["recent_reference"].size()<=6 and outbound.back()["prompt"].contains("Recent turns are reference only"),"Outbound translator separates the current input from bounded historical reference")
 		reply(relay[1])
 		if not await pump("narrate"):
 			return
@@ -1558,7 +1666,7 @@ func shared_adventure_case(id: String) -> void:
 		reply(relay[2])
 		if not await pump("inbound"):
 			return
-		expect(ctrl.adapter.payload["text"]==relay[2] and not ctrl.adapter.payload.has("intent") and not ctrl.adapter.payload["references"].has("recent_narration"),"Inbound translator receives current prose, without earlier dialogue")
+		expect(ctrl.adapter.payload["text"]==relay[2] and not ctrl.adapter.payload.has("intent") and ctrl.adapter.payload["current_player_action"]==relay[0],"Inbound translator distinguishes current narration from current player intent and historical reference")
 		expect(not ctrl.adapter.transport.supplied_schema["properties"].has("continue") and not ctrl.adapter.transport.supplied_schema["properties"].has("lookup"),"Adventure schema excludes Combat-only fields")
 		reply(relay[3])
 		if not await pump("idle"):
@@ -1721,11 +1829,14 @@ func persistent_npc_location(id: String) -> void:
 			return
 		expect(outbound.back()["prompt"].contains("Map updates belong in geography.facts"),"Return translator receives map contract")
 		reply({"geography":{"facts":response["geography"]["facts"]}})
+		if not await pump("map"):
+			return
+		reply({})
 	else:
 		reply(response)
 	if not await pump("idle"):
 		return
-	expect(outbound.size()-calls==3,"Persistent world turn uses player translator, plain DM and return translator")
+	expect(outbound.size()-calls==(4 if "--dm-map" in OS.get_cmdline_user_args() else 3),"Persistent world turn uses shared translation, plain DM and mapper only for geographic proposals")
 	var after=durable_snapshot(id)
 	expect(after["actor"]==before["actor"] and after["owned"]==before["owned"],"Descriptive world creation preserves player mechanics")
 	var statements=[
@@ -1798,10 +1909,13 @@ func translated_map_travel(id: String,origin: String,destination: String,route: 
 	approved.erase("text")
 	approved["difficult"]=false
 	reply({"travel":{"kind":"travel","args":approved,"evidence":prose}})
-	if not await pump("idle"):
+	if not await pump("narrate"):
+		return
+	expect(ctrl.inspect_dm_packet().get("arrival_page",{}).get("location",{}).get("name")=="Willowfen","Typed map travel provides a confirmed arrival briefing")
+	if not await return_prose("The lane into Willowfen opens before you.",{}) or not await pump("idle"):
 		return
 	var reopened = preload("res://world/world_store.gd").new().map_view(id)
-	expect(outbound.size()-calls==2 and reopened["party_location"]["id"]==destination and reopened["party_location"]["status"]=="visited","Typed map choice needs only DM and return translation before committed movement")
+	expect(outbound.size()-calls==4 and reopened["party_location"]["id"]==destination and reopened["party_location"]["status"]=="visited","Typed map choice and verified arrival each use DM and shared return translation")
 	expect(reopened["travel"].size()==1 and reopened["travel_points"].size()==2,"Committed geometry for the red route survives a new map-store read")
 
 

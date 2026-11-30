@@ -207,6 +207,14 @@ func commit_opening(id: String, previous: String, raw: String) -> String:
 	# Recheck under the write lock. NULL violates meta.value NOT NULL and rolls back.
 	commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('opening_commit_guard',("+guard["sql"]+"))",guard["params"]))
 	commands.append(SQL.stmt("UPDATE locations SET name=?,payload=? WHERE id=?",[scene["location_name"],JSON.stringify(location),location_id]))
+	var area: Dictionary=scene.get("starting_area",{})
+	var area_id=""
+	if not area.is_empty():
+		area_id=PLAYER.new().make_id()
+		record["map_origin_id"]=area_id
+		record["map_area_id"]=area_id
+		commands.append(SQL.stmt("INSERT INTO locations(id,parent_id,kind,name,x,y,payload) VALUES(?,NULL,?,?,0,0,'{}')",[area_id,area["kind"],area["name"]]))
+		commands.append(SQL.stmt("UPDATE locations SET parent_id=?,x=0,y=0 WHERE id=?",[area_id,location_id]))
 	var maker = PLAYER.new()
 	var opening_npc_ids: Array = []
 	for npc in scene["npcs"]:
@@ -235,6 +243,11 @@ func commit_opening(id: String, previous: String, raw: String) -> String:
 			return "Unsupported world schema. No opening saved."
 		commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('opening_world_guard',(SELECT 'ok' FROM world_state WHERE campaign_id=? AND revision=CAST(? AS INTEGER) AND turn_number=0 AND pending_turn_id IS NULL AND EXISTS(SELECT 1 FROM world_places WHERE location_id=?) AND ((? IS NULL AND NOT EXISTS(SELECT 1 FROM meta WHERE key='gameplay_schema')) OR EXISTS(SELECT 1 FROM meta WHERE key='gameplay_schema' AND value=?))))",[id,1 if c2=="1" else 0,location_id,c2,c2]))
 		commands.append(SQL.stmt("UPDATE world_places SET description=?,public_description=?,source_event_id=(SELECT max(id) FROM events WHERE turn=0 AND kind='narration') WHERE location_id=?",[scene["atmosphere"],scene["atmosphere"],location_id]))
+		if not area_id.is_empty():
+			commands.append(SQL.stmt("INSERT INTO world_places(location_id,precision,uncertainty_miles,source_event_id) VALUES(?,'approximate',0,(SELECT max(id) FROM events WHERE turn=0 AND kind='narration'))",[area_id]))
+			commands.append(SQL.stmt("INSERT INTO world_discovery(id,location_id,status,visibility,first_event_id) VALUES(?,?,'observed','player',(SELECT max(id) FROM events WHERE turn=0 AND kind='narration'))",[maker.make_id(),area_id]))
+		if record.has("map_origin_id"):
+			commands.append(SQL.stmt("UPDATE world_places SET precision='approximate',uncertainty_miles=0 WHERE location_id=?",[location_id]))
 		for npc_id in opening_npc_ids:
 			commands.append(SQL.stmt("INSERT INTO world_links(id,location_id,actor_id,source_event_id) VALUES(?,?,?,(SELECT max(id) FROM events WHERE turn=0 AND kind='narration'))",[maker.make_id(),location_id,npc_id]))
 		if c2=="1":

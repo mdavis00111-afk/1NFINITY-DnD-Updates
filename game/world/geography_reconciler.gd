@@ -30,6 +30,7 @@ var accepted_relations: Array = []
 var db_error = false
 var offered_ids: Array = []
 var source_event_sql=EVENT
+var mapper_positions: Dictionary={}
 
 func make_id() -> String:
 	return Crypto.new().generate_random_bytes(16).hex_encode()
@@ -228,15 +229,24 @@ func place_or_region(f: Dictionary, index: int) -> bool:
 	# terrain, footprint, elevation, occupancy or asset from unreviewed prose.
 	var id = make_id()
 	var description = static_description(f,name)
-	var row = {"id":id,"name":name,"kind":type,"parent_id":parent_id,"region_id":region_id,"precision":"provisional","public_description":description,"status":"unknown","visibility":"player","entity_kind":kind,"staged":true}
+	var plotted = mapper_positions.get(ref["local_key"],{})
+	if not DTO.exact_keys(plotted,["x","y"]) or not DTO.number(plotted["x"],-100000,100000) or not DTO.number(plotted["y"],-100000,100000):
+		plotted={}
+	var precision = "approximate" if kind=="place" and not plotted.is_empty() else "provisional"
+	var row = {"id":id,"name":name,"kind":type,"parent_id":parent_id,"region_id":region_id,"precision":precision,"x":plotted.get("x"),"y":plotted.get("y"),"uncertainty_miles":0.25 if precision=="approximate" else null,"public_description":description,"status":"unknown","visibility":"player","entity_kind":kind,"staged":true}
 	if not bind(ref,row):
 		record(index,"conflict",null,"Proposal-local key collision.")
 		return true
 	if kind=="place":
-		commands.append(SQL.stmt("INSERT INTO locations(id,parent_id,kind,name,x,y,payload) VALUES(?,?,?,?,NULL,NULL,'{}')",[id,parent_id,type,name]))
-		commands.append(SQL.stmt("INSERT INTO world_places(location_id,region_id,precision,description,public_description,source_event_id) VALUES(?,?,'provisional',?,?,"+source_event_sql+")",[id,region_id,description,description,packet["turn_id"]]))
+		commands.append(SQL.stmt("INSERT INTO locations(id,parent_id,kind,name,x,y,payload) VALUES(?,?,?,?,?,?,'{}')",[id,parent_id,type,name,row["x"],row["y"]]))
+		commands.append(SQL.stmt("INSERT INTO world_places(location_id,region_id,precision,uncertainty_miles,description,public_description,source_event_id) VALUES(?,?,?,?,?,?,"+source_event_sql+")",[id,region_id,precision,row["uncertainty_miles"],description,description,packet["turn_id"]]))
 	else:
-		commands.append(SQL.stmt("INSERT INTO terrain_regions(id,parent_id,name,kind,precision,description,public_description,source_event_id) VALUES(?,?,?,?,'provisional',?,?,"+source_event_sql+")",[id,parent_id,name,type,description,description,packet["turn_id"]]))
+		var outline=mapper_positions.get("terrain:"+str(ref["local_key"]),[])
+		var mapped=outline is Array and outline.size()>=3 and outline.size()<=24 and DTO.points_valid(outline,"approximate")
+		commands.append(SQL.stmt("INSERT INTO terrain_regions(id,parent_id,name,kind,precision,description,public_description,source_event_id) VALUES(?,?,?,?,?,?,?,"+source_event_sql+")",[id,parent_id,name,type,"approximate" if mapped else "provisional",description,description,packet["turn_id"]]))
+		if mapped:
+			for i in range(outline.size()):
+				commands.append(SQL.stmt("INSERT INTO terrain_points(region_id,seq,x,y) VALUES(?,?,?,?)",[id,i,outline[i]["x"],outline[i]["y"]]))
 	discover(kind,row,"reported")
 	var extras = f.get("population")!=null or f.get("elevation_feet")!=null or f.get("terrain")!=null or f.get("asset_id")!=null or f.get("occupancy","unknown")!="unknown" or (f.get("description")!=null and description.is_empty())
 	record(index,"deferred" if extras else "accepted",id,"Named entity recorded with unresolved coordinates; unverified optional fields deferred." if extras else "New named entity, unresolved coordinates.")
@@ -388,7 +398,18 @@ func relation_or_route(f: Dictionary,index: int) -> bool:
 		if not bind(ref,row):
 			record(index,"conflict",null,"Proposal-local key collision.")
 			return true
-		commands.append(SQL.stmt("INSERT INTO world_routes(id,from_id,to_id,name,kind,precision,distance_miles,source_event_id) VALUES(?,?,?,?,?,'provisional',?,"+source_event_sql+")",[id,a["id"],b["id"],name,kind,dist,packet["turn_id"]]))
+		var precision="provisional"
+		if not mapper_positions.is_empty() and DTO.known_position(a["precision"]) and DTO.known_position(b["precision"]):
+			var start=Vector2(float(a["x"]),float(a["y"]))
+			var end=Vector2(float(b["x"]),float(b["y"]))
+			if start.distance_to(end)>=0.01:
+				precision="approximate"
+				if dist==null:
+					dist=start.distance_to(end)
+				commands.append(SQL.stmt("INSERT INTO world_routes(id,from_id,to_id,name,kind,precision,distance_miles,source_event_id) VALUES(?,?,?,?,?,?,?,"+source_event_sql+")",[id,a["id"],b["id"],name,kind,precision,dist,packet["turn_id"]]))
+				commands.append(SQL.stmt("INSERT INTO route_points(route_id,seq,x,y) VALUES(?,0,?,?),(?,1,?,?)",[id,a["x"],a["y"],id,b["x"],b["y"]]))
+		if precision=="provisional":
+			commands.append(SQL.stmt("INSERT INTO world_routes(id,from_id,to_id,name,kind,precision,distance_miles,source_event_id) VALUES(?,?,?,?,?,'provisional',?,"+source_event_sql+")",[id,a["id"],b["id"],name,kind,dist,packet["turn_id"]]))
 		discover("route",row,"reported")
 		record(index,"accepted",id,"Known route proposal; not traveled or mechanically cleared.")
 	lines.append(name+" connects "+a["name"]+" and "+b["name"]+((" ("+str(dist)+" miles)") if dist!=null else "")+".")
@@ -493,12 +514,59 @@ func other_fact(f: Dictionary,index: int) -> bool:
 	lines.append(row["name"]+" is also known as "+alias+".")
 	return true
 
-func plan(state: Dictionary, proposal: Dictionary, text: String, known_ids: Array, standalone_id: String = "") -> Dictionary:
+func anchor_uncharted_start() -> void:
+	var origin=lookup({"id":token["location_id"],"local_key":null},"place")
+	if origin.is_empty() or origin["x"]!=null or origin["y"]!=null:
+		return
+	var positioned=query("SELECT l.id FROM locations l JOIN world_places p ON p.location_id=l.id JOIN world_discovery d ON d.location_id=l.id WHERE p.precision IN ('approximate','surveyed') AND d.visibility='player' AND d.status<>'unknown' LIMIT 1")
+	if not positioned.is_empty():
+		return
+	origin.merge({"x":0.0,"y":0.0,"precision":"approximate","uncertainty_miles":0.0},true)
+	commands.append(SQL.stmt("UPDATE locations SET x=0,y=0 WHERE id=? AND x IS NULL AND y IS NULL",[origin["id"]]))
+	commands.append(SQL.stmt("UPDATE world_places SET precision='approximate',uncertainty_miles=0 WHERE location_id=?",[origin["id"]]))
+
+# Only a current, translated clear passage can create a local walking route.
+# Distance is calculated by Godot from the accepted schematic map endpoints.
+func plan_charted_passage(journey: Dictionary,text: String) -> void:
+	if not DTO.exact_keys(journey,["destination","evidence"]) or not DTO.bounded_text(journey["destination"],100) or not DTO.bounded_text(journey["evidence"],1000) or not text.contains(journey["evidence"]) or uncertain_claim(journey["evidence"]) or not evidence_has(journey["evidence"],journey["destination"]):
+		return
+	var origin = lookup({"id":token["location_id"],"local_key":null},"place")
+	var matches: Array=entities.values().filter(func(row): return row.get("entity_kind")=="place" and norm(row["name"]).trim_prefix("the ")==norm(journey["destination"]).trim_prefix("the ") and visible(row))
+	if origin.is_empty() or matches.size()!=1:
+		return
+	var destination: Dictionary=matches[0]
+	if origin["id"]==destination["id"] or not DTO.known_position(origin["precision"]) or not DTO.known_position(destination["precision"]):
+		return
+	var x=DTO.sql_number(origin["x"]) if origin["x"] is String else origin["x"]
+	var y=DTO.sql_number(origin["y"]) if origin["y"] is String else origin["y"]
+	var destination_x=DTO.sql_number(destination["x"]) if destination["x"] is String else destination["x"]
+	var destination_y=DTO.sql_number(destination["y"]) if destination["y"] is String else destination["y"]
+	if x==null or y==null or destination_x==null or destination_y==null:
+		return
+	var distance=sqrt(pow(float(x)-float(destination_x),2)+pow(float(y)-float(destination_y),2))
+	if distance<0.01 or distance>80.0:
+		return
+	var existing = query(ROUTE_SELECT+" WHERE ((r.from_id=? AND r.to_id=?) OR (r.to_id=? AND r.from_id=?)) AND r.kind IN ('road','track','path','trail')",[origin["id"],destination["id"],origin["id"],destination["id"]])
+	if not existing.is_empty():
+		return
+	for row in entities.values():
+		if row.get("entity_kind")=="route" and ((row["from_id"]==origin["id"] and row["to_id"]==destination["id"]) or (row["to_id"]==origin["id"] and row["from_id"]==destination["id"])):
+			return
+	var id=make_id()
+	commands.append(SQL.stmt("INSERT INTO world_routes(id,from_id,to_id,name,kind,precision,distance_miles,source_event_id) VALUES(?,?,?,?,'path','approximate',?,"+source_event_sql+")",[id,origin["id"],destination["id"],origin["name"]+" to "+destination["name"],distance,packet["turn_id"]]))
+	for point in [[x,y],[destination_x,destination_y]]:
+		commands.append(SQL.stmt("INSERT INTO route_points(route_id,seq,x,y) VALUES(?,?,?,?)",[id,0 if point==[x,y] else 1,point[0],point[1]]))
+	discover("route",{"id":id,"status":"unknown"},"reported")
+
+func plan(state: Dictionary, proposal: Dictionary, text: String, known_ids: Array, standalone_id: String = "", positions: Dictionary = {}, journey: Dictionary = {}, opening_event: int = 0) -> Dictionary:
 	token=state
 	packet=proposal
+	mapper_positions=positions
 	source_event_sql=EVENT if standalone_id.is_empty() else "(SELECT CAST(value AS INTEGER) FROM meta WHERE key='c5_narration:'||?)"
+	if opening_event>0:
+		source_event_sql="(SELECT id FROM events WHERE id="+str(opening_event)+" AND ? IS NOT NULL)"
 	offered_ids=known_ids.duplicate()
-	if not PACK.valid_geography(proposal,PACK.identity(state,proposal.get("turn_id",""),proposal.get("request_id","")),text,known_ids) or proposal["turn_id"]!=(state["pending_turn_id"] if standalone_id.is_empty() else standalone_id):
+	if not PACK.valid_geography(proposal,PACK.identity(state,proposal.get("turn_id",""),proposal.get("request_id","")),text,known_ids) or (opening_event==0 and proposal["turn_id"]!=(state["pending_turn_id"] if standalone_id.is_empty() else standalone_id)):
 		return {"ok":false,"error":"Invalid geography envelope."}
 	var pending: Array = []
 	for i in range(proposal["facts"].size()):
@@ -521,6 +589,10 @@ func plan(state: Dictionary, proposal: Dictionary, text: String, known_ids: Arra
 				record(i,"deferred",null,"Unresolved or cyclic proposal reference.")
 			break
 		pending=next
+	if not mapper_positions.is_empty() and entities.values().any(func(row): return row.get("staged",false) and row.get("entity_kind")=="place" and DTO.known_position(row["precision"])):
+		anchor_uncharted_start()
+	if not journey.is_empty():
+		plan_charted_passage(journey,text)
 	if db_error:
 		return {"ok":false,"error":"Canon lookup failed; no facts committed."}
 	var unique: PackedStringArray = []
@@ -529,6 +601,30 @@ func plan(state: Dictionary, proposal: Dictionary, text: String, known_ids: Arra
 			unique.append(line)
 	return {"ok":true,"commands":commands,"lines":unique,"audit":audit}
 
+
+func commit_opening_chart(state: Dictionary, event_id: int, text: String, known_ids: Array, facts: Array, positions: Dictionary) -> bool:
+	if state["turn"]!=0 or state["pending_turn_id"]!=null or event_id<=0 or facts.size()>32:
+		return false
+	var source=WORLD.new().read_sets(state,[SQL.stmt("SELECT json_extract(payload,'$.text') AS text FROM events WHERE id=? AND kind='narration' AND turn=0 AND json_extract(payload,'$.phase')='opening'",[event_id])])
+	if not source.get("ok",false) or source["sets"][0].size()!=1 or source["sets"][0][0]["text"]!=text:
+		return false
+	var proposal=PACK.identity(state,state["campaign_id"],make_id())
+	proposal.merge({"source_event_id":null,"facts":[]})
+	for fact in facts:
+		var single=proposal.duplicate(true)
+		single["facts"]=[fact]
+		if PACK.valid_geography(single,proposal,text,known_ids):
+			proposal["facts"].append(fact)
+	if proposal["facts"].is_empty():
+		return false
+	var planned=plan(state,proposal,text,known_ids,"",positions,{},event_id)
+	if not planned.get("ok",false):
+		return false
+	var batch=[TURN.new().guard(state)]
+	batch.append_array(planned["commands"])
+	batch.append(SQL.stmt("UPDATE world_state SET revision=revision+1 WHERE campaign_id=?",[state["campaign_id"]]))
+	batch.append(SQL.stmt("DELETE FROM meta WHERE key='turn_write_guard'"))
+	return SQL.run(BASE.new().path_for(state["campaign_id"]),batch).get("ok",false)
 
 # The automatic path renders committed mechanics plus accepted facts. Free-form
 # prose cannot be proven semantically safe by substring/schema validation.
@@ -562,7 +658,7 @@ func sensory_lines(text: String) -> PackedStringArray:
 # Invoked with the frozen local controller bundle and known IDs, not a provider
 # action. The receipt, event, revision, all accepted facts and audit are checked
 # and persisted together. No commands from the input dictionary are executed.
-func commit_bundle(id: String, bundle: Dictionary, known_ids: Array, reviewed_prose: bool = false, recap: String = "", conversation: String = "adventure", keep_prose_on_conflict: bool = false) -> Dictionary:
+func commit_bundle(id: String, bundle: Dictionary, known_ids: Array, reviewed_prose: bool = false, recap: String = "", conversation: String = "adventure", keep_prose_on_conflict: bool = false, positions: Dictionary = {}, journey: Dictionary = {}) -> Dictionary:
 	if not recap.is_empty() and (not reviewed_prose or not DTO.bounded_text(recap,3000)):
 		return {"ok":false,"error":"Invalid narrative recap."}
 	var store = TURN.new()
@@ -583,7 +679,7 @@ func commit_bundle(id: String, bundle: Dictionary, known_ids: Array, reviewed_pr
 	var geography = bundle["geography"]
 	if not narration is Dictionary or not geography is Dictionary or not DTO.id_valid(narration.get("request_id")) or not DTO.id_valid(geography.get("request_id")) or narration["request_id"]==geography["request_id"] or not PACK.valid_narration(narration,PACK.identity(state,turn_id,narration["request_id"])):
 		return {"ok":false,"error":"Invalid narrative envelope."}
-	var planned = plan(state,geography,narration["text"],known_ids)
+	var planned = plan(state,geography,narration["text"],known_ids,"",positions,journey)
 	if not planned.get("ok",false):
 		return planned
 	var clean = true
@@ -633,7 +729,7 @@ func standalone_event(id: String,request_id: String) -> Dictionary:
 		return {"ok":false,"error":"Standalone narration provenance corrupt."}
 	return {"ok":true,"found":true,"event_id":DTO.sql_int(row["id"]),"text":data["text"]}
 
-func commit_standalone(id: String,request: Dictionary,candidate: Dictionary,geography: Dictionary,known_ids: Array,player_text: String,reviewed: bool,recap: String = "",conversation: String = "adventure", keep_prose_on_conflict: bool = false) -> Dictionary:
+func commit_standalone(id: String,request: Dictionary,candidate: Dictionary,geography: Dictionary,known_ids: Array,player_text: String,reviewed: bool,recap: String = "",conversation: String = "adventure", keep_prose_on_conflict: bool = false, positions: Dictionary = {}, journey: Dictionary = {}) -> Dictionary:
 	if not recap.is_empty() and (not reviewed or not DTO.bounded_text(recap,3000)):
 		return {"ok":false,"error":"Invalid narrative recap."}
 	var session=preload("res://persistence/gameplay_session.gd").new()
@@ -650,7 +746,7 @@ func commit_standalone(id: String,request: Dictionary,candidate: Dictionary,geog
 	var source=session.source(state,settled["event_id"])
 	if not session.public_source(source) or not DTO.id_valid(candidate.get("request_id")) or not PACK.valid_narration(candidate,PACK.identity(state,rid,candidate.get("request_id",""))) or geography.get("request_id")==candidate.get("request_id"):
 		return {"ok":false,"error":"Standalone source or narrative envelope invalid."}
-	var planned=plan(state,geography,candidate["text"],known_ids,rid)
+	var planned=plan(state,geography,candidate["text"],known_ids,rid,positions,journey)
 	if not planned.get("ok",false):
 		return planned
 	# The shared relay keeps prose and audits unresolved proposals. Older

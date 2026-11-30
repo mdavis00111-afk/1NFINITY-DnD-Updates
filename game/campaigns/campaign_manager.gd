@@ -6,6 +6,11 @@ const SETTINGS_CACHE = preload("res://systems/settings_cache.gd")
 const BACKGROUND_JOB = preload("res://systems/background_job.gd")
 const PERF = preload("res://systems/performance_log.gd")
 const STORE = preload("res://campaigns/campaign_store.gd")
+const MAP_AI = preload("res://gameplay/semantic_adapter.gd")
+const MAP_STORE = preload("res://world/world_store.gd")
+const MAP_RECON = preload("res://world/geography_reconciler.gd")
+const SESSION = preload("res://persistence/gameplay_session.gd")
+const SQL = preload("res://systems/sqlite.gd")
 const CONTROLLER = preload("res://gameplay/semantic_controller.gd")
 const WORKSPACE = preload("res://gameplay/game_workspace.gd")
 const PLAYERS = preload("res://players/character_store.gd")
@@ -20,6 +25,7 @@ const GOLD = Color("#f4ce7b")
 const IVORY = Color("#fff0cf")
 var store = STORE.new()
 var gemini
+var opening_mapper: Node
 var exit_action: Callable
 var settings_action: Callable
 var mode = "library"
@@ -88,6 +94,10 @@ func ensure_gemini() -> void:
 # Each request belongs to its originating workspace. Retire its transport on exit
 # so an old completion cannot be mistaken for a later request.
 func cancel_opening() -> void:
+	if is_instance_valid(opening_mapper):
+		opening_mapper.cancel_generation()
+		opening_mapper.queue_free()
+		opening_mapper=null
 	if pending_campaign.is_empty():
 		return
 	pending_campaign=""
@@ -608,11 +618,42 @@ func opening_received(ok: bool, message: String, source: Node) -> void:
 		render()
 		return
 	active=refreshed
+	if error.is_empty() and start_opening_chart(id):
+		return
 	render()
 	if error.is_empty():
 		show_note("Opening saved. Experimental gameplay ready.")
 	else:
 		show_note(error)
+
+func start_opening_chart(id: String) -> bool:
+	var state=SESSION.new().token(id)
+	if not state.get("ok",false) or state["turn"]!=0 or not state["campaign"].has("map_area_id"):
+		return false
+	var chart=MAP_STORE.new().known_chart(state)
+	var opening=SESSION.new().read(state,[SQL.stmt("SELECT id,json_extract(payload,'$.text') AS text FROM events WHERE kind='narration' AND turn=0 AND json_extract(payload,'$.phase')='opening' ORDER BY id LIMIT 1")])
+	if not chart.get("ok",false) or not opening.get("ok",false) or opening["sets"][0].size()!=1:
+		return false
+	var event: Dictionary=opening["sets"][0][0]
+	var mapper=GEMINI.new()
+	opening_mapper=mapper
+	add_child(mapper)
+	show_note("Charting the starting region…")
+	mapper.set_campaign_maturity(str(state["campaign"].get("maturity_id","standard")))
+	mapper.completed.connect(func(ok: bool,text: String):
+		if opening_mapper!=mapper or mode!="workspace" or active.get("id")!=id:
+			return
+		opening_mapper=null
+		mapper.queue_free()
+		var result=JSON.parse_string(text) if ok else null
+		var saved=false
+		if result is Dictionary and result.get("facts") is Array:
+			saved=MAP_RECON.new().commit_opening_chart(state,int(event["id"]),event["text"],chart["places"].map(func(row): return row["id"]),result["facts"],MAP_AI.map_geometry(result))
+		render()
+		show_note("Opening and regional map saved." if saved else "Opening saved. The region can be charted as you explore.")
+	)
+	mapper.generate(MAP_AI.map_prompt({"current_text":event["text"],"origin":state["campaign"]["map_origin_id"],"map":chart}),"","",true,MAP_AI.map_schema(),65536,4096,0.2)
+	return true
 
 func resume() -> void:
 	if mode != "library" or active.is_empty() or resume_in_progress:

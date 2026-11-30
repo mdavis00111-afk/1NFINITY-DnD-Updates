@@ -22,7 +22,9 @@ One shared translator, one standing prompt, one real Godot command catalogue, tw
 
 ## Shared translator — owner-approved prompt intent
 
-Each translation request is fresh. It receives the current player input or DM reply, the applicable catalogue and current references. Verified results and explicit consent from the current action may be supplied to bind references and avoid replay. Conversation history belongs to the narrators.
+The current input and current DM reply are the only actionable text. Up to six earlier turns from the active DM role are read-only references for pronouns, named places and amounts. Godot checks typed operation scope, source, current state and replay as before.
+
+Each translation request is fresh. It receives the current player input or DM reply, the applicable catalogue and current references. Verified results and explicit consent from the current action may be supplied to bind references and avoid replay. Full conversation history belongs to the narrators. The translator receives bounded role-specific excerpts tagged as reference only.
 
 ```text
 You are Godot's natural-language translator.
@@ -56,6 +58,8 @@ Adventure DM narrates dialogue, story, circumstances and world events in natural
 Separate Adventure and Combat conversations and independently editable steering prompts. Godot builds an opening brief from the location, encounter circumstances, participants, stats, equipment, committed initiative and applicable written rules. The scheduler uses the encounter ID for Combat history and the campaign's original Adventure identity for Adventure history. Both DM roles send plain prose through the same return translator. Godot schedules NPC turns, checks active actor authority and executes applicable operations with the shared registry. Follow-up queries or rolls use the same journal and verified prior results. On verified conclusion and acknowledgement, Godot returns only the factual encounter result and relevant current context to the original Adventure DM. Combat transcript stays in its encounter history and the player log. Text-only theatre-of-mind and existing GUI.
 
 ## World and map
+
+The owner-approved mapper uses an independent Gemini request with the current geographic evidence and the committed chart. It arranges named places, connecting routes and terrain around a stable local origin. Mapper output never grants movement or other mechanics. Godot validates evidence, local references and coordinates, saves charted records, and uses the existing travel resolver after the shared translator identifies an explicit requested destination and the DM establishes clear passage. The Adventure DM receives the Local coordinate list and a saved destination briefing after confirmed arrival.
 
 Inbound translates DM-disclosed locations, NPCs, routes, movement and other world facts. Godot resolves stable existing records, persists geography and committed movement, and renders from SQLite. Keep fog/discovery, known routes, parent relationships, coordinate frames and private/public projection boundaries. Do not invent coordinates or allow player claims alone to establish world facts. Owner reports map failure; trace DM output -> inbound -> typed operations -> SQL -> coordinate/view projection -> GUI and reproduce before claiming a fix.
 

@@ -218,6 +218,30 @@
     "coverage": "Core statistics only; actions, traits and special effects not yet encoded."
   },
   {
+    "index": "guard",
+    "name": "Guard",
+    "size": "Medium",
+    "type": "humanoid",
+    "hit_points": 11,
+    "xp": 25,
+    "strength": 13,
+    "dexterity": 12,
+    "constitution": 12,
+    "intelligence": 10,
+    "wisdom": 11,
+    "charisma": 10,
+    "speed": {
+      "walk": "30 ft."
+    },
+    "category": "monsters",
+    "armor_class": 16,
+    "hit_dice": "2d8+2",
+    "challenge_rating": "1/8",
+    "reference_note": "CC BY 4.0 SRD 5.1 Guard; 5e-bits 2014 English transcription. See ATTRIBUTION.txt.",
+    "record_kind": "NPC",
+    "coverage": "Core statistics only; equipped actions use the existing combat resolver."
+  },
+  {
     "index": "cult-fanatic",
     "name": "Cult Fanatic",
     "category": "monsters",

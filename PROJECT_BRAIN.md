@@ -4,6 +4,8 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance
 
+The owner authorized bounded prior-turn references and a separate Gemini mapper alongside the shared translator. The current player input and current DM reply alone can authorize new operations. Recent role-scoped turns resolve references. The mapper proposes geography in an independent request, and Godot binds discoveries to evidence, validates and saves approximate geometry, and executes travel. A new opening establishes the surrounding area at the map origin. Confirmed arrival supplies the place’s saved facts and local history to the Adventure DM. See HANDOFF.md and TESTING.md.
+
 Owner 0.0.43 live playtest evidence and independent Codex investigation request: [review the three logs](docs/diagnostics/0.0.43/CODEX_REVIEW.md). Owner reports good narration/interactions, repeated simple actions, no combat trigger and missing map locations. Evidence-only handoff; no implementation or release authorized. Earlier draft brief withdrawn; verify actual current implementation before proposing a fix.
 
 The 0.0.42 workspace follow-up adds a pause and up to three resends for gameplay Gemini HTTP 404 and 5xx responses. Each resend uses the saved stage and packet after 10 wall-clock seconds. On exhaustion the original turn remains recoverable through **Try again**. Provider details stay in the trace. The workspace review adjusts the header, dice and inventory captions, equipment and spell-slot insets, and the party portrait and name. See HANDOFF.md and TESTING.md.
