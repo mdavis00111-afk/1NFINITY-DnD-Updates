@@ -55,6 +55,8 @@ Adventure DM narrates dialogue, story, circumstances and world events in natural
 
 ## Combat handover
 
+The Adventure translator proposes combatants and sides from the current fight and recent exchanges. Before Godot rolls initiative, YOU vs THEM lets the player correct the confirmed local roster. This encounter's allegiance stays separate from permanent party membership. The pending review is journaled with the current revision.
+
 Separate Adventure and Combat conversations and independently editable steering prompts. Godot builds an opening brief from the location, encounter circumstances, participants, stats, equipment, committed initiative and applicable written rules. The scheduler uses the encounter ID for Combat history and the campaign's original Adventure identity for Adventure history. Both DM roles send plain prose through the same return translator. Godot schedules NPC turns, checks active actor authority and executes applicable operations with the shared registry. Follow-up queries or rolls use the same journal and verified prior results. On verified conclusion and acknowledgement, Godot returns only the factual encounter result and relevant current context to the original Adventure DM. Combat transcript stays in its encounter history and the player log. Text-only theatre-of-mind and existing GUI.
 
 ## World and map

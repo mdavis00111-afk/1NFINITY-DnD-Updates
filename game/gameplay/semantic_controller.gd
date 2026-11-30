@@ -831,8 +831,12 @@ func ask_inbound(job: Dictionary) -> void:
 		packet["operations"]=[]
 		ask("inbound",job,packet)
 		return
-	var projected = context_view(state).get("interaction_extension",{})
+	var fresh_view=context_view(state)
+	var projected = fresh_view.get("interaction_extension",{})
 	packet["references"]["local_actors"]=projected.get("public_actors",[]).slice(0,16)
+	var interaction=fresh_view.get("interaction")
+	if interaction is Dictionary:
+		packet["references"]["party_ids"]=interaction.get("party_members",[]).filter(func(row): return row.get("location_id")==state["location_id"]).map(func(row): return row["actor_id"])
 	packet["references"]["local_objects"]=projected.get("story_records",[]).filter(func(row): return row.get("location_id")==state["location_id"] and str(row.get("identity_key","")).begins_with("object:")).slice(0,16)
 	packet["operations"]=registry.catalogue()["tools"].filter(func(row): return row["id"] in INBOUND_OPERATIONS+DISCOVERY+["travel","story_update","ability_check"])
 	packet["geography_fields"]=PACK.geography_fact_fields()
@@ -980,7 +984,9 @@ func receive_inbound(identity: Dictionary,result: Dictionary,job: Dictionary) ->
 			if not encounter_entry.is_empty():
 				adapter.boundary("encounter_translation","one encounter entry per reply",operation)
 				continue
-			encounter_entry=operation
+			encounter_entry=operation.duplicate(true)
+			job["encounter_suggested_allies"]=encounter_entry["args"].get("allied_ids",[])
+			encounter_entry["args"].erase("allied_ids")
 			continue
 		if not normalized["discoveries"].any(func(entry): return entry["kind"]==operation["kind"] and registry.session.typed_equal(entry["args"],operation["args"])):
 			var was_completed = (job.get("completed_steps",[])+[job["tool"]]).any(func(step): return step.get("kind")==operation["kind"] and registry.session.typed_equal(step.get("args"),operation["args"]))
@@ -1069,8 +1075,13 @@ func valid_inbound_operation(entry: Variant,text: String) -> bool:
 		if args.has("source_event_id"):
 			return false
 		args["source_event_id"]=1
-	if entry["kind"]=="encounter_start" and DTO.exact_keys(args,["participant_ids"]) and args["participant_ids"] is Array:
-		return args["participant_ids"].size()>=2 and args["participant_ids"].size()<=12 and args["participant_ids"].all(func(id): return DTO.id_valid(id) or (id is String and id.begins_with("@") and id.substr(1) in ["0","1","2","3","4","5","6","7"]))
+	if entry["kind"]=="encounter_start":
+		var allies = args.get("allied_ids",[])
+		args.erase("allied_ids")
+		if not DTO.exact_keys(args,["participant_ids"]) or not args["participant_ids"] is Array or not allies is Array:
+			return false
+		var ids: Array=args["participant_ids"]
+		return ids.size()>=2 and ids.size()<=12 and allies.size()<=ids.size() and allies.all(func(id): return id in ids) and ids.all(func(id): return DTO.id_valid(id) or (id is String and id.begins_with("@") and id.substr(1) in ["0","1","2","3","4","5","6","7"]))
 	return registry.arguments_valid(args,REG.TOOLS[entry["kind"]][0])
 
 func receive(identity: Dictionary,result: Dictionary) -> Dictionary:
@@ -1414,6 +1425,70 @@ func discovery_request_valid(req: Dictionary,job: Dictionary,state: Dictionary,s
 	var expected=discovery_arguments(job,state,index,req.get("request_id",""),settled)
 	return not expected.is_empty() and registry.session.typed_equal(req.get("args"),expected) and registry.arguments_valid(expected,REG.TOOLS[req["kind"]][0])
 
+func stage_encounter_review(req: Dictionary,job: Dictionary,state: Dictionary) -> bool:
+	if req["kind"]!="encounter_start" or not job.get("shared_adventure",false) or job.has("confirmed_encounter_allies"):
+		return false
+	var fresh=context_view(state)
+	var ids: Array=req["args"]["participant_ids"].duplicate()
+	var original: Array=job["discoveries"][int(job["discovery_index"])]["args"]["participant_ids"]
+	var allies: Array=[actor_id]
+	for suggestion in job.get("encounter_suggested_allies",[]):
+		var index:int=original.find(suggestion)
+		if index>=0 and ids[index] not in allies:
+			allies.append(ids[index])
+	var candidates: Dictionary={}
+	var local_view=fresh.get("interaction_extension",{}).get("public_actors",[])
+	for row in local_view:
+		if row.get("location_id")==state["location_id"] and row.get("death_status")!="dead":
+			candidates[row["actor_id"]]={"id":row["actor_id"],"name":row["name"],"role":row.get("occupation",""),"portrait":row.get("portrait","")}
+	var interaction=fresh.get("interaction")
+	if interaction is Dictionary:
+		for member in interaction.get("party_members",[]):
+			var member_id=member["actor_id"]
+			if candidates.has(member_id):
+				if not member_id in allies:
+					allies.append(member_id)
+				if not member_id in ids:
+					ids.append(member_id)
+	ids=ids.filter(func(id): return id!=actor_id and candidates.has(id))
+	ids.push_front(actor_id)
+	allies=allies.filter(func(id): return id in ids)
+	job["encounter_review"]={"id":req["request_id"],"revision":state["revision"],"player":state["actor"].get("name","Player"),"actors":candidates.values(),"participants":ids,"allies":allies}
+	job["stage"]="encounter_review"
+	if update_active(job):
+		status="Review the fight lineup before rolling initiative."
+		refresh_confirmed(true)
+	return true
+
+func resolve_encounter_review(review_id: String, sides: Dictionary, cancelled: bool=false) -> Dictionary:
+	if closed or running or notifying or not reload():
+		return failure("Fight lineup is unavailable.")
+	var job=active().duplicate(true)
+	var review=job.get("encounter_review",{})
+	if job.get("stage")!="encounter_review" or review.get("id")!=review_id or review.get("revision")!=data["state"]["revision"]:
+		return failure("Fight lineup changed. Reopen the current lineup.")
+	if cancelled:
+		trace_stage("Player / GUI","Godot","Fight lineup cancelled",{"review_id":review_id})
+		finish("committed","Fight cancelled. The narration remains in the log.")
+		return {"ok":true}
+	var allowed: Array=review["actors"].map(func(row): return row["id"])
+	if sides.size()>11 or not sides.keys().all(func(id): return id in allowed) or not sides.values().all(func(side): return side in ["ally","enemy"]) or not "enemy" in sides.values():
+		return failure("Choose at least one opponent and at most eleven other combatants.")
+	var ids: Array=[actor_id]
+	ids.append_array(sides.keys())
+	var allies: Array=[actor_id]
+	allies.append_array(sides.keys().filter(func(id): return sides[id]=="ally"))
+	job["discoveries"][int(job["discovery_index"])]["args"]["participant_ids"]=ids
+	job["confirmed_encounter_allies"]=allies
+	job.erase("encounter_review")
+	job.erase("story_request")
+	job["stage"]="post_story"
+	if not update_active(job):
+		return failure("Fight lineup could not be saved.")
+	trace_stage("Player / GUI","Godot","Fight lineup confirmed",{"participants":ids,"allies":allies})
+	advance.call_deferred()
+	return {"ok":true}
+
 # A disclosed story NPC has an identity but no ability scores yet. Stage the
 # pinned baseline through the same receipt-backed path as other actor upgrades.
 func stage_descriptive_combatants(req: Dictionary,job: Dictionary,state: Dictionary,text: String) -> bool:
@@ -1439,7 +1514,7 @@ func stage_descriptive_combatants(req: Dictionary,job: Dictionary,state: Diction
 			return false
 		if npc.get("sheet_status")!="descriptive_only":
 			continue
-		if npc.get("kind")!="npc" or not text.contains(npc["name"]):
+		if npc.get("kind")!="npc" or (not job.has("confirmed_encounter_allies") and not text.contains(npc["name"])):
 			return false
 		var args={"template_ids":["commoner"],"existing_actor_id":actor_id,"kind":"npc","name":npc["name"],"occupation":npc["occupation"],"location_id":state["location_id"],"visibility":"player","sheet_visibility":"private","possessions":[],"coins":null,"attitude":null}
 		upgrades.append({"kind":"actor_generate","args":args,"evidence":evidence})
@@ -1510,6 +1585,8 @@ func process_story() -> void:
 	if not prior.get("found",false):
 		if not discovery_request_valid(req,job,data["state"]):
 			stop("retry","Discovery arguments differ from staged proposal.")
+			return
+		if stage_encounter_review(req,job,data["state"]):
 			return
 		if not prepare_review(req,"post_story"):
 			return
@@ -2065,6 +2142,9 @@ func retry() -> Dictionary:
 			return resume_queue()
 		return failure("No recoverable request.")
 	var job=active().duplicate(true)
+	if job.get("stage")=="encounter_review":
+		refresh_confirmed(true)
+		return {"ok":true}
 	trace_stage("Player / GUI","Godot","Retry requested",{"stage":job["stage"],"attempt":job["attempt"]})
 	retire_attempt()
 	job["attempt"]={}

@@ -359,7 +359,7 @@ func combat_observe(id: String, request: Dictionary) -> Dictionary:
 		return fail("Combat conversation is no longer active.")
 	return _commit(ctx,[],{},"Combat conversation recorded.")
 
-func encounter_start(id: String, request: Dictionary, automatic_order: bool=false) -> Dictionary:
+func encounter_start(id: String, request: Dictionary, automatic_order: bool=false, confirmed_allies: Variant=null) -> Dictionary:
 	var ctx = begin(id,request,"encounter_start",["participant_ids"])
 	if not ctx.get("ok",false) or ctx.get("replayed",false):
 		return ctx
@@ -408,13 +408,18 @@ func encounter_start(id: String, request: Dictionary, automatic_order: bool=fals
 	var groups = INITIATIVE.ordered_groups(entries)
 	if groups.is_empty():
 		return fail("Initiative ordering failed.")
-	var party = read(state,[SQL.stmt("SELECT actor_id FROM party_members WHERE status='member'")])
-	if not party.get("ok",false):
-		return party
 	var allied_ids: Array = [state["actor_id"]]
-	for member in party["sets"][0]:
-		if member["actor_id"] in ids:
-			allied_ids.append(member["actor_id"])
+	if confirmed_allies!=null:
+		if not confirmed_allies is Array or not state["actor_id"] in confirmed_allies or confirmed_allies.size()>=ids.size() or not confirmed_allies.all(func(id): return id in ids and confirmed_allies.count(id)==1):
+			return fail("Confirmed sides require unique local allies and at least one opponent.")
+		allied_ids=confirmed_allies.duplicate()
+	else:
+		var party = read(state,[SQL.stmt("SELECT actor_id FROM party_members WHERE status='member'")])
+		if not party.get("ok",false):
+			return party
+		for member in party["sets"][0]:
+			if member["actor_id"] in ids:
+				allied_ids.append(member["actor_id"])
 	var e = {"allied_ids":allied_ids,"version":"combat-1","id":make_id(),"status":"initiative_pending","entries":entries,"groups":groups,"order":[],"round":0,"cursor":0,"active_actor_id":null,"resources":resources}
 	var tied = false
 	for group in groups:

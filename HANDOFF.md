@@ -1,5 +1,11 @@
 # Active development handoff
 
+## Encounter lineup review
+
+Branch `fix/encounter-lineup-review`, based on `b62181f`. The Adventure return translator proposes participant IDs with optional allied IDs using the current fight evidence and recent context. Known local party members are proposed as allies. Before rolls, the saved turn waits on the YOU vs THEM screen. The player stays on Your Side. Both columns show live portraits and names, with separate add and remove controls for established, disclosed local actors. Confirmation preserves sides for this encounter without changing permanent party membership. At least one enemy is required. Cancel fight keeps saved narration. Audit entries record confirmation or cancellation.
+
+The editor binds to the current saved request and revision. On confirmation the controller stages the approved participants, preserves the existing actor-generation checks, and executes the existing initiative path. Legacy encounter proposals without allied IDs still use party membership as the initial suggestion.
+
 ## v0.0.47 descriptive NPC initiative recovery
 
 Published v0.0.48. The public updater and changed downloads were verified. Owner next tests recovery of the existing Gisela fight on Windows.

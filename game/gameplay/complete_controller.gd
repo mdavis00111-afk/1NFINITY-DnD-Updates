@@ -203,7 +203,7 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 	var busy=not job.is_empty()
 	var queue_wait=not busy and not work["queued"].is_empty()
 	var phase="idle" if not busy and ext.get("phase")=="idle" else "busy"
-	if busy and job.get("stage") in ["retry","clarification","critical_blocked"]:
+	if busy and job.get("stage") in ["retry","clarification","critical_blocked","encounter_review"]:
 		phase="retryable" if job["stage"]=="retry" else "awaiting_decision"
 	elif not busy and (ext.get("phase")!="idle" or queue_wait):
 		phase="blocked"
@@ -234,6 +234,7 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 	ext["provider_retry_available"]=phase=="retryable" and job.get("message","")==GEMINI_UNAVAILABLE
 	ext["reviewed_preview"]=preview_text(job,data["state"])
 	ext["work_stage"]=job.get("stage","")
+	ext["encounter_review"]=job.get("encounter_review",{})
 	ext["last_terminal"]=last
 	ext["accepted_request_ids"]=[job.get("intent",{}).get("request_id"),work["queued"].get("intent",{}).get("request_id")]
 	ext["request_history"]=work["history"]

@@ -416,7 +416,7 @@ func _execute(id: String,req: Dictionary,review: Callable,attribute: Dictionary)
 		return resolve_adopted(id,req,state,prior,decision["ruling"])
 	if prior.get("found",false) or resolver.unresolved.has(id):
 		return error_result("busy","Reconcile the pending logical request before standalone execution.")
-	if not decision["ruling"].is_empty():
+	if not decision["ruling"].is_empty() and not (kind=="encounter_start" and DTO.exact_keys(decision["ruling"],["allied_ids"])):
 		return error_result("invalid","Standalone tool does not accept additional mechanical ruling fields.")
 	var catalog=ITEMS.new()
 	for section in TOOLS[kind][2]:
@@ -431,7 +431,7 @@ func _execute(id: String,req: Dictionary,review: Callable,attribute: Dictionary)
 		"roll_dice": return session.roll_requested_dice(id,req)
 		"roll_save": return noncombat.roll_actor_save(id,req)
 		"apply_mechanics": return noncombat.apply_mechanics(id,req)
-		"encounter_start": return session.encounter_start(id,req,true)
+		"encounter_start": return session.encounter_start(id,req,true,decision["ruling"].get("allied_ids"))
 		"encounter_order": return session.encounter_order(id,req)
 		"encounter_advance": return session.encounter_advance(id,req)
 		"encounter_action": return session.encounter_action(id,req)

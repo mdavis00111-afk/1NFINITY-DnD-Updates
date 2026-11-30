@@ -35,7 +35,7 @@ const MENU_ITEMS = ["Main Menu","Campaign","Settings","Turn / Retry","Copy Log",
 const MAP_MODEL = preload("res://cartography/map_model.gd")
 const MAP_CANVAS = preload("res://cartography/map_canvas.gd")
 const CHAT_LIMIT = 2000
-const LIVE_VIEW_FIELDS = ["revision","phase","pending_turn_id","active_turn_id","supported_intents","can_queue","choice_tools","queue_wait","status_text","work_stage","processing","provider_retry_available","draft","reviewed_preview","accepted_request_ids","request_history","last_terminal","settled_request_id","settled_status"]
+const LIVE_VIEW_FIELDS = ["revision","phase","pending_turn_id","active_turn_id","supported_intents","can_queue","choice_tools","queue_wait","status_text","work_stage","processing","provider_retry_available","encounter_review","draft","reviewed_preview","accepted_request_ids","request_history","last_terminal","settled_request_id","settled_status"]
 var cat = CAT.new()
 var intents = INTENTS.new()
 var intent_buttons: Array = []
@@ -47,6 +47,8 @@ var local_pending_id=""
 var victory_pickup_request=""
 var victory_pickup_waiting=false
 var victory_dialog: AcceptDialog
+var encounter_review_dialog: CanvasLayer
+var encounter_review_id = ""
 var victory_batch: Array=[]
 var local_pending_text=""
 var view: Dictionary = {}
@@ -1135,6 +1137,7 @@ func popup_status(parent: Node) -> void:
 	popup_status_labels.append(note)
 
 func refresh_intent_controls() -> void:
+	sync_encounter_review.call_deferred()
 	var live: Array = []
 	for binding in intent_buttons:
 		var control = binding["button"]
@@ -1152,6 +1155,135 @@ func refresh_intent_controls() -> void:
 		send_button.disabled = not can_intent("chat")
 		send_button.text="Queue" if is_instance_valid(development_controller) and extension().get("can_queue",false) else "Send"
 		send_button.tooltip_text = "Enter to send · Shift+Enter for a new line" if can_intent("chat") else intent_reason("chat")
+
+func sync_encounter_review() -> void:
+	if not is_inside_tree() or not is_instance_valid(development_controller) or not development_controller.has_method("resolve_encounter_review"):
+		return
+	var review: Dictionary=extension().get("encounter_review",{})
+	var id: String=review.get("id","")
+	if is_instance_valid(encounter_review_dialog):
+		if id==encounter_review_id:
+			return
+		encounter_review_dialog.hide()
+		encounter_review_dialog.queue_free()
+		encounter_review_dialog=null
+	if id.is_empty():
+		return
+	encounter_review_id=id
+	encounter_review_dialog=CanvasLayer.new()
+	encounter_review_dialog.layer=20
+	add_child(encounter_review_dialog)
+	var screen=Control.new()
+	screen.theme=theme
+	encounter_review_dialog.add_child(screen)
+	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var backdrop=TextureRect.new()
+	backdrop.texture=preload("res://art/castle.jpg")
+	backdrop.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	screen.add_child(backdrop)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var shade=ColorRect.new()
+	shade.color=Color(0.035,0.026,0.02,0.63)
+	screen.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var layout=vbox(screen,10)
+	layout.anchor_left=0.10
+	layout.anchor_right=0.90
+	layout.anchor_top=0.055
+	layout.anchor_bottom=0.945
+	label(layout,"YOU  vs  THEM",48,GOLD,true)
+	label(layout,"Confirm the combatants before initiative is rolled.",21,IVORY,true)
+	var sides_row=hbox(layout,16)
+	sides_row.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	var yours=frame(sides_row,1.0,true,true,14)
+	var opponents=frame(sides_row,1.0,true,false,14)
+	yours.get_parent().modulate=Color("#b4d1ff")
+	opponents.get_parent().modulate=Color("#f6b6a5")
+	label(yours,"YOUR SIDE",28,GOLD,true)
+	label(opponents,"OPPOSING SIDE",28,GOLD,true)
+	var ally_list=vbox(scroll(yours,108),5)
+	var enemy_list=vbox(scroll(opponents,108),5)
+	var ally_picker=OptionButton.new()
+	ally_picker.name="AddAlly"
+	yours.add_child(ally_picker)
+	var enemy_picker=OptionButton.new()
+	enemy_picker.name="AddEnemy"
+	opponents.add_child(enemy_picker)
+	for picker in [ally_picker,enemy_picker]:
+		picker.custom_minimum_size.y=38
+		for state in ["normal","hover","pressed","focus","disabled"]:
+			picker.add_theme_stylebox_override(state,box_style(state in ["hover","pressed","focus"],6))
+	var feedback=label(layout,"",17,GOLD,true)
+	var actions=hbox(layout,12)
+	actions.alignment=BoxContainer.ALIGNMENT_CENTER
+	var sides: Dictionary={}
+	for actor_key in review["participants"]:
+		if actor_key!=actor.get("id"):
+			sides[actor_key]="ally" if actor_key in review["allies"] else "enemy"
+	var confirm=button(actions,"Confirm & Roll Initiative",func():
+		var result=development_controller.resolve_encounter_review(id,sides)
+		if result.get("ok",false):
+			encounter_review_dialog.hide()
+		else:
+			feedback.text=str(result.get("error","Lineup could not be saved.")),22)
+	confirm.name="ConfirmLineup"
+	var cancel_fight=button(actions,"Back to Adventure",func():
+		var result=development_controller.resolve_encounter_review(id,{},true)
+		if result.get("ok",false):
+			encounter_review_dialog.hide()
+		else:
+			feedback.text=str(result.get("error","Lineup could not be cancelled.")),22)
+	actions.move_child(cancel_fight,0)
+	var change=func(actor_key: String, side: String):
+		if side.is_empty():
+			sides.erase(actor_key)
+		else:
+			sides[actor_key]=side
+		render_lineup_side(ally_list,ally_picker,review,sides,"ally")
+		render_lineup_side(enemy_list,enemy_picker,review,sides,"enemy")
+		confirm.disabled=not "enemy" in sides.values()
+		feedback.text=""
+	for pair in [[ally_list,"ally"],[enemy_list,"enemy"]]:
+		pair[0].set_meta("lineup_change",change)
+	ally_picker.item_selected.connect(func(index): change.call(str(ally_picker.get_item_metadata(index)),"ally"))
+	enemy_picker.item_selected.connect(func(index): change.call(str(enemy_picker.get_item_metadata(index)),"enemy"))
+	render_lineup_side(ally_list,ally_picker,review,sides,"ally")
+	render_lineup_side(enemy_list,enemy_picker,review,sides,"enemy")
+	confirm.disabled=not "enemy" in sides.values()
+	confirm.grab_focus()
+
+func render_lineup_side(list: VBoxContainer, picker: OptionButton, review: Dictionary, sides: Dictionary, side: String) -> void:
+	for child in list.get_children():
+		list.remove_child(child)
+		child.queue_free()
+	if side=="ally":
+		lineup_row(list,review["player"],"You · "+title_for("classes",actor.get("class_id")),actor_portrait())
+	picker.clear()
+	picker.add_item("+ Add Participant")
+	picker.set_item_disabled(0,true)
+	for row in review["actors"]:
+		var actor_key: String=row["id"]
+		if sides.get(actor_key)==side:
+			var card=lineup_row(list,row["name"],row["role"],PORTRAIT.texture_for(str(row.get("portrait",""))))
+			var remove=button(card,"−",list.get_meta("lineup_change").bind(actor_key,""),20)
+			remove.tooltip_text="Remove "+str(row["name"])
+			remove.set_meta("actor_id",actor_key)
+			remove.custom_minimum_size.x=52
+			remove.size_flags_horizontal=Control.SIZE_SHRINK_END
+		else:
+			picker.add_item(row["name"])
+			picker.set_item_metadata(picker.item_count-1,actor_key)
+	picker.select(0)
+	picker.disabled=picker.item_count==1
+
+func lineup_row(parent: VBoxContainer, title: String, role: String, portrait: Texture2D) -> HBoxContainer:
+	var card=hbox(frame(parent,1.0,false,false,6),10)
+	picture(card,portrait,Vector2(65,58))
+	var text=vbox(card,0)
+	one_line(text,title,24,IVORY)
+	one_line(text,role,16,GOLD)
+	return card
 
 func request_intent(kind: String,args: Dictionary) -> Dictionary:
 	var reply: Dictionary

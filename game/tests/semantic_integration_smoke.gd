@@ -42,6 +42,8 @@ class FixtureController extends "res://gameplay/semantic_controller.gd":
 	var pause_reconcile=false
 	var fail_narration_cursor=false
 	var emulate_missing_combat_sheet=false
+	func stage_encounter_review(req: Dictionary,job: Dictionary,state: Dictionary) -> bool:
+		return false if emulate_missing_combat_sheet else super.stage_encounter_review(req,job,state)
 	func stage_descriptive_combatants(req: Dictionary,job: Dictionary,state: Dictionary,text: String) -> bool:
 		return false if emulate_missing_combat_sheet else super.stage_descriptive_combatants(req,job,state,text)
 	var last_rejection=""
@@ -139,6 +141,14 @@ func bind(id: String) -> bool:
 func pump(stage: String,after_serial: int=-1) -> bool:
 	for i in range(60):
 		await process_frame
+		if ctrl.active().get("stage")=="encounter_review" and stage!="encounter_review":
+			var review: Dictionary=ctrl.active()["encounter_review"]
+			var sides: Dictionary={}
+			for id in review["participants"]:
+				if id!=ctrl.actor_id:
+					sides[id]="ally" if id in review["allies"] else "enemy"
+			if not expect(ctrl.resolve_encounter_review(review["id"],sides).get("ok",false),"Fixture confirms the proposed lineup"):
+				return false
 		if stage=="settled" and ctrl.active().is_empty():
 			return true
 		if stage=="idle" and ctrl.active().is_empty() and ctrl.view.get("interaction_extension",{}).get("phase")=="idle":
@@ -252,26 +262,42 @@ func run() -> void:
 		return
 	var chart_fixture="--contextual-cartography" in OS.get_cmdline_user_args()
 	var descriptive_fixture="--descriptive-combat" in OS.get_cmdline_user_args()
+	var lineup_fixture="--lineup-review" in OS.get_cmdline_user_args()
 	var opening_scene={"start_id":"tavern","location_name":"Oak Inn","atmosphere":"A quiet room.","npcs":[{"name":"Mara","occupation":"Innkeeper","attitude":0}],"world_facts":["The floor is wooden."],"thumbnail_id":"tavern"}
 	if chart_fixture:
 		opening_scene["starting_area"]={"name":"Oak Hollow","kind":"village"}
 		opening_scene["world_facts"]=["Oak Inn stands in Oak Hollow, a village.","Lark Hill is a hill north of Oak Hollow."]
+	if lineup_fixture:
+		for name in ["Ada","Ben","Cole"]:
+			opening_scene["npcs"].append({"name":name,"occupation":"Patron","attitude":0})
 	var raw=JSON.stringify(opening_scene)
 	if not expect(base.commit_opening(id,opening["previous"],raw).is_empty(),"Opening"):
 		finish()
 		return
 	var local=base.gameplay_view(id)["interaction_extension"]["public_actors"]
-	if not expect(local.size()==1,"Disclosed local NPC"):
+	if not expect(local.size()==(4 if lineup_fixture else 1),"Disclosed local NPCs"):
 		finish()
 		return
-	var mara=local[0]["actor_id"]
-	var opening_event=int(local[0]["source_event_id"])
+	var mara_row=local.filter(func(row): return row["name"]=="Mara")[0]
+	var mara=mara_row["actor_id"]
+	var opening_event=int(mara_row["source_event_id"])
 	var state=session.token(id)
 	var npc_args={"generation_key":session.make_id(),"template_ids":["commoner"],"existing_actor_id":mara,"kind":"npc","name":"Mara","occupation":"Innkeeper","location_id":state["location_id"],"visibility":"player","sheet_visibility":"private","source_event_id":opening_event,"possessions":[{"definition_id":"dagger","quantity":2,"equipped_slot":null,"grip":null}],"coins":money(3),"attitude":null}
 	var npc_req={"schema_version":"2","campaign_id":id,"actor_id":state["actor_id"],"expected_revision":state["revision"],"request_id":session.make_id(),"kind":"actor_generate","args":npc_args}
-	if not chart_fixture and not descriptive_fixture and not expect(GENERATOR.new().generate(id,npc_req,true).get("ok",false),"Canonical disposable NPC upgrade"):
+	if not chart_fixture and not descriptive_fixture and not lineup_fixture and not expect(GENERATOR.new().generate(id,npc_req,true).get("ok",false),"Canonical disposable NPC upgrade"):
 		finish()
 		return
+	if lineup_fixture:
+		for extra in ["Dara","Etta"]:
+			var current = session.token(id)
+			var newcomer=npc_req.duplicate(true)
+			newcomer["request_id"]=session.make_id()
+			newcomer["expected_revision"]=current["revision"]
+			newcomer["args"].merge({"generation_key":session.make_id(),"existing_actor_id":null,"name":extra,"occupation":"Patron","possessions":[],"coins":null},true)
+			if not expect(GENERATOR.new().generate(id,newcomer,true).get("ok",false),"Additional established lineup candidate"):
+				finish()
+				return
+		local=base.gameplay_view(id)["interaction_extension"]["public_actors"]
 	if not bind(id):
 		finish()
 		return
@@ -282,8 +308,10 @@ func run() -> void:
 	if not expect(not shield.is_empty(),"Owned shield"):
 		finish()
 		return
-	if chart_fixture or descriptive_fixture:
-		if descriptive_fixture:
+	if chart_fixture or descriptive_fixture or lineup_fixture:
+		if lineup_fixture:
+			await encounter_lineup_case(id,local)
+		elif descriptive_fixture:
 			await descriptive_combat_recovery(id,mara)
 		else:
 			await contextual_cartography_case(id,mara,opening_event)
@@ -505,6 +533,49 @@ func menu_shortcuts_case(id: String) -> void:
 
 func chart_place(name: String,kind: String,key: String,evidence: String) -> Dictionary:
 	return {"kind":"place","subject":{"id":null,"local_key":key},"name":name,"place_kind":kind,"parent":null,"region":null,"position":null,"precision":"provisional","uncertainty_miles":null,"elevation_feet":null,"terrain":null,"footprint":[],"population":null,"occupancy":"unknown","asset_id":null,"description":null,"visibility":"player","evidence":evidence}
+
+func encounter_lineup_case(id: String,locals: Array) -> void:
+	var ids: Dictionary={}
+	for npc in locals:
+		ids[npc["name"]]=npc["actor_id"]
+	var prose="Ada and Ben stand with you. Mara, Cole and Dara rush you together."
+	var proposal={"kind":"encounter_start","args":{"participant_ids":[ctrl.actor_id,ids["Ada"],ids["Ben"],ids["Mara"],ids["Cole"],ids["Dara"],session.make_id()],"allied_ids":[ctrl.actor_id,ids["Ada"],ids["Ben"]]},"evidence":prose}
+	expect(ctrl.submit(pipeline_intent(id,"I face them.")).get("ok",false),"Submit the encounter cue")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate") or not await return_prose(prose,{"operations":[proposal]}):
+		return
+	for frame in range(60):
+		await process_frame
+		if is_instance_valid(workspace.encounter_review_dialog) and workspace.encounter_review_dialog.visible:
+			break
+	var review: Dictionary=ctrl.active().get("encounter_review",{})
+	if not expect(not review.is_empty() and is_instance_valid(workspace.encounter_review_dialog) and workspace.encounter_review_dialog.visible,"The six-person lineup opens before initiative"):
+		return
+	expect(session.encounter_read(id)["encounter"].is_empty() and review["allies"]==[ctrl.actor_id,ids["Ada"],ids["Ben"]] and review["participants"].size()==6,"No initiative before confirmation, suggested sides are reflected, and unknown IDs are discarded")
+	expect(not ctrl.resolve_encounter_review(review["id"],{ids["Ada"]:"ally"}).get("ok",false),"A lineup with no enemy cannot start")
+	await capture_outcome("fight-lineup")
+	var screen: CanvasLayer=workspace.encounter_review_dialog
+	var remove=screen.find_children("*","Button",true,false).filter(func(node): return node.get_meta("actor_id","")==ids["Ben"])
+	if not expect(remove.size()==1,"Ben can be removed from Your Side"):
+		return
+	remove[0].pressed.emit()
+	var add_ally=screen.find_child("AddAlly",true,false)
+	for i in range(1,add_ally.item_count):
+		if add_ally.get_item_metadata(i)==ids["Etta"]:
+			add_ally.item_selected.emit(i)
+			break
+	var calls=outbound.size()
+	var confirm=screen.find_child("ConfirmLineup",true,false)
+	expect(confirm.get_global_rect().end.y<=root.size.y and confirm.get_global_rect().end.x<=root.size.x,"Confirm is visible inside the viewport")
+	confirm.pressed.emit()
+	if not await pump("narrate"):
+		return
+	var encounter: Dictionary=session.encounter_read(id)["encounter"]
+	expect(encounter["order"].size()==6 and ids["Ben"] not in encounter["order"] and ids["Etta"] in encounter["order"],"Initiative uses the edited lineup")
+	expect(ids["Ada"] in encounter["allied_ids"] and ids["Etta"] in encounter["allied_ids"] and encounter["allied_ids"].size()==3,"Confirmed encounter sides persist")
+	expect(outbound.size()==calls+1 and ctrl.inspect_dm_packet().get("combat_entry",false),"Confirmation goes straight to initiative and the Combat opening")
 
 func descriptive_combat_recovery(id: String,npc: String) -> void:
 	var state = session.token(id)
@@ -1923,12 +1994,9 @@ func shared_adventure_case(id: String) -> void:
 	if not await pump("inbound"):
 		return
 	reply({"operations":[{"kind":"encounter_start","args":{"participant_ids":[actor_id,mara]},"evidence":hostility}]})
-	var encounter: Dictionary={}
-	for frame in range(60):
-		await process_frame
-		encounter=session.encounter_read(id).get("encounter",{})
-		if encounter.get("status")=="active":
-			break
+	if not await pump("narrate"):
+		return
+	var encounter: Dictionary=session.encounter_read(id).get("encounter",{})
 	expect(encounter.get("order",[]).size()==2 and encounter.get("status")=="active","Shared Adventure return enters the existing Godot encounter scheduler")
 
 

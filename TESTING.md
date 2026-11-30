@@ -1,5 +1,11 @@
 # Validation and release evidence
 
+## YOU vs THEM lineup review
+
+Godot 4.7.2 Linux imported the project and passed native X11 `lineup-review`. The fixture proposed the player, two allies and three opponents, supplied an extra unknown ID, and confirmed the screen only listed known local actors. The game had no encounter before confirmation. The test removed an ally and added a different local actor from Your Side, then clicked Confirm & Roll Initiative. Both the edited initiative order and the encounter's allied IDs persisted. The Combat opening followed with no extra translation call. The viewport contained the confirmation button and a rendered screenshot was inspected.
+
+Headless `descriptive-combat`, `contextual-cartography`, `shared-adventure` and `shared-combat` passed with isolated user data, SQLite and scripted provider replies. They used `godot --headless --path <disposable-project> --script res://tests/semantic_integration_smoke.gd -- --<mode>`. Native Windows and live Gemini remain owner acceptance checks.
+
 ## Alpha 0.0.48 live publication
 
 The public updater serves v0.0.48 from publication `a10794c` and pins source `717c51a24ced3f53a1d82da4c0ba65df121d2413`. All 601 manifest entries match the pinned tree. Four changed downloads match the manifest hashes, including both version stamps. The packaged game differs from tested candidate `69e14af` only in those stamps. Windows live acceptance is pending. [Packaging workflow](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46347802272)
