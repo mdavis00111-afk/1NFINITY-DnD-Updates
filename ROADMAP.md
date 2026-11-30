@@ -1,6 +1,10 @@
 # Roadmap
 Binding final architecture in PROJECT_BRAIN; status in current-work. No new engine or GUI.
 
+## Planned work — Mechanical SQL and Godot restructure
+
+The [master build list](docs/mechanical-restructure/README.md) sequences source inventory, contract, loader and save compatibility, proof records, mechanical families, generation, turn integration and rollout. Read the [v0.0.61 audit](docs/mechanical-restructure/audit.md) first. The next discussion is M01. Build stages await specific authorization.
+
 ## Current priority — architecture restoration
 The ordered work is implemented across the Combat verification, clipboard diagnostics and approved outcomes/portraits branches. Local acceptance covers Linux and X11. Owner playtest covers the live Windows update, live Gemini and the original map case. The stateless relay and dialogue recovery correction is live for owner testing. The active DM narrates contextual actions such as shoving when no catalogue command matches. See TESTING.md and HANDOFF.md.
 

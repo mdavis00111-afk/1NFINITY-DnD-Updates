@@ -1,5 +1,9 @@
 # Current work and evidence
 
+## Mechanical SQL and Godot restructure
+
+See the [source audit and master stages](../mechanical-restructure/README.md). v0.0.61 shipped the first twelve mechanical parameter records. The future work covers standardised executable data and major execution-path changes. M01 defines the detailed contract and records approved scope. The plan is ready for review with no runtime work started.
+
 ## Typed payments, verified Adventure brief and SQLite mechanics
 
 The shared translator already returns the agreed payer, payee and exact denomination counts in `currency_transfer`. The Godot dispatcher now passes its own exact change authorization to the existing atomic transfer handler. The sender and eligible local recipient settle once under the durable request ID. Godot gets 2014 exchange values from SQLite and resolves the payment before narrating. The translator instructions and command profiles stay the same.

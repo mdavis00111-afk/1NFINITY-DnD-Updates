@@ -1,5 +1,9 @@
 # Active development handoff
 
+## Mechanical SQL and Godot restructure — planning complete
+
+Codex / workspace and GitHub connector. Documentation-only scope on `docs/mechanical-sql-restructure` from audited godot `dfdfd4bb7f54ebbac66e6a916c900102dd19db05`. The [master build list](docs/mechanical-restructure/README.md) links eight scoped plans and [source/SQLite audit](docs/mechanical-restructure/audit.md). Live baseline v0.0.61. No runtime ownership is claimed and no stage is approved for build. The next discussion is M01. Continue through NEXT_CHAT.md with the assigned stage and its explicit approval. Live Gemini testing remains on hold.
+
 ## Typed payments, verified Adventure brief and SQLite mechanics
 
 Codex / workspace and GitHub connector. Coordination base `b01f2b89fda41b1acd63c9e9b108e597460d0b9d`, branch `fix/sqlite-mechanics-and-payments`. Implementation complete for the typed payment handoff, retained Adventure settlements and the existing mechanical/generation profiles documented in PROJECT_BRAIN.md. Remaining coverage includes broader spell effects, additional generation branches and owner Windows playtesting.

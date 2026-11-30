@@ -66,6 +66,10 @@ Inbound translates DM-disclosed locations, NPCs, routes, movement and other worl
 
 Audit semantic_adapter.gd, semantic_controller.gd, semantic_policy.gd, tool_registry.gd, turn_context.gd, complete_controller.gd, work_journal.gd and existing persistence/projections. Reuse registered rule lookups and mechanics; connect applicable supported operations to both uses of the shared translator without artificial allowlists. Do not add parallel engine/database/packet, per-spell handlers or English phrase parsers. Preserve approved GUI, campaigns, saves, portraits, settings, updater, stable IDs and transaction recovery. No Python runtime. Verify with TESTING.md; historical fixtures do not certify this new contract. No publication without owner approval. Historical designs retained in Git, not operative.
 
+## Planned mechanical execution contract
+
+The [master plan](../mechanical-restructure/README.md) captures the owner's mechanical SQL restructure and the required review gates. It keeps the current wiring as the migration baseline. The future catalogue supplies ordered typed effects and their approved inputs. Godot owns calls to reusable operations, verification and receipt generation. The existing SQLite campaign state and brief remain authoritative projections. The three shared-translator steps use command-specific catalogue data in one request.
+
 ## Maintaining the translator catalogue
 
 The runtime reads `game/data/translator_catalogue.db` using the existing SQLite bridge. `PRAGMA user_version` identifies the schema. `command_profiles` is keyed by `(field, kind)` and its `payload` stores the translator-facing argument list and usage requirements. `response_profiles` holds role-specific response fields keyed by profile. Update the appropriate row for an interpretation issue and check `PRAGMA integrity_check` before shipping. Godot operation IDs, execution and authoritative argument validation remain in the registered handlers. The updater ships the catalogue and gameplay saves require no migration.

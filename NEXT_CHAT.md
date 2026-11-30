@@ -26,6 +26,10 @@ I will manually playtest the released build. By default, skip automated UI, game
 Keep working after interim updates. Proceed with routine decisions and recoverable failures without asking me to provide another prompt. Pause when I say to stop, the scope changes materially, approval is genuinely required, or a blocker needs my decision. Honor release holds. Live Gemini testing is on hold until I explicitly resume it. If a required tool is unavailable, name the exact action you attempted or capability you checked, try an authorized alternative and finish any independent work. End with the verified outcome, including the version and link when published, or the specific blocker and the checkpoint someone can resume.
 ```
 
+# Mechanical restructure sessions
+
+For this workstream, use the [master build list](docs/mechanical-restructure/README.md), source audit and the assigned M01–M08 file with the prompt above. Agree the stage or record batch before building. The stage documentation is a plan awaiting approval. Open a stage-specific handoff with exact scope and evidence, resume from its Git checkpoint, and respect the documented release hold. Use ordinary ChatGPT with Git access for suitable work and carry the same branch to a Godot/SQLite workspace when execution evidence is needed.
+
 # Owner live test
 
 1. Run the existing launcher and verify the current version in channel.json.

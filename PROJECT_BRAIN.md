@@ -1,5 +1,11 @@
 # 1NFINITY D&D — active project brain
 
+## Mechanical SQL and Godot restructure — development objective
+
+The owner requires a staged rewrite of mechanical rule data and its Godot execution paths. One shared translator uses the current message and the last five player and five DM messages when available. Within the same request it identifies commands, fills catalogue requirements, and applies catalogue exceptions. The catalogue owns command-specific interpretation. SQLite defines versioned, executable 2014 D&D 5e mechanics with 2018 Basic Rules supplementation and pinned written RAW. Godot validates the typed plan, rolls, executes ordered effects, commits each command and refreshes the GUI and existing briefing from confirmed state. This also applies to character and NPC generation with stable identity and preserved saves. The DM narrates. Adventure waits after inbound settlement. Combat uses the same executor and waits for player decisions while retaining initiative and independent history.
+
+The v0.0.61 translator catalogue and small mechanical profile set are the starting point. See the [master build list](docs/mechanical-restructure/README.md) and [source audit](docs/mechanical-restructure/audit.md) for the migration boundaries and each stage's plan. The next discussion is M01, executable contract and coverage. Implementation and publication require approval for the agreed stage.
+
 ## Typed payments, verified Adventure brief and SQLite mechanics
 
 The shared translator already returns the agreed payer, payee and exact denomination counts in `currency_transfer`. The Godot dispatcher now passes its own exact change authorization to the existing atomic transfer handler. The sender and eligible local recipient settle once under the durable request ID. Godot gets 2014 exchange values from SQLite and resolves the payment before narrating. The translator instructions and command profiles stay the same.

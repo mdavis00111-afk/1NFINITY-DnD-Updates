@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## Mechanical SQL restructure planning audit
+
+Fetched GitHub godot at `dfdfd4bb7f54ebbac66e6a916c900102dd19db05` and inspected the shipped v0.0.61 source, both bundled SQLite schemas and representative data. Both SQLite integrity checks returned `ok`. This is planning evidence. No build, gameplay, migration or provider tests were run for this audit. The [stage plans](docs/mechanical-restructure/README.md) list proposed validation gates.
+
 ## Typed payments and SQLite mechanical profiles
 
 Godot 4.7.2 parsed the project and opened it headless on Linux with isolated data directories. SQLite integrity and schema version 2 checked successfully. Comparison against the prior asset confirmed identical command and response rows and twelve new mechanical/generation records. Godot also loaded the exchange, healing and transfer-command rows through the existing disposable Linux SQLite transport. No automated playthrough or live Gemini call. Native Windows payment, narration and combat acceptance remain for the owner. See NEXT_CHAT.md.
