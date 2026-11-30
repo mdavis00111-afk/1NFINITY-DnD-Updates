@@ -1,6 +1,10 @@
 # Validation and release evidence
 
-## Descriptive NPC initiative recovery
+## Alpha 0.0.48 live publication
+
+The public updater serves v0.0.48 from publication `a10794c` and pins source `717c51a24ced3f53a1d82da4c0ba65df121d2413`. All 601 manifest entries match the pinned tree. Four changed downloads match the manifest hashes, including both version stamps. The packaged game differs from tested candidate `69e14af` only in those stamps. Windows live acceptance is pending. [Packaging workflow](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46347802272)
+
+### Descriptive NPC initiative recovery
 
 The v0.0.47 Windows trace returned a valid `encounter_start` for Talan and Gisela, followed by Godot's `Participant Dexterity unavailable`. Gisela's recorded actor was descriptive-only. The preceding three dialogue turns did not require mechanics. The original logs are private.
 

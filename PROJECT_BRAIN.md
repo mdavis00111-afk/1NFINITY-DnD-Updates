@@ -4,7 +4,7 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance
 
-The v0.0.47 Windows playtest returned a valid encounter command but stopped on missing Dexterity for a disclosed, descriptive-only NPC. Godot now stages a private pinned Commoner baseline for named local story NPCs in an already verified encounter proposal. It preserves actor identity and uses the existing generation and initiative receipts. A saved failed encounter can recover via Menu → Turn / Retry. See HANDOFF.md and TESTING.md.
+The v0.0.47 Windows playtest returned a valid encounter command but stopped on missing Dexterity for a disclosed, descriptive-only NPC. Live v0.0.48 stages a private pinned Commoner baseline for named local story NPCs in an already verified encounter proposal. It preserves actor identity and uses the existing generation and initiative receipts. A saved failed encounter can recover via Menu → Turn / Retry. See HANDOFF.md and TESTING.md.
 
 The v0.0.46 Windows test reached Adventure inbound successfully, but Gemini returned empty operation objects on every captured turn. The mapper independently rejected the nested schema with HTTP 400. Live v0.0.47 switches actionable inbound and mapping to JSON mode with typed validation in Godot. It also closes the equipment picker before opening the slot modal. See HANDOFF.md and TESTING.md.
 

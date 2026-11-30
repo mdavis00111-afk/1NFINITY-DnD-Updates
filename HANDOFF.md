@@ -2,6 +2,8 @@
 
 ## v0.0.47 descriptive NPC initiative recovery
 
+Published v0.0.48. The public updater and changed downloads were verified. Owner next tests recovery of the existing Gisela fight on Windows.
+
 Branch `fix/descriptive-npc-initiative`, based on `4c2b236`. The owner trace shows a valid inbound `encounter_start` with Talan and Gisela. Godot saved the DM's prose but deferred initiative failed because Gisela was a local story-only NPC with no Dexterity score. The earlier three turns were dialogue and offers with no applicable mechanical change.
 
 Before an unsettled, source-bound Adventure encounter executes, Godot stages private Commoner baseline sheets for named descriptive NPCs in the disclosed local participant list. Existing canonical sheets and translator-proposed actor upgrades take precedence. The existing actor generator preserves the actor ID, portrait, and recorded coins and attitude. The fallback adds no items. The encounter gets a fresh request at the post-upgrade revision and initiative still comes from the existing roller. Retry handles an existing saved failed request without resending Adventure narration. This resolves missing initiative stats and leaves improvised weapons to existing combat coverage. Original Windows logs remain private.
