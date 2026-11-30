@@ -4,7 +4,7 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance
 
-Owner portrait species audit in progress on `fix/portrait-species-audit`; metadata only, no art or save changes. See HANDOFF.md.
+Owner portrait species audit corrects four visibly mismatched atlas labels. All 500 existing tile references and image bytes remain unchanged; the existing legacy halfling artwork is retained. See HANDOFF.md and TESTING.md.
 
 The Combat DM brief defines turn-based 2014 D&D 5e combat only. The Combat DM stops after the requested move, plays only the active NPC when prompted and narrates confirmed rolls, effects and deaths supplied by Godot. Every actual Combat DM move still passes through the shared return translator. See HANDOFF.md and TESTING.md.
 

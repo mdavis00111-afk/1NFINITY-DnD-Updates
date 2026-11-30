@@ -13,7 +13,7 @@
       ["human:m:ranger,hunter","human:f:ranger,hunter","elf:m:ranger","elf:f:druid","human:m:druid","elf:f:druid","undead:m:necromancer","undead:f:warlock","skeleton:x:undead","undead:f:noble"],
       ["goblin:x:scout","goblin:x:artificer","goblinoid:x:warrior","beastfolk:x:warrior","gnoll:x:hunter","gnoll:x:scout","orc:m:barbarian","orc:f:barbarian","ogre:m:warrior","ogre:x:pirate"],
       ["minotaur:x:barbarian","horned_humanoid:f:adventurer","satyr:m:druid","horned_humanoid:f:bard","lizardfolk:x:ranger","tortle:x:fighter","triton:f:sorcerer","triton:m:wizard","triton:m:fighter","triton:f:noble"],
-      ["earth_genasi:m:monk","earth_genasi:f:druid","fire_genasi:m:sorcerer","fire_genasi:f:sorcerer","water_genasi:f:sorcerer","ice_genasi:m:adventurer","undead:x:wraith","aasimar:f:cleric","aasimar:m:paladin","aasimar:f:paladin"]
+      ["earth_genasi:m:monk","earth_genasi:f:druid","fire_genasi:m:sorcerer","fire_genasi:f:sorcerer","ice_genasi:f:sorcerer","ice_genasi:m:adventurer","undead:x:wraith","aasimar:f:cleric","aasimar:m:paladin","aasimar:f:paladin"]
     ]
   },
   "2": {
@@ -59,7 +59,7 @@
       ["human:m:barbarian","dwarf:m:fighter","dwarf:f:fighter","gnome:m:artificer","halfling:m:bard","halfling:f:bard","human:f:village_elder","human:m:innkeeper,cook","human:m:rogue","human:f:rogue"],
       ["drow:f:warlock","drow:f:rogue","drow:m:fighter","drow:f:sorcerer","tiefling:m:warlock","tiefling:f:warlock","dragonborn:x:fighter","dragonborn:x:fighter","dragonborn:x:paladin","dragonborn:x:fighter"],
       ["half_orc:f:barbarian","orc:m:fighter","orc:m:barbarian","half_orc:f:ranger","beastfolk:x:hunter","tabaxi:x:ranger","tabaxi:x:rogue","tabaxi:x:fighter","beastfolk:x:hunter","wolffolk:x:hunter"],
-      ["lizardfolk:x:ranger","lizardfolk:x:scout","triton:f:sorcerer","triton:m:fighter","triton:f:noble","human:f:rogue","human:m:ranger","human:m:druid","human:f:ranger","human:m:monk"],
+      ["lizardfolk:x:ranger","lizardfolk:x:scout","triton:f:sorcerer","triton:m:fighter","triton:f:noble","human:f:rogue","human:m:ranger","human:m:druid","elf:f:ranger","human:m:monk"],
       ["human:f:cleric","human:m:cleric","human:f:priest","human:m:priest","human:f:wizard","human:m:wizard","human:f:sorcerer","undead:m:necromancer","undead:f:warlock","skeleton:x:undead"],
       ["human:m:blacksmith","human:f:merchant","human:m:sailor","human:f:serving_maid","human:m:innkeeper,barkeep","human:f:bard","human:m:merchant","human:m:cook","human:m:fisherman","human:m:pirate"],
       ["human:m:guard","human:f:guard","human:m:captain,sailor","human:f:pirate","human:m:pirate","human:f:merchant","human:m:ranger","elf:f:adventurer","human:f:village_elder","human:m:hermit"],
@@ -72,13 +72,13 @@
     "columns": [2,128,252,377,503,627,753,877,1001,1127,1253],
     "rows": [2,115,232,350,467,585,703,820,937,1056,1164],
     "tags": [
-      ["human:m:ranger","human:f:bard","human:m:wizard","elf:f:noble","human:f:paladin","human:m:monk","half_orc:m:fighter","elf:m:noble","human:f:bard","human:m:thief"],
+      ["human:m:ranger","human:f:bard","human:m:wizard","elf:f:noble","elf:f:paladin","human:m:monk","half_orc:m:fighter","elf:m:noble","human:f:bard","human:m:thief"],
       ["drow:f:warlock","dwarf:m:fighter","halfling:m:bard","dragonborn:x:fighter","tiefling:f:sorcerer","human:f:village_elder","human:m:hunter","human:f:ranger","human:m:monk","ice_genasi:m:adventurer"],
       ["tabaxi:x:ranger","human:f:guard","human:m:innkeeper","human:f:bard","elf:m:fighter","half_orc:f:barbarian","human:m:veteran","human:f:merchant","human:f:wizard","human:m:merchant"],
       ["drow:m:fighter","human:f:serving_maid,cook","dwarf:m:artificer","goblin:x:scout","human:f:sailor","vampire:m:undead","dwarf:m:barbarian","elf:f:druid","human:m:guard","human:f:hermit"],
       ["human:f:noble","human:m:pirate","human:m:merchant","aarakocra:x:ranger","halfling:f:bard","treant:x:druid","human:m:cleric","human:f:barbarian","triton:f:sorcerer","human:m:captain"],
       ["human:m:mercenary","half_orc:f:ranger","halfling:x:commoner","tiefling:m:warlock","human:f:noble","human:m:druid","human:f:ranger","human:m:rogue","elf:f:noble","skeleton:x:undead"],
-      ["tiefling:f:sorcerer","human:m:guard","human:m:scholar,scribe","human:f:serving_maid","human:m:barbarian","human:f:cleric","human:m:barbarian","goblin:x:artificer","elf:m:druid","human:m:barkeep,blacksmith"],
+      ["tiefling:f:sorcerer","human:m:guard","human:m:scholar,scribe","elf:f:adventurer","human:m:barbarian","human:f:cleric","human:m:barbarian","goblin:x:artificer","elf:m:druid","human:m:barkeep,blacksmith"],
       ["human:m:noble","human:f:barbarian","human:m:ranger","human:f:courtier","drow:m:ranger","beastfolk:x:warrior","elf:f:ranger","human:m:farmer","human:f:bard","human:x:knight,guard"],
       ["human:f:barbarian","gnome:m:artificer","human:m:guard","drow:f:sorcerer","human:m:rogue","human:f:diviner","human:m:noble","half_orc:m:barbarian","human:f:veteran","human:m:ranger"],
       ["satyr:m:bard","vampire:f:undead","dragonborn:x:fighter","elf:f:druid","human:m:druid","human:m:cook,innkeeper","elf:m:fighter","tiefling:f:warlock","halfling:x:commoner","human:m:barbarian"]

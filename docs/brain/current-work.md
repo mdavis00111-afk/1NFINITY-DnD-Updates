@@ -1,5 +1,9 @@
 # Current work and evidence
 
+## Portrait species audit
+
+Four source-supported atlas labels corrected without moving art or changing the existing 500 tile references. See TESTING.md for scope and limitations.
+
 Published 0.0.53 (manifest source 406c534a24a54bcec0b2ef9a672c2cbf49daf76c). The binding owner directive is in PROJECT_BRAIN.md. Review branch `fix/shared-adventure-translator` is based on coordination commit `fc10fee5d5c37ff0e8a8f22d8a9537e3b21ee1ad`.
 
 ## Active Combat workspace

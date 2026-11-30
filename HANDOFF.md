@@ -1,9 +1,10 @@
 # Active development handoff
 
-## Portrait species audit — active
+## Portrait species audit — source verified
 
-ChatGPT lead / GitHub connector, base `670306b5bb43441bd26a9afffb219e5f7bdb9115`, branch `fix/portrait-species-audit`. Owner requests checking artwork against portrait species labels and correcting obvious mismatches. Scope is catalogue metadata and documentation only; retain all existing asset paths, image bytes and saved portrait references. No active overlapping portrait work found. Native Godot unavailable here; static validation and exact-art visual review. Live v0.0.53.
+ChatGPT lead / GitHub connector, base `7071050e642b115245fb60751e2e3caa31a4431a`, branch `fix/portrait-species-audit`. Owner requested visual species label corrections. All five atlas originals were visually reviewed against the live catalogue, with local original PNG Git blob hashes matched to the pinned live tree. Four visually supported tag corrections: Grid 1 row 10 column 5 water genasi → ice-themed genasi (existing art-only label); Grid 4 row 5 column 9 human → elf ranger; Grid 5 row 1 column 5 human → elf paladin; Grid 5 row 7 column 4 human serving maid → elf adventurer (occupation uncertain). Rows/columns are one-based here. 22 individual class-specific halfling portraits and the generic halfling portrait use consistent stylized features; pointed ears alone do not establish elf ancestry. Nine generic race portraits and selected other player portraits were also inspected; no supported renames identified in that sample. Not an exhaustive visual check of the other 150+ individual portraits. All 500 tags parsed and matched the loader's existing species, gender and role syntax; sheet sizes, boundaries, positions and asset paths unchanged. No Godot executable available; native GUI acceptance not run. No changes to actors, class/race mechanics, or portrait matching code. Existing saved asset references remain valid.
 
+Changed only `game/assets/portraits/grids/catalogue.json`, PROJECT_BRAIN.md, HANDOFF.md, TESTING.md and current-work notes. Static checks support a metadata-only release; native Godot owner acceptance outstanding. No new distribution paths.
 
 ## One move per Combat DM reply
 
