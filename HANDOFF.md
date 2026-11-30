@@ -1,5 +1,9 @@
 # Active development handoff
 
+## M04 equipment and item artwork — active
+
+Codex / workspace and GitHub connector. Owner approved M04 from `731e409db15668644d24d6a17aeb76c2279e7101` and the M03 checkpoint `2d97922ff358975f6b3c0c73b089d75f98c73e2f` on `feature/mechanical-m04-equipment-icons`. Scope is the first equipment rules batch, canonical SQL icon mapping, existing GUI views, and report. Carry forward the M03 spell prerequisites. M05, M08 and publication remain outside this checkpoint. Live Gemini remains on hold.
+
 ## M03 potion and item artwork checkpoint
 
 Codex / workspace and GitHub connector. Scope approved for M03 on `feature/mechanical-m03-slices`, reconciling coordination base `21f65d6dff92119a0ab4d8d3af41e766898a1476` with the verified M02 foundation `1189399d70d2a2cd6702bc578e7fb2e9a175e524`. The owner confirmed use of the existing atlas. No ZIP dependency. [M03 evidence](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/blob/2d97922ff358975f6b3c0c73b089d75f98c73e2f/docs/mechanical-restructure/03-engine-slices.md#development-checkpoint) covers the executable potion, GUI SQL mapping and reproducible report. Both spell slices still need typed, verified local facts. Mage Hand also needs durable effect lifecycle support. No release or live Gemini.
