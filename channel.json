@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.55",
-  "source_commit": "5c5323ee97303eba87cfecca6a986e57d4334304",
-  "notes": "Reorganizes the opening menu, campaign and character managers, and Developer settings. Preserves unfinished campaign setup when creating a character and adds a fullscreen toggle and Google AI Studio link.",
+  "version": "0.0.56",
+  "source_commit": "21788f7fa53f899d0a217940cbae0b699435607a",
+  "notes": "Labels the Gemini BLOCK_NONE setting explicitly in the Developer content rules menu.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -2030,7 +2030,7 @@
     },
     {
       "path": "main.gd",
-      "blob": "b9ec5c1cb8ec0973dc0a684b45821bbca6e51d08"
+      "blob": "2fa5ea866636db29e7e18475de858f038cce83a5"
     },
     {
       "path": "main.tscn",
@@ -2118,7 +2118,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "f82e0a7268d4fd67574292735246fd52c4056d89"
+      "blob": "d5480711c50a718da49be3b30bb50d3ca45338b8"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2394,7 +2394,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "8e0e3bc2e77e032b271ed7f7cbce42f35c275fca"
+      "blob": "ea7f03086773158603c503934e1a7bb1456870c4"
     },
     {
       "path": "world/geography_reconciler.gd",
