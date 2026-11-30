@@ -20,6 +20,8 @@ M04 armor timing `64535b349d8dde7e5d4019fa184e9cb79a61fab9`, weapon context and 
 
 Current scoped M04 head `80175d9027f5844ad3b0425aa7c42e0f9ba5f56c` adds staged wand charge costs, recovery and the reviewed last-charge check. The catalogue contains 80 executable actions or projections, one contextual revision and two blocked records. Bundle integrity, foreign keys, deterministic rebuild and eleven authoring checks pass. M04 remains open. Full-build Godot validation, porting and publication remain deferred.
 
+M04 Step 3 continued at `d33087c84b39133afa826d676df12e313c7c65da` for movement and rest, and `013b374bafb0954c0679b4b55dde800156230b04` for Healer's Kit and Antitoxin. The staged build log is `docs/mechanical-restructure/build-log.md` on that branch. Owner lifted validation limits while preserving stage order. Reproducible compile, SQLite checks and focused Linux Godot suites passed. Resume remaining Step 3 families before closing the later M04 gates. Live updater stays at v0.0.61.
+
 ## M03 potion and item artwork checkpoint
 
 Codex / workspace and GitHub connector. Scope approved for M03 on `feature/mechanical-m03-slices`, reconciling coordination base `21f65d6dff92119a0ab4d8d3af41e766898a1476` with the verified M02 foundation `1189399d70d2a2cd6702bc578e7fb2e9a175e524`. The owner confirmed use of the existing atlas. No ZIP dependency. [M03 evidence](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/blob/2d97922ff358975f6b3c0c73b089d75f98c73e2f/docs/mechanical-restructure/03-engine-slices.md#development-checkpoint) covers the executable potion, GUI SQL mapping and reproducible report. Both spell slices still need typed, verified local facts. Mage Hand also needs durable effect lifecycle support. No release or live Gemini.
