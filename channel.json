@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.47",
-  "source_commit": "329b6dd9ad7554cf0e599278d9831935a9bd8f1a",
-  "notes": "Uses JSON mode for DM return translation and mapping, addressing empty combat commands and mapper schema rejection. Fixes the equipment-slot dialog opening over an existing modal.",
+  "version": "0.0.48",
+  "source_commit": "717c51a24ced3f53a1d82da4c0ba65df121d2413",
+  "notes": "Prepares local story-only NPCs with a pinned baseline when a verified encounter starts. Saved encounters blocked on missing Dexterity can resume through Turn / Retry.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -2006,7 +2006,7 @@
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "baf1767ea7a741d001195ae064e9e79b9df6708e"
+      "blob": "40a096d62a2447c2eb27396a0914c4d56cbdc21b"
     },
     {
       "path": "gameplay/semantic_policy.gd",
@@ -2118,7 +2118,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "1bd867ba41e275abf4ec46f5c9ec97cc298fddb8"
+      "blob": "c4ee2075a6598dceb4fd29f92392d3ae3c37a561"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2254,7 +2254,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "774390bc28739724cead2583be0fabedb1e24a9c"
+      "blob": "64cf04bc0623fe1448f16db3da6033d7bfc53347"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2386,7 +2386,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "fad9d0a8b92a38ce47f6e9b58bcea1f043a53512"
+      "blob": "a24809adfa571bf70b00c20d67bb45e6033c60f5"
     },
     {
       "path": "world/geography_reconciler.gd",
