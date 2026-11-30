@@ -1,5 +1,9 @@
 # 1NFINITY D&D — active project brain
 
+## M05 — spell and condition inventory
+
+Codex Cloud Linux owns the M05 inventory on `feature/mechanical-m05-spells-effects` from `fdc70368d296664a876239f1734ad013cca07e07`. The generator, inventory, authoring fixture, M05 map notes and active handoff documents enumerate 319 spells and 15 conditions against pinned source. The report is deterministic and all 18 authoring checks passed. Next is the shared-executor transfer of the existing first-level healing slice. Fire Bolt and Mage Hand keep their M03 dependencies. The live updater remains v0.0.61.
+
 ## M04 — staged development and open gate
 
 The [build log](docs/mechanical-restructure/build-log.md) records active checkpoints, verification and the recovery point after interruption.

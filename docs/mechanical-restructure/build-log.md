@@ -75,3 +75,10 @@ The coordination handoff records the exact GitHub ref after each checkpoint. For
 - The [missing-items log](m04-missing-items.md) links the complete 421-record mechanics inventory, the 544 outstanding artwork candidates and the two M03 dependencies. The mechanics inventory records 26 specific follow-ups and 395 pinned records still requiring individual RAW review.
 - The source audit found descriptions for all 421 records. It established inventory and source identity for the backlog. Review and implementation remain explicit by record.
 - The deterministic missing-mechanics report was compared with the checked-in CSV. Coverage checks verify exact identity, source revision and uniqueness. The live updater remains at v0.0.61.
+
+
+## 2026-12-01 M05 start
+
+- The owner authorized M05 inventory on `feature/mechanical-m05-spells-effects` from verified M04 checkpoint `fdc70368d296664a876239f1734ad013cca07e07`. M04 backfill stays on its own branch.
+- The pinned inventory accounts for 319 spells and 15 conditions. Source metadata identifies casting, materials, rituals, scaling and outcome requirements without assigning executable coverage.
+- Deterministic report comparison, exact source identity check and all 18 authoring checks passed. Next is the common-executor migration of the verified first-level healing slice. Fire Bolt and Mage Hand remain explicitly gated.

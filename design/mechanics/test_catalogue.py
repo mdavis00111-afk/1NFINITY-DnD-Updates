@@ -39,6 +39,25 @@ class AuthoringTests(unittest.TestCase):
         COMPILE(source, target)
         return target
 
+    def test_m05_inventory_matches_pinned_spells_and_conditions(self):
+        root = BUILDER["ROOT"]
+        report = runpy.run_path(str(root / "design/tools/report_m05_spell_inventory.py"))
+        with sqlite3.connect(":memory:") as db:
+            db.deserialize(gzip.decompress(BUILDER["RULES"].read_bytes()))
+            expected = set(db.execute("SELECT category,id FROM catalog WHERE category IN ('spells','conditions')"))
+            projected = list(report["rows"](db))
+        with (root / "docs/mechanical-restructure/m05-spell-condition-inventory.csv").open() as artifact:
+            recorded = list(csv.DictReader(artifact))
+        keys = {(r["category"], r["canonical_id"]) for r in recorded}
+        self.assertEqual(len(recorded), len(keys))
+        self.assertEqual(keys, expected)
+        self.assertEqual(len(recorded), len(projected))
+        index = {r["canonical_id"]: r for r in recorded}
+        self.assertIn("character_scaling", index["fire-bolt"]["requirement_families"])
+        self.assertIn("M03 blocked", index["mage-hand"]["next_work"])
+        self.assertEqual(index["healing-word"]["casting_time"], "1 bonus action")
+        self.assertEqual(index["exhaustion"]["requirement_families"], "condition_lifecycle")
+
     def test_m04_missing_mechanics_log_matches_feature_ledger(self):
         root = BUILDER["ROOT"]
         report = runpy.run_path(str(root / "design/tools/report_m04_missing.py"))

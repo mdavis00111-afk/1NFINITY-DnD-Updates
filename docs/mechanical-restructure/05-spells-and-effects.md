@@ -13,3 +13,18 @@
 ## Deliverables and gate
 
 Versioned record batches, shared clock/effect and decision contracts, migration state if needed and checks for hit/miss, partial saves, concentration loss/replacement, end of initiative, unavailable resources and resume after restart. Catalogue rows advertised as executable require their applicable conditions and costs. Report environment and scope of native/provider verification.
+
+
+## Step 1 spell and condition inventory checkpoint
+
+The [pinned inventory](m05-spell-condition-inventory.csv) enumerates 319 spells and 15 conditions from `srd51-2018-r2`. Requirement tags are based on explicit source metadata. The rows carry timing, range, components, duration, ritual and class/subclass references. Cost, component consumption, exact targeting and effect eligibility require review of the written rules. Ten records have structured healing data, including effects that do more than restore HP. Tags can overlap.
+
+The first executor batch is the verified existing self-target first-level Cure Wounds and Healing Word slice. The existing handler proves slot availability, class and subclass access, hand availability and action budget, and settles one request with a guarded write. Preserve those boundaries when moving the ordered heal calculation to the shared executor. The pinned expressions are `1d8 + MOD` and `1d4 + MOD`, respectively. The casting costs are an action and a bonus action, respectively. Broader target access, range and upcasting are separate reviewed work.
+
+Fire Bolt still requires verified distance, target type and object eligibility, including worn or carried state for ignition. Mage Hand still requires a verified placement and a durable instance with control, duration and disappearance rules. Their blocked catalogue records carry forward.
+
+Regenerate the inventory from the repository root.
+
+```sh
+python -B design/tools/report_m05_spell_inventory.py > docs/mechanical-restructure/m05-spell-condition-inventory.csv
+```
