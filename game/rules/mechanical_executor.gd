@@ -212,7 +212,7 @@ static func armor_change_cost(profile: Dictionary, category: String, donning: bo
 # state. This projection does not roll, spend ammunition or change a slot.
 static func weapon_attack_context(profile: Dictionary, facts: Dictionary) -> Dictionary:
 	var dto = preload("res://world/world_dto.gd")
-	if not dto.exact_keys(facts,["two_handed","thrown","distance_feet","melee_reach_feet","small","mounted","use_dexterity","proficient","hostile_within_five","ammunition_count","loading_shot_spent","free_loading_hand"]):
+	if not dto.exact_keys(facts,["two_handed","thrown","distance_feet","melee_reach_feet","small","mounted","use_dexterity","proficient","hostile_within_five","ammunition_count","loading_shot_spent","free_loading_hand","attacks_already_made"]):
 		return {"ok":false,"error":"Verified weapon context is incomplete."}
 	for flag in ["two_handed","thrown","small","mounted","use_dexterity","proficient","hostile_within_five","loading_shot_spent","free_loading_hand"]:
 		if not facts[flag] is bool:
@@ -225,11 +225,15 @@ static func weapon_attack_context(profile: Dictionary, facts: Dictionary) -> Dic
 	var weapon: Dictionary = projected["weapon"]
 	var properties: Array = weapon["properties"]
 	var id = profile.get("canonical_id","")
+	if not dto.whole(facts["attacks_already_made"],0,1000):
+		return {"ok":false,"error":"Invalid attack count for this budget."}
+	if id=="net" and (not weapon.get("net") is Dictionary or int(facts["attacks_already_made"])>=int(weapon["net"]["attacks_per_budget"])):
+		return {"ok":false,"error":"The net requires an unused attack budget."}
 	var thrown = facts["thrown"] or (weapon["attack_kind"]=="Ranged" and "thrown" in properties)
 	var ranged = thrown or weapon["attack_kind"]=="Ranged"
 	if thrown and ("thrown" not in properties or not weapon["throw_range"] is Dictionary):
 		return {"ok":false,"error":"This weapon has no reviewed thrown range."}
-	if "special" in properties and id!="lance":
+	if "special" in properties and not id in ["lance","net"]:
 		return {"ok":false,"error":"This weapon requires its special outcome."}
 	if id=="lance" and not facts["mounted"] and not facts["two_handed"]:
 		return {"ok":false,"error":"An unmounted lance attack requires two hands."}
@@ -254,7 +258,7 @@ static func weapon_attack_context(profile: Dictionary, facts: Dictionary) -> Dic
 		ability="dex" if facts["use_dexterity"] else "str"
 	return {"ok":true,"ability":ability,"proficient":facts["proficient"],"damage":weapon["damage"],
 		"disadvantage":distance>normal_range or (ranged and facts["hostile_within_five"]) or ("heavy" in properties and facts["small"]) or (id=="lance" and distance<=5.0),
-		"ammunition_spent":ammunition,"thrown":thrown,"loading_shot_used":ammunition==1 and "loading" in properties}
+		"ammunition_spent":ammunition,"thrown":thrown,"attacks_per_budget":weapon.get("net",{}).get("attacks_per_budget"),"loading_shot_used":ammunition==1 and "loading" in properties}
 
 static func carrying_limits(profile: Dictionary, strength: int, effective_size: String) -> Dictionary:
 	var params = single_parameters(profile,"carrying-limits","carrying_limits")
@@ -269,3 +273,18 @@ static func carrying_limits(profile: Dictionary, strength: int, effective_size: 
 		carry*=pow(int(params["larger_step_multiplier"]),size_index-2)
 	return {"ok":true,"carry_lb":carry,"push_drag_lift_lb":carry*int(params["push_drag_lift_multiplier"]),
 		"over_capacity_push_drag_speed_feet":int(params["heavy_push_drag_speed"])}
+
+# The returned descriptor is consumed only after the caller verifies a hit
+# and binds the target creature and the owned net instance.
+static func net_hit_effect(profile: Dictionary, target_size: String, has_form: bool) -> Dictionary:
+	var projected = weapon_profile(profile,false)
+	if not projected["ok"] or profile.get("canonical_id")!="net":
+		return {"ok":false,"error":"Invalid net profile."}
+	var rules: Dictionary = projected["weapon"].get("net",{})
+	var sizes = ["tiny","small","medium","large","huge","gargantuan"]
+	var target_index = sizes.find(target_size)
+	if rules.is_empty() or target_index<0:
+		return {"ok":false,"error":"Verified net target size is unavailable."}
+	if not has_form or target_index>sizes.find(rules["maximum_target_size"]):
+		return {"ok":true,"applies":false}
+	return {"ok":true,"applies":true,"effect":rules.duplicate(true)}

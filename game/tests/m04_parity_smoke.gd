@@ -15,7 +15,7 @@ func run() -> void:
 	expect(EXECUTOR.armor_change_cost(timing,"heavy",true,true).get("seconds")==600,"M04-heavy-don-duration")
 	expect(EXECUTOR.armor_change_cost(timing,"heavy",false,true).get("seconds")==150,"M04-heavy-assisted-doffing")
 	expect(EXECUTOR.armor_change_cost(timing,"shield",false,true).get("actions")==1,"M04-shield-doff-action")
-	var attack_facts={"two_handed":true,"thrown":false,"distance_feet":81,"melee_reach_feet":5,"small":false,"mounted":false,"use_dexterity":false,"proficient":true,"hostile_within_five":false,"ammunition_count":1,"loading_shot_spent":false,"free_loading_hand":false}
+	var attack_facts={"two_handed":true,"thrown":false,"distance_feet":81,"melee_reach_feet":5,"small":false,"mounted":false,"use_dexterity":false,"proficient":true,"hostile_within_five":false,"ammunition_count":1,"loading_shot_spent":false,"free_loading_hand":false,"attacks_already_made":0}
 	var bow=PROFILE_CATALOGUE.lookup("equipment","shortbow").get("profile",{})
 	var shot=EXECUTOR.weapon_attack_context(bow,attack_facts)
 	expect(shot.get("ammunition_spent")==1 and shot.get("disadvantage")==true,"M04-shortbow-long-range-cost")
@@ -27,6 +27,10 @@ func run() -> void:
 	var carrying=PROFILE_CATALOGUE.lookup("rule-sections","using-each-ability").get("profile",{})
 	expect(EXECUTOR.carrying_limits(carrying,9,"tiny").get("carry_lb")==67.5,"M04-carry-tiny-fraction")
 	expect(EXECUTOR.carrying_limits(carrying,10,"huge").get("push_drag_lift_lb")==1200,"M04-carry-huge-lift")
+	var net=PROFILE_CATALOGUE.lookup("equipment","net").get("profile",{})
+	expect(EXECUTOR.net_hit_effect(net,"large",true).get("effect",{}).get("escape_dc")==10,"M04-net-escape-dc")
+	expect(EXECUTOR.net_hit_effect(net,"huge",true).get("applies")==false,"M04-net-huge-ineligible")
+	expect(EXECUTOR.net_hit_effect(net,"medium",false).get("applies")==false,"M04-net-formless-ineligible")
 	var armors = {
 		"padded-armor":[9,15],"leather-armor":[9,15],"studded-leather-armor":[10,16],
 		"hide-armor":[10,14],"chain-shirt":[11,15],"scale-mail":[12,16],

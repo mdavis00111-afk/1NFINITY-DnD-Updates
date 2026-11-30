@@ -2785,7 +2785,17 @@
                 "special"
               ],
               "damage": null,
-              "two_handed_damage": null
+              "two_handed_damage": null,
+              "net": {
+                "attacks_per_budget": 1,
+                "maximum_target_size": "large",
+                "condition": "restrained",
+                "escape_ability": "str",
+                "escape_dc": 10,
+                "net_ac": 10,
+                "destroy_damage": 5,
+                "destroy_damage_type": "slashing"
+              }
             },
             "two_handed": {
               "input": "two_handed"

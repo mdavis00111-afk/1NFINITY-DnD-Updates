@@ -99,8 +99,13 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+NET_RULES = {"attacks_per_budget": 1, "maximum_target_size": "large", "condition": "restrained",
+             "escape_ability": "str", "escape_dc": 10, "net_ac": 10, "destroy_damage": 5,
+             "destroy_damage_type": "slashing"}
+
+
 def weapon_rules(pinned):
-    return {
+    rules = {
         "category": pinned["weapon_category"],
         "attack_kind": pinned["weapon_range"],
         "range": pinned["range"],
@@ -109,6 +114,10 @@ def weapon_rules(pinned):
         "damage": weapon_damage(pinned.get("damage")),
         "two_handed_damage": weapon_damage(pinned.get("two_handed_damage")),
     }
+    if pinned["index"] == "net":
+        require(bool(pinned.get("special")), "Missing pinned net special rule")
+        rules["net"] = NET_RULES
+    return rules
 
 
 def weapon_damage(source):
@@ -126,7 +135,8 @@ def weapon_damage(source):
 
 def operand(value, expected, inputs, outputs):
     if expected == "weapon-rules":
-        fields(value, "category attack_kind range throw_range properties damage two_handed_damage")
+        keys = "category attack_kind range throw_range properties damage two_handed_damage"
+        fields(value, keys + " net" if type(value) is dict and "net" in value else keys)
         return
     if type(value) is dict:
         require(len(value) == 1, "Selector needs one binding")
