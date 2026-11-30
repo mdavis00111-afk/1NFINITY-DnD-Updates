@@ -170,6 +170,9 @@ def compile_catalogue(source, target):
             fields(row, "id parameters")
             entry = identifier(row["id"])
             require(type(row["parameters"]) is dict and bool(row["parameters"]), "Missing equipment parameters")
+            pinned = json.loads(raw.execute("SELECT payload FROM catalog WHERE category=? AND id=?", ("equipment", entry)).fetchone()[0])
+            allowed = {"weapon_category", "weapon_range", "damage", "range", "throw_range", "two_handed_damage", "properties", "armor_category", "armor_class", "str_minimum", "stealth_disadvantage", "weight", "special"}
+            require(row["parameters"] == {k: v for k, v in pinned.items() if k in allowed}, f"Equipment parameters differ from pinned RAW: {entry}")
             db.execute("INSERT INTO equipment_profile VALUES (?,?)",
                        (f"equipment/{entry}/1", encoded(row["parameters"])))
         for row in sorted(data["item_presentation"], key=lambda item: (item["category"], item["id"])):

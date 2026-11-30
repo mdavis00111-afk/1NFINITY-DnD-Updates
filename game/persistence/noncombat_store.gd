@@ -246,7 +246,9 @@ func gear_stats(pack: Dictionary,actor: Dictionary) -> Dictionary:
 		return {}
 	if not body.is_empty():
 		var def = pack["definitions"][body]
-		armor=def["attributes"]
+		armor=PROFILES.equipment_parameters(str(def["catalog_id"]))
+		if armor.is_empty():
+			armor=def["attributes"]
 		armor_id=def["id"]
 		var spec = armor.get("armor_class")
 		if not spec is Dictionary or not DTO.whole(spec.get("base"),10,20) or not armor.get("armor_category") in ["Light","Medium","Heavy"] or not spec.get("dex_bonus") is bool:
@@ -262,8 +264,15 @@ func gear_stats(pack: Dictionary,actor: Dictionary) -> Dictionary:
 		elif actor.get("subclass_id")=="draconic":
 			ac=13+dex
 	if not shield.is_empty():
-		shield_id=pack["definitions"][shield]["id"]
-		ac+=2
+		var shield_def = pack["definitions"][shield]
+		shield_id=shield_def["id"]
+		var shield_profile = PROFILES.equipment_parameters(str(shield_def["catalog_id"]))
+		if shield_profile.is_empty():
+			shield_profile=shield_def["attributes"]
+		var shield_ac = shield_profile.get("armor_class",{})
+		if shield_profile.get("armor_category")!="Shield" or not DTO.whole(shield_ac.get("base"),2,2):
+			return {}
+		ac+=int(shield_ac["base"])
 	if not armor_id.is_empty() and "fighter-fighting-style-defense" in features:
 		ac+=1
 	ac+=int(bonus)

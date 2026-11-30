@@ -773,7 +773,7 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 	var a: Dictionary=request["args"]
 	var state: Dictionary=ctx["state"]
 	var selected=a["weapon_instance_id"]
-	var q=read(state,[SQL.stmt("SELECT a.payload AS actor,g.sheet,d.catalog_id,d.origin,d.name,d.attributes,e.grip,i.id AS instance_id,i.condition,i.attunement,d.id AS definition_id FROM actors a LEFT JOIN actor_instances g ON g.actor_id=a.id LEFT JOIN equipment_assignments e ON e.actor_id=a.id AND e.slot IN ('main_hand','off_hand') LEFT JOIN item_instances i ON i.id=e.instance_id AND i.actor_id=a.id LEFT JOIN item_definitions d ON d.id=i.definition_id WHERE a.id=? AND a.location_id=? ORDER BY CASE e.slot WHEN 'main_hand' THEN 0 ELSE 1 END",[a["attacker_id"],state["location_id"]])])
+	var q=read(state,[SQL.stmt("SELECT a.payload AS actor,g.sheet,d.catalog_id,d.catalog_category,d.catalog_revision,d.origin,d.name,d.attributes,e.grip,i.id AS instance_id,i.condition,i.attunement,d.id AS definition_id FROM actors a LEFT JOIN actor_instances g ON g.actor_id=a.id LEFT JOIN equipment_assignments e ON e.actor_id=a.id AND e.slot IN ('main_hand','off_hand') LEFT JOIN item_instances i ON i.id=e.instance_id AND i.actor_id=a.id LEFT JOIN item_definitions d ON d.id=i.definition_id WHERE a.id=? AND a.location_id=? ORDER BY CASE e.slot WHEN 'main_hand' THEN 0 ELSE 1 END",[a["attacker_id"],state["location_id"]])])
 	if not q.get("ok",false):
 		return q
 	var equipped: Array=q["sets"][0]
@@ -830,6 +830,11 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 	else:
 		if row["origin"]!="official" or not typed_equal(weapon,catalog.official("equipment",row["catalog_id"])):
 			return fail("Unverified official weapon.")
+		if row["catalog_category"]!="equipment" or row["catalog_revision"]!=preload("res://rules/catalog.gd").REVISION:
+			return fail("Unverified equipment catalogue identity.")
+		var reviewed = preload("res://rules/mechanics_catalogue.gd").equipment_parameters(str(row["catalog_id"]))
+		if not reviewed.is_empty():
+			weapon=reviewed
 		if weapon.get("weapon_range")!="Melee" or not weapon.get("properties") is Array:
 			return fail("This attack requires a supported melee weapon.")
 		properties=weapon["properties"].map(func(p): return p.get("index",""))

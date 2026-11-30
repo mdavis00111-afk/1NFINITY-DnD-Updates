@@ -1,5 +1,9 @@
 # Active development handoff
 
+## M04 checkpoint B — source only
+
+ChatGPT lead / GitHub connector; base `a01d4141a82fd3d115473f29070176b74bd1ad4a`. M04 checkpoint B: existing melee attack and armour/shield AC projections read reviewed SQL parameters after canonical verification, retaining legacy fallback, custom definitions and existing transaction boundaries. Compiler compares parameters against pinned RAW payload. Source only; no compilation or native tests. Unarmed, ranged/ammunition, restrictions, resources and icons remain open; rebuild DB/digest before testing. Changed: game/persistence/{gameplay_session,noncombat_store}.gd, design/tools/build_mechanics_catalogue.py, PROJECT_BRAIN.md, HANDOFF.md, docs/brain/current-work.md. Coordination reconciliation pending. Live v0.0.61 unchanged.
+
 ## M04 checkpoint A — source only
 
 ChatGPT lead / GitHub connector; branch `feature/mechanical-m04-equipment-icons`; base `2d97922ff358975f6b3c0c73b089d75f98c73e2f`. Owner authorizes source work and defers native validation. M04 source checkpoint A: 50 canonical equipment reference records and SQL parameter profiles (37 weapons, 13 armour/shields), compiler/schema v3 and existing physical-options lookup. No executable attack migration yet; legacy fallback retained. DB and digest must be rebuilt together before native validation. No tests executed. M03 prerequisites carried forward; live v0.0.61 unchanged. Next: attack/AC routing, unarmed and remaining M04 batches, artwork and report.
