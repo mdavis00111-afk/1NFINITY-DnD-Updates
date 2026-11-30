@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.52",
-  "source_commit": "585b940bacf41ba069414de97bdbe1655f3578ba",
-  "notes": "Live combatant references, verified NPC result handoffs, and Player and DM dialogue across the gameplay window.",
+  "version": "0.0.53",
+  "source_commit": "406c534a24a54bcec0b2ef9a672c2cbf49daf76c",
+  "notes": "Keeps each 2014 D&D 5e Combat DM reply on the prompted player move or NPC action and narrates verified results from Godot.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -806,7 +806,7 @@
     },
     {
       "path": "campaigns/narrator_prompt.gd",
-      "blob": "d49e000266fc7fbb5ac6111ed1432121e0263070"
+      "blob": "ab8b3e0e7607a00ad1e88e78b61689ccb03e1606"
     },
     {
       "path": "campaigns/novel_store.gd",
@@ -2002,7 +2002,7 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "01d6dd5e76bbf8396ebd4820be94532653bebc5f"
+      "blob": "0a74c6cba14f88f7db868e0a827dcd0bf4686ad4"
     },
     {
       "path": "gameplay/semantic_controller.gd",
@@ -2118,7 +2118,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "89cf8dc7dc0285e38f7b65f793ce0d816f709519"
+      "blob": "c4cf1c4a24868ff6cdb31477b374f9fd4840fe8c"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2254,7 +2254,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "3d166343854bf6cb993f486a77cbe594457fe50b"
+      "blob": "6a6356fd46276de295fd200dd2f46e1f858a5a40"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2394,7 +2394,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "62077419f49872a9513aabf6f7aa70864869179c"
+      "blob": "f2e654c1dacea06580b9307334b3de503b38f1ec"
     },
     {
       "path": "world/geography_reconciler.gd",
