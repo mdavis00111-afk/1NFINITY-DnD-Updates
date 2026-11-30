@@ -44,6 +44,8 @@ M04 Step 3 reviewed rule-authoring batch is closed. Daily food and water, Lay on
 
 M04 Steps 4–6 reviewed batches are recorded in the build log. The verified feature projections and coverage checks pass. Reviewed icon mappings increased to 64. The ledgers retain 429 missing feature mechanics, 536 unmapped icon candidates and eight unsuitable candidates. M04 stays open.
 
+The owner approved carrying artwork gaps and verified missing-source mechanics forward. The current feature ledger has 421 missing mechanics after adding sourced Archery, Dueling and three defensive traits. M04 remains active for sourced or unreviewed mechanics. See the staged build log.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 Changed files: PROJECT_BRAIN.md, HANDOFF.md, TESTING.md, docs/brain/current-work.md, docs/mechanical-restructure/04-equipment-and-rules.md, design/mechanics/catalogue.json, design/tools/build_mechanics_catalogue.py, game/data/mechanics_catalogue.db, game/data/mechanics_catalogue.sha256, game/persistence/noncombat_store.gd, game/rules/mechanical_executor.gd, game/turns/turn_resolver.gd and game/tests/noncombat_smoke.gd.

@@ -16,4 +16,6 @@ The owner approved mechanical data entry, SQL records, source implementation, ru
 
 ## Deliverables and gate
 
-Coherent implementation checkpoints with compiled records, runtime routing, written rules links, a parity/coverage matrix and evidence for successful, rejected and retried commands. Cover equipment state and combat action budget in both views. Preserve player-picked equipment, item IDs and custom definitions. Retire each legacy route only at M08's gate. The icon completion gate is valid, visually appropriate references for every applicable item. Keep unresolved visual coverage open when art is still missing.
+Coherent implementation checkpoints with compiled records, runtime routing, written rules links, a parity/coverage matrix and evidence for successful, rejected and retried commands. Cover equipment state and combat action budget in both views. Preserve player-picked equipment, item IDs and custom definitions. Retire each legacy route only at M08's gate. The owner permits missing or unsuitable artwork to carry forward as a documented backfill. Keep every unresolved icon in the artwork report with its evidence. Select only visually appropriate references for items mapped in this stage.
+
+A mechanic whose required rule is absent from the approved source data may carry forward with its exact gap and source to check. A missing implementation or a source record awaiting review stays in the build ledger. Link later-stage dependencies to the stage that supplies them.

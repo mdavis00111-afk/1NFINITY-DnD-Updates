@@ -3,7 +3,7 @@
 ## Resume point
 
 - Active branch `feature/mechanical-m04-equipment-icons`. Resume baseline `80175d9027f5844ad3b0425aa7c42e0f9ba5f56c` on GitHub. Its tree matches the pre-resume local checkpoint `2ebb65a29a2c17009c543a8b1a8259eabe77aaf5`.
-- Follow the [master build list](README.md) in M01–M08 order and each stage's prescribed sequence. The active stage is [M04](04-equipment-and-rules.md), with Steps 4–6 reviewed checkpoints and the feature and artwork completion gates open. Advance when the applicable gate is met.
+- Follow the [master build list](README.md) in M01–M08 order and each stage's prescribed sequence. The active stage is [M04](04-equipment-and-rules.md), with reviewed checkpoints for Steps 4–6. Artwork and verified missing-source gaps can carry forward. The remaining sourced or unreviewed mechanics control the M04 gate. Advance when the applicable gate is met.
 - The owner lifted testing and validation limits. Use targeted checks for the staged rebuild and record their actual results. Complete-build routing and legacy retirement follow their assigned stages. The release channel remains v0.0.61.
 - M03 carry-forward. Fire Bolt requires verified spatial and target facts including object eligibility. Mage Hand requires verified targeting and durable effect handling. Preserve these dependencies through M05 and M07.
 
@@ -60,3 +60,11 @@ The coordination handoff records the exact GitHub ref after each checkpoint. For
 - Regenerated the 608-candidate report. It records 64 reviewed mappings, 536 unmapped candidates and eight unsuitable candidates, with zero excluded, empty or invalid references. The remaining applicability and artwork gaps keep Step 6 open.
 - Deterministic catalogue and icon report comparisons, SQLite integrity and foreign keys, and all 16 authoring checks passed. Godot 4.7.2 Linux imported the disposable project and passed M04 parity, noncombat, world, gameplay, character and layout. The parity fixture loaded every mapped texture.
 - Resume M04 with the unresolved feature and artwork ledgers. The M04 stage gate and later stages remain open. The live updater stays at v0.0.61.
+
+
+## 2026-12-01 M04 gate clarification and sourced feature batch
+
+- The owner approved carrying missing and unsuitable artwork forward. Keep all 544 outstanding candidates in the existing artwork report. No source identity was excluded to clear the stage gate.
+- A verified missing-source mechanic can carry forward with its gap recorded. The feature ledger still has 421 missing mechanics after this batch. The pinned inventory contains descriptions for these records, so their individual source sufficiency and dependencies still need review. Several exact M05–M07 dependencies are recorded.
+- Compiled eight sourced projections for Archery and Dueling, plus Dwarven Resilience, Hellish Resistance and Brave. Authoring and focused Godot parity and noncombat checks passed.
+- Resume the remaining Step 4 source-backed review and implementation. The art backlog does not gate that work. The live updater remains v0.0.61.

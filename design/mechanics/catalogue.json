@@ -571,6 +571,46 @@
       "key": "grappler",
       "id": "grappler",
       "category": "feats"
+    },
+    {
+      "key": "fighter-fighting-style-archery",
+      "id": "fighter-fighting-style-archery",
+      "category": "features"
+    },
+    {
+      "key": "ranger-fighting-style-archery",
+      "id": "ranger-fighting-style-archery",
+      "category": "features"
+    },
+    {
+      "key": "fighter-fighting-style-dueling",
+      "id": "fighter-fighting-style-dueling",
+      "category": "features"
+    },
+    {
+      "key": "fighting-style-dueling",
+      "id": "fighting-style-dueling",
+      "category": "features"
+    },
+    {
+      "key": "ranger-fighting-style-dueling",
+      "id": "ranger-fighting-style-dueling",
+      "category": "features"
+    },
+    {
+      "key": "hellish-resistance",
+      "id": "hellish-resistance",
+      "category": "traits"
+    },
+    {
+      "key": "dwarven-resilience",
+      "id": "dwarven-resilience",
+      "category": "traits"
+    },
+    {
+      "key": "brave",
+      "id": "brave",
+      "category": "traits"
     }
   ],
   "records": [
@@ -5368,6 +5408,268 @@
           },
           "when": true,
           "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "fighter-fighting-style-archery",
+      "revision": 1,
+      "name": "Fighting Style: Archery",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "fighter-fighting-style-archery",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "weapon-style"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "weapon_style",
+          "version": 1,
+          "params": {
+            "attack_bonus": 2,
+            "damage_bonus": 0
+          },
+          "when": true,
+          "output": "modifier"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "ranger-fighting-style-archery",
+      "revision": 1,
+      "name": "Fighting Style: Archery",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "ranger-fighting-style-archery",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "weapon-style"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "weapon_style",
+          "version": 1,
+          "params": {
+            "attack_bonus": 2,
+            "damage_bonus": 0
+          },
+          "when": true,
+          "output": "modifier"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "fighter-fighting-style-dueling",
+      "revision": 1,
+      "name": "Fighting Style: Dueling",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "fighter-fighting-style-dueling",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "weapon-style"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "weapon_style",
+          "version": 1,
+          "params": {
+            "attack_bonus": 0,
+            "damage_bonus": 2
+          },
+          "when": true,
+          "output": "modifier"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "fighting-style-dueling",
+      "revision": 1,
+      "name": "Fighting Style: Dueling",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "fighting-style-dueling",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "weapon-style"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "weapon_style",
+          "version": 1,
+          "params": {
+            "attack_bonus": 0,
+            "damage_bonus": 2
+          },
+          "when": true,
+          "output": "modifier"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "ranger-fighting-style-dueling",
+      "revision": 1,
+      "name": "Fighting Style: Dueling",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "ranger-fighting-style-dueling",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "weapon-style"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "weapon_style",
+          "version": 1,
+          "params": {
+            "attack_bonus": 0,
+            "damage_bonus": 2
+          },
+          "when": true,
+          "output": "modifier"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "traits",
+      "id": "hellish-resistance",
+      "revision": 1,
+      "name": "Hellish Resistance",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "hellish-resistance",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "trait-defense"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "trait_defense",
+          "version": 1,
+          "params": {
+            "poison_save_advantage": false,
+            "fear_save_advantage": false,
+            "poison_resistance": false,
+            "fire_resistance": true
+          },
+          "when": true,
+          "output": "modifier"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "traits",
+      "id": "dwarven-resilience",
+      "revision": 1,
+      "name": "Dwarven Resilience",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "dwarven-resilience",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "trait-defense"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "trait_defense",
+          "version": 1,
+          "params": {
+            "poison_save_advantage": true,
+            "fear_save_advantage": false,
+            "poison_resistance": true,
+            "fire_resistance": false
+          },
+          "when": true,
+          "output": "modifier"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "traits",
+      "id": "brave",
+      "revision": 1,
+      "name": "Brave",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "brave",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "trait-defense"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "trait_defense",
+          "version": 1,
+          "params": {
+            "poison_save_advantage": false,
+            "fear_save_advantage": true,
+            "poison_resistance": false,
+            "fire_resistance": false
+          },
+          "when": true,
+          "output": "modifier"
         }
       ],
       "receipt": {

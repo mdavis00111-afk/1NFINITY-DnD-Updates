@@ -165,8 +165,8 @@ features,eldritch-invocation-chains-of-carceri,Eldritch Invocation: Chains of Ca
 features,eldritch-invocation-devils-sight,Eldritch Invocation: Devil's Sight,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,eldritch-invocation-dreadful-word,Eldritch Invocation: Dreadful Word,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,eldritch-invocation-eldritch-sight,Eldritch Invocation: Eldritch Sight,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-features,eldritch-invocation-eldritch-spear,Eldritch Invocation: Eldritch Spear,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-features,eldritch-invocation-eyes-of-the-rune-keeper,Eldritch Invocation: Eyes of the Rune Keeper,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-eldritch-spear,Eldritch Invocation: Eldritch Spear,srd51-2018-r2,missing_mechanics,Pinned rule is present. M05. Verified Eldritch Blast casting profile and resolved range override are required.
+features,eldritch-invocation-eyes-of-the-rune-keeper,Eldritch Invocation: Eyes of the Rune Keeper,srd51-2018-r2,missing_mechanics,Pinned rule is present. M07. Requires a verified writing target and scene fact.
 features,eldritch-invocation-fiendish-vigor,Eldritch Invocation: Fiendish Vigor,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,eldritch-invocation-gaze-of-two-minds,Eldritch Invocation: Gaze of Two Minds,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,eldritch-invocation-lifedrinker,Eldritch Invocation: Lifedrinker,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
@@ -212,14 +212,14 @@ features,fighter-ability-score-improvement-5,Ability Score Improvement,srd51-201
 features,fighter-ability-score-improvement-6,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,fighter-ability-score-improvement-7,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,fighter-fighting-style,Fighting Style,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-features,fighter-fighting-style-archery,Fighting Style: Archery,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-fighting-style-archery,Fighting Style: Archery,srd51-2018-r2,supported,"Pinned typed modifier projection. Complete-build callers bind the feature grant and verified attack, save or damage context."
 features,fighter-fighting-style-defense,Fighting Style: Defense,srd51-2018-r2,supported,Fighter feature ID and armor eligibility project +1 AC
-features,fighter-fighting-style-dueling,Fighting Style: Dueling,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-fighting-style-dueling,Fighting Style: Dueling,srd51-2018-r2,supported,"Pinned typed modifier projection. Complete-build callers bind the feature grant and verified attack, save or damage context."
 features,fighter-fighting-style-great-weapon-fighting,Fighting Style: Great Weapon Fighting,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,fighter-fighting-style-protection,Fighting Style: Protection,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,fighter-fighting-style-two-weapon-fighting,Fighting Style: Two-Weapon Fighting,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,fighting-style-defense,Fighting Style: Defense,srd51-2018-r2,supported,Compiled feature_ac projection from pinned RAW. Caller binds verified feature grant and context.
-features,fighting-style-dueling,Fighting Style: Dueling,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighting-style-dueling,Fighting Style: Dueling,srd51-2018-r2,supported,"Pinned typed modifier projection. Complete-build callers bind the feature grant and verified attack, save or damage context."
 features,fighting-style-great-weapon-fighting,Fighting Style: Great Weapon Fighting,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,fighting-style-protection,Fighting Style: Protection,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,flexible-casting-converting-spell-slot,Flexible Casting: Converting Spell Slot,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
@@ -339,9 +339,9 @@ features,ranger-archetype-improvement-2,Ranger Archetype feature,srd51-2018-r2,m
 features,ranger-archetype-improvement-3,Ranger Archetype feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,ranger-extra-attack,Extra Attack,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,ranger-fighting-style,Fighting Style,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-features,ranger-fighting-style-archery,Fighting Style: Archery,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-fighting-style-archery,Fighting Style: Archery,srd51-2018-r2,supported,"Pinned typed modifier projection. Complete-build callers bind the feature grant and verified attack, save or damage context."
 features,ranger-fighting-style-defense,Fighting Style: Defense,srd51-2018-r2,supported,Compiled feature_ac projection from pinned RAW. Caller binds verified feature grant and context.
-features,ranger-fighting-style-dueling,Fighting Style: Dueling,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-fighting-style-dueling,Fighting Style: Dueling,srd51-2018-r2,supported,"Pinned typed modifier projection. Complete-build callers bind the feature grant and verified attack, save or damage context."
 features,ranger-fighting-style-two-weapon-fighting,Fighting Style: Two-Weapon Fighting,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,ranger-lands-stride,Land's Stride,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,reckless-attack,Reckless Attack,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
@@ -560,8 +560,8 @@ subclasses,life,Life,srd51-2018-r2,reference_only,Identity or source reference u
 subclasses,lore,Lore,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
 subclasses,open-hand,Open Hand,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
 subclasses,thief,Thief,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
-traits,artificers-lore,Artificer's Lore,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-traits,brave,Brave,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,artificers-lore,Artificer's Lore,srd51-2018-r2,missing_mechanics,Pinned rule is present. M07 context binding. Requires a verified relevant subject on an Intelligence (History) check.
+traits,brave,Brave,srd51-2018-r2,supported,"Pinned typed modifier projection. Complete-build callers bind the feature grant and verified attack, save or damage context."
 traits,breath-weapon,Breath Weapon,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,damage-resistance,Damage Resistance,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,darkvision,Darkvision,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
@@ -578,7 +578,7 @@ traits,draconic-ancestry-silver,Draconic Ancestry (Silver),srd51-2018-r2,missing
 traits,draconic-ancestry-white,Draconic Ancestry (White),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,dwarven-armor-training,Dwarven Armor Training,srd51-2018-r2,supported,Compiled feature_proficiency projection from pinned RAW. Caller binds verified feature grant and context.
 traits,dwarven-combat-training,Dwarven Combat Training,srd51-2018-r2,supported,Compiled feature_proficiency projection from pinned RAW. Caller binds verified feature grant and context.
-traits,dwarven-resilience,Dwarven Resilience,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,dwarven-resilience,Dwarven Resilience,srd51-2018-r2,supported,"Pinned typed modifier projection. Complete-build callers bind the feature grant and verified attack, save or damage context."
 traits,dwarven-toughness,Dwarven Toughness,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,elf-weapon-training,Elf Weapon Training,srd51-2018-r2,supported,Compiled feature_proficiency projection from pinned RAW. Caller binds verified feature grant and context.
 traits,extra-language,Extra Language,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
@@ -586,7 +586,7 @@ traits,fey-ancestry,Fey Ancestry,srd51-2018-r2,missing_mechanics,No reviewed M04
 traits,fleet-of-foot,Fleet of Foot,srd51-2018-r2,supported,Compiled feature_speed projection from pinned RAW. Caller binds verified feature grant and context.
 traits,gnome-cunning,Gnome Cunning,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,halfling-nimbleness,Halfling Nimbleness,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-traits,hellish-resistance,Hellish Resistance,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,hellish-resistance,Hellish Resistance,srd51-2018-r2,supported,"Pinned typed modifier projection. Complete-build callers bind the feature grant and verified attack, save or damage context."
 traits,high-elf-cantrip,High Elf Cantrip,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,infernal-legacy,Infernal Legacy,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,keen-senses,Keen Senses,srd51-2018-r2,supported,Compiled feature_proficiency projection from pinned RAW. Caller binds verified feature grant and context.
@@ -596,8 +596,8 @@ traits,menacing,Menacing,srd51-2018-r2,supported,Compiled feature_proficiency pr
 traits,naturally-stealthy,Naturally Stealthy,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,relentless-endurance,Relentless Endurance,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,savage-attacks,Savage Attacks,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-traits,skill-versatility,Skill Versatility,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-traits,stonecunning,Stonecunning,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,skill-versatility,Skill Versatility,srd51-2018-r2,missing_mechanics,Pinned rule is present. M06. Requires player-selected distinct skill proficiencies through the character build contract.
+traits,stonecunning,Stonecunning,srd51-2018-r2,missing_mechanics,Pinned rule is present. M07 context binding. Requires a verified stonework subject on an Intelligence (History) check.
 traits,stout-resilience,Stout Resilience,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,tinker,Tinker,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,tool-proficiency,Tool Proficiency,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.

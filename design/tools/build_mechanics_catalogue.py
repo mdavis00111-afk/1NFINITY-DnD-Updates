@@ -106,7 +106,26 @@ FEATURE_CAPABILITIES = {
                                                      "elf-weapon-training", "dwarven-armor-training"}),
     "grappler": ("grappler", {"grappler"}),
 }
+WEAPON_STYLES = {'fighter-fighting-style-archery': {'attack_bonus': 2, 'damage_bonus': 0},
+ 'fighter-fighting-style-dueling': {'attack_bonus': 0, 'damage_bonus': 2},
+ 'fighting-style-dueling': {'attack_bonus': 0, 'damage_bonus': 2},
+ 'ranger-fighting-style-archery': {'attack_bonus': 2, 'damage_bonus': 0},
+ 'ranger-fighting-style-dueling': {'attack_bonus': 0, 'damage_bonus': 2}}
+TRAIT_DEFENSES = {'brave': {'fear_save_advantage': True,
+           'fire_resistance': False,
+           'poison_resistance': False,
+           'poison_save_advantage': False},
+ 'dwarven-resilience': {'fear_save_advantage': False,
+                        'fire_resistance': False,
+                        'poison_resistance': True,
+                        'poison_save_advantage': True},
+ 'hellish-resistance': {'fear_save_advantage': False,
+                        'fire_resistance': True,
+                        'poison_resistance': False,
+                        'poison_save_advantage': False}}
 OPCODES = {
+    "weapon_style": ({"attack_bonus": "integer", "damage_bonus": "integer"}, "modifier"),
+    "trait_defense": (dict.fromkeys(next(iter(TRAIT_DEFENSES.values())), "boolean"), "modifier"),
     "feature_check": ({"minimum_level": "integer", "round_up": "boolean", "physical_only": "boolean",
                        "jump_bonus": "boolean"}, "modifier"),
     "feature_speed": ({"base": "integer", "minimum_level": "integer", "bonus": "integer",
@@ -257,7 +276,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"], ["daily-supplies"], ["object-use-cost"], *([key] for key in FEATURE_CAPABILITIES)), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"], ["daily-supplies"], ["object-use-cost"], ["weapon-style"], ["trait-defense"], *([key] for key in FEATURE_CAPABILITIES)), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -295,7 +314,15 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if len(row["capabilities"]) == 1 and row["capabilities"][0] in FEATURE_CAPABILITIES:
+    if row["capabilities"] == ["weapon-style"]:
+        require(category == "features" and identifier_value in WEAPON_STYLES and not inputs
+                and opcodes == ["weapon_style"] and operations[0]["when"] is True
+                and operations[0]["params"] == WEAPON_STYLES[identifier_value], "Invalid weapon style plan")
+    elif row["capabilities"] == ["trait-defense"]:
+        require(category == "traits" and identifier_value in TRAIT_DEFENSES and not inputs
+                and opcodes == ["trait_defense"] and operations[0]["when"] is True
+                and operations[0]["params"] == TRAIT_DEFENSES[identifier_value], "Invalid defensive trait plan")
+    elif len(row["capabilities"]) == 1 and row["capabilities"][0] in FEATURE_CAPABILITIES:
         opcode, ids = FEATURE_CAPABILITIES[row["capabilities"][0]]
         expected_category = ("feats" if opcode == "grappler" else "traits"
                              if opcode == "feature_proficiency" or identifier_value == "fleet-of-foot" else "features")

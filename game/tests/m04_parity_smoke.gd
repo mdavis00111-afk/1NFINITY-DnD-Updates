@@ -139,6 +139,19 @@ func run() -> void:
 	var grapple=PROFILE_CATALOGUE.lookup("feats","grappler").get("profile",{})
 	expect(EXECUTOR.grappler(grapple,13,true,false,false).get("attack_advantage") and EXECUTOR.grappler(grapple,13,true,true,true,true).get("restrain_both_until_grapple_ends"),"M04-feature-grappler")
 	expect(not EXECUTOR.grappler(grapple,12,true,false,false).get("ok",false),"M04-feature-grappler-strength-prerequisite")
+	for id in ["fighter-fighting-style-archery","ranger-fighting-style-archery"]:
+		var archery=PROFILE_CATALOGUE.lookup("features",id).get("profile",{})
+		expect(EXECUTOR.weapon_style(archery,"ranged",false,false).get("attack_bonus")==2 and EXECUTOR.weapon_style(archery,"melee",true,false).get("attack_bonus")==0,"M04-feature-"+id)
+	for id in ["fighter-fighting-style-dueling","ranger-fighting-style-dueling","fighting-style-dueling"]:
+		var dueling=PROFILE_CATALOGUE.lookup("features",id).get("profile",{})
+		expect(EXECUTOR.weapon_style(dueling,"melee",true,false).get("damage_bonus")==2 and EXECUTOR.weapon_style(dueling,"melee",true,true).get("damage_bonus")==0,"M04-feature-"+id)
+	var resilience=PROFILE_CATALOGUE.lookup("traits","dwarven-resilience").get("profile",{})
+	var poison=EXECUTOR.trait_defense(resilience,"poison")
+	expect(poison.get("save_advantage") and poison.get("damage_resistance"),"M04-feature-dwarven-resilience")
+	var hellish=PROFILE_CATALOGUE.lookup("traits","hellish-resistance").get("profile",{})
+	expect(EXECUTOR.trait_defense(hellish,"fire").get("damage_resistance") and not EXECUTOR.trait_defense(hellish,"poison").get("damage_resistance"),"M04-feature-hellish-resistance")
+	var brave_trait=PROFILE_CATALOGUE.lookup("traits","brave").get("profile",{})
+	expect(EXECUTOR.trait_defense(brave_trait,"frightened").get("save_advantage") and not EXECUTOR.trait_defense(brave_trait,"poison").get("save_advantage"),"M04-feature-brave")
 	var armors = {
 		"padded-armor":[9,15],"leather-armor":[9,15],"studded-leather-armor":[10,16],
 		"hide-armor":[10,14],"chain-shirt":[11,15],"scale-mail":[12,16],

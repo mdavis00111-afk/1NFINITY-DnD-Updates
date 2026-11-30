@@ -39,7 +39,7 @@ Export a deterministic CSV or equivalent machine-readable artifact sorted by cat
 - `invalid` — malformed reference, unregistered theme key, missing or wrong-type resource, out-of-bounds atlas cell or orphan canonical key. For an orphan mapping use the item ID and available source name, and identify the unresolved name explicitly if absent.
 - `needs_art_review` — a renderable candidate is unverified or unsuitable for that specific item. Track genuinely missing artwork for later creation and SQL backfill.
 
-The report also prints scanned, applicable, valid and excluded totals. Record differences between static resource/path checks and Godot load/atlas validation. A fallback displayed to the player does not count as a mapped icon. Final coverage requires every applicable canonical item to have a valid, visually appropriate reference and no unresolved report findings. If the initial M04 sweep cannot reach coverage with existing assets, list the outstanding artwork separately and keep coverage open. Backfill the mapping and rerun the same report when the art arrives.
+The report also prints scanned, applicable, valid and excluded totals. Record differences between static resource/path checks and Godot load/atlas validation. A fallback displayed to the player does not count as a mapped icon. Full artwork coverage means every applicable canonical item has a valid and visually appropriate reference. The owner allows unmapped or unsuitable art to carry forward from M04 in this report. Backfill the mapping and rerun the same report when suitable art arrives.
 
 ## Stage acceptance
 
@@ -54,4 +54,4 @@ Start M03 from the [verified M02 engine foundation](https://github.com/mdavis001
 
 Run `python -B design/tools/report_item_icons.py` from the repository root for all candidates or add `--issues-only` for gaps. The [checked-in report](m04-item-icon-coverage.csv) uses the pinned source, compiled SQL mappings and explicit visual evidence in `design/mechanics/item_art_review.json`. The initial sweep reviewed 14 mappings for use. It recorded 590 unmapped candidates, three candidates needing art review and one rejected art candidate. The scan is conservative about applicability and records no exclusions without evidence. The full coverage gate is open.
 
-The 2026-12-01 sweep added 50 explicitly reviewed mappings from existing packaged art. The current report records 64 valid, 536 unmapped and eight unsuitable candidates. The focused Godot fixture loaded all 64 mapped textures. Review applicability and provide suitable art for remaining items before closing the gate.
+The 2026-12-01 sweep added 50 explicitly reviewed mappings from existing packaged art. The current report records 64 valid, 536 unmapped and eight unsuitable candidates. The focused Godot fixture loaded all 64 mapped textures. The remaining candidates are a tracked artwork backfill. The owner allows the staged build to proceed with those gaps recorded.

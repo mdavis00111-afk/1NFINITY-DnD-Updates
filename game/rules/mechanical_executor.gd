@@ -572,3 +572,22 @@ static func grappler(profile: Dictionary, strength: int, own_grapple_verified: b
 		return {"ok":false,"error":"Pin action or grapple check unavailable."}
 	return {"ok":true,"action_cost":int(p["action_cost"]),"requires_grapple_check":check_succeeded==null,
 		"restrain_both_until_grapple_ends":check_succeeded==true}
+
+# Use the weapon's canonical classification, not whether this particular
+# attack was thrown. A shield is not a second weapon.
+static func weapon_style(profile: Dictionary, classification: String, wielded_in_one_hand: bool, other_weapon_wielded: bool) -> Dictionary:
+	var p=single_parameters(profile,"weapon-style","weapon_style")
+	if p.is_empty() or not classification in ["melee","ranged"]:
+		return {"ok":false}
+	var archery=int(p["attack_bonus"])>0
+	var dueling=not archery and classification=="melee" and wielded_in_one_hand and not other_weapon_wielded
+	return {"ok":true,"attack_bonus":int(p["attack_bonus"]) if archery and classification=="ranged" else 0,
+		"damage_bonus":int(p["damage_bonus"]) if dueling else 0,"style_key":"archery" if archery else "dueling"}
+
+static func trait_defense(profile: Dictionary, effect: String) -> Dictionary:
+	var p=single_parameters(profile,"trait-defense","trait_defense")
+	if p.is_empty() or not effect in ["poison","frightened","fire"]:
+		return {"ok":false}
+	return {"ok":true,
+		"save_advantage":(effect=="poison" and p["poison_save_advantage"]) or (effect=="frightened" and p["fear_save_advantage"]),
+		"damage_resistance":(effect=="poison" and p["poison_resistance"]) or (effect=="fire" and p["fire_resistance"])}
