@@ -4,6 +4,8 @@ Published 0.0.51 (manifest source 2d0991b8e82904a1bfcd7fdb11084089cc354bbe). The
 
 ## Active Combat workspace
 
+The follow-up groups SQLite references by combatant, carries verified results through the NPC initiative chain and uses Player and DM labels across the game window. Backend details remain in Copy Turn Log. See HANDOFF.md.
+
 Live v0.0.51 corrects unarmed and equipped attacks, Godot's turn scheduling, verified results in the Combat DM packet and the pursuit loop. See the latest section in HANDOFF.md for the implementation and TESTING.md for the evidence.
 
 The v0.0.49 owner trace confirms that the encounter and Combat DM were active while the UI still looked like Adventure. Live v0.0.50 uses the original Combat art with live information and controls. Roll New adds a local draft to the selected lineup side. Only confirmation can save the actor and roll initiative. Victory, Withdraw and Death were rendered using the repository originals. The owner-supplied YOU vs THEM art now hosts the editable combatant rosters, with Add Participant and Roll New on each side. See HANDOFF.md and TESTING.md.

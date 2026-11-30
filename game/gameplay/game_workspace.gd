@@ -311,7 +311,7 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 				show_tab("Map")
 		restore_composer(draft,caret_line,caret_column)
 		refresh_intent_controls()
-		show_status(str(extension().get("status_text","Campaign view refreshed.")))
+		show_gameplay_status()
 		return true
 	full_refreshes+=1
 	# Preserve mounted workspace, transcript container, composer and dice controls.
@@ -343,7 +343,7 @@ func apply_authoritative_view(snapshot: Dictionary) -> bool:
 	refresh_intent_controls()
 	if focused and composer.editable:
 		focus_composer.call_deferred()
-	show_status(str(extension().get("status_text","Campaign view refreshed.")) if is_instance_valid(development_controller) else str(intents.interaction.get("status_text","Campaign view refreshed.")))
+	show_gameplay_status()
 	return true
 
 func focus_composer() -> void:
@@ -960,11 +960,9 @@ func build_center(parent: VBoxContainer) -> void:
 		icon_button.custom_minimum_size = Vector2(27,30)
 		icon_button.tooltip_text = "Scroll to latest log" if target=="Log" else ("Open rules reference" if target=="Rules" else "Clear manual dice result")
 	roll_label.tooltip_text = "Manual dice only · not part of campaign resolution"
-	var status_text = str(extension().get("status_text","Development controller pending.")) if is_instance_valid(development_controller) else str(intents.interaction.get("status_text","Turn controller pending — action submission unavailable."))
+	var status_text = ""
 	if not data_error.is_empty():
 		status_text = "Campaign data unavailable. Return to Campaign and reopen."
-	elif pending:
-		status_text = "Generating opening… Saved campaign is safe."
 	var feedback = hbox(parent,6)
 	status = label(feedback,status_text,14,GOLD)
 	status.max_lines_visible = 2
@@ -1000,8 +998,9 @@ var traced_preview=""
 
 func refresh_transcript() -> void:
 	var started = Time.get_ticks_usec()
+	var visible_kinds=["narration","player_action","table_reply"]
 	var events: Array = view.get("events", []).filter(func(event):
-		return event.get("kind") in ["campaign_created", "narration", "player_action", "mechanical_summary"] and event.get("text") is String)
+		return event.get("kind") in visible_kinds and event.get("text") is String)
 	# The committed projection can roll its recent-history window forward.
 	# Reuse its overlapping tail, and rebuild only if the projection changes.
 	var dropped = 0
@@ -1019,17 +1018,13 @@ func refresh_transcript() -> void:
 	transcript_events = events.duplicate(true)
 	log_list.move_child(transcript_extras, -1)
 	clear_children(transcript_extras)
-	if view.get("events", []).is_empty():
-		label(transcript_extras, "No committed adventure events available.", 16)
 	var preview=str(extension().get("reviewed_preview","")) if is_instance_valid(development_controller) else ""
 	if not preview.is_empty():
-		label(transcript_extras, "DM · State updates pending", 15, GOLD)
+		label(transcript_extras, "DM", 15, GOLD)
 		label(transcript_extras, preview, 17, IVORY)
 		if preview!=traced_preview:
 			trace_display("Displayed DM preview",preview)
 	traced_preview=preview
-	if not data_error.is_empty():
-		label(transcript_extras, data_error, 16, GOLD)
 	transcript_extras.visible = transcript_extras.get_child_count() > 0
 	log_scroll.set_deferred("scroll_vertical", 2147483647)
 	PERF.record("transcript_update", started)
@@ -1071,7 +1066,7 @@ func append_transcript_entry(event: Dictionary) -> VBoxContainer:
 	var words = vbox(entry,2)
 	one_line(words,role+"  ·  Turn "+number(event.get("turn")),17,GOLD)
 	var prose = str(event.get("text","")).replace("\r\n","\n")
-	if role=="DM":
+	if event.get("kind")=="narration":
 		while prose.contains("\n\n"):
 			prose=prose.replace("\n\n","\n")
 	var event_label=label(words,prose,17,IVORY)
@@ -1089,6 +1084,16 @@ func dice_tool(target: String) -> void:
 			last_roll = {}
 			dice_result.text = "Result: —"
 			dice_result.tooltip_text = ""
+
+func show_gameplay_status() -> void:
+	var state=extension()
+	var details=str(state.get("status_text",""))
+	if not details.is_empty():
+		trace_display("Gameplay status",details)
+	if state.get("provider_retry_available",false):
+		show_status("Gemini is unavailable. Try again.")
+	else:
+		show_status("Use Turn to retry." if state.get("phase")=="retryable" else "")
 
 func show_status(message: String) -> void:
 	if is_instance_valid(status):
@@ -1522,7 +1527,8 @@ func request_intent(kind: String,args: Dictionary) -> Dictionary:
 	else:
 		reply = intents.request(kind,args) if can_intent(kind) else {"ok":false,"message":intent_reason(kind)}
 	var message = str(reply.get("message","Request unavailable."))
-	show_status(message)
+	if kind!="chat":
+		show_status(message)
 	var live: Array = []
 	for note in popup_status_labels:
 		if is_instance_valid(note) and not note.is_queued_for_deletion():
@@ -2510,7 +2516,8 @@ func dev_submit(kind: String,args: Dictionary,version: String="2") -> Dictionary
 	if not reply["ok"]:
 		local_pending_id=""
 		local_pending_text=""
-	show_status(reply["message"])
+	if kind!="chat":
+		show_status(reply["message"])
 	refresh_intent_controls()
 	return reply
 

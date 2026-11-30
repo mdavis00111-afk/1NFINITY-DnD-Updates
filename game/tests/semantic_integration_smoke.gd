@@ -149,6 +149,15 @@ func pump(stage: String,after_serial: int=-1) -> bool:
 					sides[id]="ally" if id in review["allies"] else "enemy"
 			if not expect(ctrl.resolve_encounter_review(review["id"],sides).get("ok",false),"Fixture confirms the proposed lineup"):
 				return false
+		if ctrl.active().get("combat_return",false) and is_instance_valid(ctrl.adapter.transport) and not ctrl.adapter.transport.prompt.is_empty():
+			if ctrl.inflight.get("stage")=="narrate":
+				if stage=="combat_return":
+					return true
+				reply("The exchange ends. What do you do?")
+			elif ctrl.inflight.get("stage")=="inbound" and stage!="inbound":
+				reply({})
+			if stage!="inbound":
+				continue
 		if stage=="settled" and ctrl.active().is_empty():
 			return true
 		if stage=="idle" and ctrl.active().is_empty() and ctrl.view.get("interaction_extension",{}).get("phase")=="idle":
@@ -603,6 +612,37 @@ func encounter_lineup_case(id: String,locals: Array) -> void:
 		await process_frame
 	expect(workspace.combat_panel.get_parent().visible and workspace.combat_panel.find_child("EndCombatTurn",true,false)!=null,"Committed initiative switches the workspace to its Combat panel")
 	await capture_outcome("active-combat")
+
+	if not await return_prose("Both sides take their places.",{}):
+		return
+	var order: Array=encounter["order"]
+	var player_index=order.find(ctrl.actor_id)
+	for expected in order.slice(0,player_index):
+		if not await exercise_lineup_npc(encounter["id"],expected,false):
+			return
+	if not await pump("idle"):
+		return
+	expect(ctrl.end_player_combat_turn().get("ok",false),"Pass to start a full multi-NPC initiative cycle")
+	var sequence=order.slice(player_index+1)+order.slice(0,player_index)
+	for i in range(sequence.size()):
+		if not await exercise_lineup_npc(encounter["id"],sequence[i],i>0):
+			return
+	if not await pump("combat_return"):
+		return
+	expect(ctrl.inspect_dm_packet()["handoff_result"].get("actor_id")==sequence.back(),"The final NPC result is sent to the DM on return to the player")
+	if not await return_prose("The fight pauses at your turn.",{}) or not await pump("idle"):
+		return
+	expect(session.encounter_read(id)["encounter"]["active_actor_id"]==ctrl.actor_id,"All six NPCs finish in order before input returns")
+
+func exercise_lineup_npc(encounter_id: String, expected: String, carry: bool) -> bool:
+	if not await pump("narrate"):
+		return false
+	var packet: Dictionary=ctrl.inspect_dm_packet()
+	if not expect(packet["combat"]["active_actor_id"]==expected and packet.get("automatic_combat",false),"Only the scheduled NPC can take this turn"):
+		return false
+	if carry:
+		expect(not packet.get("handoff_result",{}).is_empty() and outbound.back()["prompt"].contains("previous_npc_result"),"The previous NPC's verified result reaches the next NPC turn")
+	return await combat_operation("The active combatant dashes toward the line.","encounter_action",{"encounter_id":encounter_id,"actor_id":expected,"action":"dash"})
 
 func descriptive_combat_recovery(id: String,npc: String) -> void:
 	var state = session.token(id)
@@ -1617,7 +1657,7 @@ func shared_combat_case(id: String,npc: String) -> void:
 			expect(ctrl.submit(punch).get("ok",false),"An unspecified strike enters the shared translator")
 			if not await pump("interpret"):
 				return
-			expect(ctrl.adapter.payload["combat"]["participants"].any(func(person):return person["id"]==npc and person["name"]=="Mara"),"Combat translator can resolve Mara by name")
+			expect(ctrl.adapter.payload["combat"]["participants"].any(func(person):return person["id"]==npc and person["name"]=="Mara" and person["items"].any(func(item):return item["name"]=="Dagger") and person["weapons"].any(func(weapon):return weapon["name"]=="Dagger")),"Combat translator receives the named combatant, items and equipped weapon")
 			expect(not ctrl.submit(pipeline_intent(id,"I punch again.")).get("ok",false),"A second instruction is rejected while the combat move is pending")
 			reply({"direct_operation":{"kind":"encounter_attack","args":bare_handed}})
 			if not await pump("narrate"):
@@ -1638,7 +1678,12 @@ func shared_combat_case(id: String,npc: String) -> void:
 			expect(ctrl.inspect_dm_packet()["combat_recent_results"].any(func(entry):return entry.get("attacker_id")==player and entry.get("target_hp")==damage["hp_after"]),"The NPC's briefing retains the verified player outcome")
 			expect(not ctrl.submit(pipeline_intent(id,"I punch again during Mara's turn.")).get("ok",false),"Player input cannot queue on the NPC's initiative")
 			var counter="Mara aims her bare fist at Talan."
-			if not await combat_operation(counter,"encounter_attack",{"encounter_id":e["id"],"attacker_id":npc,"target_id":player,"weapon_instance_id":null}) or not await pump("idle"):
+			if not await combat_operation(counter,"encounter_attack",{"encounter_id":e["id"],"attacker_id":npc,"target_id":player,"weapon_instance_id":null}) or not await pump("combat_return"):
+				return
+			var returned=ctrl.inspect_dm_packet()
+			expect(returned["handoff_result"].get("attacker_id")==npc and returned["handoff_result"].get("target_hp")==session.token(id)["actor"]["combat"]["hp_current"],"Godot sends the final NPC result before asking the player for another move")
+			expect(not ctrl.submit(pipeline_intent(id,"I attack before their result.")).get("ok",false),"The player handoff completes before new input")
+			if not await return_prose("Mara draws back her fist. Your turn.",{}) or not await pump("idle"):
 				return
 			var confirmed_attacks=session.read(session.token(id),[SQL.stmt("SELECT result_payload FROM gameplay_requests WHERE kind='encounter_attack' AND status='committed' ORDER BY event_id",[])])
 			expect(confirmed_attacks.get("ok",false) and confirmed_attacks["sets"][0].size()==2,"The player and NPC each settle one attack, with no repeat from narration")
@@ -1685,7 +1730,7 @@ func shared_combat_case(id: String,npc: String) -> void:
 			if not await pump("narrate"):
 				return
 			var sent: String=outbound.back()["prompt"]
-			expect(sent.contains("Combat opening second") and not sent.contains("Combat opening first"),"Second encounter receives only its own history")
+			expect(sent.contains("Mara tries to dash past the table second") and not sent.contains("Mara tries to dash past the table first"),"Second encounter receives only its own recent initiative exchanges")
 			var facts: Array=ctrl.inspect_dm_packet()["lookup_facts"]
 			expect(facts.any(func(fact):return fact["category"]=="spells" and 3 in fact["access"]["available_slot_levels"]),"Combat receives written spell and actual slot availability")
 			var save_prose="Mara tries to dive clear of the fireball."
@@ -1807,7 +1852,7 @@ Is it ready?"
 		return
 
 	var chat: String=workspace.chat_for_clipboard()
-	expect(chat.contains("Player · Turn") and chat.contains("DM · Turn") and chat.contains("System · Turn") and chat.contains(input) and chat.contains(prose),"Chat export preserves visible speakers, original wording, and blank lines")
+	expect(chat.contains("Player · Turn") and chat.contains("DM · Turn") and not chat.contains("System · Turn") and chat.contains(input) and chat.contains(prose),"Chat export preserves visible speakers, original wording, and blank lines")
 	var log: String=workspace.turn_log_for_clipboard()
 	expect(log.contains("Godot -> Adventure DM") and log.contains("Adventure DM -> Godot") and log.contains("Godot -> Inbound Translator AI") and log.contains("Inbound Translator AI -> Godot"),"Adventure and inbound boundaries have separate directions")
 	expect(log.contains(prose) and log.contains("Displayed transcript entry") and log.contains("loot_take_all") and log.contains("Fixture connection interrupted") and log.contains("Retry requested"),"Trace contains original reply, displayed output, awarded gold command and retry")
@@ -1926,7 +1971,20 @@ func shared_adventure_case(id: String) -> void:
 		reply(test[1])
 		if not await pump("idle"):
 			return
-		expect(outbound.size()-calls==1 and ctrl.status.contains(test[2]) and durable_snapshot(id)==before,"Unavailable operation terminates without mutation or DM call: "+test[0])
+		expect(outbound.size()-calls==1 and workspace.chat_for_clipboard().contains(test[2]) and durable_snapshot(id)==before,"Unavailable operation terminates without mutation or DM call: "+test[0])
+
+	var before_denial=durable_snapshot(id)
+	calls=outbound.size()
+	expect(ctrl.submit(pipeline_intent(id,"I drink the missing potion.")).get("ok",false),"An unavailable attempt reaches outbound translation")
+	if not await pump("interpret"):
+		return
+	expect(not ctrl.adapter.payload["references"]["inventory"].any(func(item):return item["name"]=="Potion of Healing"),"Consumed items disappear from the next translation list")
+	reply({"unavailable":"You can’t do that. Try another move."})
+	if not await pump("idle"):
+		return
+	var chat=workspace.chat_for_clipboard()
+	expect(chat.contains("I drink the missing potion.") and chat.contains("You can’t do that. Try another move.") and not chat.contains("System ·") and not chat.contains("Translator ·"),"Refusal shows as DM dialogue which follows the player input")
+	expect(outbound.size()-calls==1 and durable_snapshot(id)==before_denial,"Translator refusal leaves the scene unchanged and calls neither DM nor inbound")
 
 	calls=outbound.size()
 	expect(ctrl.submit(pipeline_intent(id,"I cast Cure Wounds on myself.")).get("ok",false),"Prepared spell intent accepted")

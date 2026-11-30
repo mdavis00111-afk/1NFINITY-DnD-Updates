@@ -300,6 +300,17 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 			packet["phase"]="blocked"
 			packet["supported_intents"]=[]
 			packet["can_queue"]=false
+	var notices: Array=work["history"].filter(func(row): return row.has("table_reply"))
+	if not notices.is_empty():
+		var events: Array=fresh.get("events",[])
+		var merged: Array=[]
+		for event in events:
+			while not notices.is_empty() and notices[0]["table_reply"]["after"]<event.get("id",0):
+				append_dialogue_reply(merged,notices.pop_front())
+			merged.append(event)
+		for notice in notices:
+			append_dialogue_reply(merged,notice)
+		fresh["events"]=merged
 	fresh["interaction_extension"]=ext
 	view=fresh
 	notifying=true
@@ -309,6 +320,11 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 	_sync_outcome_screen.call_deferred()
 	if not escape_return_request_id.is_empty():
 		_open_escape_map_when_ready.call_deferred()
+
+func append_dialogue_reply(events: Array,notice: Dictionary) -> void:
+	var turn=notice["table_reply"]["turn"]
+	events.append({"kind":"player_action","turn":turn,"text":notice["text"]})
+	events.append({"kind":"table_reply","turn":turn,"text":notice["message"]})
 
 func acknowledge(intent: Dictionary,ok: bool,message: String) -> Dictionary:
 	return {"ok":ok,"request_id":intent.get("request_id",""),"message":message}
@@ -388,6 +404,11 @@ func finish(status_code: String,message: String) -> void:
 	var work=data["work"].duplicate(true)
 	var job=work["active"]
 	work["last"]={"request_id":job["intent"]["request_id"],"status":status_code,"text":job["intent"]["args"].get("text",""),"message":message}
+	if job.get("chat_refusal",false) or (status_code=="committed" and job.get("outbound_direct",false) and not job.get("direct_narrative",false) and job.get("tool",{}).get("kind")!="encounter_advance" and DTO.bounded_text(work["last"]["text"],2000)):
+		var events: Array=committed_view.get("events",[])
+		work["last"]["table_reply"]={"after":0 if events.is_empty() else events.back().get("id",0),"turn":data["state"]["turn"]}
+	if job.has("npc_handoff"):
+		work["last"]["npc_handoff"]=job["npc_handoff"]
 	work["history"].append(work["last"].duplicate(true))
 	work["history"]=work["history"].slice(maxi(0,work["history"].size()-64))
 	work["active"]={}

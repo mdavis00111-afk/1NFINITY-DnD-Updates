@@ -89,20 +89,14 @@ func interpreter_context(state: Dictionary,job: Dictionary) -> Dictionary:
 	if not current.get("ok",false):
 		return {}
 	var encounter: Dictionary = current["encounter"]
-	var packet = context_builder.interpreter_packet(state,job["intent"],registry)
+	var packet: Dictionary={}
+	if encounter.is_empty():
+		packet=context_builder.interpreter_packet(state,job["intent"],registry)
+	else:
+		var roster=combat_reference_roster(state,encounter["order"])
+		if not roster.is_empty():
+			packet={"intent":job["intent"],"revision":state["revision"],"references":{"player_id":state["actor_id"]},"combat":{"encounter_id":encounter["id"],"active_actor_id":encounter.get("active_actor_id"),"participants":roster}}
 	if not packet.is_empty():
-		if not encounter.is_empty():
-			packet["combat"]={"status":encounter.get("status"),"encounter_id":encounter.get("id"),"active_actor_id":encounter.get("active_actor_id"),"participant_ids":encounter.get("order",[]),"automatic_combat":job.get("automatic_combat",false)}
-			var equipment=registry.session.read(state,[
-				combat_equipment_statement([encounter["active_actor_id"]]),
-				SQL.stmt("SELECT id,json_extract(payload,'$.name') AS name FROM actors WHERE id IN (SELECT value FROM json_each(?))",[JSON.stringify(encounter.get("order",[]))])
-			])
-			if not equipment.get("ok",false):
-				return {}
-			packet["references"]["active_equipment"]=equipment["sets"][0]
-			packet["combat"]["participants"]=equipment["sets"][1]
-			for key in ["locations","npcs","local_loot","routes"]:
-				packet["references"].erase(key)
 		var applicable = ADVENTURE_DIRECT if encounter.is_empty() else COMBAT_DIRECT
 		packet["source"]="player"
 		var role_rows=registry.session.read(state,INTERACTION.role_memory_commands(state["actor_id"],str(encounter.get("id",""))))
@@ -118,6 +112,58 @@ func interpreter_context(state: Dictionary,job: Dictionary) -> Dictionary:
 			packet["transfer_operations"]=tools.filter(func(row): return row["id"] in TRANSFERS)
 	sample("interpreter_context_build",Time.get_ticks_msec()-clock)
 	return packet
+
+func combat_reference_roster(state: Dictionary, ids: Array) -> Array:
+	var scope=JSON.stringify(ids)
+	var saved=registry.session.read(state,[
+		SQL.stmt("SELECT a.id,a.payload,i.sheet FROM actors a LEFT JOIN actor_instances i ON i.actor_id=a.id WHERE a.id IN (SELECT value FROM json_each(?))",[scope]),
+		SQL.stmt("SELECT i.actor_id,i.id,d.name,i.quantity,CASE WHEN json_type(d.attributes,'$.weapon_category')='text' OR json_extract(d.attributes,'$.category')='weapon' THEN 1 ELSE 0 END AS is_weapon FROM item_instances i JOIN item_definitions d ON d.id=i.definition_id WHERE i.actor_id IN (SELECT value FROM json_each(?)) ORDER BY i.actor_id,d.name,i.id",[scope]),
+		combat_equipment_statement(ids)
+	])
+	if not saved.get("ok",false):
+		return []
+	var people: Dictionary={}
+	for row in saved["sets"][0]:
+		var record=JSON.parse_string(row["payload"])
+		if not record is Dictionary:
+			return []
+		var person={"id":row["id"],"name":record.get("name",""),"items":[],"weapons":[],"skills":[],"spells":[]}
+		var casting: Dictionary=record.get("spellcasting",{})
+		var sources=["prepared_ids","always_prepared_ids","cantrip_ids","racial_cantrip_ids"]
+		if not record.get("class_id") in ["wizard","cleric","druid"]:
+			sources.append("known_ids")
+		for field in sources:
+			for spell in casting.get(field,[]):
+				if not spell in person["spells"]:
+					person["spells"].append(spell)
+		for skill in record.get("skills",{}):
+			person["skills"].append(skill)
+		var sheet=JSON.parse_string(row["sheet"]) if row["sheet"] is String else {}
+		var block=sheet.get("stat_block",{}) if sheet is Dictionary else {}
+		for proficiency in block.get("proficiencies",[]):
+			var skill=str(proficiency.get("proficiency",{}).get("index",""))
+			if skill.begins_with("skill-") and not skill.trim_prefix("skill-") in person["skills"]:
+				person["skills"].append(skill.trim_prefix("skill-"))
+		for ability in block.get("special_abilities",[]):
+			for spell in ability.get("spellcasting",{}).get("spells",[]):
+				var id=str(spell.get("index",str(spell.get("url","")).get_file()))
+				if not id.is_empty() and not id in person["spells"]:
+					person["spells"].append(id)
+		people[row["id"]]=person
+	var hands: Dictionary={}
+	for row in saved["sets"][2]:
+		if row["slot"] in ["main_hand","off_hand"] and not hands.has(row["instance_id"]):
+			hands[row["instance_id"]]=row["slot"]
+	for row in saved["sets"][1]:
+		var person: Dictionary=people[row["actor_id"]]
+		if person["items"].size()==64:
+			person["items_incomplete"]=true
+			continue
+		var item={"id":row["id"],"name":row["name"],"quantity":DTO.sql_int(row["quantity"])}
+		person["items"].append(item)
+		if DTO.sql_int(row["is_weapon"])==1:
+			person["weapons"].append({"id":row["id"],"name":row["name"],"hand":hands.get(row["id"])})
+	return ids.map(func(id):return people.get(id,{})).filter(func(person):return not person.is_empty())
 
 func combat_equipment_statement(participants: Array) -> Dictionary:
 	return SQL.stmt("SELECT e.actor_id,e.slot,e.grip,i.id AS instance_id,d.name,d.id AS definition_id FROM equipment_assignments e JOIN item_instances i ON i.id=e.instance_id JOIN item_definitions d ON d.id=i.definition_id WHERE e.actor_id=i.actor_id AND e.actor_id IN (SELECT value FROM json_each(?)) ORDER BY e.actor_id,e.slot",[JSON.stringify(participants)])
@@ -219,6 +265,8 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 
 	expanded["automatic_combat"]=job.get("automatic_combat",false)
 	expanded["combat_entry"]=job.get("combat_entry",false)
+	expanded["combat_return"]=job.get("combat_return",false)
+	expanded["handoff_result"]=job.get("handoff_result",{})
 	if expanded["combat_entry"]:
 		var origin=registry.session.read(state,INTERACTION.role_memory_commands(state["actor_id"],""))
 		if not origin.get("ok",false):
@@ -330,6 +378,14 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 	sample("narration_context_build",Time.get_ticks_msec()-clock)
 	super.ask(stage,job,expanded)
 
+func availability_reply(job: Dictionary,message: String,source: String) -> Dictionary:
+	job["chat_refusal"]=true
+	if not update_active(job):
+		return failure("The reply could not be saved.")
+	trace_stage(source,"Player / GUI","Availability reply",message)
+	finish("rejected",message)
+	return {"ok":true}
+
 func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> Dictionary:
 	if not matches(identity,"interpret"):
 		return failure("Stale lookup translation.")
@@ -341,6 +397,8 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 	if JSON.stringify(envelope).length()>8192:
 		adapter.boundary("lookup_shape","bounded translation object",envelope)
 		envelope={}
+	if envelope.has("unavailable") and DTO.exact_keys(envelope,["unavailable"]) and DTO.bounded_text(envelope["unavailable"],300):
+		return availability_reply(job,envelope["unavailable"],"Outbound Translator AI")
 	var required = {"items":envelope.get("required_items",[]),"spells":envelope.get("required_spells",[])}
 	if not registry.lookup_subjects_valid(required):
 		adapter.boundary("required_subjects","item and spell name arrays",required)
@@ -415,8 +473,7 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 		if not eligibility.get("ok",false):
 			if eligibility.get("code")!="unconfirmed":
 				trace_stage("Godot","Godot","Skipped stages","Godot confirmed required access is unavailable.")
-				finish("rejected",eligibility["error"])
-				return {"ok":true}
+				return availability_reply(job,eligibility["error"],"Godot")
 			direct={}
 			job["direct_failure"]=eligibility["error"]
 	job["lookup_facts"]=facts
@@ -824,7 +881,7 @@ func ask_inbound(job: Dictionary) -> void:
 			stop("retry","Combat conversation changed before return translation.")
 			return
 		packet["role"]="combat"
-		packet["opening"]=job.get("combat_entry",false)
+		packet["opening"]=job.get("combat_entry",false) or job.get("combat_return",false)
 		packet["operations"]=registry.catalogue()["tools"].filter(func(row): return not packet["opening"] and row["id"] in COMBAT_RETURN)
 		packet["lookup_facts"]=job.get("lookup_facts",[])
 		packet["combat"]["resolved_player_move"]=job.get("direct_combat",false) and not job["tool"].is_empty()
@@ -880,7 +937,7 @@ func receive_combat_translation(identity: Dictionary,result: Dictionary,job: Dic
 	var operations = result.get("operations",[])
 	var lookup = result.get("lookup",{})
 	var continues = result.get("continue",false)
-	if not continues is bool or result.keys().any(func(key):return not key in ["operations","lookup","continue"]) or not operations is Array or operations.size()>1 or not lookup is Dictionary or (not lookup.is_empty() and (not operations.is_empty() or not registry.lookup_subjects_valid(lookup))) or (job.get("combat_entry",false) and (not operations.is_empty() or not lookup.is_empty())):
+	if not continues is bool or result.keys().any(func(key):return not key in ["operations","lookup","continue"]) or not operations is Array or operations.size()>1 or not lookup is Dictionary or (not lookup.is_empty() and (not operations.is_empty() or not registry.lookup_subjects_valid(lookup))) or ((job.get("combat_entry",false) or job.get("combat_return",false)) and (not operations.is_empty() or not lookup.is_empty())):
 		return skip_combat_translation(identity,result,job,"Invalid combat return translation.")
 	if job.get("direct_combat",false) and not job["tool"].is_empty() and (not operations.is_empty() or not lookup.is_empty()):
 		return skip_combat_translation(identity,result,job,"The player move already has a committed combat receipt.")
@@ -1826,9 +1883,43 @@ func finish(status_code: String,message: String) -> void:
 			sample("preview_to_terminal",completed-int(timing[rid]["preview"]))
 		timing.erase(rid)
 
+# The same journal entry stays active until the last NPC result has been
+# narrated back to the player. Recovery can replay the stored advance.
+func complete_narrated_combat_turn(job: Dictionary) -> bool:
+	if not advance_narrated_combat_turn(job):
+		return false
+	if not job.get("automatic_combat",false):
+		return true
+	var state: Dictionary=data["state"]
+	var current=registry.session._encounter_read(state)
+	if not current.get("ok",false):
+		stop("retry","Combat turn readback unavailable.")
+		return false
+	var encounter: Dictionary=current["encounter"]
+	if encounter.get("status")!="active" or encounter.get("death_states",{}).get(state["actor_id"],{}).get("state","alive")!="alive":
+		return true
+	var tool: Dictionary=job.get("tool",{})
+	var result: Dictionary={}
+	if tool.get("kind") in ["encounter_attack","spell_cast","item_use","encounter_action","apply_mechanics","resource_use"]:
+		var receipt=outcome(job)
+		if not receipt.is_empty():
+			result=context_builder.concise_outcome(tool["kind"],{"settlement":receipt})
+			result["actor_id"]=job.get("automatic_actor_id")
+	if encounter.get("active_actor_id")!=state["actor_id"]:
+		job["npc_handoff"]={"encounter_id":encounter["id"],"next_actor_id":encounter["active_actor_id"],"result":result}
+		return update_active(job)
+	var intent: Dictionary=job["intent"].duplicate(true)
+	intent["request_id"]=registry.session.make_id()
+	intent["expected_revision"]=state["revision"]
+	trace_stage("Godot","Godot","NPC result ready for player handoff",result)
+	var next={"intent":intent,"stage":"narrate","tool":{},"attempt":{},"turn_id":intent["request_id"],"lookup_revision":state["revision"],"lookup_facts":[],"combat_return":true,"handoff_result":result}
+	if update_active(next):
+		advance.call_deferred()
+	return false
+
 # Finish an automatic NPC turn after its final committed narration, even
 # when the last action was a bonus action. Persist the request before advancing.
-func complete_narrated_combat_turn(job: Dictionary) -> bool:
+func advance_narrated_combat_turn(job: Dictionary) -> bool:
 	var automatic: bool=job.get("automatic_combat",false)
 	if not automatic and not job.get("pass_after_narration",false):
 		return true
@@ -2126,6 +2217,9 @@ func dispatch_combat_turn(state: Dictionary,encounter: Dictionary,opening: bool)
 	var intent={"schema_version":"1","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":state["revision"],"request_id":rid,"kind":"chat","args":{"text":""}}
 	var work=data["work"].duplicate(true)
 	work["active"]={"intent":intent,"stage":"narrate","tool":{},"attempt":{},"turn_id":rid,"lookup_revision":state["revision"],"lookup_facts":[],"combat_entry":opening,"automatic_combat":not opening,"automatic_actor_id":encounter["active_actor_id"]}
+	var previous: Dictionary=work["last"].get("npc_handoff",{})
+	if not opening and previous.get("encounter_id")==encounter["id"] and previous.get("next_actor_id")==encounter["active_actor_id"]:
+		work["active"]["handoff_result"]=previous["result"]
 	if persist(work):
 		ask_unresolved_dm(work["active"])
 

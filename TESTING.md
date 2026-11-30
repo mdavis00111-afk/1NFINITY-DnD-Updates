@@ -1,5 +1,13 @@
 # Validation and release evidence
 
+## Grouped combat references and dialogue presentation
+
+Godot 4.7.2 Linux imported the disposable project and passed native X11 `lineup-review`, `shared-combat`, `escape-outcome` and `clipboard-diagnostics`. Headless `descriptive-combat`, `gameplay`, `contextual-cartography`, `gemini-outage` and `shared-adventure` passed. Integration modes used `godot --path <disposable-project> --audio-driver Dummy --script res://tests/semantic_integration_smoke.gd -- --<mode>` with `--headless` for the headless modes. The default gameplay suite used `res://tests/gameplay_smoke.gd`. The Linux test copy used isolated SQLite data and scripted AI replies.
+
+The lineup fixture verified six NPC turns in committed initiative order, exact previous results reaching the next briefing, and a final Combat DM reply before the player can act. The combat fixture verified scoped roster names and actual equipment, final verified HP in the player handoff, and independent encounter histories after the new recap. Adventure verified a consumed item disappeared from the next reference list. A translator refusal preserved the world state and skipped narrator and inbound requests while appearing under the DM speaker. The native clipboard roundtrip preserved player wording, DM wording, and blank lines. The turn log continued to identify the separate provider boundaries.
+
+Live Gemini interpretation and Windows acceptance are pending. Rule coverage is inherited from v0.0.51.
+
 ## Alpha 0.0.51 live publication
 
 The public updater serves v0.0.51 from publication `f871c19` and pins source `2d0991b8e82904a1bfcd7fdb11084089cc354bbe`. All 603 manifest entries match the pinned tree. All eleven changed public downloads match their manifest hashes, including both version stamps. The packaged game differs from tested candidate `087f5d5` only in those stamps. [Packaging workflow](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46362210126)

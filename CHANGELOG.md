@@ -1,6 +1,12 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.52 owner playtest
+
+- Groups live item, weapon, skill and spell references by combatant for translation.
+- Shows player text and DM dialogue across Adventure and Combat, including brief availability replies. Detailed traces remain in Copy Turn Log.
+- Carries each NPC's verified result through the initiative sequence and narrates the last result before returning control to the player.
+
 ## 0.0.51 owner playtest
 
 - Uses the shared translator to relay combat actions. Godot selects the equipped weapon or an unarmed strike for a generic attack, settles the roll and HP, and advances initiative.
