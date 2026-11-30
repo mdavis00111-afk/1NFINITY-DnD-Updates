@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.44",
-  "source_commit": "e121a859288ac2f265a2aa3ff385e859eabb07e8",
-  "notes": "Recent turns help the shared translator resolve references without replaying them. Godot records accepted coin transfers and waits. A dedicated mapper charts the starting region and places disclosed during play. Confirmed travel supplies the saved destination briefing. Newly introduced guards can enter initiative.",
+  "version": "0.0.45",
+  "source_commit": "886fee11de542486d44a98c811f9100ca65c4ff4",
+  "notes": "Adds the five original portrait sheets with 500 classified portraits and improved portrait fit. Adventure narration now signals when a fight starts and pauses for the table before the existing combat handover.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -95,6 +95,30 @@
     {
       "path": "assets/portraits/gnome.webp",
       "blob": "01beeeb36edb4e2437c40a72475fa56868ecf6bc"
+    },
+    {
+      "path": "assets/portraits/grids/catalogue.json",
+      "blob": "6e85f5de591137db5ab37175a3a1dbbf59c953fb"
+    },
+    {
+      "path": "assets/portraits/grids/grid-1.png",
+      "blob": "7e93a9c230980b0322ae172d1a18687fd9517cf4"
+    },
+    {
+      "path": "assets/portraits/grids/grid-2.png",
+      "blob": "904345bcddc4b843a8d8abbd3964d8adc82dc56a"
+    },
+    {
+      "path": "assets/portraits/grids/grid-3.png",
+      "blob": "8f07af3c970a723aa32f7c93ee743a5292a5e4ab"
+    },
+    {
+      "path": "assets/portraits/grids/grid-4.png",
+      "blob": "9b432bc02a7045771869ead5e3b496c6616f58c3"
+    },
+    {
+      "path": "assets/portraits/grids/grid-5.png",
+      "blob": "c240edbd18a13041c96f9bc2cf46b5d334eaf081"
     },
     {
       "path": "assets/portraits/guard_captain.webp",
@@ -1938,7 +1962,7 @@
     },
     {
       "path": "gameplay/game_workspace.gd",
-      "blob": "651627c563e2f883d25d440f7dc22b6ec238ed8b"
+      "blob": "765d7d30800e9e8a8459f995c71834fe29409a6d"
     },
     {
       "path": "gameplay/independent_review.gd",
@@ -1978,7 +2002,7 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "5c0322a89e4496a6dd681cc085e9680ce821d24b"
+      "blob": "8b86c993d33539c5f4daeb03203e972098583872"
     },
     {
       "path": "gameplay/semantic_controller.gd",
@@ -2062,7 +2086,7 @@
     },
     {
       "path": "players/character_creator.gd",
-      "blob": "4b00f2086ec203944e509d25f5ba25225fc85489"
+      "blob": "6359f8d2889ab4117ca8a160fd822bd5d0d8640e"
     },
     {
       "path": "players/character_manager.gd",
@@ -2078,19 +2102,23 @@
     },
     {
       "path": "players/full_character_sheet.gd",
-      "blob": "00b3ab72e5e5da3b107d15f7599a3a01c830af3f"
+      "blob": "b7beb5e3af04e2f75c57679e15288f5d45fa8e35"
     },
     {
       "path": "players/portrait_art.gd",
-      "blob": "b5b81b802d6f403cfbb91e40b70d29a6897417c6"
+      "blob": "4b2cbf54c550ff214f84420b0cdca176ed7d5861"
     },
     {
       "path": "players/portrait_crop.gd",
       "blob": "19cf42418f0b4c0d0cf32ac376b58352a03152f1"
     },
     {
+      "path": "players/portrait_grid.gd",
+      "blob": "1673207d561e4f3fe11f746ffb086d3495ca5c37"
+    },
+    {
       "path": "project.godot",
-      "blob": "5ec67ba5d64ca3cdf6403eda8b17fea346bdace5"
+      "blob": "8ba7695cf2d198e42335caad7aa731a5d8ca4baf"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2226,7 +2254,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "18330af6ee740a6be0a5c033bb84adc934d4b694"
+      "blob": "7a3e42d7abb7182ad928f307cc155a12202b845a"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2358,7 +2386,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "2aa91601658f74d0e2c41c513718767c00f1b683"
+      "blob": "31c01c92cf4623a127aacaea5123a731d5b58ed1"
     },
     {
       "path": "world/geography_reconciler.gd",
