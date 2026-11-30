@@ -205,5 +205,53 @@ static func armor_change_cost(profile: Dictionary, category: String, donning: bo
 		return {"ok":true,"seconds":0,"actions":int(params["shield_actions"])}
 	var seconds = int(params[category+("_don" if donning else "_doff")])
 	if assisted and not donning:
-		seconds = seconds / int(params["assisted_doff_divisor"])
+		seconds = floori(float(seconds)/int(params["assisted_doff_divisor"]))
 	return {"ok":true,"seconds":seconds,"actions":0}
+
+# All positional, proficiency, grip and inventory facts come from verified
+# state. This projection does not roll, spend ammunition or change a slot.
+static func weapon_attack_context(profile: Dictionary, facts: Dictionary) -> Dictionary:
+	var dto = preload("res://world/world_dto.gd")
+	if not dto.exact_keys(facts,["two_handed","thrown","distance_feet","melee_reach_feet","small","mounted","use_dexterity","proficient","hostile_within_five","ammunition_count","loading_shot_spent","free_loading_hand"]):
+		return {"ok":false,"error":"Verified weapon context is incomplete."}
+	for flag in ["two_handed","thrown","small","mounted","use_dexterity","proficient","hostile_within_five","loading_shot_spent","free_loading_hand"]:
+		if not facts[flag] is bool:
+			return {"ok":false,"error":"Invalid weapon context flag."}
+	if not dto.number(facts["distance_feet"],0,1000000) or not dto.whole(facts["melee_reach_feet"],0,1000) or not dto.whole(facts["ammunition_count"],0,1000000):
+		return {"ok":false,"error":"Invalid distance, reach or ammunition."}
+	var projected = weapon_profile(profile,facts["two_handed"])
+	if not projected["ok"]:
+		return projected
+	var weapon: Dictionary = projected["weapon"]
+	var properties: Array = weapon["properties"]
+	var id = profile.get("canonical_id","")
+	var thrown = facts["thrown"] or (weapon["attack_kind"]=="Ranged" and "thrown" in properties)
+	var ranged = thrown or weapon["attack_kind"]=="Ranged"
+	if thrown and ("thrown" not in properties or not weapon["throw_range"] is Dictionary):
+		return {"ok":false,"error":"This weapon has no reviewed thrown range."}
+	if "special" in properties and id!="lance":
+		return {"ok":false,"error":"This weapon requires its special outcome."}
+	if id=="lance" and not facts["mounted"] and not facts["two_handed"]:
+		return {"ok":false,"error":"An unmounted lance attack requires two hands."}
+	var normal_range = int(facts["melee_reach_feet"])+(5 if "reach" in properties else 0)
+	var max_range = normal_range
+	if ranged:
+		var ranges: Dictionary = weapon["throw_range"] if thrown else weapon["range"]
+		normal_range=int(ranges["normal"])
+		max_range=int(ranges.get("long",normal_range))
+	var distance: float = float(facts["distance_feet"])
+	if distance>max_range:
+		return {"ok":false,"error":"Target is outside weapon range."}
+	var ammunition = 0
+	if ranged and "ammunition" in properties:
+		if int(facts["ammunition_count"])<1 or (not facts["two_handed"] and not facts["free_loading_hand"]):
+			return {"ok":false,"error":"Ammunition or a free loading hand is required."}
+		if "loading" in properties and facts["loading_shot_spent"]:
+			return {"ok":false,"error":"Loading already used for this action, bonus action or reaction."}
+		ammunition=1
+	var ability = "dex" if weapon["attack_kind"]=="Ranged" else "str"
+	if "finesse" in properties:
+		ability="dex" if facts["use_dexterity"] else "str"
+	return {"ok":true,"ability":ability,"proficient":facts["proficient"],"damage":weapon["damage"],
+		"disadvantage":distance>normal_range or (ranged and facts["hostile_within_five"]) or ("heavy" in properties and facts["small"]) or (id=="lance" and distance<=5.0),
+		"ammunition_spent":ammunition,"thrown":thrown,"loading_shot_used":ammunition==1 and "loading" in properties}

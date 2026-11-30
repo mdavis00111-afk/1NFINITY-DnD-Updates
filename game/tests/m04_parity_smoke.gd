@@ -15,6 +15,15 @@ func run() -> void:
 	expect(EXECUTOR.armor_change_cost(timing,"heavy",true,true).get("seconds")==600,"M04-heavy-don-duration")
 	expect(EXECUTOR.armor_change_cost(timing,"heavy",false,true).get("seconds")==150,"M04-heavy-assisted-doffing")
 	expect(EXECUTOR.armor_change_cost(timing,"shield",false,true).get("actions")==1,"M04-shield-doff-action")
+	var attack_facts={"two_handed":true,"thrown":false,"distance_feet":81,"melee_reach_feet":5,"small":false,"mounted":false,"use_dexterity":false,"proficient":true,"hostile_within_five":false,"ammunition_count":1,"loading_shot_spent":false,"free_loading_hand":false}
+	var bow=PROFILE_CATALOGUE.lookup("equipment","shortbow").get("profile",{})
+	var shot=EXECUTOR.weapon_attack_context(bow,attack_facts)
+	expect(shot.get("ammunition_spent")==1 and shot.get("disadvantage")==true,"M04-shortbow-long-range-cost")
+	attack_facts["distance_feet"]=321
+	expect(not EXECUTOR.weapon_attack_context(bow,attack_facts).get("ok",false),"M04-shortbow-beyond-long-range")
+	attack_facts["distance_feet"]=10
+	var polearm=PROFILE_CATALOGUE.lookup("equipment","glaive").get("profile",{})
+	expect(EXECUTOR.weapon_attack_context(polearm,attack_facts).get("ok",false),"M04-glaive-extended-reach")
 	var armors = {
 		"padded-armor":[9,15],"leather-armor":[9,15],"studded-leather-armor":[10,16],
 		"hide-armor":[10,14],"chain-shirt":[11,15],"scale-mail":[12,16],

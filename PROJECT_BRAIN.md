@@ -20,6 +20,8 @@ M04 ability modifier batch uses the pinned score-to-modifier rule for RAW checks
 
 M04 Step 1 has an ordinary draw/stow resource-cost projection backed by the Order of Combat and Actions in Combat records. It projects the free object interaction and any action cost from verified turn resources. No legacy turn routing was added. The armour change projection now pins the official 2014 Basic Rules equipment section as a supplemental public link. It projects armour duration, assisted removal and the shield action. The complete build supplies verified assistance, clocks and settlement. Godot fixtures remain deferred until the full build.
 
+M04 Step 2 weapon context projection covers verified reach, ranged and thrown distance, finesse choice, proficiency, listed ammunition costs, loading limits, heavy weapons and lance handling. It returns costs and restrictions for complete-build settlement. Net outcomes and the remaining carrying and handling coverage stay open. Godot fixtures are authored and deferred.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 ## Mechanical SQL and Godot restructure — development objective
