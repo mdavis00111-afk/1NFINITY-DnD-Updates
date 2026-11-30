@@ -10,7 +10,7 @@ Player (original English)
   -> Godot / SQLite (retrieve, validate, execute, record)
        |-> Self-contained action: return actual success/failure to player;
        |   refresh GUI; stop. No DM or second translation needed.
-       |-> Narrative/contextual action: Godot builds packet from existing
+       |-> Narrative/contextual action: Godot fills the existing brief from relevant live
            records, applicable rules, actual results and verbatim input
            -> Active DM (plain-English narration)
                 |-> Player (original response unchanged)
@@ -34,7 +34,7 @@ Return the applicable recognized commands and their required parameters, or an e
 Do not narrate, calculate outcomes, check possession or availability, retrieve records yourself, or construct DM packets. Godot handles those responsibilities.
 ```
 
-This is the intended simple standing instruction, not a mandated literal implementation or schema. Codex must inspect the existing translator and determine the smallest working correction. Reuse existing Gemini connection, catalogue, packet construction and mechanical execution wherever possible. No artificial command restrictions; preserve genuine authorization and rule constraints. Determine the real causes before choosing whether a prompt change, catalogue/dispatch correction or other scoped change is required.
+Use one short standing instruction and the existing response contract. Trust the translator to infer meaning and select registered commands from the supplied catalogue. Keep phrase-specific rules out of the translator and Godot. A brief availability reply may use a complete supplied list. Godot validates any command that reaches execution. Preserve this relay during unrelated work. When an assigned defect touches it, first establish the actual failure from source or a trace and reuse the existing implementation.
 
 ### Routing examples (behavior, not hardcoded phrases)
 
@@ -47,7 +47,7 @@ This is the intended simple standing instruction, not a mandated literal impleme
 
 ## Godot and live packet projection
 
-Godot 4.7.2 executes deterministic 2014 5e RAW plus 2018 Basic Rules, owns dice, hit/miss, damage/healing, HP/death, conditions, action economy, resources, gold, inventory, XP/level progression, UI and authoritative state. SQLite stores rules and records. Zero HP follows applicable RAW rather than automatic death. Godot retrieves relevant existing records and constructs the packet from linked live fields: editable role steering, campaign gist, local brief, relevant local history/relationships/quests, literal unmodified player input, written SQL rules and concise verified outcomes including relevant actor state. No AI-generated export or duplicate verification of stored facts. Keep unrelated full dumps and internal receipts out of narrative packets. Godot maintains bounded role histories and refreshes relevant location records on entry/return, significant changes and periodically; mechanical state is current every turn.
+Godot applies 2014 D&D 5e RAW and the 2018 Basic Rules. SQLite keeps the authoritative records. The outgoing brief fills automatically from the applicable fields of those records, like selected cells in a spreadsheet. Godot still assembles the outgoing request. It reuses the existing projection and includes the original move, the relevant rule where needed, and any verified result or effect. Use the existing role and scene context, including the scheduled actor or a confirmed arrival. Keep whole sheets, full transcripts and internal receipts out of the DM brief. Mechanical state is current each turn and scene context refreshes when relevant.
 
 ## Narrators and inbound processing
 
