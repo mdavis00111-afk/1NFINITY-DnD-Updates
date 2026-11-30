@@ -1,6 +1,6 @@
 {
-  "version": "0.0.46",
-  "source_commit": "00148fefb44cb87be1358c949014559640288ca6",
+  "version": "0.0.47",
+  "source_commit": "47269ae9516c8959e9a8c4adfacbb6def1d68e07",
   "approved_new_paths": [],
-  "notes": "Simplifies the Adventure return request that Gemini rejected in 0.0.45. Both translator directions use five verbatim recent exchanges and compact references. Adventure and Combat use shorter routine briefs."
+  "notes": "Uses JSON mode for DM return translation and mapping, addressing empty combat commands and mapper schema rejection. Fixes the equipment-slot dialog opening over an existing modal."
 }

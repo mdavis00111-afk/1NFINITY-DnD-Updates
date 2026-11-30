@@ -1,6 +1,11 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.47 owner playtest
+
+- Uses JSON mode for actionable DM return translation and mapping to address empty combat commands and the mapper's rejected schema. Godot validates proposed commands and map facts.
+- Closes the equipment picker before opening the slot dialog.
+
 ## 0.0.46 owner playtest
 
 - Simplifies the Adventure return schema after Gemini rejected the first ale turn. The saved turn remains recoverable through Turn / Retry.
