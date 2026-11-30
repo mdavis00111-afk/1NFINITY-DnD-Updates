@@ -449,3 +449,78 @@ static func antitoxin_use(profile: Dictionary, uses_left: int, creature_type: St
 	if not creature_type in ["construct","undead"]:
 		effect={"kind":"saving_throw_advantage","against":"poison","duration_seconds":int(params["duration_seconds"])}
 	return {"ok":true,"uses_spent":1,"uses_remaining":0,"effect":effect}
+
+# One verified daily boundary. Half-days are integers to avoid rounding the
+# starvation clock. Actual saves, condition ordering and persistence are external.
+static func daily_supplies(profile: Dictionary, food_lb: float, water_gal: float, hot: bool, constitution: int, previous_half_days: int, exhaustion: int) -> Dictionary:
+	var dto=preload("res://world/world_dto.gd")
+	var p=single_parameters(profile,"daily-supplies","daily_supplies")
+	if p.is_empty() or not dto.number(food_lb,0,1000000) or not dto.number(water_gal,0,1000000):
+		return {"ok":false,"error":"Invalid daily supply inputs."}
+	if constitution < -5 or constitution>10 or previous_half_days<0 or previous_half_days>=1000000 or exhaustion<0 or exhaustion>6:
+		return {"ok":false,"error":"Invalid verified constitution or exhaustion state."}
+	var denominator=int(p["half_divisor"])
+	var food_required=float(p["food_lb"])
+	var food_full=food_lb>=food_required
+	var half_days=previous_half_days
+	if food_full:
+		half_days=0
+	elif food_lb==food_required/denominator:
+		half_days+=1
+	elif food_lb==0.0:
+		half_days+=denominator
+	else:
+		return {"ok":false,"error":"Food intake is outside the reviewed full, half or no ration cases."}
+	var food_limit=maxi(int(p["food_days_minimum"]),int(p["food_days_base"])+constitution)*denominator
+	var water_required=float(p["water_gal"])*(int(p["hot_water_multiplier"]) if hot else 1)
+	var water_full=water_gal>=water_required
+	var water_below_half=water_gal<water_required/denominator
+	var needs_save=not water_full and not water_below_half
+	var delta=int(p["water_exhaustion_if_exhausted"]) if exhaustion>0 else int(p["water_exhaustion"])
+	return {"ok":true,"days_without_food_halves":half_days,"food_exhaustion":1 if half_days>food_limit else 0,
+		"water_save_ability":"con" if needs_save else null,"water_save_dc":int(p["water_save_dc"]) if needs_save else null,
+		"water_exhaustion":delta if water_below_half else 0,"water_exhaustion_on_failure":delta if needs_save else 0,
+		"can_remove_supply_exhaustion":food_full and water_full}
+
+# Afflictions passed here are distinct verified instances on the touched target.
+static func lay_on_hands(profile: Dictionary, paladin_level: int, pool: int, action_available: bool, touch_verified: bool, creature_type: String, hp: int, max_hp: int, requested_healing: int, cures: Array) -> Dictionary:
+	var p=single_parameters(profile,"class-healing","class_healing")
+	if profile.get("canonical_id")!="lay-on-hands" or not p.has("cure_cost") or not action_available or not touch_verified:
+		return {"ok":false,"error":"Lay on Hands action or verified touch unavailable."}
+	if not creature_type in ["aberration","beast","celestial","dragon","elemental","fey","fiend","giant","humanoid","monstrosity","ooze","plant"]:
+		return {"ok":false,"error":"The creature type is ineligible or unavailable."}
+	if paladin_level<1 or paladin_level>20 or pool<1 or pool>paladin_level*int(p["max_per_level"]) or hp<0 or hp>max_hp or max_hp<1 or requested_healing<0:
+		return {"ok":false,"error":"Invalid Lay on Hands resources or target HP."}
+	if (requested_healing>0)==(not cures.is_empty()) or requested_healing>max_hp-hp:
+		return {"ok":false,"error":"Choose available healing or verified afflictions."}
+	var cost=requested_healing+cures.size()*int(p["cure_cost"])
+	if cost>pool:
+		return {"ok":false,"error":"Insufficient Lay on Hands pool."}
+	var seen={}
+	for cure in cures:
+		if not cure is Dictionary or not cure.get("id") is String or cure["id"].is_empty() or seen.has(cure["id"]) or not cure.get("kind") in ["disease","poison"]:
+			return {"ok":false,"error":"Cure requires distinct verified afflictions."}
+		seen[cure["id"]]=true
+	return {"ok":true,"action_cost":1,"pool_spent":cost,"pool_remaining":pool-cost,"hp_after":hp+requested_healing,
+		"cures":cures.duplicate(true),"replenish_on_long_rest":p["replenish_on_long_rest"]}
+
+# One completed hour, scheduled by the authoritative journey clock.
+static func travel_hour(profile: Dictionary, pace: String, completed_hours: int) -> Dictionary:
+	var p=single_parameters(profile,"travel-pace","travel_pace")
+	if not p.has("normal_hours") or not pace in ["slow","normal","fast"] or completed_hours<1:
+		return {"ok":false,"error":"Invalid verified travel hour."}
+	var extra=maxi(0,completed_hours-int(p["normal_hours"]))
+	return {"ok":true,"miles":int(p[pace+"_mph"]),"passive_perception_modifier":-int(p["fast_passive_perception_penalty"]) if pace=="fast" else 0,
+		"forced_march_dc":int(p["forced_march_base_dc"])+extra if extra>0 else null,"save_ability":"con" if extra>0 else null,
+		"exhaustion_on_failure":int(p["forced_march_exhaustion"]) if extra>0 else 0}
+
+static func object_use_cost(profile: Dictionary, requires_action: bool, free_remaining: int, actions_remaining: int) -> Dictionary:
+	var p=single_parameters(profile,"object-use-cost","object_use_cost")
+	if p.is_empty() or free_remaining<0 or free_remaining>int(p["free_per_turn"]) or actions_remaining<0:
+		return {"ok":false,"error":"Invalid object interaction budget."}
+	if not requires_action and free_remaining>0:
+		return {"ok":true,"free_spent":1,"actions_spent":0}
+	var cost=int(p["action_cost"])
+	if actions_remaining<cost:
+		return {"ok":false,"error":"Use an Object action unavailable."}
+	return {"ok":true,"free_spent":0,"actions_spent":cost}

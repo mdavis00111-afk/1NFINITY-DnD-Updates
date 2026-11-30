@@ -28,6 +28,8 @@ M04 Step 3 extends the existing owned-consumable plan to greater, superior and s
 
 M04 Step 3 adds pinned ground movement, rest recovery, Healer's Kit stabilization and Antitoxin descriptors with passing local Godot fixtures. The build log records the next map work and the complete-build settlement boundaries.
 
+M04 Step 3 reviewed rule-authoring batch is closed. Daily food and water, Lay on Hands touch and cures, forced march, and ordinary object costs compile and pass targeted Godot fixtures. The next map work is Step 4 features. Complete-build effects and settlement remain with the prescribed later stages.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 ## Mechanical SQL and Godot restructure

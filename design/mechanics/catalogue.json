@@ -3637,7 +3637,7 @@
       "capabilities": [
         "class-healing"
       ],
-      "active": true,
+      "active": false,
       "operations": [
         {
           "ordinal": 10,
@@ -3750,7 +3750,7 @@
       "capabilities": [
         "travel-pace"
       ],
-      "active": true,
+      "active": false,
       "operations": [
         {
           "ordinal": 10,
@@ -4695,6 +4695,169 @@
       ],
       "receipt": {
         "changes": "table",
+        "resources": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "rule-sections",
+      "id": "the-environment",
+      "revision": 1,
+      "name": "The Environment",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "the-environment",
+      "rules": [
+        "time"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "daily-supplies"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "daily_supplies",
+          "version": 1,
+          "params": {
+            "food_lb": 1,
+            "food_days_base": 3,
+            "food_days_minimum": 1,
+            "water_gal": 1,
+            "hot_water_multiplier": 2,
+            "half_divisor": 2,
+            "water_save_dc": 15,
+            "water_exhaustion": 1,
+            "water_exhaustion_if_exhausted": 2
+          },
+          "when": true,
+          "output": "outcomes"
+        }
+      ],
+      "receipt": {
+        "changes": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "lay-on-hands",
+      "name": "Lay on Hands",
+      "revision": 2,
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "lay-on-hands",
+      "rules": [
+        "damage-and-healing",
+        "resting"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "class-healing"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "class_healing",
+          "version": 1,
+          "params": {
+            "sides": 0,
+            "add_level": false,
+            "max_per_level": 5,
+            "healing_per_point": 1,
+            "bonus_action": false,
+            "seconds": 6,
+            "cure_cost": 5,
+            "replenish_on_long_rest": true
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rolls": "table",
+        "outcomes": "table",
+        "resources": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "rule-sections",
+      "id": "movement",
+      "name": "Movement",
+      "revision": 2,
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "movement",
+      "rules": [
+        "time"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "travel-pace"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "travel_pace",
+          "version": 1,
+          "params": {
+            "slow_mph": 2,
+            "normal_mph": 3,
+            "fast_mph": 4,
+            "slow_daily": 18,
+            "normal_daily": 24,
+            "fast_daily": 30,
+            "normal_hours": 8,
+            "forced_march_base_dc": 10,
+            "forced_march_exhaustion": 1,
+            "fast_passive_perception_penalty": 5
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "rule-sections",
+      "id": "actions-in-combat",
+      "revision": 1,
+      "name": "Actions in Combat",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "actions-in-combat",
+      "rules": [
+        "the-order-of-combat"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "object-use-cost"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "object_use_cost",
+          "version": 1,
+          "params": {
+            "free_per_turn": 1,
+            "action_cost": 1
+          },
+          "when": true,
+          "output": "cost"
+        }
+      ],
+      "receipt": {
         "resources": "table",
         "rule_refs": "table"
       }

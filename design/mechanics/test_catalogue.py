@@ -37,6 +37,15 @@ class AuthoringTests(unittest.TestCase):
         COMPILE(source, target)
         return target
 
+    def test_step_three_supply_and_touch_plans(self):
+        with sqlite3.connect(self.compile()) as result:
+            operations = dict(result.execute(
+                """SELECT r.canonical_id, o.params_json FROM record r JOIN operation o USING(record_key)
+                   WHERE r.active=1 AND r.canonical_id IN ('the-environment', 'lay-on-hands')"""
+            ))
+            self.assertEqual(json.loads(operations["the-environment"])["water_save_dc"], 15)
+            self.assertEqual(json.loads(operations["lay-on-hands"])["cure_cost"], 5)
+
     def test_rest_recovery_preserves_original_clock_revision(self):
         with sqlite3.connect(self.compile()) as result:
             rows = result.execute(

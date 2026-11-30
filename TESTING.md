@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M04 Step 3 closeout evidence
+
+The catalogue and checksum rebuilt byte for byte, SQLite integrity returned `ok`, and the foreign-key check returned no rows. Fourteen authoring checks passed. Godot 4.7.2 Linux imported the disposable project and passed `m04_parity`, `noncombat`, `world` and `gameplay` with the disposable SQLite bridge. Focused cases cover food and water thresholds, Lay on Hands healing and cure costs, the first forced-march hour and free versus action-budget object use. These verify the staged projections. The complete-build routing and release gates remain scheduled by the build map.
+
 ## M04 Step 6 integration and artwork evidence
 
 On Godot 4.7.2 Linux, the disposable SQLite bridge run passed project import, noncombat, world, gameplay, character, layout and M04 parity. The initial integration import detected a presentation method name that collided with Godot's built-in reference method. The corrected run passed. A focused parity rerun resolved and loaded the textures for all fourteen mapped canonical identities in Godot. The report scans 608 candidates with 14 reviewed mappings, 590 unmapped, three needing visual review and one unsuitable candidate. Manual visual inspection of every screen and release acceptance remain open.

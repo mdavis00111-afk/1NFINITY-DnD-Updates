@@ -63,7 +63,14 @@ COMBAT_MOVEMENT = {"crawl_extra": 1, "difficult_extra": 1, "stand_speed_divisor"
                    "dash_speed_multiplier": 1, "action_cost": 1}
 CONSUMABLE_EFFECT_PARAMS = {"uses": "integer", "duration_seconds": "integer", "effect_kind": "integer"}
 CONSUMABLE_EFFECTS = {"healers-kit": (10, 0, 1), "antitoxin-vial": (1, 3600, 2)}
+DAILY_SUPPLIES = {"food_lb": 1, "food_days_base": 3, "food_days_minimum": 1, "water_gal": 1, "hot_water_multiplier": 2, "half_divisor": 2, "water_save_dc": 15, "water_exhaustion": 1, "water_exhaustion_if_exhausted": 2}
+LAY_ON_HANDS_V2 = {**CLASS_HEALING["lay-on-hands"], "cure_cost": 5, "replenish_on_long_rest": True}
+TRAVEL_PACE_V2 = {**TRAVEL_PACE, "normal_hours": 8, "forced_march_base_dc": 10,
+                  "forced_march_exhaustion": 1, "fast_passive_perception_penalty": 5}
+OBJECT_USE_COST = {"free_per_turn": 1, "action_cost": 1}
 OPCODES = {
+    "object_use_cost": (dict.fromkeys(OBJECT_USE_COST, "integer"), "object-budget"),
+    "daily_supplies": (dict.fromkeys(DAILY_SUPPLIES, "integer"), "supply-outcomes"),
     "consumable_effect": (CONSUMABLE_EFFECT_PARAMS, "effect"),
     "combat_movement": (dict.fromkeys(COMBAT_MOVEMENT, "integer"), "movement"),
     "wand_charges": (WAND_CHARGE_PARAMS, "resources"),
@@ -202,7 +209,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"], ["daily-supplies"], ["object-use-cost"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -225,6 +232,10 @@ def add_record(db, row, sources):
         schema, result = OPCODES[opcode]
         if opcode == "rest_clock" and row["capabilities"] == ["rest-clock"] and revision == 2:
             schema = dict.fromkeys(REST_RECOVERY, "integer")
+        if opcode == "class_healing" and identifier_value == "lay-on-hands" and revision == 2:
+            schema = {**schema, "cure_cost": "integer", "replenish_on_long_rest": "boolean"}
+        if opcode == "travel_pace" and identifier_value == "movement" and revision == 2:
+            schema = dict.fromkeys(TRAVEL_PACE_V2, "integer")
         params, condition = operation["params"], operation["when"]
         fields(params, " ".join(schema))
         operand(condition, "boolean", inputs, unconditional)
@@ -236,7 +247,15 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["consumable-effect"]:
+    if row["capabilities"] == ["object-use-cost"]:
+        require(category == "rule-sections" and identifier_value == "actions-in-combat" and not inputs
+                and opcodes == ["object_use_cost"] and operations[0]["when"] is True
+                and operations[0]["params"] == OBJECT_USE_COST, "Invalid Use an Object plan")
+    elif row["capabilities"] == ["daily-supplies"]:
+        require(category == "rule-sections" and identifier_value == "the-environment" and not inputs
+                and opcodes == ["daily_supplies"] and operations[0]["when"] is True
+                and operations[0]["params"] == DAILY_SUPPLIES, "Invalid daily supplies plan")
+    elif row["capabilities"] == ["consumable-effect"]:
         require(category == "equipment" and identifier_value in CONSUMABLE_EFFECTS and not inputs
                 and opcodes == ["consumable_effect"] and operations[0]["when"] is True
                 and operations[0]["params"] == dict(zip(CONSUMABLE_EFFECT_PARAMS, CONSUMABLE_EFFECTS[identifier_value])),
@@ -306,14 +325,15 @@ def add_record(db, row, sources):
     elif row["capabilities"] == ["travel-pace"]:
         require(category == "rule-sections" and identifier_value == "movement" and not inputs
                 and opcodes == ["travel_pace"] and operations[0]["when"] is True
-                and operations[0]["params"] == TRAVEL_PACE, "Invalid travel pace plan")
+                and operations[0]["params"] == (TRAVEL_PACE_V2 if revision == 2 else TRAVEL_PACE), "Invalid travel pace plan")
     elif row["capabilities"] == ["owned-ration"]:
         require(category == "equipment" and identifier_value == "rations-1-day" and not inputs
                 and opcodes == ["consume_item"] and operations[0]["when"] is True
                 and operations[0]["params"] == {"quantity": 1, "seconds": 600}, "Invalid daily ration plan")
     elif row["capabilities"] == ["class-healing"]:
+        reviewed = LAY_ON_HANDS_V2 if identifier_value == "lay-on-hands" and revision == 2 else CLASS_HEALING.get(identifier_value)
         require(category == "features" and not inputs and opcodes == ["class_healing"]
-                and operations[0]["when"] is True and operations[0]["params"] == CLASS_HEALING.get(identifier_value),
+                and operations[0]["when"] is True and operations[0]["params"] == reviewed,
                 "Invalid class healing plan")
     elif row["capabilities"] == ["rest-clock"]:
         require(category == "rule-sections" and identifier_value == "resting" and not inputs
