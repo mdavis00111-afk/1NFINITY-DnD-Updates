@@ -1,8 +1,8 @@
 # Active development handoff
 
-## M02 mechanical foundation — active
+## M02 mechanical foundation — complete on development branch
 
-Codex / workspace and GitHub connector. Owner authorized M02 from `132a108777802fe57c04757c754513effeb1e47d`, branch `feature/mechanical-m02-foundation`. Write scope is the mechanical catalogue schema, builder, loader, receipt adapter, isolated fixtures and handoff docs. M03 gameplay routing and publication remain pending. Live Gemini is on hold.
+Codex / workspace and GitHub connector. Owner authorized M02 on `feature/mechanical-m02-foundation`, coordination base `f9cc101b1950d38cd10ca35933d3c65297d6b484`. [M02 delivery](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/blob/1189399d70d2a2cd6702bc578e7fb2e9a175e524/docs/mechanical-restructure/02-foundation.md#delivered-development-checkpoint) covers deterministic SQLite build, immutable loader, legacy receipt projection and restart/replay evidence. Runtime changes are `game/data/mechanics_catalogue.{db,sha256}`, `game/rules/mechanics_catalogue.gd`, `game/turns/mechanical_receipt.gd` and the focused `game/tests/mechanics_foundation_smoke.gd`. Authoring and fixture scope is `design/mechanics/`, `design/tools/build_mechanics_catalogue.py` and `design/tools/run_linux_smoke.py`. The verified branch checkpoint is `1189399d70d2a2cd6702bc578e7fb2e9a175e524`. See [validation](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/blob/1189399d70d2a2cd6702bc578e7fb2e9a175e524/TESTING.md). Existing save schemas, translators, gameplay routes and public updater are unchanged. M03 and publication require approval. Live Gemini remains on hold.
 
 ## Mechanical SQL and Godot restructure — M01 delivered for review
 
