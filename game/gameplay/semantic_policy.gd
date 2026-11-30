@@ -65,7 +65,7 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 			dm_selected=args["source_event_id"]==job.get("narration_event_id") and args["container_id"]==job.get("award_container")
 	if kind=="roll_dice" and job.get("direct_adventure",false) and not nc.quiet_context(state):
 		return {"ok":false,"error":"Adventure dice request is unavailable during an encounter."}
-	if kind in ["roll_dice","roll_save","apply_mechanics"]:
+	if kind in ["roll_dice","roll_save","roll_check","apply_mechanics"]:
 		if job["intent"]["kind"]!="chat" or not controller.registry.session.same_request(req,job.get("tool")):
 			return {"ok":false,"error":"Operation must match the current DM action."}
 		var current = controller.registry.session._encounter_read(state)
@@ -75,6 +75,10 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 		var acting_id = state["actor_id"] if encounter.is_empty() else encounter.get("active_actor_id")
 		if not DTO.id_valid(acting_id) or (acting_id!=state["actor_id"])!=job.get("automatic_combat",false) or (kind=="apply_mechanics" and args["actor_id"]!=acting_id):
 			return {"ok":false,"error":"Active combatant authority changed."}
+		if kind=="roll_check" and (encounter.is_empty() or args["actor_id"]!=state["actor_id"]):
+			return {"ok":false,"error":"A required check must be for the player in this encounter."}
+		if kind in ["roll_check","roll_save"] and not encounter.is_empty() and args["actor_id"]==state["actor_id"] and job.get("confirmed_player_roll")!=req["request_id"]:
+			return {"ok":false,"error":"The player must trigger this roll."}
 		return {"ok":true,"ruling":{}}
 	if kind in ["encounter_order","encounter_advance","encounter_action","encounter_attack","encounter_complete"]:
 		if job["intent"]["kind"]!="chat" or not controller.registry.session.same_request(req,job.get("tool")):

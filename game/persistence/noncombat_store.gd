@@ -1122,16 +1122,23 @@ func mechanical_actors(state: Dictionary, ids: Array, encounter: Dictionary) -> 
 		actors[row["id"]]={"actor":actor,"raw":row["payload"],"sheet":JSON.parse_string(row["sheet"]) if row["sheet"] is String else {}}
 	return {"ok":true,"actors":actors}
 
-func roll_actor_save(id: String, request: Dictionary) -> Dictionary:
-	var ctx=begin(id,request,"roll_save",["actor_id","ability","dc","advantage","disadvantage"])
+func roll_actor_d20(id: String, request: Dictionary) -> Dictionary:
+	var save: bool = request["kind"]=="roll_save"
+	var kind = "saving_throw" if save else "ability_check"
+	var fields = ["actor_id","ability","dc","advantage","disadvantage"]
+	if not save:
+		fields.append("skill")
+	var ctx=begin(id,request,request["kind"],fields)
 	if not ctx.get("ok",false) or ctx.get("replayed",false):
 		return ctx
 	var a: Dictionary=request["args"]
 	if not a["ability"] in RAW.ABILITIES or not DTO.whole(a["dc"],1,100) or not a["advantage"] is bool or not a["disadvantage"] is bool:
-		return fail("Invalid saving throw specification.")
+		return fail("Invalid d20 roll specification.")
 	var current = _encounter_read(ctx["state"])
 	if not current.get("ok",false):
 		return current
+	if not save and (current["encounter"].is_empty() or a["actor_id"]!=ctx["state"]["actor_id"]):
+		return fail("Only a required player check during combat can be rolled here.")
 	var scope = mechanical_actors(ctx["state"],[a["actor_id"]],current["encounter"])
 	if not scope.get("ok",false):
 		return scope
@@ -1139,20 +1146,30 @@ func roll_actor_save(id: String, request: Dictionary) -> Dictionary:
 	var actor: Dictionary = info["actor"]
 	var ability: String = a["ability"]
 	var modifier = actor.get("saving_throws",{}).get(ability,actor.get("ability_modifiers",{}).get(ability))
-	if info["sheet"] is Dictionary:
+	if not save:
+		var checked = RAW.modifier_for(actor,kind,ability,a["skill"],catalogue.cat)
+		if not checked.get("ok",false):
+			return checked
+		modifier=checked["modifier"]
+	elif info["sheet"] is Dictionary:
 		for proficiency in info["sheet"].get("stat_block",{}).get("proficiencies",[]):
 			if proficiency.get("proficiency",{}).get("index")=="saving-throw-"+ability:
 				modifier=proficiency["value"]
 	if not DTO.whole(modifier,-20,100):
-		return fail("Saving throw modifier is unavailable.")
+		return fail("The roll modifier is unavailable.")
 	# Legacy monster equipment has no armor proficiency penalty field.
 	actor["equipment"]["armor_penalty"]=actor["equipment"].get("armor_penalty",false)
-	var ruling = RAW.roll_context(actor,"saving_throw",ability,a["advantage"],a["disadvantage"])
+	var ruling = RAW.roll_context(actor,kind,ability,a["advantage"],a["disadvantage"])
 	if not ruling.get("ok",false):
 		return ruling
-	var roll: Dictionary = {} if ruling["automatic_failure"] else RAW.roll_receipt("saving_throw",ruling["mode"],int(modifier),int(a["dc"]))
+	var roll: Dictionary = {} if ruling["automatic_failure"] else RAW.roll_receipt(kind,ruling["mode"],int(modifier),int(a["dc"]))
 	action_seconds=0
-	return super._commit(ctx,[],{"actor_id":a["actor_id"],"ability":ability,"total":roll.get("total"),"success":roll.get("result")=="success","roll":roll},"Saving throw resolved.")
+	var result = {"actor_id":a["actor_id"],"ability":ability,"total":roll.get("total"),"success":roll.get("result")=="success","roll":roll}
+	if not current["encounter"].is_empty():
+		result["encounter_id"]=current["encounter"]["id"]
+	if not save and a["skill"]!=null:
+		result["skill"]=a["skill"]
+	return super._commit(ctx,[],result,"Saving throw resolved." if save else "Ability check resolved.")
 
 func apply_mechanics(id: String, request: Dictionary) -> Dictionary:
 	var ctx=begin(id,request,"apply_mechanics",["actor_id","cost","changes"])

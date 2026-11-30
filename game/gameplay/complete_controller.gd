@@ -203,17 +203,24 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 			if not ranked.is_empty():
 				order.sort_custom(func(a,b): return ranked.find(a["id"])<ranked.find(b["id"]))
 			var latest_roll: Dictionary={}
-			var recent=registry.session.read(state,[SQL.stmt("SELECT result_payload FROM gameplay_requests WHERE status='committed' AND kind='encounter_attack' AND json_extract(result_payload,'$.encounter.id')=? ORDER BY event_id DESC LIMIT 1",[encounter["id"]])])
+			var recent=registry.session.read(state,[SQL.stmt("SELECT kind,result_payload FROM gameplay_requests WHERE status='committed' AND ((kind='encounter_attack' AND json_extract(result_payload,'$.encounter.id')=?) OR (kind IN ('roll_save','roll_check') AND json_extract(result_payload,'$.encounter_id')=? AND json_extract(result_payload,'$.actor_id')=?)) ORDER BY event_id DESC LIMIT 1",[encounter["id"],encounter["id"],actor_id])])
 			if recent.get("ok",false) and not recent["sets"][0].is_empty():
-				var result=JSON.parse_string(recent["sets"][0][0]["result_payload"])
+				var row: Dictionary = recent["sets"][0][0]
+				var result=JSON.parse_string(row["result_payload"])
 				if result is Dictionary:
-					var attack=result.get("attack_result",{})
-					var roll=attack.get("attack",{})
-					if roll.has("total"):
-						var target: Dictionary=public_actors.get(result.get("target_id"),{})
-						latest_roll={"label":"Attack · "+str(target.get("name","Target")),"total":roll["total"],"target_ac":roll.get("target"),"hit":attack.get("hit",false)}
-						if not attack.get("damage",{}).is_empty():
-							latest_roll["damage"]=result.get("damage",{}).get("damage",attack["damage"]["total"])
+					if row["kind"]=="encounter_attack":
+						var attack=result.get("attack_result",{})
+						var roll=attack.get("attack",{})
+						if roll.has("total"):
+							var target: Dictionary=public_actors.get(result.get("target_id"),{})
+							latest_roll={"label":"Attack · "+str(target.get("name","Target")),"total":roll["total"],"target_ac":roll.get("target"),"hit":attack.get("hit",false)}
+							if not attack.get("damage",{}).is_empty():
+								latest_roll["damage"]=result.get("damage",{}).get("damage",attack["damage"]["total"])
+					else:
+						var label_text = str(result.get("ability","")).to_upper()+(" save" if row["kind"]=="roll_save" else " check")
+						latest_roll={"label":label_text,"success":result.get("success",false)}
+						if result.get("total")!=null:
+							latest_roll["total"]=result["total"]
 			fresh["combat_presentation"].merge({"encounter_id":encounter["id"],"active_actor_id":encounter.get("active_actor_id"),"order":order,"latest_roll":latest_roll})
 		else:
 			var completed=registry.session.pending_outcome(state)
@@ -264,6 +271,7 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 	ext["reviewed_preview"]=preview_text(job,data["state"])
 	ext["work_stage"]=job.get("stage","")
 	ext["encounter_review"]=job.get("encounter_review",{})
+	ext["pending_player_roll"]=job.get("player_roll",{}) if job.get("stage")=="player_roll" else {}
 	ext["last_terminal"]=last
 	ext["accepted_request_ids"]=[job.get("intent",{}).get("request_id"),work["queued"].get("intent",{}).get("request_id")]
 	ext["request_history"]=work["history"]

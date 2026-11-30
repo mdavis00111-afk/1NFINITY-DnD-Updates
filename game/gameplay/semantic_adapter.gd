@@ -211,19 +211,27 @@ static func aftermath_prompt(payload: Dictionary) -> String:
 	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"Resume the adventure from the confirmed aftermath and existing story. Describe its immediate consequences without replaying the fight or introducing new rewards or changes.")
 
 static func narrated_combat_result(result: Dictionary,names: Dictionary) -> Dictionary:
-	var brief: Dictionary={}
-	for key in ["action","weapon","spell_id","hit","damage","target_hp","target_status","hp_restored","hp_current","slots_remaining","error"]:
+	var actor = result.get("attacker_id",result.get("actor_id"))
+	var what: Dictionary = {}
+	var effect: Dictionary = {}
+	for key in ["action","weapon","spell_id","ability","skill"]:
 		if result.has(key):
-			brief[key]=result[key]
-	for key in ["attacker_id","actor_id","target_id"]:
+			what[key]=result[key]
+	if result.has("target_id"):
+		what["target"]=names.get(result["target_id"],result["target_id"])
+	for key in ["hit","damage","damage_type","target_hp","target_status","hp_restored","hp_current","slots_remaining","total","success","error"]:
 		if result.has(key):
-			brief[key.trim_suffix("_id")]=names.get(result[key],result[key])
+			effect[key]=result[key]
 	if result.has("changes"):
-		brief["effects"]=result["changes"].map(func(change):
-			var effect: Dictionary=change.duplicate()
-			effect["target"]=names.get(effect["target_id"],effect["target_id"])
-			effect.erase("target_id")
-			return effect)
+		effect["changes"]=result["changes"].map(func(change):
+			var entry: Dictionary=change.duplicate()
+			if entry.has("target_id"):
+				entry["target"]=names.get(entry["target_id"],entry["target_id"])
+				entry.erase("target_id")
+			return entry)
+	var brief = {"what":what,"effect":effect}
+	if actor!=null:
+		brief["who"]=names.get(actor,actor)
 	return brief
 
 static func combat_prompt(payload: Dictionary) -> String:
@@ -256,7 +264,7 @@ static func combat_prompt(payload: Dictionary) -> String:
 	if not payload.get("verified_steps",[]).is_empty():
 		packet["verified_steps"]=payload["verified_steps"].map(func(step): return narrated_combat_result(step,names))
 	if npc_turn and not payload.get("handoff_result",{}).is_empty():
-		packet["previous_npc_result"]=narrated_combat_result(payload["handoff_result"],names)
+		packet["previous_result"]=narrated_combat_result(payload["handoff_result"],names)
 	elif not handoff and not payload.get("combat_recent_results",[]).is_empty():
 		packet["recent_result"]=narrated_combat_result(payload["combat_recent_results"].back(),names)
 	if not payload.get("correction","").is_empty():
@@ -276,9 +284,9 @@ static func combat_prompt(payload: Dictionary) -> String:
 		instructions="Narrate the final confirmed result and tell the player it is their turn. Stop and wait for their move."
 	elif npc_turn:
 		if result.is_empty():
-			instructions="Narrate the previous NPC's confirmed result when supplied. Describe only the named active NPC's move and one action, naming any target. Stop and wait for the table to resolve that action."
+			instructions="Narrate any supplied confirmed result, then describe only the named active NPC's move and action. Name the target and any required player roll with its established difficulty. Stop for the table to resolve it."
 		else:
-			instructions="Continue only the active NPC's current action using the supplied result. Stop before a new move or action."
+			instructions="Use the confirmed facts to continue only the scheduled actor's current action. State any still-needed resolution and stop before a new move."
 	return NARRATOR.build(str(payload.get("maturity_id","standard")),packet,{},instructions,NARRATOR.COMBAT_KEY)
 
 func trace_role() -> String:

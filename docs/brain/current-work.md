@@ -1,5 +1,9 @@
 # Current work and evidence
 
+## Combat turn briefing and player rolls
+
+One scheduled actor per Combat DM move. Godot sends verified who, what and effect facts. A required player save or check pauses the saved turn for the Roll control. See HANDOFF.md and TESTING.md.
+
 ## SQLite command catalogue and turn handoff
 
 The read-only bundled SQLite catalogue supplies translation fields and command-specific requirements. Godot sends verified results after normal ordered execution. See HANDOFF.md and TESTING.md.

@@ -644,7 +644,7 @@ func exercise_lineup_npc(encounter_id: String, expected: String, carry: bool) ->
 		return false
 	expect(outbound.back()["prompt"].contains("only the named active NPC's move and one action") and outbound.back()["prompt"].contains("wait for the table to resolve"),"Each NPC brief allows one action before resolution")
 	if carry:
-		expect(not packet.get("handoff_result",{}).is_empty() and outbound.back()["prompt"].contains("previous_npc_result"),"The previous NPC's verified result reaches the next NPC turn")
+		expect(not packet.get("handoff_result",{}).is_empty() and outbound.back()["prompt"].contains("previous_result"),"The previous NPC's verified result reaches the next NPC turn")
 	return await combat_operation("The active combatant dashes toward the line.","encounter_action",{"encounter_id":encounter_id,"actor_id":expected,"action":"dash"})
 
 func descriptive_combat_recovery(id: String,npc: String) -> void:

@@ -35,7 +35,7 @@ const MENU_ITEMS = ["Main Menu","Campaign","Settings","Turn / Retry","Copy Log",
 const MAP_MODEL = preload("res://cartography/map_model.gd")
 const MAP_CANVAS = preload("res://cartography/map_canvas.gd")
 const CHAT_LIMIT = 2000
-const LIVE_VIEW_FIELDS = ["revision","phase","pending_turn_id","active_turn_id","supported_intents","can_queue","choice_tools","queue_wait","status_text","work_stage","processing","provider_retry_available","encounter_review","draft","reviewed_preview","accepted_request_ids","request_history","last_terminal","settled_request_id","settled_status"]
+const LIVE_VIEW_FIELDS = ["revision","phase","pending_turn_id","active_turn_id","supported_intents","can_queue","choice_tools","queue_wait","status_text","work_stage","processing","provider_retry_available","encounter_review","pending_player_roll","draft","reviewed_preview","accepted_request_ids","request_history","last_terminal","settled_request_id","settled_status"]
 var cat = CAT.new()
 var intents = INTENTS.new()
 var intent_buttons: Array = []
@@ -1091,7 +1091,10 @@ func show_gameplay_status() -> void:
 	var details=str(state.get("status_text",""))
 	if not details.is_empty():
 		trace_display("Gameplay status",details)
-	if state.get("provider_retry_available",false):
+	var player_roll: Dictionary = state.get("pending_player_roll",{})
+	if not player_roll.is_empty():
+		show_status("Waiting for your "+player_roll["label"]+".")
+	elif state.get("provider_retry_available",false):
 		show_status("Gemini is unavailable. Try again.")
 	else:
 		show_status("Use Turn to retry." if state.get("phase")=="retryable" else "")
@@ -1259,7 +1262,8 @@ func build_combat_art() -> void:
 func refresh_combat_art(battle: Dictionary) -> void:
 	var own_turn: bool=battle.get("active_actor_id")==actor.get("id")
 	var ready: bool=extension().get("phase")=="idle"
-	var key=[battle,ready,actor.get("combat"),actor.get("spellcasting"),actor.get("coins")]
+	var player_roll: Dictionary = extension().get("pending_player_roll",{})
+	var key=[battle,ready,actor.get("combat"),actor.get("spellcasting"),actor.get("coins"),player_roll]
 	if combat_panel_key==key:
 		return
 	combat_panel_key=key.duplicate(true)
@@ -1294,6 +1298,12 @@ func refresh_combat_art(battle: Dictionary) -> void:
 			show_status(str(result.get("error","Turn could not be ended."))),20)
 	end_turn.name="EndCombatTurn"
 	end_turn.disabled=not (own_turn and ready and is_instance_valid(development_controller) and development_controller.has_method("end_player_combat_turn"))
+	if not player_roll.is_empty() and is_instance_valid(development_controller):
+		var roll_button = button(combat_panel,"Roll "+player_roll["label"],func():
+			var result=development_controller.confirm_player_roll(player_roll["request_id"])
+			if not result.get("ok",false):
+				show_status(str(result.get("error","Roll unavailable."))),20)
+		roll_button.name="ConfirmCombatRoll"
 	var chips: PackedStringArray=[]
 	for row in order:
 		chips.append(str(row["name"])+": "+number(row["initiative"]))
@@ -1323,6 +1333,8 @@ func refresh_combat_art(battle: Dictionary) -> void:
 	if roll.has("target_ac"):
 		label(combat_art_roll,"Target AC "+number(roll["target_ac"]),22)
 		label(combat_art_roll,"Hit" if roll.get("hit",false) else "Miss",23,Color("#75de90") if roll.get("hit",false) else IVORY)
+	if roll.has("success"):
+		label(combat_art_roll,"Success" if roll["success"] else "Failure",23,Color("#75de90") if roll["success"] else IVORY)
 	if roll.has("damage"):
 		label(combat_art_roll,number(roll["damage"])+" damage",23)
 

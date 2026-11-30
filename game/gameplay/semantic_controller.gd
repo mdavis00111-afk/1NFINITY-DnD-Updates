@@ -20,7 +20,7 @@ var local_last_request=""
 var briefed_encounter=""
 const ADVENTURE_DIRECT=["equip","quick_equip","swap","unequip","item_use","item_drop","resource_use","spell_cast","spell_prepare","spell_unprepare","roll_dice","loot_pickup","loot_take_all","inspect_inscription","quest_claim_reward"]
 const COMBAT_DIRECT=["encounter_attack","encounter_advance","encounter_action","item_use","spell_cast","resource_use","roll_dice"]
-const COMBAT_RETURN=COMBAT_DIRECT+["roll_save","apply_mechanics","encounter_complete"]
+const COMBAT_RETURN=COMBAT_DIRECT+["roll_save","roll_check","apply_mechanics","encounter_complete"]
 const TRANSFERS=["item_transfer","currency_transfer"]
 const INBOUND_OPERATIONS=["object_interact","item_transfer","currency_transfer","party_membership","rest","attune","unattune","encounter_start"]
 const DISCOVERY=["define_official","define_custom","actor_generate","loot_discover"]
@@ -608,14 +608,52 @@ func queue_combat_operation(job: Dictionary, operation: Dictionary, continues: b
 	job["tool"]=request
 	job["dm_steps"]=steps
 	job["dm_selected"]=true
-	job["dm_resolution"]=continues
-	job["stage"]="execute"
+	var player_roll = pending_player_roll(request,state["actor_id"])
+	job["dm_resolution"]=continues or (not player_roll.is_empty() and not job.get("automatic_combat",false))
+	job["stage"]="execute" if player_roll.is_empty() else "player_roll"
+	job["player_roll"]=player_roll
 	job["attempt"]={}
 	retire_attempt()
 	if not update_active(job):
 		block_view(status)
 		return failure("DM operation could not be journaled.")
-	execute_active()
+	if player_roll.is_empty():
+		execute_active()
+	else:
+		status="Waiting for your "+player_roll["label"]+"."
+		trace_stage("Godot","Player / GUI","Player roll requested",player_roll)
+		refresh_confirmed(true)
+	return {"ok":true}
+
+static func pending_player_roll(request: Dictionary, player_id: String) -> Dictionary:
+	var kind = request.get("kind")
+	var args = request.get("args",{})
+	if not kind in ["roll_save","roll_check"] or args.get("actor_id")!=player_id:
+		return {}
+	var abilities = {"str":"Strength","dex":"Dexterity","con":"Constitution","int":"Intelligence","wis":"Wisdom","cha":"Charisma"}
+	var label: String = abilities.get(args.get("ability"),"Ability")
+	var skill = args.get("skill")
+	if skill is String and not skill.is_empty():
+		label=skill.replace("-"," ").capitalize()
+	return {"request_id":request["request_id"],"label":label+(" saving throw" if kind=="roll_save" else " check")}
+
+func confirm_player_roll(request_id: String) -> Dictionary:
+	if closed or running or notifying or not reload():
+		return failure("Roll unavailable.")
+	var job=active().duplicate(true)
+	var request: Dictionary=job.get("tool",{})
+	var state: Dictionary=data["state"]
+	var pending = pending_player_roll(request,state["actor_id"])
+	if job.get("stage")!="player_roll" or pending.get("request_id")!=request_id or request.get("expected_revision")!=state["revision"]:
+		return failure("This roll is no longer pending.")
+	job["confirmed_player_roll"]=request_id
+	job.erase("player_roll")
+	job["stage"]="execute"
+	if not update_active(job):
+		return failure("Roll confirmation could not be saved.")
+	trace_stage("Player / GUI","Godot","Player confirmed roll",pending)
+	refresh_confirmed(true)
+	advance.call_deferred()
 	return {"ok":true}
 
 func committed_action_roll(state: Dictionary, request: Dictionary, expected_kind: String) -> Dictionary:
@@ -982,7 +1020,7 @@ func receive_combat_translation(identity: Dictionary,result: Dictionary,job: Dic
 			return skip_combat_translation(identity,result,job,"Combat command is unsupported or missing verified rules or ownership.")
 		if operation["kind"]=="encounter_advance" and not job.get("automatic_combat",false):
 			return skip_combat_translation(identity,result,job,"Only explicit player input can pass the player's turn.")
-	if continues and not operation.get("kind") in ["roll_dice","roll_save","apply_mechanics"]:
+	if continues and not operation.get("kind") in ["roll_dice","roll_save","roll_check","apply_mechanics"]:
 		return skip_combat_translation(identity,result,job,"Only a pending roll or effect can ask for another combat step.")
 	if (not operation.is_empty() and not job["tool"].is_empty() and (not job.get("dm_resolution",false) or job.get("dm_steps",[]).size()>=MAX_DM_OPERATIONS-1)) or (not lookup.is_empty() and int(job.get("dm_lookup_count",0))>=4):
 		return skip_combat_translation(identity,result,job,"The requested combat continuation is unavailable.")
@@ -2000,11 +2038,12 @@ func complete_narrated_combat_turn(job: Dictionary) -> bool:
 		return true
 	var tool: Dictionary=job.get("tool",{})
 	var result: Dictionary={}
-	if tool.get("kind") in ["encounter_attack","spell_cast","item_use","encounter_action","apply_mechanics","resource_use"]:
+	if tool.get("kind") in ["encounter_attack","spell_cast","item_use","encounter_action","apply_mechanics","resource_use","roll_save","roll_check"]:
 		var receipt=outcome(job)
 		if not receipt.is_empty():
 			result=context_builder.concise_outcome(tool["kind"],{"settlement":receipt})
-			result["actor_id"]=job.get("automatic_actor_id")
+			if not result.has("actor_id") and not result.has("attacker_id"):
+				result["actor_id"]=job.get("automatic_actor_id")
 	if encounter.get("active_actor_id")!=state["actor_id"]:
 		job["npc_handoff"]={"encounter_id":encounter["id"],"next_actor_id":encounter["active_actor_id"],"result":result}
 		return update_active(job)
@@ -2214,6 +2253,8 @@ func cancel() -> Dictionary:
 	if closed or running or notifying or not reload():
 		return failure("Controller unavailable.")
 	var job=active().duplicate(true)
+	if job.get("stage")=="player_roll":
+		return failure("Complete the required player roll before leaving this turn.")
 	if not job.has("pending_consequence"):
 		return super.cancel()
 	if job.get("narration_event_id")==null:
@@ -2332,6 +2373,8 @@ func advance() -> void:
 	if not inflight.is_empty() and registry.session.typed_equal(inflight,active().get("attempt")):
 		return
 	var job=active().duplicate(true)
+	if job.get("stage")=="player_roll":
+		return
 	if job.get("stage")=="new" and job.get("intent",{}).get("kind")=="travel" and job["intent"]["schema_version"]=="2":
 		if job["intent"]["expected_revision"]!=data["state"]["revision"]:
 			stop("clarification","Travel selection changed. Choose the route again.")
@@ -2419,7 +2462,7 @@ func retry() -> Dictionary:
 			return resume_queue()
 		return failure("No recoverable request.")
 	var job=active().duplicate(true)
-	if job.get("stage")=="encounter_review":
+	if job.get("stage") in ["encounter_review","player_roll"]:
 		refresh_confirmed(true)
 		return {"ok":true}
 	trace_stage("Player / GUI","Godot","Retry requested",{"stage":job["stage"],"attempt":job["attempt"]})

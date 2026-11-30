@@ -6,6 +6,10 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 Discuss the change and agree scope in the development chat. “Build it” approves the agreed work through implementation, Git integration, publication through the existing updater and the written Git handoff in one pass, subject to explicit holds. The owner manually playtests the published version. Automated UI, gameplay and regression tests are opt-in. Build, packaging and public updater checks still apply. Use the [reusable prompt](NEXT_CHAT.md) and record the published version, source commit and pending manual checks in HANDOFF.md. Live Gemini testing remains on hold.
 
+## Combat turn briefing and player rolls
+
+The Combat DM describes the move of the named actor and stops for resolution. Godot passes verified who, what and effect facts into the next Combat briefing. Effects that need the player's saving throw or ability check pause the encounter at a journaled request. The player starts the required roll from the Combat panel. Godot supplies the verified d20 result and resumes the existing initiative flow. Only supported requests with an established DC can be rolled. See HANDOFF.md and TESTING.md.
+
 ## SQLite command catalogue and turn handoff
 
 The owner approved one short shared instruction, a SQLite command catalogue and a required-field check within the same translation request. The last five messages per speaker resolve references. Normal player commands run in order before the DM receives the original text, applicable rules and verified results. Explained local gameplay rejections finish before the DM call. The narrator establishes unknown scene terms, including unquoted prices. Godot executes named, authorized local payments with agreed terms before narration; the inbound translator cannot settle the same transfer twice. See HANDOFF.md and TESTING.md.

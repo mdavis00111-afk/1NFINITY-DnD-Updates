@@ -249,6 +249,8 @@ func concise_outcome(kind: String, payload: Dictionary) -> Dictionary:
 		result["hit"]=attack.get("hit")
 		result["attack_total"]=attack.get("attack",{}).get("total")
 		result["critical"]=attack.get("critical",false)
+		if attack.get("damage",{}).has("damage_type"):
+			result["damage_type"]=attack["damage"]["damage_type"]
 	if data.get("damage") is Dictionary:
 		result["damage"]=data["damage"].get("damage",0)
 		result["target_hp"]=data["damage"].get("hp_after")
@@ -262,9 +264,11 @@ func concise_outcome(kind: String, payload: Dictionary) -> Dictionary:
 		result["paid"]=data["coins"]
 	if kind=="roll_dice" and not data.get("rolls",[]).is_empty():
 		result["total"]=data["rolls"][0]["total"]
-	if kind=="roll_save":
+	if kind in ["roll_save","roll_check"]:
 		for key in ["actor_id","ability","total","success"]:
 			result[key]=data.get(key)
+		if data.has("skill"):
+			result["skill"]=data["skill"]
 	if kind=="apply_mechanics":
 		result["changes"]=data.get("changes",[])
 	var outcomes: Array = []

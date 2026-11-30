@@ -19,6 +19,10 @@ Player (original English)
 
 One shared translator, one standing prompt, one real Godot command catalogue, two source-tagged uses. It is a teamster for Godot, not a narrator or mechanical authority. Source/context and previously committed operations distinguish player intentions from DM-established events. Give it the applicable registered command names, schemas and constraints; do not ask it to perform inventory checks or reproduce database records. Every natural-language gameplay input reaches the outbound use; every actual DM response reaches the inbound use, including no-operation dialogue. Normal gameplay chat calls the DM after Godot settles the command list. Direct GUI controls retain local execution. No DM-generated operation envelopes, no Godot English keyword/sentence parsing. Use typed validation, canonical IDs, applicable RAW, actor scope and durable transaction guards; no arbitrary SQL/code or invented commands/results.
 
+### Combat action handoff
+
+One scheduled actor supplies one move at a time. The Combat DM describes the move in plain English and stops for resolution. Godot builds the previous action's who, what and effect from its verified receipts and supplies the next scheduled actor. A supported player check or save with an established DC is journaled after the DM reply and waits for player confirmation. The same registered d20 handler resolves the saved request. Same-action follow-up supplies confirmed facts for any outstanding effects. Initiative returns control to the player after the scheduled NPC turns.
+
 ## Shared translator — owner-approved prompt intent
 
 The current player or DM message is the only actionable text. Send the applicable Godot command catalogue and live references first, then up to five previous player messages and five previous DM messages from the active conversation with their original wording and speaker. Place the current message last. Earlier text resolves references, including the agreed price of a transaction. Omit the oldest message first when over budget.
