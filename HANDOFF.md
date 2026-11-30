@@ -1,5 +1,9 @@
 # Active development handoff
 
+## M03 mechanical slices — active
+
+Codex / workspace and GitHub connector. Owner approved M03 from `f49bbec960426612df117d2809d43b44215fc791` and the verified M02 foundation `1189399d70d2a2cd6702bc578e7fb2e9a175e524` on `feature/mechanical-m03-slices`. Use the existing atlas and coordinate resolver. No incoming ZIP dependency. Scope is shared record execution, first mechanical profiles, the Potion of Healing presentation pilot, focused checks and handoff. M04, M08 and public distribution remain outside this checkpoint. Live Gemini remains on hold.
+
 ## Item icon mapping — staged requirements
 
 The owner added [SQL item icon references and a missing-icon report](docs/mechanical-restructure/item-icons.md) before M03. M03 pilots the common Potion of Healing. M04 covers the full canonical item corpus and applicable views. Use the verified M02 development checkpoint below together with the current `godot` documentation. This update is planning only. M03, M04 and publication await their build approval.
