@@ -1,5 +1,11 @@
 # Active development handoff
 
+## M04 checkpoint A — source only
+
+ChatGPT lead / GitHub connector; branch `feature/mechanical-m04-equipment-icons`; base `2d97922ff358975f6b3c0c73b089d75f98c73e2f`. Owner authorizes source work and defers native validation. M04 source checkpoint A: 50 canonical equipment reference records and SQL parameter profiles (37 weapons, 13 armour/shields), compiler/schema v3 and existing physical-options lookup. No executable attack migration yet; legacy fallback retained. DB and digest must be rebuilt together before native validation. No tests executed. M03 prerequisites carried forward; live v0.0.61 unchanged. Next: attack/AC routing, unarmed and remaining M04 batches, artwork and report.
+
+Changed: design/mechanics/{catalogue.json,schema.sql}, design/tools/build_mechanics_catalogue.py, game/rules/mechanics_catalogue.gd, game/persistence/item_catalog.gd, PROJECT_BRAIN.md, HANDOFF.md. Coordination reconciliation pending.
+
 ## M03 potion and item artwork checkpoint
 
 Codex / workspace and GitHub connector. Scope approved for M03 on `feature/mechanical-m03-slices`, reconciling coordination base `21f65d6dff92119a0ab4d8d3af41e766898a1476` with the verified M02 foundation `1189399d70d2a2cd6702bc578e7fb2e9a175e524`. The owner confirmed use of the existing atlas. No ZIP dependency. [M03 evidence](docs/mechanical-restructure/03-engine-slices.md#development-checkpoint) covers the executable potion, GUI SQL mapping and reproducible report. Both spell slices still need typed, verified local facts. Mage Hand also needs durable effect lifecycle support. No release or live Gemini.

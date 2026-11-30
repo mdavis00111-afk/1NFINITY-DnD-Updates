@@ -139,7 +139,7 @@ def add_record(db, row, sources):
 
 def compile_catalogue(source, target):
     data = json.loads(source.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
-    fields(data, "sources records item_presentation")
+    fields(data, "sources records item_presentation equipment_profiles")
     raw_bytes = gzip.decompress(RULES.read_bytes())
     schema = (DESIGN / "schema.sql").read_text(encoding="utf-8")
     with closing(sqlite3.connect(":memory:")) as raw, closing(sqlite3.connect(target)) as db, db:
@@ -166,6 +166,12 @@ def compile_catalogue(source, target):
                 add_record(db, row, sources)
             except (ValueError, TypeError, sqlite3.IntegrityError) as exc:
                 raise ValueError(f"{row['category']}/{row['id']}: {exc}") from exc
+        for row in sorted(data["equipment_profiles"], key=lambda item: item["id"]):
+            fields(row, "id parameters")
+            entry = identifier(row["id"])
+            require(type(row["parameters"]) is dict and bool(row["parameters"]), "Missing equipment parameters")
+            db.execute("INSERT INTO equipment_profile VALUES (?,?)",
+                       (f"equipment/{entry}/1", encoded(row["parameters"])))
         for row in sorted(data["item_presentation"], key=lambda item: (item["category"], item["id"])):
             fields(row, "category id icon_ref")
             category, entry = identifier(row["category"]), identifier(row["id"])

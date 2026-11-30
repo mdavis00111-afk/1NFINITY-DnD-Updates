@@ -29,6 +29,256 @@
       "key": "mage-hand",
       "category": "spells",
       "id": "mage-hand"
+    },
+    {
+      "key": "equipment-club",
+      "category": "equipment",
+      "id": "club"
+    },
+    {
+      "key": "equipment-dagger",
+      "category": "equipment",
+      "id": "dagger"
+    },
+    {
+      "key": "equipment-greatclub",
+      "category": "equipment",
+      "id": "greatclub"
+    },
+    {
+      "key": "equipment-handaxe",
+      "category": "equipment",
+      "id": "handaxe"
+    },
+    {
+      "key": "equipment-javelin",
+      "category": "equipment",
+      "id": "javelin"
+    },
+    {
+      "key": "equipment-light-hammer",
+      "category": "equipment",
+      "id": "light-hammer"
+    },
+    {
+      "key": "equipment-mace",
+      "category": "equipment",
+      "id": "mace"
+    },
+    {
+      "key": "equipment-quarterstaff",
+      "category": "equipment",
+      "id": "quarterstaff"
+    },
+    {
+      "key": "equipment-sickle",
+      "category": "equipment",
+      "id": "sickle"
+    },
+    {
+      "key": "equipment-spear",
+      "category": "equipment",
+      "id": "spear"
+    },
+    {
+      "key": "equipment-crossbow-light",
+      "category": "equipment",
+      "id": "crossbow-light"
+    },
+    {
+      "key": "equipment-dart",
+      "category": "equipment",
+      "id": "dart"
+    },
+    {
+      "key": "equipment-shortbow",
+      "category": "equipment",
+      "id": "shortbow"
+    },
+    {
+      "key": "equipment-sling",
+      "category": "equipment",
+      "id": "sling"
+    },
+    {
+      "key": "equipment-battleaxe",
+      "category": "equipment",
+      "id": "battleaxe"
+    },
+    {
+      "key": "equipment-flail",
+      "category": "equipment",
+      "id": "flail"
+    },
+    {
+      "key": "equipment-glaive",
+      "category": "equipment",
+      "id": "glaive"
+    },
+    {
+      "key": "equipment-greataxe",
+      "category": "equipment",
+      "id": "greataxe"
+    },
+    {
+      "key": "equipment-greatsword",
+      "category": "equipment",
+      "id": "greatsword"
+    },
+    {
+      "key": "equipment-halberd",
+      "category": "equipment",
+      "id": "halberd"
+    },
+    {
+      "key": "equipment-lance",
+      "category": "equipment",
+      "id": "lance"
+    },
+    {
+      "key": "equipment-longsword",
+      "category": "equipment",
+      "id": "longsword"
+    },
+    {
+      "key": "equipment-maul",
+      "category": "equipment",
+      "id": "maul"
+    },
+    {
+      "key": "equipment-morningstar",
+      "category": "equipment",
+      "id": "morningstar"
+    },
+    {
+      "key": "equipment-pike",
+      "category": "equipment",
+      "id": "pike"
+    },
+    {
+      "key": "equipment-rapier",
+      "category": "equipment",
+      "id": "rapier"
+    },
+    {
+      "key": "equipment-scimitar",
+      "category": "equipment",
+      "id": "scimitar"
+    },
+    {
+      "key": "equipment-shortsword",
+      "category": "equipment",
+      "id": "shortsword"
+    },
+    {
+      "key": "equipment-trident",
+      "category": "equipment",
+      "id": "trident"
+    },
+    {
+      "key": "equipment-war-pick",
+      "category": "equipment",
+      "id": "war-pick"
+    },
+    {
+      "key": "equipment-warhammer",
+      "category": "equipment",
+      "id": "warhammer"
+    },
+    {
+      "key": "equipment-whip",
+      "category": "equipment",
+      "id": "whip"
+    },
+    {
+      "key": "equipment-blowgun",
+      "category": "equipment",
+      "id": "blowgun"
+    },
+    {
+      "key": "equipment-crossbow-hand",
+      "category": "equipment",
+      "id": "crossbow-hand"
+    },
+    {
+      "key": "equipment-crossbow-heavy",
+      "category": "equipment",
+      "id": "crossbow-heavy"
+    },
+    {
+      "key": "equipment-longbow",
+      "category": "equipment",
+      "id": "longbow"
+    },
+    {
+      "key": "equipment-net",
+      "category": "equipment",
+      "id": "net"
+    },
+    {
+      "key": "equipment-padded-armor",
+      "category": "equipment",
+      "id": "padded-armor"
+    },
+    {
+      "key": "equipment-leather-armor",
+      "category": "equipment",
+      "id": "leather-armor"
+    },
+    {
+      "key": "equipment-studded-leather-armor",
+      "category": "equipment",
+      "id": "studded-leather-armor"
+    },
+    {
+      "key": "equipment-hide-armor",
+      "category": "equipment",
+      "id": "hide-armor"
+    },
+    {
+      "key": "equipment-chain-shirt",
+      "category": "equipment",
+      "id": "chain-shirt"
+    },
+    {
+      "key": "equipment-scale-mail",
+      "category": "equipment",
+      "id": "scale-mail"
+    },
+    {
+      "key": "equipment-breastplate",
+      "category": "equipment",
+      "id": "breastplate"
+    },
+    {
+      "key": "equipment-half-plate-armor",
+      "category": "equipment",
+      "id": "half-plate-armor"
+    },
+    {
+      "key": "equipment-ring-mail",
+      "category": "equipment",
+      "id": "ring-mail"
+    },
+    {
+      "key": "equipment-chain-mail",
+      "category": "equipment",
+      "id": "chain-mail"
+    },
+    {
+      "key": "equipment-splint-armor",
+      "category": "equipment",
+      "id": "splint-armor"
+    },
+    {
+      "key": "equipment-plate-armor",
+      "category": "equipment",
+      "id": "plate-armor"
+    },
+    {
+      "key": "equipment-shield",
+      "category": "equipment",
+      "id": "shield"
     }
   ],
   "records": [
@@ -149,6 +399,806 @@
       "active": true,
       "operations": [],
       "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "club",
+      "revision": 1,
+      "name": "Club",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-club",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "dagger",
+      "revision": 1,
+      "name": "Dagger",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-dagger",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "greatclub",
+      "revision": 1,
+      "name": "Greatclub",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-greatclub",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "handaxe",
+      "revision": 1,
+      "name": "Handaxe",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-handaxe",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "javelin",
+      "revision": 1,
+      "name": "Javelin",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-javelin",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "light-hammer",
+      "revision": 1,
+      "name": "Light hammer",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-light-hammer",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "mace",
+      "revision": 1,
+      "name": "Mace",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-mace",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "quarterstaff",
+      "revision": 1,
+      "name": "Quarterstaff",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-quarterstaff",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "sickle",
+      "revision": 1,
+      "name": "Sickle",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-sickle",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "spear",
+      "revision": 1,
+      "name": "Spear",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-spear",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "crossbow-light",
+      "revision": 1,
+      "name": "Crossbow, light",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-crossbow-light",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "dart",
+      "revision": 1,
+      "name": "Dart",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-dart",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "shortbow",
+      "revision": 1,
+      "name": "Shortbow",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-shortbow",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "sling",
+      "revision": 1,
+      "name": "Sling",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-sling",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "battleaxe",
+      "revision": 1,
+      "name": "Battleaxe",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-battleaxe",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "flail",
+      "revision": 1,
+      "name": "Flail",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-flail",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "glaive",
+      "revision": 1,
+      "name": "Glaive",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-glaive",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "greataxe",
+      "revision": 1,
+      "name": "Greataxe",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-greataxe",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "greatsword",
+      "revision": 1,
+      "name": "Greatsword",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-greatsword",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "halberd",
+      "revision": 1,
+      "name": "Halberd",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-halberd",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "lance",
+      "revision": 1,
+      "name": "Lance",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-lance",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "longsword",
+      "revision": 1,
+      "name": "Longsword",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-longsword",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "maul",
+      "revision": 1,
+      "name": "Maul",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-maul",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "morningstar",
+      "revision": 1,
+      "name": "Morningstar",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-morningstar",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "pike",
+      "revision": 1,
+      "name": "Pike",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-pike",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "rapier",
+      "revision": 1,
+      "name": "Rapier",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-rapier",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "scimitar",
+      "revision": 1,
+      "name": "Scimitar",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-scimitar",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "shortsword",
+      "revision": 1,
+      "name": "Shortsword",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-shortsword",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "trident",
+      "revision": 1,
+      "name": "Trident",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-trident",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "war-pick",
+      "revision": 1,
+      "name": "War pick",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-war-pick",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "warhammer",
+      "revision": 1,
+      "name": "Warhammer",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-warhammer",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "whip",
+      "revision": 1,
+      "name": "Whip",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-whip",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "blowgun",
+      "revision": 1,
+      "name": "Blowgun",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-blowgun",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "crossbow-hand",
+      "revision": 1,
+      "name": "Crossbow, hand",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-crossbow-hand",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "crossbow-heavy",
+      "revision": 1,
+      "name": "Crossbow, heavy",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-crossbow-heavy",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "longbow",
+      "revision": 1,
+      "name": "Longbow",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-longbow",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "net",
+      "revision": 1,
+      "name": "Net",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-net",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "padded-armor",
+      "revision": 1,
+      "name": "Padded Armor",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-padded-armor",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "leather-armor",
+      "revision": 1,
+      "name": "Leather Armor",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-leather-armor",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "studded-leather-armor",
+      "revision": 1,
+      "name": "Studded Leather Armor",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-studded-leather-armor",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "hide-armor",
+      "revision": 1,
+      "name": "Hide Armor",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-hide-armor",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "chain-shirt",
+      "revision": 1,
+      "name": "Chain Shirt",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-chain-shirt",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "scale-mail",
+      "revision": 1,
+      "name": "Scale Mail",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-scale-mail",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "breastplate",
+      "revision": 1,
+      "name": "Breastplate",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-breastplate",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "half-plate-armor",
+      "revision": 1,
+      "name": "Half Plate Armor",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-half-plate-armor",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "ring-mail",
+      "revision": 1,
+      "name": "Ring Mail",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-ring-mail",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "chain-mail",
+      "revision": 1,
+      "name": "Chain Mail",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-chain-mail",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "splint-armor",
+      "revision": 1,
+      "name": "Splint Armor",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-splint-armor",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "plate-armor",
+      "revision": 1,
+      "name": "Plate Armor",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-plate-armor",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "equipment",
+      "id": "shield",
+      "revision": 1,
+      "name": "Shield",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "equipment-shield",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
     }
   ],
   "item_presentation": [
@@ -156,6 +1206,1418 @@
       "category": "magic-items",
       "id": "potion-of-healing-common",
       "icon_ref": "loot:10:0"
+    }
+  ],
+  "equipment_profiles": [
+    {
+      "id": "club",
+      "parameters": {
+        "weapon_category": "Simple",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d4",
+          "damage_type": {
+            "index": "bludgeoning",
+            "name": "Bludgeoning",
+            "url": "/api/2014/damage-types/bludgeoning"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 2,
+        "properties": [
+          {
+            "index": "light",
+            "name": "Light",
+            "url": "/api/2014/weapon-properties/light"
+          },
+          {
+            "index": "monk",
+            "name": "Monk",
+            "url": "/api/2014/weapon-properties/monk"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dagger",
+      "parameters": {
+        "weapon_category": "Simple",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d4",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 1,
+        "properties": [
+          {
+            "index": "finesse",
+            "name": "Finesse",
+            "url": "/api/2014/weapon-properties/finesse"
+          },
+          {
+            "index": "light",
+            "name": "Light",
+            "url": "/api/2014/weapon-properties/light"
+          },
+          {
+            "index": "thrown",
+            "name": "Thrown",
+            "url": "/api/2014/weapon-properties/thrown"
+          },
+          {
+            "index": "monk",
+            "name": "Monk",
+            "url": "/api/2014/weapon-properties/monk"
+          }
+        ],
+        "throw_range": {
+          "normal": 20,
+          "long": 60
+        }
+      }
+    },
+    {
+      "id": "greatclub",
+      "parameters": {
+        "weapon_category": "Simple",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d8",
+          "damage_type": {
+            "index": "bludgeoning",
+            "name": "Bludgeoning",
+            "url": "/api/2014/damage-types/bludgeoning"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 10,
+        "properties": [
+          {
+            "index": "two-handed",
+            "name": "Two-Handed",
+            "url": "/api/2014/weapon-properties/two-handed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "handaxe",
+      "parameters": {
+        "weapon_category": "Simple",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d6",
+          "damage_type": {
+            "index": "slashing",
+            "name": "Slashing",
+            "url": "/api/2014/damage-types/slashing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 2,
+        "properties": [
+          {
+            "index": "light",
+            "name": "Light",
+            "url": "/api/2014/weapon-properties/light"
+          },
+          {
+            "index": "thrown",
+            "name": "Thrown",
+            "url": "/api/2014/weapon-properties/thrown"
+          },
+          {
+            "index": "monk",
+            "name": "Monk",
+            "url": "/api/2014/weapon-properties/monk"
+          }
+        ],
+        "throw_range": {
+          "normal": 20,
+          "long": 60
+        }
+      }
+    },
+    {
+      "id": "javelin",
+      "parameters": {
+        "weapon_category": "Simple",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d6",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 2,
+        "properties": [
+          {
+            "index": "thrown",
+            "name": "Thrown",
+            "url": "/api/2014/weapon-properties/thrown"
+          },
+          {
+            "index": "monk",
+            "name": "Monk",
+            "url": "/api/2014/weapon-properties/monk"
+          }
+        ],
+        "throw_range": {
+          "normal": 30,
+          "long": 120
+        }
+      }
+    },
+    {
+      "id": "light-hammer",
+      "parameters": {
+        "weapon_category": "Simple",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d4",
+          "damage_type": {
+            "index": "bludgeoning",
+            "name": "Bludgeoning",
+            "url": "/api/2014/damage-types/bludgeoning"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 2,
+        "properties": [
+          {
+            "index": "light",
+            "name": "Light",
+            "url": "/api/2014/weapon-properties/light"
+          },
+          {
+            "index": "thrown",
+            "name": "Thrown",
+            "url": "/api/2014/weapon-properties/thrown"
+          },
+          {
+            "index": "monk",
+            "name": "Monk",
+            "url": "/api/2014/weapon-properties/monk"
+          }
+        ],
+        "throw_range": {
+          "normal": 20,
+          "long": 60
+        }
+      }
+    },
+    {
+      "id": "mace",
+      "parameters": {
+        "weapon_category": "Simple",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d6",
+          "damage_type": {
+            "index": "bludgeoning",
+            "name": "Bludgeoning",
+            "url": "/api/2014/damage-types/bludgeoning"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 4,
+        "properties": [
+          {
+            "index": "monk",
+            "name": "Monk",
+            "url": "/api/2014/weapon-properties/monk"
+          }
+        ]
+      }
+    },
+    {
+      "id": "quarterstaff",
+      "parameters": {
+        "weapon_category": "Simple",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d6",
+          "damage_type": {
+            "index": "bludgeoning",
+            "name": "Bludgeoning",
+            "url": "/api/2014/damage-types/bludgeoning"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 4,
+        "properties": [
+          {
+            "index": "versatile",
+            "name": "Versatile",
+            "url": "/api/2014/weapon-properties/versatile"
+          },
+          {
+            "index": "monk",
+            "name": "Monk",
+            "url": "/api/2014/weapon-properties/monk"
+          }
+        ],
+        "two_handed_damage": {
+          "damage_dice": "1d8",
+          "damage_type": {
+            "index": "bludgeoning",
+            "name": "Bludgeoning",
+            "url": "/api/2014/damage-types/bludgeoning"
+          }
+        }
+      }
+    },
+    {
+      "id": "sickle",
+      "parameters": {
+        "weapon_category": "Simple",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d4",
+          "damage_type": {
+            "index": "slashing",
+            "name": "Slashing",
+            "url": "/api/2014/damage-types/slashing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 2,
+        "properties": [
+          {
+            "index": "light",
+            "name": "Light",
+            "url": "/api/2014/weapon-properties/light"
+          },
+          {
+            "index": "monk",
+            "name": "Monk",
+            "url": "/api/2014/weapon-properties/monk"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spear",
+      "parameters": {
+        "weapon_category": "Simple",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d6",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 3,
+        "properties": [
+          {
+            "index": "thrown",
+            "name": "Thrown",
+            "url": "/api/2014/weapon-properties/thrown"
+          },
+          {
+            "index": "versatile",
+            "name": "Versatile",
+            "url": "/api/2014/weapon-properties/versatile"
+          },
+          {
+            "index": "monk",
+            "name": "Monk",
+            "url": "/api/2014/weapon-properties/monk"
+          }
+        ],
+        "throw_range": {
+          "normal": 20,
+          "long": 60
+        },
+        "two_handed_damage": {
+          "damage_dice": "1d8",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        }
+      }
+    },
+    {
+      "id": "crossbow-light",
+      "parameters": {
+        "weapon_category": "Simple",
+        "weapon_range": "Ranged",
+        "damage": {
+          "damage_dice": "1d8",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 80,
+          "long": 320
+        },
+        "weight": 5,
+        "properties": [
+          {
+            "index": "ammunition",
+            "name": "Ammunition",
+            "url": "/api/2014/weapon-properties/ammunition"
+          },
+          {
+            "index": "loading",
+            "name": "Loading",
+            "url": "/api/2014/weapon-properties/loading"
+          },
+          {
+            "index": "two-handed",
+            "name": "Two-Handed",
+            "url": "/api/2014/weapon-properties/two-handed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dart",
+      "parameters": {
+        "weapon_category": "Simple",
+        "weapon_range": "Ranged",
+        "damage": {
+          "damage_dice": "1d4",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 20,
+          "long": 60
+        },
+        "weight": 0.25,
+        "properties": [
+          {
+            "index": "finesse",
+            "name": "Finesse",
+            "url": "/api/2014/weapon-properties/finesse"
+          },
+          {
+            "index": "thrown",
+            "name": "Thrown",
+            "url": "/api/2014/weapon-properties/thrown"
+          }
+        ],
+        "throw_range": {
+          "normal": 20,
+          "long": 60
+        }
+      }
+    },
+    {
+      "id": "shortbow",
+      "parameters": {
+        "weapon_category": "Simple",
+        "weapon_range": "Ranged",
+        "damage": {
+          "damage_dice": "1d6",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 80,
+          "long": 320
+        },
+        "weight": 2,
+        "properties": [
+          {
+            "index": "ammunition",
+            "name": "Ammunition",
+            "url": "/api/2014/weapon-properties/ammunition"
+          },
+          {
+            "index": "two-handed",
+            "name": "Two-Handed",
+            "url": "/api/2014/weapon-properties/two-handed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sling",
+      "parameters": {
+        "weapon_category": "Simple",
+        "weapon_range": "Ranged",
+        "damage": {
+          "damage_dice": "1d4",
+          "damage_type": {
+            "index": "bludgeoning",
+            "name": "Bludgeoning",
+            "url": "/api/2014/damage-types/bludgeoning"
+          }
+        },
+        "range": {
+          "normal": 30,
+          "long": 120
+        },
+        "weight": 0,
+        "properties": [
+          {
+            "index": "ammunition",
+            "name": "Ammunition",
+            "url": "/api/2014/weapon-properties/ammunition"
+          }
+        ]
+      }
+    },
+    {
+      "id": "battleaxe",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d8",
+          "damage_type": {
+            "index": "slashing",
+            "name": "Slashing",
+            "url": "/api/2014/damage-types/slashing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 4,
+        "properties": [
+          {
+            "index": "versatile",
+            "name": "Versatile",
+            "url": "/api/2014/weapon-properties/versatile"
+          }
+        ],
+        "two_handed_damage": {
+          "damage_dice": "1d10",
+          "damage_type": {
+            "index": "slashing",
+            "name": "Slashing",
+            "url": "/api/2014/damage-types/slashing"
+          }
+        }
+      }
+    },
+    {
+      "id": "flail",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d8",
+          "damage_type": {
+            "index": "bludgeoning",
+            "name": "Bludgeoning",
+            "url": "/api/2014/damage-types/bludgeoning"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 2,
+        "properties": []
+      }
+    },
+    {
+      "id": "glaive",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d10",
+          "damage_type": {
+            "index": "slashing",
+            "name": "Slashing",
+            "url": "/api/2014/damage-types/slashing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 6,
+        "properties": [
+          {
+            "index": "heavy",
+            "name": "Heavy",
+            "url": "/api/2014/weapon-properties/heavy"
+          },
+          {
+            "index": "reach",
+            "name": "Reach",
+            "url": "/api/2014/weapon-properties/reach"
+          },
+          {
+            "index": "two-handed",
+            "name": "Two-Handed",
+            "url": "/api/2014/weapon-properties/two-handed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "greataxe",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d12",
+          "damage_type": {
+            "index": "slashing",
+            "name": "Slashing",
+            "url": "/api/2014/damage-types/slashing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 7,
+        "properties": [
+          {
+            "index": "heavy",
+            "name": "Heavy",
+            "url": "/api/2014/weapon-properties/heavy"
+          },
+          {
+            "index": "two-handed",
+            "name": "Two-Handed",
+            "url": "/api/2014/weapon-properties/two-handed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "greatsword",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "2d6",
+          "damage_type": {
+            "index": "slashing",
+            "name": "Slashing",
+            "url": "/api/2014/damage-types/slashing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 6,
+        "properties": [
+          {
+            "index": "heavy",
+            "name": "Heavy",
+            "url": "/api/2014/weapon-properties/heavy"
+          },
+          {
+            "index": "two-handed",
+            "name": "Two-Handed",
+            "url": "/api/2014/weapon-properties/two-handed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "halberd",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d10",
+          "damage_type": {
+            "index": "slashing",
+            "name": "Slashing",
+            "url": "/api/2014/damage-types/slashing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 6,
+        "properties": [
+          {
+            "index": "heavy",
+            "name": "Heavy",
+            "url": "/api/2014/weapon-properties/heavy"
+          },
+          {
+            "index": "reach",
+            "name": "Reach",
+            "url": "/api/2014/weapon-properties/reach"
+          },
+          {
+            "index": "two-handed",
+            "name": "Two-Handed",
+            "url": "/api/2014/weapon-properties/two-handed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lance",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d12",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 6,
+        "properties": [
+          {
+            "index": "reach",
+            "name": "Reach",
+            "url": "/api/2014/weapon-properties/reach"
+          },
+          {
+            "index": "special",
+            "name": "Special",
+            "url": "/api/2014/weapon-properties/special"
+          }
+        ],
+        "special": [
+          "You have disadvantage when you use a lance to attack a target within 5 feet of you. Also, a lance requires two hands to wield when you aren't mounted."
+        ]
+      }
+    },
+    {
+      "id": "longsword",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d8",
+          "damage_type": {
+            "index": "slashing",
+            "name": "Slashing",
+            "url": "/api/2014/damage-types/slashing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 3,
+        "properties": [
+          {
+            "index": "versatile",
+            "name": "Versatile",
+            "url": "/api/2014/weapon-properties/versatile"
+          }
+        ],
+        "two_handed_damage": {
+          "damage_dice": "1d10",
+          "damage_type": {
+            "index": "slashing",
+            "name": "Slashing",
+            "url": "/api/2014/damage-types/slashing"
+          }
+        }
+      }
+    },
+    {
+      "id": "maul",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "2d6",
+          "damage_type": {
+            "index": "bludgeoning",
+            "name": "Bludgeoning",
+            "url": "/api/2014/damage-types/bludgeoning"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 10,
+        "properties": [
+          {
+            "index": "heavy",
+            "name": "Heavy",
+            "url": "/api/2014/weapon-properties/heavy"
+          },
+          {
+            "index": "two-handed",
+            "name": "Two-Handed",
+            "url": "/api/2014/weapon-properties/two-handed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "morningstar",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d8",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 4,
+        "properties": []
+      }
+    },
+    {
+      "id": "pike",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d10",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 18,
+        "properties": [
+          {
+            "index": "heavy",
+            "name": "Heavy",
+            "url": "/api/2014/weapon-properties/heavy"
+          },
+          {
+            "index": "reach",
+            "name": "Reach",
+            "url": "/api/2014/weapon-properties/reach"
+          },
+          {
+            "index": "two-handed",
+            "name": "Two-Handed",
+            "url": "/api/2014/weapon-properties/two-handed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rapier",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d8",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 2,
+        "properties": [
+          {
+            "index": "finesse",
+            "name": "Finesse",
+            "url": "/api/2014/weapon-properties/finesse"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scimitar",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d6",
+          "damage_type": {
+            "index": "slashing",
+            "name": "Slashing",
+            "url": "/api/2014/damage-types/slashing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 3,
+        "properties": [
+          {
+            "index": "finesse",
+            "name": "Finesse",
+            "url": "/api/2014/weapon-properties/finesse"
+          },
+          {
+            "index": "light",
+            "name": "Light",
+            "url": "/api/2014/weapon-properties/light"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shortsword",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d6",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 2,
+        "properties": [
+          {
+            "index": "finesse",
+            "name": "Finesse",
+            "url": "/api/2014/weapon-properties/finesse"
+          },
+          {
+            "index": "light",
+            "name": "Light",
+            "url": "/api/2014/weapon-properties/light"
+          },
+          {
+            "index": "monk",
+            "name": "Monk",
+            "url": "/api/2014/weapon-properties/monk"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trident",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d6",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 4,
+        "properties": [
+          {
+            "index": "thrown",
+            "name": "Thrown",
+            "url": "/api/2014/weapon-properties/thrown"
+          },
+          {
+            "index": "versatile",
+            "name": "Versatile",
+            "url": "/api/2014/weapon-properties/versatile"
+          }
+        ],
+        "throw_range": {
+          "normal": 20,
+          "long": 60
+        },
+        "two_handed_damage": {
+          "damage_dice": "1d8",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        }
+      }
+    },
+    {
+      "id": "war-pick",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d8",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 2,
+        "properties": []
+      }
+    },
+    {
+      "id": "warhammer",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d8",
+          "damage_type": {
+            "index": "bludgeoning",
+            "name": "Bludgeoning",
+            "url": "/api/2014/damage-types/bludgeoning"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 2,
+        "properties": [
+          {
+            "index": "versatile",
+            "name": "Versatile",
+            "url": "/api/2014/weapon-properties/versatile"
+          }
+        ],
+        "two_handed_damage": {
+          "damage_dice": "1d10",
+          "damage_type": {
+            "index": "bludgeoning",
+            "name": "Bludgeoning",
+            "url": "/api/2014/damage-types/bludgeoning"
+          }
+        }
+      }
+    },
+    {
+      "id": "whip",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Melee",
+        "damage": {
+          "damage_dice": "1d4",
+          "damage_type": {
+            "index": "slashing",
+            "name": "Slashing",
+            "url": "/api/2014/damage-types/slashing"
+          }
+        },
+        "range": {
+          "normal": 5
+        },
+        "weight": 3,
+        "properties": [
+          {
+            "index": "finesse",
+            "name": "Finesse",
+            "url": "/api/2014/weapon-properties/finesse"
+          },
+          {
+            "index": "reach",
+            "name": "Reach",
+            "url": "/api/2014/weapon-properties/reach"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blowgun",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Ranged",
+        "damage": {
+          "damage_dice": "1",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 25,
+          "long": 100
+        },
+        "weight": 1,
+        "properties": [
+          {
+            "index": "ammunition",
+            "name": "Ammunition",
+            "url": "/api/2014/weapon-properties/ammunition"
+          },
+          {
+            "index": "loading",
+            "name": "Loading",
+            "url": "/api/2014/weapon-properties/loading"
+          }
+        ]
+      }
+    },
+    {
+      "id": "crossbow-hand",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Ranged",
+        "damage": {
+          "damage_dice": "1d6",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 30,
+          "long": 120
+        },
+        "weight": 3,
+        "properties": [
+          {
+            "index": "ammunition",
+            "name": "Ammunition",
+            "url": "/api/2014/weapon-properties/ammunition"
+          },
+          {
+            "index": "light",
+            "name": "Light",
+            "url": "/api/2014/weapon-properties/light"
+          },
+          {
+            "index": "loading",
+            "name": "Loading",
+            "url": "/api/2014/weapon-properties/loading"
+          }
+        ]
+      }
+    },
+    {
+      "id": "crossbow-heavy",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Ranged",
+        "damage": {
+          "damage_dice": "1d10",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 100,
+          "long": 400
+        },
+        "weight": 18,
+        "properties": [
+          {
+            "index": "ammunition",
+            "name": "Ammunition",
+            "url": "/api/2014/weapon-properties/ammunition"
+          },
+          {
+            "index": "heavy",
+            "name": "Heavy",
+            "url": "/api/2014/weapon-properties/heavy"
+          },
+          {
+            "index": "loading",
+            "name": "Loading",
+            "url": "/api/2014/weapon-properties/loading"
+          },
+          {
+            "index": "two-handed",
+            "name": "Two-Handed",
+            "url": "/api/2014/weapon-properties/two-handed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "longbow",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Ranged",
+        "damage": {
+          "damage_dice": "1d8",
+          "damage_type": {
+            "index": "piercing",
+            "name": "Piercing",
+            "url": "/api/2014/damage-types/piercing"
+          }
+        },
+        "range": {
+          "normal": 150,
+          "long": 600
+        },
+        "weight": 2,
+        "properties": [
+          {
+            "index": "ammunition",
+            "name": "Ammunition",
+            "url": "/api/2014/weapon-properties/ammunition"
+          },
+          {
+            "index": "heavy",
+            "name": "Heavy",
+            "url": "/api/2014/weapon-properties/heavy"
+          },
+          {
+            "index": "two-handed",
+            "name": "Two-Handed",
+            "url": "/api/2014/weapon-properties/two-handed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "net",
+      "parameters": {
+        "weapon_category": "Martial",
+        "weapon_range": "Ranged",
+        "range": {
+          "normal": 5,
+          "long": 15
+        },
+        "weight": 3,
+        "properties": [
+          {
+            "index": "thrown",
+            "name": "Thrown",
+            "url": "/api/2014/weapon-properties/thrown"
+          },
+          {
+            "index": "special",
+            "name": "Special",
+            "url": "/api/2014/weapon-properties/special"
+          }
+        ],
+        "special": [
+          "A Large or smaller creature hit by a net is restrained until it is freed. A net has no effect on creatures that are formless, or creatures that are Huge or larger. A creature can use its action to make a DC 10 Strength check, freeing itself or another creature within its reach on a success. Dealing 5 slashing damage to the net (AC 10) also frees the creature without harming it, ending the effect and destroying the net. When you use an action, bonus action, or reaction to attack with a net, you can make only one attack regardless of the number of attacks you can normally make."
+        ],
+        "throw_range": {
+          "normal": 5,
+          "long": 15
+        }
+      }
+    },
+    {
+      "id": "padded-armor",
+      "parameters": {
+        "armor_category": "Light",
+        "armor_class": {
+          "base": 11,
+          "dex_bonus": true
+        },
+        "str_minimum": 0,
+        "stealth_disadvantage": true,
+        "weight": 8
+      }
+    },
+    {
+      "id": "leather-armor",
+      "parameters": {
+        "armor_category": "Light",
+        "armor_class": {
+          "base": 11,
+          "dex_bonus": true
+        },
+        "str_minimum": 0,
+        "stealth_disadvantage": false,
+        "weight": 10
+      }
+    },
+    {
+      "id": "studded-leather-armor",
+      "parameters": {
+        "armor_category": "Light",
+        "armor_class": {
+          "base": 12,
+          "dex_bonus": true
+        },
+        "str_minimum": 0,
+        "stealth_disadvantage": false,
+        "weight": 13
+      }
+    },
+    {
+      "id": "hide-armor",
+      "parameters": {
+        "armor_category": "Medium",
+        "armor_class": {
+          "base": 12,
+          "dex_bonus": true,
+          "max_bonus": 2
+        },
+        "str_minimum": 0,
+        "stealth_disadvantage": false,
+        "weight": 12
+      }
+    },
+    {
+      "id": "chain-shirt",
+      "parameters": {
+        "armor_category": "Medium",
+        "armor_class": {
+          "base": 13,
+          "dex_bonus": true,
+          "max_bonus": 2
+        },
+        "str_minimum": 0,
+        "stealth_disadvantage": false,
+        "weight": 20
+      }
+    },
+    {
+      "id": "scale-mail",
+      "parameters": {
+        "armor_category": "Medium",
+        "armor_class": {
+          "base": 14,
+          "dex_bonus": true,
+          "max_bonus": 2
+        },
+        "str_minimum": 0,
+        "stealth_disadvantage": true,
+        "weight": 45
+      }
+    },
+    {
+      "id": "breastplate",
+      "parameters": {
+        "armor_category": "Medium",
+        "armor_class": {
+          "base": 14,
+          "dex_bonus": true,
+          "max_bonus": 2
+        },
+        "str_minimum": 0,
+        "stealth_disadvantage": false,
+        "weight": 20
+      }
+    },
+    {
+      "id": "half-plate-armor",
+      "parameters": {
+        "armor_category": "Medium",
+        "armor_class": {
+          "base": 15,
+          "dex_bonus": true,
+          "max_bonus": 2
+        },
+        "str_minimum": 0,
+        "stealth_disadvantage": true,
+        "weight": 40
+      }
+    },
+    {
+      "id": "ring-mail",
+      "parameters": {
+        "armor_category": "Heavy",
+        "armor_class": {
+          "base": 14,
+          "dex_bonus": false
+        },
+        "str_minimum": 0,
+        "stealth_disadvantage": true,
+        "weight": 40
+      }
+    },
+    {
+      "id": "chain-mail",
+      "parameters": {
+        "armor_category": "Heavy",
+        "armor_class": {
+          "base": 16,
+          "dex_bonus": false
+        },
+        "str_minimum": 13,
+        "stealth_disadvantage": true,
+        "weight": 55
+      }
+    },
+    {
+      "id": "splint-armor",
+      "parameters": {
+        "armor_category": "Heavy",
+        "armor_class": {
+          "base": 17,
+          "dex_bonus": false
+        },
+        "str_minimum": 15,
+        "stealth_disadvantage": true,
+        "weight": 60
+      }
+    },
+    {
+      "id": "plate-armor",
+      "parameters": {
+        "armor_category": "Heavy",
+        "armor_class": {
+          "base": 18,
+          "dex_bonus": false
+        },
+        "str_minimum": 15,
+        "stealth_disadvantage": true,
+        "weight": 65
+      }
+    },
+    {
+      "id": "shield",
+      "parameters": {
+        "armor_category": "Shield",
+        "armor_class": {
+          "base": 2,
+          "dex_bonus": false
+        },
+        "str_minimum": 0,
+        "stealth_disadvantage": false,
+        "weight": 6
+      }
     }
   ]
 }

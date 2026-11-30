@@ -1,5 +1,5 @@
 PRAGMA foreign_keys = ON;
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;
 CREATE TABLE bundle_meta (
   key TEXT PRIMARY KEY NOT NULL,
   value TEXT NOT NULL
@@ -63,4 +63,9 @@ CREATE TABLE item_presentation (
   catalog_id TEXT NOT NULL,
   icon_ref TEXT CHECK (icon_ref IS NULL OR length(trim(icon_ref)) > 0),
   PRIMARY KEY (ruleset, catalog_revision, catalog_category, catalog_id)
+) WITHOUT ROWID;
+
+CREATE TABLE equipment_profile (
+  record_key TEXT PRIMARY KEY NOT NULL REFERENCES record(record_key),
+  parameters_json TEXT NOT NULL CHECK (json_valid(parameters_json) AND json_type(parameters_json) = 'object')
 ) WITHOUT ROWID;
