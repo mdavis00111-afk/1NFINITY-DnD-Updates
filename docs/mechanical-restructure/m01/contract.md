@@ -73,6 +73,10 @@ CREATE TABLE receipt_field (
 
 Bundle metadata includes the ruleset, pinned source digests, schema, format and compiler versions. Source locators are resolved through the pinned reference adapter. A reference, a contextual advisory and an executable action have distinct coverage. A new route can bind only an active executable profile whose applicable capability and source revision match. A known unsupported condition returns a scoped reason. Keep the compatible legacy handler for unmigrated records with an explicit routing decision.
 
+## Item presentation data
+
+The [item icon contract](../item-icons.md#persistent-sql-fields) adds an independent `item_presentation` table with an explicit `icon_ref` keyed by canonical item identity and pinned catalogue revision. The GUI uses this lookup from inventory, equipped items and other item views. This table has no link to operation availability, mechanical receipts, translator schemas or the DM briefing. See the staged pilot, full mapping and missing-icon report requirements.
+
 ## Typed plan grammar
 
 - Argument types are bounded integers in named units, boolean, enum, internal ID, canonical catalogue reference, dice specification, typed selection, or a length-bounded list of those. A selector derives actor, chosen target, position, inventory, level, modifier, budget or verified context from the bound snapshot. Literal enums/ranges and selector paths are declared per opcode.

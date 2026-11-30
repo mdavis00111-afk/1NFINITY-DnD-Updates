@@ -3,7 +3,7 @@ Binding final architecture in PROJECT_BRAIN; status in current-work. No new engi
 
 ## Planned work — Mechanical SQL and Godot restructure
 
-The [master build list](docs/mechanical-restructure/README.md) sequences source inventory, contract, loader and save compatibility, proof records, mechanical families, generation, turn integration and rollout. Read the [v0.0.61 audit](docs/mechanical-restructure/audit.md) first. [M01 design and inventory](docs/mechanical-restructure/01-contract.md#delivered-for-review) are complete for review. M02 and later build stages await specific authorization.
+The [master build list](docs/mechanical-restructure/README.md) sequences source inventory, contract, loader and save compatibility, proof records, mechanical families, generation, turn integration and rollout. Read the [v0.0.61 audit](docs/mechanical-restructure/audit.md) first. M01 was accepted and M02 is complete on its development branch. The [item icon contract](docs/mechanical-restructure/item-icons.md) schedules the Potion of Healing lookup in M03 and source-wide mapping and gap reporting in M04. M03 and later stages await specific authorization.
 
 ## Current priority — architecture restoration
 The ordered work is implemented across the Combat verification, clipboard diagnostics and approved outcomes/portraits branches. Local acceptance covers Linux and X11. Owner playtest covers the live Windows update, live Gemini and the original map case. The stateless relay and dialogue recovery correction is live for owner testing. The active DM narrates contextual actions such as shoving when no catalogue command matches. See TESTING.md and HANDOFF.md.

@@ -70,6 +70,10 @@ Audit semantic_adapter.gd, semantic_controller.gd, semantic_policy.gd, tool_regi
 
 The [master plan](../mechanical-restructure/README.md) captures the owner's mechanical SQL restructure and the required review gates. It keeps the current wiring as the migration baseline. The future catalogue supplies ordered typed effects and their approved inputs. Godot owns calls to reusable operations, verification and receipt generation. The existing SQLite campaign state and brief remain authoritative projections. The three shared-translator steps use command-specific catalogue data in one request.
 
+## Item artwork presentation
+
+The [item icon contract](../mechanical-restructure/item-icons.md) defines persistent SQL references keyed by canonical item identity. The GUI retrieves the approved texture or atlas cell for inventory, equipment and applicable item displays. Presentation lookups stay independent of mechanics, translator and narrator. M03 introduces the Healing Potion pilot. M04 maps the source corpus and audits missing artwork.
+
 ## Maintaining the translator catalogue
 
 The runtime reads `game/data/translator_catalogue.db` using the existing SQLite bridge. `PRAGMA user_version` identifies the schema. `command_profiles` is keyed by `(field, kind)` and its `payload` stores the translator-facing argument list and usage requirements. `response_profiles` holds role-specific response fields keyed by profile. Update the appropriate row for an interpretation issue and check `PRAGMA integrity_check` before shipping. Godot operation IDs, execution and authoritative argument validation remain in the registered handlers. The updater ships the catalogue and gameplay saves require no migration.

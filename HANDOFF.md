@@ -1,5 +1,9 @@
 # Active development handoff
 
+## Item icon mapping — staged requirements
+
+The owner added [SQL item icon references and a missing-icon report](docs/mechanical-restructure/item-icons.md) before M03. M03 pilots the common Potion of Healing. M04 covers the full canonical item corpus and applicable views. Use the verified M02 development checkpoint below together with the current `godot` documentation. This update is planning only. M03, M04 and publication await their build approval.
+
 ## M02 mechanical foundation — complete on development branch
 
 Codex / workspace and GitHub connector. Owner authorized M02 on `feature/mechanical-m02-foundation`, coordination base `f9cc101b1950d38cd10ca35933d3c65297d6b484`. [M02 delivery](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/blob/1189399d70d2a2cd6702bc578e7fb2e9a175e524/docs/mechanical-restructure/02-foundation.md#delivered-development-checkpoint) covers deterministic SQLite build, immutable loader, legacy receipt projection and restart/replay evidence. Runtime changes are `game/data/mechanics_catalogue.{db,sha256}`, `game/rules/mechanics_catalogue.gd`, `game/turns/mechanical_receipt.gd` and the focused `game/tests/mechanics_foundation_smoke.gd`. Authoring and fixture scope is `design/mechanics/`, `design/tools/build_mechanics_catalogue.py` and `design/tools/run_linux_smoke.py`. The verified branch checkpoint is `1189399d70d2a2cd6702bc578e7fb2e9a175e524`. See [validation](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/blob/1189399d70d2a2cd6702bc578e7fb2e9a175e524/TESTING.md). Existing save schemas, translators, gameplay routes and public updater are unchanged. M03 and publication require approval. Live Gemini remains on hold.
