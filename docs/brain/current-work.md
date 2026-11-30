@@ -1,18 +1,8 @@
 # Current work and evidence
 
+M04 restarted by explicit owner direction from verified M03 checkpoint `2d97922ff358975f6b3c0c73b089d75f98c73e2f`. All previous M04 implementation discarded from active tree; history retained. Scope exactly the six steps of M04, in order. No other stage or release work. Native validation deferred by owner. Step 1 begins with route inventory.
+
 ## Mechanical SQL and Godot restructure
-
-M04 R2: step 1 correction moves ordinary unarmed attack preparation into the versioned operation record and shared mechanical executor; existing guarded combat settlement still performs rolls and commits. Compiler enforces the exact operation shape. Equipment profiles remain reference data; full attack/AC/assignment migration, receipt provenance, fixtures and compilation/native validation remain open. No release.
-
-M04 restart review R1: returned to build-map step 1; retained 50 equipment profiles after exact comparison to pinned equipment JSON, retained healing records pending step 3 review. Corrected reach projection (+5 feet for reach property in melee) and redundant armour penalty expression. No native validation. Step 1 route inventory and remaining scope recorded in m04-restart-review.md; steps 1–6 remain open.
-
-M04 E: three additional executable owned-consumable healing potion records, Greater 4d4+4, Superior 8d4+8, Supreme 10d4+20. Existing shared consume handler already dispatches executable canonical records and commits quantity/HP with replay protection; no handler changes needed. Native and compilation validation deferred. Ration, class actions and rest migration still open.
-
-M04 D: authored canonical ammunition relationships and pure verified-context weapon projection for melee/ranged/thrown ability, range, cover and visibility. Not wired into encounter execution: current encounter has no verified distance/cover/visibility state; atomic ammo and thrown-item debit, loading and recovery remain outstanding. Existing attack route unchanged. No native or compilation tests.
-
-M04 C: SQL unarmed and weapon attack parameters linked to making-an-attack; ordinary unarmed damage, heavy weapon disadvantage, armour nonproficiency disadvantage and two-handed grip checks routed through existing attack settlement. Ranged/throwing and special weapons remain gated; verified distance, cover, ammunition and atomic debit still required. No compilation/native tests; schema v4 requires DB/digest rebuild.
-
-M04 checkpoint B: existing melee attack and armour/shield AC projections read reviewed SQL parameters after canonical verification, retaining legacy fallback, custom definitions and existing transaction boundaries. Compiler compares parameters against pinned RAW payload. Source only; no compilation or native tests. Unarmed, ranged/ammunition, restrictions, resources and icons remain open; rebuild DB/digest before testing.
 
 See the [source audit and master stages](../mechanical-restructure/README.md). v0.0.61 shipped the first twelve mechanical parameter records. The future work covers standardised executable data and major execution-path changes. The [M01 package](../mechanical-restructure/01-contract.md#delivered-for-review) contains the inventory, executable contract, dry examples and gates. M01 was accepted and M02 is complete on its development branch. The [item icon contract](../mechanical-restructure/item-icons.md) defines SQL presentation lookup. The [M03 checkpoint](../mechanical-restructure/03-engine-slices.md#development-checkpoint) verifies the common potion and its atlas mapping. Fire Bolt and Mage Hand are blocked on verified context. M04 will map the remaining applicable items.
 

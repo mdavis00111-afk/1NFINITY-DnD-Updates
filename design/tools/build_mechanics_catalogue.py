@@ -17,7 +17,6 @@ RULES = ROOT / "game/data/rules.db.gz"
 RULESET = "5e-2014-2018"
 RAW_REVISION = "srd51-2018-r2"
 OPCODES = {
-    "unarmed_attack": ({"damage_base": "integer"}, "integer"),
     "roll_dice": ({"count": "count", "sides": "sides", "modifier": "modifier"}, "integer"),
     "consume_item": ({"quantity": "quantity", "seconds": "seconds"}, "integer"),
     "heal_hp": ({"amount": "integer"}, "integer"),
@@ -94,7 +93,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["unarmed-attack"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -126,12 +125,7 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if "unarmed_attack" in opcodes or row["capabilities"] == ["unarmed-attack"]:
-        require(row["capabilities"] == ["unarmed-attack"] and category == "rule-sections"
-                and identifier_value == "making-an-attack" and executable and not inputs
-                and opcodes == ["unarmed_attack"] and operations[0]["when"] is True
-                and operations[0]["params"] == {"damage_base": 1}, "Invalid unarmed attack plan")
-    elif "consume_item" in opcodes or "heal_hp" in opcodes or row["capabilities"]:
+    if "consume_item" in opcodes or "heal_hp" in opcodes or row["capabilities"]:
         require(row["capabilities"] == ["owned-consumable"] and category == "magic-items"
                 and not inputs and opcodes == ["consume_item", "roll_dice", "heal_hp"]
                 and operations[2]["params"]["amount"] == {"output": operations[1]["output"]}
@@ -145,7 +139,7 @@ def add_record(db, row, sources):
 
 def compile_catalogue(source, target):
     data = json.loads(source.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
-    fields(data, "sources records item_presentation equipment_profiles attack_parameters")
+    fields(data, "sources records item_presentation")
     raw_bytes = gzip.decompress(RULES.read_bytes())
     schema = (DESIGN / "schema.sql").read_text(encoding="utf-8")
     with closing(sqlite3.connect(":memory:")) as raw, closing(sqlite3.connect(target)) as db, db:
@@ -172,19 +166,6 @@ def compile_catalogue(source, target):
                 add_record(db, row, sources)
             except (ValueError, TypeError, sqlite3.IntegrityError) as exc:
                 raise ValueError(f"{row['category']}/{row['id']}: {exc}") from exc
-        fields(data["attack_parameters"], "unarmed weapon")
-        for family, params in sorted(data["attack_parameters"].items()):
-            db.execute("INSERT INTO attack_parameter VALUES (?,?,?)",
-                       (family, "rule-sections/making-an-attack/1", encoded(params)))
-        for row in sorted(data["equipment_profiles"], key=lambda item: item["id"]):
-            fields(row, "id parameters")
-            entry = identifier(row["id"])
-            require(type(row["parameters"]) is dict and bool(row["parameters"]), "Missing equipment parameters")
-            pinned = json.loads(raw.execute("SELECT payload FROM catalog WHERE category=? AND id=?", ("equipment", entry)).fetchone()[0])
-            allowed = {"weapon_category", "weapon_range", "damage", "range", "throw_range", "two_handed_damage", "properties", "armor_category", "armor_class", "str_minimum", "stealth_disadvantage", "weight", "special"}
-            require(row["parameters"] == {k: v for k, v in pinned.items() if k in allowed}, f"Equipment parameters differ from pinned RAW: {entry}")
-            db.execute("INSERT INTO equipment_profile VALUES (?,?)",
-                       (f"equipment/{entry}/1", encoded(row["parameters"])))
         for row in sorted(data["item_presentation"], key=lambda item: (item["category"], item["id"])):
             fields(row, "category id icon_ref")
             category, entry = identifier(row["category"]), identifier(row["id"])

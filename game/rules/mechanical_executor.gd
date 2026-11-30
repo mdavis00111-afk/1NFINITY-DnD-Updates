@@ -30,13 +30,3 @@ static func owned_consumable(profile: Dictionary,hp: int,hp_max: int,quantity: i
 			_:
 				return {"ok":false,"error":"Unknown consumable step."}
 	return result
-
-## Prepare the typed unarmed attack operation; the caller owns the guarded
-## action budget, target validation, shared combat roll and atomic settlement.
-static func unarmed_attack(profile: Dictionary, strength: int, proficiency: int, armor_penalty: bool) -> Dictionary:
-	if profile.get("coverage")!="executable" or profile.get("capabilities")!=["unarmed-attack"] or strength < -5 or strength > 10 or proficiency < 2 or proficiency > 9:
-		return {"ok":false,"error":"Invalid unarmed attack context."}
-	var operations: Array = profile.get("operations",[])
-	if operations.size()!=1 or operations[0].get("opcode")!="unarmed_attack" or operations[0].get("version")!=1 or operations[0].get("when")!=true or operations[0].get("params",{}).get("damage_base")!=1:
-		return {"ok":false,"error":"Invalid unarmed attack operation."}
-	return {"ok":true,"spec":{"modifier":strength+proficiency,"advantage":false,"disadvantage":armor_penalty,"count":0,"sides":0,"damage_modifier":int(operations[0]["params"]["damage_base"])+strength,"damage_type":"bludgeoning","resistant":false,"vulnerable":false,"immune":false}}

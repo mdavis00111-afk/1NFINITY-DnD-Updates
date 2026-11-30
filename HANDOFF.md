@@ -1,34 +1,8 @@
 # Active development handoff
 
-## M04 R2 — step 1 correction
+## M04 — clean restart
 
-M04 R2: step 1 correction moves ordinary unarmed attack preparation into the versioned operation record and shared mechanical executor; existing guarded combat settlement still performs rolls and commits. Compiler enforces the exact operation shape. Equipment profiles remain reference data; full attack/AC/assignment migration, receipt provenance, fixtures and compilation/native validation remain open. No release. Base `bff465456ccfcf9732ada1c867790f8998570968`. Changed catalogue.json, compiler, mechanical_executor.gd, gameplay_session.gd and review/brain/handoff/current-work. Coordination pending.
-
-## M04 restart R1
-
-M04 restart review R1: returned to build-map step 1; retained 50 equipment profiles after exact comparison to pinned equipment JSON, retained healing records pending step 3 review. Corrected reach projection (+5 feet for reach property in melee) and redundant armour penalty expression. No native validation. Step 1 route inventory and remaining scope recorded in m04-restart-review.md; steps 1–6 remain open. Base `8c71ff7d51449e7fd9a7b50301b187ab86d864dd`; coordination pending. Live unchanged.
-
-## M04 checkpoint E — source only
-
-ChatGPT lead / GitHub connector; base `694e3d9c85206ffe82bb1689cf02f7d191573b00`. M04 E: three additional executable owned-consumable healing potion records, Greater 4d4+4, Superior 8d4+8, Supreme 10d4+20. Existing shared consume handler already dispatches executable canonical records and commits quantity/HP with replay protection; no handler changes needed. Native and compilation validation deferred. Ration, class actions and rest migration still open. Validate each potion in Adventure and Combat, capped HP, missing ownership, action budget and replay. Live unchanged; coordination pending.
-
-## M04 checkpoint D — source only
-
-ChatGPT lead / GitHub connector; base `e0f63098dd968ea9cd9d8bad64a134dac865fe4c`. M04 D: authored canonical ammunition relationships and pure verified-context weapon projection for melee/ranged/thrown ability, range, cover and visibility. Not wired into encounter execution: current encounter has no verified distance/cover/visibility state; atomic ammo and thrown-item debit, loading and recovery remain outstanding. Existing attack route unchanged. No native or compilation tests. Changed catalogue.json and game/rules/weapon_attack_context.gd plus brain/handoff/current-work. Live unchanged; coordination pending.
-
-## M04 checkpoint C — source only
-
-ChatGPT lead / GitHub connector; base `76a85756995db85889c92a1caf79accfb4923015`. M04 C: SQL unarmed and weapon attack parameters linked to making-an-attack; ordinary unarmed damage, heavy weapon disadvantage, armour nonproficiency disadvantage and two-handed grip checks routed through existing attack settlement. Ranged/throwing and special weapons remain gated; verified distance, cover, ammunition and atomic debit still required. No compilation/native tests; schema v4 requires DB/digest rebuild. Coordination reconciliation pending. Live v0.0.61 unchanged.
-
-## M04 checkpoint B — source only
-
-ChatGPT lead / GitHub connector; base `a01d4141a82fd3d115473f29070176b74bd1ad4a`. M04 checkpoint B: existing melee attack and armour/shield AC projections read reviewed SQL parameters after canonical verification, retaining legacy fallback, custom definitions and existing transaction boundaries. Compiler compares parameters against pinned RAW payload. Source only; no compilation or native tests. Unarmed, ranged/ammunition, restrictions, resources and icons remain open; rebuild DB/digest before testing. Changed: game/persistence/{gameplay_session,noncombat_store}.gd, design/tools/build_mechanics_catalogue.py, PROJECT_BRAIN.md, HANDOFF.md, docs/brain/current-work.md. Coordination reconciliation pending. Live v0.0.61 unchanged.
-
-## M04 checkpoint A — source only
-
-ChatGPT lead / GitHub connector; branch `feature/mechanical-m04-equipment-icons`; base `2d97922ff358975f6b3c0c73b089d75f98c73e2f`. Owner authorizes source work and defers native validation. M04 source checkpoint A: 50 canonical equipment reference records and SQL parameter profiles (37 weapons, 13 armour/shields), compiler/schema v3 and existing physical-options lookup. No executable attack migration yet; legacy fallback retained. DB and digest must be rebuilt together before native validation. No tests executed. M03 prerequisites carried forward; live v0.0.61 unchanged. Next: attack/AC routing, unarmed and remaining M04 batches, artwork and report.
-
-Changed: design/mechanics/{catalogue.json,schema.sql}, design/tools/build_mechanics_catalogue.py, game/rules/mechanics_catalogue.gd, game/persistence/item_catalog.gd, PROJECT_BRAIN.md, HANDOFF.md. Coordination reconciliation pending.
+ChatGPT lead / GitHub connector; branch `feature/mechanical-m04-equipment-icons`. M04 restarted by explicit owner direction from verified M03 checkpoint `2d97922ff358975f6b3c0c73b089d75f98c73e2f`. All previous M04 implementation discarded from active tree; history retained. Scope exactly the six steps of M04, in order. No other stage or release work. Native validation deferred by owner. Step 1 begins with route inventory.
 
 ## M03 potion and item artwork checkpoint
 

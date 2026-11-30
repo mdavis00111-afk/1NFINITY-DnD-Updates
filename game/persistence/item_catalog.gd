@@ -1,7 +1,6 @@
 extends RefCounted
 ## Pinned official definitions, separate campaign custom definitions. No provider.
 const SQL = preload("res://systems/sqlite.gd")
-const MECHANICS = preload("res://rules/mechanics_catalogue.gd")
 const CAT = preload("res://rules/catalog.gd")
 const DTO = preload("res://world/world_dto.gd")
 const DISPLAY = preload("res://gameplay/display_values.gd")
@@ -157,10 +156,6 @@ func physical_options(definition: Dictionary) -> Array:
 	if definition.get("origin")!="official" or definition.get("catalog_category")!="equipment":
 		return []
 	var attrs: Dictionary = definition["attributes"]
-	if definition.get("catalog_revision",CAT.REVISION)==CAT.REVISION:
-		var reviewed = MECHANICS.equipment_parameters(str(definition.get("catalog_id",definition.get("id",""))))
-		if not reviewed.is_empty():
-			attrs=reviewed
 	if attrs.get("armor_category") in ["Light","Medium","Heavy"]:
 		return [{"slot":"body","grip":"worn"}]
 	if attrs.get("armor_category")=="Shield":
