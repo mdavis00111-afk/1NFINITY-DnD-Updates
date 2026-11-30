@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## v0.0.56 Gemini content threshold label
+
+Godot 4.7.2 passed the headless syntax check for `main.gd`. A local request-payload check with disposable settings saved `BLOCK_NONE` for one Standard category, confirmed that exact value in `safetySettings`, and confirmed another category retained `BLOCK_ONLY_HIGH`. No provider call was made. Owner UI acceptance is pending.
+
 ## v0.0.55 menu restructure
 
 Godot 4.7.2 headless imported the project resources. The editor reported optional debug socket failures in the sandbox. A separate headless startup (`--quit-after 12 -- --recovery-windowed`) exited successfully, and `--script ... --check-only` passed for all four changed runtime scripts. The source diff retains the previous artwork and persistence systems.

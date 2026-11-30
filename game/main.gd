@@ -632,7 +632,7 @@ func content_rules_screen(menu: VBoxContainer) -> void:
 		var row = HBoxContainer.new()
 		row.add_child(make_label(MATURITY.CATEGORIES[category],17))
 		var options = OptionButton.new()
-		for label in ["Block low and above","Block medium and above","Block high only","No category filter"]:
+		for label in ["Block low and above","Block medium and above","Block high only","BLOCK_NONE (no category filter)"]:
 			options.add_item(label)
 		row.add_child(options)
 		menu.add_child(row)

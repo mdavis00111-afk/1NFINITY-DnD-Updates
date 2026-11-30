@@ -6,6 +6,10 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 Discuss the change and agree scope in the development chat. “Build it” approves the agreed work through implementation, Git integration, publication through the existing updater and the written Git handoff in one pass, subject to explicit holds. The owner manually playtests the published version. Automated UI, gameplay and regression tests are opt-in. Build, packaging and public updater checks still apply. Use the [reusable prompt](NEXT_CHAT.md) and record the published version, source commit and pending manual checks in HANDOFF.md. Live Gemini testing remains on hold.
 
+## Gemini content threshold label
+
+The Developer content rules editor explicitly lists `BLOCK_NONE (no category filter)` for each configurable Gemini category. Saving applies the exact threshold to that category for the selected profile. Existing defaults and stored settings retain their values. See HANDOFF.md and TESTING.md.
+
 ## Menu navigation restructure
 
 The opening menu now routes through Start Quest to the existing Campaign and Character Managers. Settings groups prompt and rules tools under Developer, adds the official Google AI Studio link under the masked API key, and retains the updater and the return to an active campaign. The corner display toggle uses the existing saved display preference. A New Campaign draft survives a trip to the existing character creator and selects the newly finalized character if ready. Cancel restores the previous selection. No artwork, storage format, gameplay relay or rules changed. See HANDOFF.md and TESTING.md.

@@ -2,7 +2,7 @@
 
 ## Gemini content threshold label
 
-Codex / workspace and GitHub connector. Base `50dd86c94e1d50a778021c02e208d8b5fd4a6662`, branch `fix/explicit-gemini-block-none`. Scope is the existing content settings dropdown label and release documentation. Live Gemini remains on hold.
+Codex / workspace and GitHub connector. Base `50dd86c94e1d50a778021c02e208d8b5fd4a6662`, branch `fix/explicit-gemini-block-none`. The four existing threshold menus explicitly label `BLOCK_NONE (no category filter)`. The existing save and request path was verified locally. Ready for v0.0.56 packaging and owner UI acceptance. Live Gemini remains on hold.
 
 ## Menu navigation restructure
 
