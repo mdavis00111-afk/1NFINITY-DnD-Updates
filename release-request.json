@@ -1,9 +1,6 @@
 {
-  "version": "0.0.50",
-  "source_commit": "fa07ab40305c5f18a10459ab08dd890f68ab9024",
-  "approved_new_paths": [
-    "themes/combat_outcomes/active_combat.png",
-    "themes/combat_outcomes/fight_lineup.png"
-  ],
-  "notes": "Uses the supplied YOU vs THEM artwork with editable rosters and Roll New. Opens the dedicated Combat screen after initiative and restores the original full-screen Victory and Withdraw artwork."
+  "version": "0.0.51",
+  "source_commit": "087f5d5e4bc6737b8c050c5726976d138bfea627",
+  "approved_new_paths": [],
+  "notes": "Godot settles armed and unarmed combat from the shared translator, advances turns and sends the original move and verified result to the Combat DM."
 }
