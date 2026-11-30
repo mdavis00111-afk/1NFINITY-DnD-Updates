@@ -4,6 +4,8 @@
 
 Branch `fix/adventure-inbound-provider-schema`, based on `2f02898` after live 0.0.45. Owner Windows trace recorded Gemini HTTP 400 before inbound translation of the first ale offer. Gemini reported too many constraint states. The failed turn retained the original DM reply, with no verified settlement. The adapter sends a shallow Adventure response schema and keeps the existing command catalogue and geography contract in the prompt. The controller's typed validation, receipt guards and SQLite remain in use. After a future install, Menu → Turn / Retry can resume the saved inbound stage.
 
+The same branch now sends both uses of the translator the latest five completed exchanges, with original wording and a separate current source. Long packets drop the oldest complete exchange first. The Adventure inbound request includes a compact geography field list generated from the same shapes used by the mapper schema and removes repeated inventory definition references.
+
 The historical 0.0.30 source split interpreter context from the verified DM packet, and 0.0.36 introduced the persistent SQLite worker. This change focuses on actual sent DM prompts. Adventure receives a first-location or arrival briefing and at most three recent exchanges, then concise local references on routine turns. Combat receives the entry circumstances, initiative and capabilities at entry, then the active combatant, verified results and at most two encounter exchanges. The Adventure aftermath retains a fuller Adventure recap to return to the original thread. Role histories are stored independently and replayed as excerpts on fresh Gemini requests. The owner’s source log is private and is not included in Git.
 
 ## Owner-authorized 0.0.45 playtest

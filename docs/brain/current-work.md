@@ -12,7 +12,7 @@ The five unchanged artwork blobs provide 500 classified portraits, with Grid 4 a
 
 ## Contextual gameplay and cartography
 
-The shared translator receives six recent role-scoped exchanges as reference data and separates the current player action and DM reply. Adventure now supplies typed, source-bound payment, encounter, wait and map returns. The mapper uses a separate Gemini client and no transcript history. New campaign openings anchor a surrounding area at (0, 0). During gameplay, mapped geography is committed before a charted route can be used. The Adventure arrival prompt receives the saved location briefing. See TESTING.md.
+The shared translator receives up to five recent role-scoped exchanges in their original wording and separates them from the current player action and DM reply. Its Adventure geography reference lists fields and types without JSON Schema scaffolding. Adventure now supplies typed, source-bound payment, encounter, wait and map returns. The mapper uses a separate Gemini client and no transcript history. New campaign openings anchor a surrounding area at (0, 0). During gameplay, mapped geography is committed before a charted route can be used. The Adventure arrival prompt receives the saved location briefing. See TESTING.md.
 
 ## 0.0.42 owner testing — workspace and Gemini
 

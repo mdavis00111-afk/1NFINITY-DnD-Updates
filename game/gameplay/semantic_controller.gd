@@ -101,8 +101,8 @@ func interpreter_context(state: Dictionary,job: Dictionary) -> Dictionary:
 		packet["source"]="player"
 		var role_rows=registry.session.read(state,INTERACTION.role_memory_commands(state["actor_id"],str(encounter.get("id",""))))
 		if role_rows.get("ok",false):
-			var memory=INTERACTION.memory_source(role_rows["sets"])
-			packet["recent_reference"]=memory.get("moves",[]).map(func(row): return {"turn":row["turn"],"player":row["player_text"].left(500),"dm":row["text"].left(1400)})
+			var memory=INTERACTION.memory_source(role_rows["sets"],12000)
+			packet["recent_reference"]=memory.get("moves",[]).slice(-5).map(func(row): return {"turn":row["turn"],"player":row["player_text"],"dm":row["text"]})
 		var ext = context_view(state).get("interaction_extension",{})
 		packet["references"]["local_quests"]=ext.get("public_quests",[]).filter(func(row): return row.get("location_id") in [null,state["location_id"]]).slice(0,12)
 		var tools = command_catalogue()["tools"]
@@ -137,6 +137,10 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 		if timing[rid].get("queued",false):
 			sample("queue_wait",clock-int(timing[rid]["accepted"]))
 	if stage!="narrate":
+		var history: Array = payload.get("recent_reference",[])
+		# Make room for the instructions without changing the current source text.
+		while not history.is_empty() and JSON.stringify(payload).length()>ADAPTER.MAX_CONTEXT-5000:
+			history.pop_front()
 		super.ask(stage,job,payload)
 		return
 	last_dm_packet={}
@@ -831,8 +835,7 @@ func ask_inbound(job: Dictionary) -> void:
 	packet["references"]["local_actors"]=projected.get("public_actors",[]).slice(0,16)
 	packet["references"]["local_objects"]=projected.get("story_records",[]).filter(func(row): return row.get("location_id")==state["location_id"] and str(row.get("identity_key","")).begins_with("object:")).slice(0,16)
 	packet["operations"]=registry.catalogue()["tools"].filter(func(row): return row["id"] in INBOUND_OPERATIONS+DISCOVERY+["travel","story_update","ability_check"])
-	packet["geography_schema"]=PACK.geography_facts_schema()
-	packet["references"]["known_definitions"]=packet["references"]["inventory"].map(func(row): return {"id":row["definition_id"],"name":row["name"]})
+	packet["geography_fields"]=PACK.geography_fact_fields()
 	var stock = registry.session.read(state,[SQL.stmt("SELECT a.id AS actor_id,i.id AS instance_id,d.name,i.quantity FROM item_instances i JOIN item_definitions d ON d.id=i.definition_id JOIN actors a ON a.id=i.actor_id JOIN actor_instances ai ON ai.actor_id=a.id WHERE a.location_id=? AND a.kind='npc' AND ai.visibility='player' ORDER BY a.id,i.id LIMIT 24",[state["location_id"]])])
 	if not stock.get("ok",false):
 		stop("retry","Local transfer references are unavailable.")

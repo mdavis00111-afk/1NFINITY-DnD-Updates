@@ -90,6 +90,32 @@ static func geography_facts_schema() -> Dictionary:
 		variants.append(obj(shape))
 	return arr({"anyOf":variants},32)
 
+# Reuse the actual fact shapes without repeating response-schema scaffolding
+# in the translator's context. These are reference types, not a second schema.
+static func geography_fact_fields() -> Dictionary:
+	var fields: Dictionary={}
+	for variant in geography_facts_schema()["items"]["anyOf"]:
+		var properties: Dictionary=variant["properties"]
+		var shape: Dictionary={}
+		for key in properties:
+			if not key in ["kind","visibility","evidence"]:
+				shape[key]=geography_field_type(properties[key])
+		fields[properties["kind"]["enum"][0]]=shape
+	return fields
+
+static func geography_field_type(field: Dictionary) -> String:
+	if field.has("enum"):
+		return "|".join(field["enum"])
+	if field.has("anyOf"):
+		return geography_field_type(field["anyOf"][0])+"|null"
+	match field["type"]:
+		"object":
+			return "ref" if field["properties"].has("local_key") else "point"
+		"array":
+			return "["+geography_field_type(field["items"])+"]"
+		_:
+			return field["type"]
+
 static func geo_schema(expected: Dictionary) -> Dictionary:
 	var fields = envelope(expected)
 	fields["source_event_id"]={"type":"null"}

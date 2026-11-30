@@ -8,6 +8,8 @@ The same `dm-map` fixture serialized 2,391 characters for its first Adventure pr
 
 Godot 4.7.2 Linux imported the disposable project and passed `ai_profile`, `gameplay` and the semantic modes `dm-map`, `contextual-cartography`, `gemini-outage`, `clipboard-diagnostics`, `shared-adventure` and `shared-combat`. The focused combat rerun used `python3 design/tools/run_linux_smoke.py --semantic-mode shared-combat semantic_integration`. The other modes ran through the same Linux SQLite transport and isolated user data with scripted responses. Live Gemini acceptance of the new schema and Windows behavior require a playtest.
 
+The follow-up translator fixture passed with seven successive exchanges. Both request directions include exactly the five latest completed player and DM pairs, in order and verbatim, including a player message past the former 500-character cutoff and a DM reply past 2,000 characters. The new input and reply are separate fields. The compact Adventure geography field list is under 2,000 characters and the provider schema stays below 500. Godot 4.7.2 Linux passed `shared-adventure`, `shared-combat`, `contextual-cartography` and the focused `dm-map` rerun with scripted provider replies.
+
 ## Alpha 0.0.45 live publication
 
 The public updater manifest serves 0.0.45 from publication `6d658c6` and pins source `886fee11de542486d44a98c811f9100ca65c4ff4`. All 601 manifest entries match the pinned source tree. Twelve direct public downloads, including the five originals and both version stamps, match the manifest hashes. Only the two version stamps differ from verified candidate `373db83` under `game/`. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46339758831)

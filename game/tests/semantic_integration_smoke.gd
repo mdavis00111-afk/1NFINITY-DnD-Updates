@@ -1627,7 +1627,8 @@ func adventure_schema_recovery(id: String) -> bool:
 	var properties: Dictionary = schema["properties"]
 	expect(JSON.stringify(schema).length()<500 and not schema.has("required"),"Serialized Adventure return schema stays small and accepts a no-op")
 	expect(properties.keys().size()==8 and properties["operations"]=={"type":"array","items":{"type":"object"}} and properties["geography"]=={"type":"object"},"Provider receives shallow shapes for typed commands and geography")
-	expect(ctrl.adapter.payload["geography_schema"]["items"].has("anyOf") and ctrl.adapter.instruction("inbound").contains("A player debit must match player_transfer"),"Full grounding and map contract stay in the translator prompt")
+	var geography: Dictionary=ctrl.adapter.payload["geography_fields"]
+	expect(geography.size()==7 and geography["place"]["subject"]=="ref" and geography["route"]["distance_miles"]=="number|null" and JSON.stringify(geography).length()<2000 and ctrl.adapter.instruction("inbound").contains("A player debit must match player_transfer"),"Compact geography fields and consent stay in the translator prompt")
 	var transport = ctrl.adapter.transport
 	transport.diagnostic = {"category":"schema_rejected","http_result":0,"http_status":400}
 	transport.completed.emit(false,"Gemini HTTP 400. The specified schema produces a constraint that has too many states for serving.")
@@ -1645,8 +1646,37 @@ func adventure_schema_recovery(id: String) -> bool:
 	expect(session.token(id)["actor"]["coins"]==coins and ctrl.view["events"].filter(func(row): return row.get("text")==prose).size()==1,"An unpaid ale offer settles the prose once with no debit")
 	return true
 
+func translator_history_case(id: String) -> bool:
+	var earlier: Array=[]
+	for index in range(7):
+		var player_text = "Player says: turn %s." % index
+		var dm_text = "Mara answers: turn %s." % index
+		if index==4:
+			player_text+=" A phrase.".repeat(55)+" Exact player ending."
+			dm_text+=" The lantern is lit.".repeat(108)+" Exact DM ending."
+		expect(ctrl.submit(pipeline_intent(id,player_text)).get("ok",false),"Dialogue reaches the outbound translator")
+		if not await pump("interpret"):
+			return false
+		var reference: Array=ctrl.adapter.payload["recent_reference"].duplicate(true)
+		if index==6:
+			expect(reference.map(func(row): return {"player":row["player"],"dm":row["dm"]})==earlier.slice(-5),"Outbound has the five newest complete exchanges, verbatim and in order")
+			expect(ctrl.adapter.payload["intent"]["args"]["text"]==player_text,"Current outbound player text remains separate")
+		reply({})
+		if not await pump("narrate"):
+			return false
+		reply(dm_text)
+		if not await pump("inbound"):
+			return false
+		if index==6:
+			expect(ctrl.adapter.payload["recent_reference"]==reference and ctrl.adapter.payload["text"]==dm_text and ctrl.adapter.payload["current_player_action"]==player_text,"Inbound gets the same past exchanges and a separate current pair")
+		reply({})
+		if not await pump("idle"):
+			return false
+		earlier.append({"player":player_text,"dm":dm_text})
+	return true
+
 func shared_adventure_case(id: String) -> void:
-	if not await adventure_schema_recovery(id):
+	if not await adventure_schema_recovery(id) or not await translator_history_case(id):
 		return
 	var state = session.token(id)
 	var actor_id = state["actor_id"]
@@ -1725,7 +1755,7 @@ func shared_adventure_case(id: String) -> void:
 		expect(ctrl.submit(pipeline_intent(id,relay[0])).get("ok",false),"Unresolved intent reaches translator")
 		if not await pump("interpret"):
 			return
-		expect(ctrl.adapter.payload["intent"]["args"]["text"]==relay[0] and ctrl.adapter.payload["recent_reference"].size()<=6 and outbound.back()["prompt"].contains("Recent turns are reference only"),"Outbound translator separates the current input from bounded historical reference")
+		expect(ctrl.adapter.payload["intent"]["args"]["text"]==relay[0] and ctrl.adapter.payload["recent_reference"].size()<=5 and outbound.back()["prompt"].contains("Recent turns are reference only"),"Outbound translator separates the current input from bounded historical reference")
 		reply(relay[1])
 		if not await pump("narrate"):
 			return

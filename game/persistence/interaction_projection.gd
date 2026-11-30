@@ -48,7 +48,7 @@ static func memory_commands(actor_id: String) -> Array:
 		SQL.stmt("SELECT e.id,json_extract(e.payload,'$.narrative_recap') AS recap FROM events e WHERE e.kind='narration' AND "+PUBLIC+" AND "+LINKED+" AND json_type(e.payload,'$.narrative_recap')='text' AND length(json_extract(e.payload,'$.narrative_recap')) BETWEEN 1 AND 3000 ORDER BY e.id DESC LIMIT 1",[actor_id,actor_id])
 	]
 
-static func memory_source(sets: Array) -> Dictionary:
+static func memory_source(sets: Array, text_limit: int=2000) -> Dictionary:
 	var moves: Array=[]
 	for row in sets[0]:
 		var value=JSON.parse_string(row["payload"])
@@ -60,7 +60,7 @@ static func memory_source(sets: Array) -> Dictionary:
 			return {"ok":false}
 		var original=value.get("player_text",receipt.get("player_text","") if receipt is Dictionary else "")
 		var text=str(value["text"])
-		moves.push_front({"direct_request_id":row.get("direct_request_id"),"event_id":DTO.sql_int(row["id"]),"turn":DTO.sql_int(row["turn"]),"kind":row["kind"],"player_text":original if original is String else "","text":text.left(2000),"excerpt":text.length()>2000})
+		moves.push_front({"direct_request_id":row.get("direct_request_id"),"event_id":DTO.sql_int(row["id"]),"turn":DTO.sql_int(row["turn"]),"kind":row["kind"],"player_text":original if original is String else "","text":text.left(text_limit),"excerpt":text.length()>text_limit})
 	var recap: Dictionary={}
 	if not sets[1].is_empty():
 		var row=sets[1][0]

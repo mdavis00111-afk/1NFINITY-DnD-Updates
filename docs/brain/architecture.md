@@ -22,9 +22,9 @@ One shared translator, one standing prompt, one real Godot command catalogue, tw
 
 ## Shared translator — owner-approved prompt intent
 
-The current input and current DM reply are the only actionable text. Up to six earlier turns from the active DM role are read-only references for pronouns, named places and amounts. Godot checks typed operation scope, source, current state and replay as before.
+The current input and current DM reply are the only actionable text. Up to five earlier exchanges from the active DM role supply the original player and DM wording as read-only reference for pronouns, named places and amounts. When unusually long exchanges exceed the request budget, omit the oldest exchange first. Godot checks typed operation scope, source, current state and replay as before.
 
-Each translation request is fresh. It receives the current player input or DM reply, the applicable catalogue and current references. Verified results and explicit consent from the current action may be supplied to bind references and avoid replay. Full conversation history belongs to the narrators. The translator receives bounded role-specific excerpts tagged as reference only.
+Each translation request is fresh. It receives the current player input or DM reply, the applicable catalogue and current references. Verified results and explicit consent from the current action may be supplied to bind references and avoid replay. Full conversation history belongs to the narrators. The translator receives those role-specific exchanges separately from the current text.
 
 ```text
 You are Godot's natural-language translator.
