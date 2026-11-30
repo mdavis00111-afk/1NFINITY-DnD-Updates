@@ -2,7 +2,7 @@
 
 ## Combat turn briefing and player rolls
 
-Codex / workspace and GitHub connector, base `d281c5396a667fece9836fc1c84167d0b8c656ac`, branch `fix/combat-turn-brief-and-roll`. The Combat DM uses a single scheduled actor and `who`, `what`, and `effect` facts from Godot's receipts. Inbound player checks and saves commit the NPC prose, journal an exact pending roll and wait for the Roll button. Confirmation reuses the request ID. The existing initiative scheduler moves to the next actor after resolution. The SQLite catalogue describes `roll_save` and `roll_check` for the shared translator. Source is complete and awaiting v0.0.60 public verification. Live Gemini remains on hold.
+Codex / workspace and GitHub connector, base `d281c5396a667fece9836fc1c84167d0b8c656ac`, branch `fix/combat-turn-brief-and-roll`. The Combat DM uses a single scheduled actor and `who`, `what`, and `effect` facts from Godot's receipts. Inbound player checks and saves commit the NPC prose, journal an exact pending roll and wait for the Roll button. Confirmation reuses the request ID. The existing initiative scheduler moves to the next actor after resolution. The SQLite catalogue describes `roll_save` and `roll_check` for the shared translator. Published v0.0.60 at `871e012280697942113fb2f2ecd60468e2ea4f82`, pinned source `38bc0f377f9496de9586b20d8d0c785359c3543c`. Verified all 605 manifest entries and fourteen changed downloads. Windows and live-provider acceptance are pending. Live Gemini remains on hold.
 
 ## SQLite command catalogue and turn handoff
 
