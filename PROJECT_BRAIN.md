@@ -10,6 +10,8 @@ Step 2 weapon profile batch. The 37 ordinary weapons now compile as canonical we
 
 Step 3 core-rules batch. Rations use the shared owned-item debit and existing consumption interval. Second Wind and Lay on Hands bind catalogue healing and action-budget parameters. The current rest handler binds its minimum timing and long-rest interval, the existing travel handler derives duration from the pinned pace projection, and payment authority binds the canonical exchange rates without changing its transactional settlement. Current restrictions and reset behavior carry forward. Broader consumables, magic effects, attunement and interaction families remain open.
 
+Step 4 feature batch. The gear projection binds pinned AC components for Barbarian and Monk Unarmored Defense, Draconic Resilience and the fighter Defense style. Trained checks bind the ordinary and expertise proficiency multipliers after verifying the saved character and skill. The feature ledger records supported components, references and unmigrated records. Durable effects and condition/trigger ordering remain with M05. Wider traits, feats and feature effects are still open.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 ## Mechanical SQL and Godot restructure — development objective

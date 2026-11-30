@@ -154,3 +154,24 @@ static func travel_seconds(profile: Dictionary, distance: Variant, pace: String,
 		return null
 	var seconds = ceili(float(distance)*3600.0/float(params[pace+"_mph"])*(2.0 if difficult else 1.0))
 	return seconds if dto.whole(seconds,1,max_seconds) else null
+
+static func feature_ac(profile: Dictionary, mods: Dictionary, armored: bool, shield: bool) -> Dictionary:
+	var params = single_parameters(profile,"feature-ac","feature_ac")
+	if params.is_empty():
+		return {"ok":false}
+	if params["requires_armor"]!=armored or (shield and not params["allows_shield"]):
+		return {"ok":true,"applies":false}
+	var ac = int(params["base"])
+	if not armored:
+		ac+=int(mods["dex"])
+	if params["con"]:
+		ac+=int(mods["con"])
+	if params["wis"]:
+		ac+=int(mods["wis"])
+	return {"ok":true,"applies":true,"armor_class":ac}
+
+static func proficiency_modifier(profile: Dictionary, bonus: int, multiplier: int) -> Variant:
+	var params = single_parameters(profile,"scaled-proficiency","scale_proficiency")
+	if params!={"bonus":{"input":"bonus"},"multiplier":{"input":"multiplier"}} or bonus<0 or bonus>9 or multiplier<0 or multiplier>2:
+		return null
+	return bonus*multiplier

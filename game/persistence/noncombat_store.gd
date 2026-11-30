@@ -257,12 +257,20 @@ func gear_stats(pack: Dictionary,actor: Dictionary) -> Dictionary:
 			return {}
 		ac=int(projected["armor_class"])
 	else:
+		var feature_id = ""
 		if role=="barbarian":
-			ac+=int(mods["con"])
+			feature_id="barbarian-unarmored-defense"
 		elif role=="monk" and shield.is_empty():
-			ac+=int(mods["wis"])
+			feature_id="monk-unarmored-defense"
 		elif actor.get("subclass_id")=="draconic":
-			ac=13+dex
+			feature_id="draconic-resilience"
+		if not feature_id.is_empty():
+			var feature=PROFILES.lookup("features",feature_id)
+			var result=EXECUTOR.feature_ac(feature.get("profile",{}),mods,false,not shield.is_empty())
+			if not result["ok"]:
+				return {}
+			if result["applies"]:
+				ac=result["armor_class"]
 	if not shield.is_empty():
 		shield_id=pack["definitions"][shield]["id"]
 		var projected = _catalogue_armor_class(pack["definitions"][shield],dex)
@@ -270,7 +278,12 @@ func gear_stats(pack: Dictionary,actor: Dictionary) -> Dictionary:
 			return {}
 		ac+=int(projected["armor_class"])
 	if not armor_id.is_empty() and "fighter-fighting-style-defense" in features:
-		ac+=1
+		var feature=PROFILES.lookup("features","fighter-fighting-style-defense")
+		var result=EXECUTOR.feature_ac(feature.get("profile",{}),mods,true,not shield.is_empty())
+		if not result["ok"]:
+			return {}
+		if result["applies"]:
+			ac+=int(result["armor_class"])
 	ac+=int(bonus)
 	for hand in ["main_hand","off_hand"]:
 		var iid = slotted(pack,hand)

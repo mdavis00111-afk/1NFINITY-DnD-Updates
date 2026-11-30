@@ -109,7 +109,10 @@ static func modifier_for(actor: Dictionary, kind: String, ability: String, skill
 		var default_ability = rule.get("ability_score",{}).get("index")
 		if not default_ability in ABILITIES or entry.get("ability")!=default_ability or not DTO.whole(scores.get(default_ability),1,30) or not DTO.whole(modifiers.get(default_ability),-5,10) or modifiers[default_ability]!=floori((int(scores[default_ability])-10)/2.0):
 			return fail("Skill ability or saved modifier unavailable.")
-		var extra = int(pb)*(2 if expert else (1 if trained else 0))
+		var profile = preload("res://rules/mechanics_catalogue.gd").lookup("rule-sections","proficiency-bonus")
+		var extra = preload("res://rules/mechanical_executor.gd").proficiency_modifier(profile.get("profile",{}),int(pb),2 if expert else (1 if trained else 0))
+		if extra==null:
+			return fail("Skill proficiency profile unavailable.")
 		if not DTO.whole(entry.get("modifier"),-5,30) or entry["modifier"]!=int(modifiers[default_ability])+extra:
 			return fail("Skill has unsupported situational or feature modifiers.")
 		modifier+=extra

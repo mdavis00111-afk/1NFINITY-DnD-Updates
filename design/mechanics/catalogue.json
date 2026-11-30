@@ -389,6 +389,26 @@
       "category": "rule-sections",
       "id": "movement",
       "key": "movement"
+    },
+    {
+      "key": "barbarian-unarmored-defense",
+      "category": "features",
+      "id": "barbarian-unarmored-defense"
+    },
+    {
+      "key": "monk-unarmored-defense",
+      "category": "features",
+      "id": "monk-unarmored-defense"
+    },
+    {
+      "key": "draconic-resilience",
+      "category": "features",
+      "id": "draconic-resilience"
+    },
+    {
+      "key": "fighter-fighting-style-defense",
+      "category": "features",
+      "id": "fighter-fighting-style-defense"
     }
   ],
   "records": [
@@ -3290,16 +3310,39 @@
       "id": "proficiency-bonus",
       "revision": 1,
       "name": "Proficiency Bonus",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "proficiency-bonus",
       "rules": [],
-      "inputs": {},
+      "inputs": {
+        "bonus": "integer",
+        "multiplier": "integer"
+      },
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "scaled-proficiency"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "scale_proficiency",
+          "version": 1,
+          "params": {
+            "bonus": {
+              "input": "bonus"
+            },
+            "multiplier": {
+              "input": "multiplier"
+            }
+          },
+          "when": true,
+          "output": "modifier"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     },
     {
       "category": "rule-sections",
@@ -3616,6 +3659,146 @@
           },
           "when": true,
           "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "barbarian-unarmored-defense",
+      "revision": 1,
+      "name": "Unarmored Defense",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "barbarian-unarmored-defense",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-ac"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_ac",
+          "version": 1,
+          "params": {
+            "base": 10,
+            "con": true,
+            "wis": false,
+            "requires_armor": false,
+            "allows_shield": true
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "monk-unarmored-defense",
+      "revision": 1,
+      "name": "Unarmored Defense",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "monk-unarmored-defense",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-ac"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_ac",
+          "version": 1,
+          "params": {
+            "base": 10,
+            "con": false,
+            "wis": true,
+            "requires_armor": false,
+            "allows_shield": false
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "draconic-resilience",
+      "revision": 1,
+      "name": "Draconic Resilience",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "draconic-resilience",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-ac"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_ac",
+          "version": 1,
+          "params": {
+            "base": 13,
+            "con": false,
+            "wis": false,
+            "requires_armor": false,
+            "allows_shield": true
+          },
+          "when": true,
+          "output": "armor_class"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "fighter-fighting-style-defense",
+      "revision": 1,
+      "name": "Fighting Style: Defense",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "fighter-fighting-style-defense",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-ac"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_ac",
+          "version": 1,
+          "params": {
+            "base": 1,
+            "con": false,
+            "wis": false,
+            "requires_armor": true,
+            "allows_shield": true
+          },
+          "when": true,
+          "output": "armor_class"
         }
       ],
       "receipt": {

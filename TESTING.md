@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M04 Step 4 feature batch
+
+Godot 4.7.2 Linux imported and passed noncombat and world with the disposable SQLite bridge. The eleven authoring checks and deterministic catalogue comparison passed. The feature inventory records partial components and unmigrated mechanics. The focused feature and armour arithmetic matrix is in Step 5.
+
 ## M04 Step 3 core rules batch
 
 The compiler and all eleven authoring checks passed. The database and digest rebuilt byte for byte. SQLite integrity returned `ok` and its foreign-key check returned zero violations. Godot 4.7.2 Linux imported the project and passed noncombat, world and gameplay with the disposable SQLite bridge. These suites exercise owned rations, potion settlement, Second Wind replay, short-rest reset and travel. The exchange-rate reference remains available by its original revision. The standalone two-process foundation fixture and Windows SQLite bridge were not run in this batch.

@@ -27,7 +27,17 @@ CLASS_HEALING = {
 REST_CLOCK = {"short_seconds": 3600, "long_seconds": 28800, "long_interval": 86400}
 EXCHANGE_RATES = {"cp": 1, "sp": 10, "ep": 50, "gp": 100, "pp": 1000}
 TRAVEL_PACE = {"slow_mph": 2, "normal_mph": 3, "fast_mph": 4, "slow_daily": 18, "normal_daily": 24, "fast_daily": 30}
+FEATURE_AC = {
+    "barbarian-unarmored-defense": (10, True, False, False, True),
+    "monk-unarmored-defense": (10, False, True, False, False),
+    "draconic-resilience": (13, False, False, False, True),
+    "fighter-fighting-style-defense": (1, False, False, True, True),
+}
+FEATURE_AC_PARAMS = {"base": "integer", "con": "boolean", "wis": "boolean",
+                     "requires_armor": "boolean", "allows_shield": "boolean"}
 OPCODES = {
+    "feature_ac": (FEATURE_AC_PARAMS, "integer"),
+    "scale_proficiency": ({"bonus": "integer", "multiplier": "integer"}, "integer"),
     "exchange_rates": (dict.fromkeys(EXCHANGE_RATES, "integer"), "coin-rates"),
     "travel_pace": (dict.fromkeys(TRAVEL_PACE, "integer"), "travel-rate"),
     "class_healing": ({"sides": "integer", "add_level": "boolean", "max_per_level": "integer",
@@ -143,7 +153,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -175,7 +185,18 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["coin-exchange"]:
+    if row["capabilities"] == ["feature-ac"]:
+        require(category == "features" and identifier_value in FEATURE_AC and not inputs
+                and opcodes == ["feature_ac"] and operations[0]["when"] is True
+                and operations[0]["params"] == dict(zip(FEATURE_AC_PARAMS, FEATURE_AC[identifier_value])),
+                "Invalid feature AC plan")
+    elif row["capabilities"] == ["scaled-proficiency"]:
+        require(category == "rule-sections" and identifier_value == "proficiency-bonus"
+                and inputs == {"bonus": "integer", "multiplier": "integer"}
+                and opcodes == ["scale_proficiency"] and operations[0]["when"] is True
+                and operations[0]["params"] == {key: {"input": key} for key in inputs},
+                "Invalid proficiency modifier plan")
+    elif row["capabilities"] == ["coin-exchange"]:
         require(category == "rule-sections" and identifier_value == "standard-exchange-rates" and not inputs
                 and opcodes == ["exchange_rates"] and operations[0]["when"] is True
                 and operations[0]["params"] == EXCHANGE_RATES, "Invalid exchange rate plan")

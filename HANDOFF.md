@@ -14,6 +14,10 @@ Step 3 core-rules batch. Rations use the shared owned-item debit and existing co
 
 Base `3a275bcd436ab5f03200030df04ea561a18cdb39`. Changed catalogue, compiler, compiler fixtures, database/digest, noncombat store, shared executor, RAW mechanics, the foundation fixture and active documentation.
 
+Step 4 feature batch. The gear projection binds pinned AC components for Barbarian and Monk Unarmored Defense, Draconic Resilience and the fighter Defense style. Trained checks bind the ordinary and expertise proficiency multipliers after verifying the saved character and skill. The feature ledger records supported components, references and unmigrated records. Durable effects and condition/trigger ordering remain with M05. Wider traits, feats and feature effects are still open.
+
+Changed catalogue, compiler, database/digest, noncombat store, shared executor, RAW mechanics, feature coverage ledger and active documentation.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 Changed files: PROJECT_BRAIN.md, HANDOFF.md, TESTING.md, docs/brain/current-work.md, docs/mechanical-restructure/04-equipment-and-rules.md, design/mechanics/catalogue.json, design/tools/build_mechanics_catalogue.py, game/data/mechanics_catalogue.db, game/data/mechanics_catalogue.sha256, game/persistence/noncombat_store.gd, game/rules/mechanical_executor.gd, game/turns/turn_resolver.gd and game/tests/noncombat_smoke.gd.

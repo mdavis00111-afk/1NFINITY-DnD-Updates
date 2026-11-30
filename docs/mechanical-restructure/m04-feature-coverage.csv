@@ -1,0 +1,604 @@
+category,canonical_id,name,source_revision,status,detail
+ability-scores,cha,CHA,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+ability-scores,con,CON,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+ability-scores,dex,DEX,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+ability-scores,int,INT,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+ability-scores,str,STR,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+ability-scores,wis,WIS,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+backgrounds,acolyte,Acolyte,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+backgrounds,criminal,Criminal,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+backgrounds,folk-hero,Folk Hero,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+backgrounds,noble,Noble,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+backgrounds,sage,Sage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+backgrounds,soldier,Soldier,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+classes,barbarian,Barbarian,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+classes,bard,Bard,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+classes,cleric,Cleric,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+classes,druid,Druid,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+classes,fighter,Fighter,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+classes,monk,Monk,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+classes,paladin,Paladin,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+classes,ranger,Ranger,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+classes,rogue,Rogue,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+classes,sorcerer,Sorcerer,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+classes,warlock,Warlock,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+classes,wizard,Wizard,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+feats,grappler,Grappler,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,action-surge-1-use,Action Surge (1 use),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,action-surge-2-uses,Action Surge (2 uses),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,additional-fighting-style,Additional Fighting Style,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,additional-magical-secrets,Additional Magical Secrets,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,arcane-recovery,Arcane Recovery,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,arcane-tradition,Arcane Tradition,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,arcane-tradition-improvement-1,Arcane Tradition feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,arcane-tradition-improvement-2,Arcane Tradition feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,arcane-tradition-improvement-3,Arcane Tradition feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,archdruid,Archdruid,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,aura-improvements,Aura improvements,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,aura-of-courage,Aura of Courage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,aura-of-devotion,Aura of Devotion,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,aura-of-protection,Aura of Protection,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,barbarian-ability-score-improvement-1,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,barbarian-ability-score-improvement-2,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,barbarian-ability-score-improvement-3,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,barbarian-ability-score-improvement-4,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,barbarian-ability-score-improvement-5,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,barbarian-extra-attack,Extra Attack,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,barbarian-unarmored-defense,Unarmored Defense,srd51-2018-r2,supported,Unarmored AC with Constitution and shield eligibility
+features,bard-ability-score-improvement-1,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bard-ability-score-improvement-2,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bard-ability-score-improvement-3,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bard-ability-score-improvement-4,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bard-ability-score-improvement-5,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bard-college,Bard College,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bard-college-improvement-1,Bard College feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bard-college-improvement-2,Bard College feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bard-expertise-1,Expertise,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bard-expertise-2,Expertise,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bardic-inspiration-d10,Bardic Inspiration (d10),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bardic-inspiration-d12,Bardic Inspiration (d12),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bardic-inspiration-d6,Bardic Inspiration (d6),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bardic-inspiration-d8,Bardic Inspiration (d8),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,beast-spells,Beast Spells,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,blessed-healer,Blessed Healer,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,blindsense,Blindsense,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bonus-cantrip,Bonus Cantrip,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bonus-proficiencies,Bonus Proficiencies,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,bonus-proficiency,Bonus Proficiency,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,brutal-critical-1-die,Brutal Critical (1 die),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,brutal-critical-2-dice,Brutal Critical (2 dice),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,brutal-critical-3-dice,Brutal Critical (3 dice),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,channel-divinity,Channel Divinity,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,channel-divinity-1-rest,Channel Divinity (1/rest),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,channel-divinity-2-rest,Channel Divinity (2/rest),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,channel-divinity-3-rest,Channel Divinity (3/rest),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,channel-divinity-preserve-life,Channel Divinity: Preserve Life,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,channel-divinity-sacred-weapon,Channel Divinity: Sacred Weapon,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,channel-divinity-turn-the-unholy,Channel Divinity: Turn the Unholy,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,channel-divinity-turn-undead,Channel Divinity: Turn Undead,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,circle-of-the-land,Circle of the Land,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,circle-of-the-land-arctic,Circle of the Land: Arctic,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,circle-of-the-land-coast,Circle of the Land: Coast,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,circle-of-the-land-desert,Circle of the Land: Desert,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,circle-of-the-land-forest,Circle of the Land: Forest,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,circle-of-the-land-grassland,Circle of the Land: Grassland,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,circle-of-the-land-mountain,Circle of the Land: Mountain,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,circle-of-the-land-swamp,Circle of the Land: Swamp,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,circle-spells-1,Circle Spells,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,circle-spells-2,Circle Spells,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,circle-spells-3,Circle Spells,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,circle-spells-4,Circle Spells,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,cleansing-touch,Cleansing Touch,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,cleric-ability-score-improvement-1,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,cleric-ability-score-improvement-2,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,cleric-ability-score-improvement-3,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,cleric-ability-score-improvement-4,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,cleric-ability-score-improvement-5,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,countercharm,Countercharm,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,cunning-action,Cunning Action,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,cutting-words,Cutting Words,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,danger-sense,Danger Sense,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,dark-ones-blessing,Dark One's Blessing,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,dark-ones-own-luck,Dark One's Own Luck,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,defensive-tactics,Defensive Tactics,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,defensive-tactics-escape-the-horde,Defensive Tactics: Escape the Horde,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,defensive-tactics-multiattack-defense,Defensive Tactics: Multiattack Defense,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,defensive-tactics-steel-will,Defensive Tactics: Steel Will,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,deflect-missiles,Deflect Missiles,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,destroy-undead-cr-1-2-or-below,Destroy Undead (CR 1/2 or below),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,destroy-undead-cr-1-or-below,Destroy Undead (CR 1 or below),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,destroy-undead-cr-2-or-below,Destroy Undead (CR 2 or below),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,destroy-undead-cr-3-or-below,Destroy Undead (CR 3 or below),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,destroy-undead-cr-4-or-below,Destroy Undead (CR 4 or below),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,diamond-soul,Diamond Soul,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,disciple-of-life,Disciple of Life,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,divine-domain,Divine Domain,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,divine-domain-improvement-1,Divine Domain feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,divine-domain-improvement-2,Divine Domain feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,divine-domain-improvement-3,Divine Domain feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,divine-domain-improvement-4,Divine Domain feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,divine-health,Divine Health,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,divine-intervention,Divine Intervention,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,divine-intervention-improvement,Divine Intervention Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,divine-sense,Divine Sense,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,divine-smite,Divine Smite,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,divine-strike,Divine Strike,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,domain-spells-1,Domain Spells,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,domain-spells-2,Domain Spells,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,domain-spells-3,Domain Spells,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,domain-spells-4,Domain Spells,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,domain-spells-5,Domain Spells,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,draconic-presence,Draconic Presence,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,draconic-resilience,Draconic Resilience,srd51-2018-r2,supported,Unarmored AC component only. Maximum HP progression remains with existing character rules.
+features,dragon-ancestor,Dragon Ancestor,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,dragon-ancestor-black---acid-damage,Dragon Ancestor: Black - Acid Damage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,dragon-ancestor-blue---lightning-damage,Dragon Ancestor: Blue - Lightning Damage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,dragon-ancestor-brass---fire-damage,Dragon Ancestor: Brass - Fire Damage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,dragon-ancestor-bronze---lightning-damage,Dragon Ancestor: Bronze - Lightning Damage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,dragon-ancestor-copper---acid-damage,Dragon Ancestor: Copper - Acid Damage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,dragon-ancestor-gold---fire-damage,Dragon Ancestor: Gold - Fire Damage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,dragon-ancestor-green---poison-damage,Dragon Ancestor: Green - Poison Damage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,dragon-ancestor-red---fire-damage,Dragon Ancestor: Red - Fire Damage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,dragon-ancestor-silver---cold-damage,Dragon Ancestor: Silver - Cold Damage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,dragon-ancestor-white---cold-damage,Dragon Ancestor: White - Cold Damage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,dragon-wings,Dragon Wings,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,druid-ability-score-improvement-1,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,druid-ability-score-improvement-2,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,druid-ability-score-improvement-3,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,druid-ability-score-improvement-4,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,druid-ability-score-improvement-5,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,druid-circle,Druid Circle,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,druid-circle-improvement-1,Druid Circle feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,druid-circle-improvement-2,Druid Circle feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,druid-circle-improvement-3,Druid Circle feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,druid-lands-stride,Land's Stride,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,druid-timeless-body,Timeless Body,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,druidic,Druidic,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-agonizing-blast,Eldritch Invocation: Agonizing Blast,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-armor-of-shadows,Eldritch Invocation: Armor of Shadows,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-ascendant-step,Eldritch Invocation: Ascendant Step,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-beast-speech,Eldritch Invocation: Beast Speech,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-beguiling-influence,Eldritch Invocation: Beguiling Influence,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-bewitching-whispers,Eldritch Invocation: Bewitching Whispers,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-book-of-ancient-secrets,Eldritch Invocation: Book of Ancient Secrets,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-chains-of-carceri,Eldritch Invocation: Chains of Carceri,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-devils-sight,Eldritch Invocation: Devil's Sight,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-dreadful-word,Eldritch Invocation: Dreadful Word,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-eldritch-sight,Eldritch Invocation: Eldritch Sight,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-eldritch-spear,Eldritch Invocation: Eldritch Spear,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-eyes-of-the-rune-keeper,Eldritch Invocation: Eyes of the Rune Keeper,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-fiendish-vigor,Eldritch Invocation: Fiendish Vigor,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-gaze-of-two-minds,Eldritch Invocation: Gaze of Two Minds,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-lifedrinker,Eldritch Invocation: Lifedrinker,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-mask-of-many-faces,Eldritch Invocation: Mask of Many Faces,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-master-of-myriad-forms,Eldritch Invocation: Master of Myriad Forms,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-minions-of-chaos,Eldritch Invocation: Minions of Chaos,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-mire-the-mind,Eldritch Invocation: Mire the Mind,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-misty-visions,Eldritch Invocation: Misty Visions,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-one-with-shadows,Eldritch Invocation: One with Shadows,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-otherworldly-leap,Eldritch Invocation: Otherworldly Leap,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-repelling-blast,Eldritch Invocation: Repelling Blast,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-sculptor-of-flesh,Eldritch Invocation: Sculptor of Flesh,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-sign-of-ill-omen,Eldritch Invocation: Sign of Ill Omen,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-thief-of-five-fates,Eldritch Invocation: Thief of Five Fates,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-thirsting-blade,Eldritch Invocation: Thirsting Blade,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-visions-of-distant-realms,Eldritch Invocation: Visions of Distant Realms,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-voice-of-the-chain-master,Eldritch Invocation: Voice of the Chain Master,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-whispers-of-the-grave,Eldritch Invocation: Whispers of the Grave,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocation-witch-sight,Eldritch Invocation: Witch Sight,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-invocations,Eldritch Invocations,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,eldritch-master,Eldritch Master,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,elemental-affinity,Elemental Affinity,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,elusive,Elusive,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,empowered-evocation,Empowered Evocation,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,empty-body,Empty Body,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,evocation-savant,Evocation Savant,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,extra-attack-1,Extra Attack,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,extra-attack-2,Extra Attack (2),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,extra-attack-3,Extra Attack (3),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fast-hands,Fast Hands,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fast-movement,Fast Movement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,favored-enemy-1-type,Favored Enemy (1 type),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,favored-enemy-2-types,Favored Enemy (2 types),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,favored-enemy-3-enemies,Favored Enemy (3 enemies),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,feral-instinct,Feral Instinct,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,feral-senses,Feral Senses,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fiendish-resilience,Fiendish Resilience,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-ability-score-improvement-1,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-ability-score-improvement-2,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-ability-score-improvement-3,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-ability-score-improvement-4,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-ability-score-improvement-5,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-ability-score-improvement-6,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-ability-score-improvement-7,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-fighting-style,Fighting Style,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-fighting-style-archery,Fighting Style: Archery,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-fighting-style-defense,Fighting Style: Defense,srd51-2018-r2,supported,Fighter feature ID and armor eligibility project +1 AC
+features,fighter-fighting-style-dueling,Fighting Style: Dueling,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-fighting-style-great-weapon-fighting,Fighting Style: Great Weapon Fighting,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-fighting-style-protection,Fighting Style: Protection,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighter-fighting-style-two-weapon-fighting,Fighting Style: Two-Weapon Fighting,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighting-style-defense,Fighting Style: Defense,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighting-style-dueling,Fighting Style: Dueling,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighting-style-great-weapon-fighting,Fighting Style: Great Weapon Fighting,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighting-style-protection,Fighting Style: Protection,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,flexible-casting-converting-spell-slot,Flexible Casting: Converting Spell Slot,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,flexible-casting-creating-spell-slots,Flexible Casting: Creating Spell Slots,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,flurry-of-blows,Flurry of Blows,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,foe-slayer,Foe Slayer,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,font-of-inspiration,Font of Inspiration,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,font-of-magic,Font of Magic,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,frenzy,Frenzy,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,hide-in-plain-sight,Hide in Plain Sight,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,holy-nimbus,Holy Nimbus,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,hunters-prey,Hunter's Prey,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,hunters-prey-colossus-slayer,Hunter's Prey: Colossus Slayer,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,hunters-prey-giant-killer,Hunter's Prey: Giant Killer,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,hunters-prey-horde-breaker,Hunter's Prey: Horde Breaker,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,hurl-through-hell,Hurl Through Hell,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,improved-critical,Improved Critical,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,improved-divine-smite,Improved Divine Smite,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,indomitable-1-use,Indomitable (1 use),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,indomitable-2-uses,Indomitable (2 uses),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,indomitable-3-uses,Indomitable (3 uses),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,indomitable-might,Indomitable Might,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,intimidating-presence,Intimidating Presence,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,jack-of-all-trades,Jack of All Trades,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ki,Ki,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ki-empowered-strikes,Ki Empowered Strikes,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,lay-on-hands,Lay on Hands,srd51-2018-r2,supported,Self healing and action. Other target and cure options remain open.
+features,magical-secrets-1,Magical Secrets,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,magical-secrets-2,Magical Secrets,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,magical-secrets-3,Magical Secrets,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,martial-archetype,Martial Archetype,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,martial-archetype-improvement-1,Martial Archetype feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,martial-archetype-improvement-2,Martial Archetype feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,martial-archetype-improvement-3,Martial Archetype feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,martial-archetype-improvement-4,Martial Archetype feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,martial-arts,Martial Arts,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,metamagic-1,Metamagic,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,metamagic-2,Metamagic,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,metamagic-3,Metamagic,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,metamagic-careful-spell,Metamagic: Careful Spell,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,metamagic-distant-spell,Metamagic: Distant Spell,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,metamagic-empowered-spell,Metamagic: Empowered Spell,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,metamagic-extended-spell,Metamagic: Extended Spell,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,metamagic-heightened-spell,Metamagic: Heightened Spell,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,metamagic-quickened-spell,Metamagic: Quickened Spell,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,metamagic-subtle-spell,Metamagic: Subtle Spell,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,metamagic-twinned-spell,Metamagic: Twinned Spell,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,mindless-rage,Mindless Rage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,monastic-tradition,Monastic Tradition,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,monastic-tradition-improvement-1,Monastic Tradition feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,monastic-tradition-improvement-2,Monastic Tradition feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,monastic-tradition-improvement-3,Monastic Tradition feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,monk-ability-score-improvement-1,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,monk-ability-score-improvement-2,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,monk-ability-score-improvement-3,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,monk-ability-score-improvement-4,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,monk-ability-score-improvement-5,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,monk-evasion,Evasion,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,monk-extra-attack,Extra Attack,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,monk-timeless-body,Timeless Body,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,monk-unarmored-defense,Unarmored Defense,srd51-2018-r2,supported,Unarmored AC with Wisdom and no shield
+features,multiattack,Multiattack,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,multiattack-volley,Multiattack: Volley,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,multiattack-whirlwind-attack,Multiattack: Whirlwind Attack,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,mystic-arcanum-6th-level,Mystic Arcanum (6th level),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,mystic-arcanum-7th-level,Mystic Arcanum (7th level),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,mystic-arcanum-8th-level,Mystic Arcanum (8th level),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,mystic-arcanum-9th-level,Mystic Arcanum (9th level),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,natural-explorer-1-terrain-type,Natural Explorer (1 terrain type),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,natural-explorer-2-terrain-types,Natural Explorer (2 terrain types),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,natural-explorer-3-terrain-types,Natural Explorer (3 terrain types),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,natural-recovery,Natural Recovery,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,natures-sanctuary,Nature's Sanctuary,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,natures-ward,Nature's Ward,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,oath-spells,Oath Spells,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,open-hand-technique,Open Hand Technique,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,otherworldly-patron,Otherworldly Patron,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,otherworldly-patron-improvement-1,Otherworldly Patron feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,otherworldly-patron-improvement-2,Otherworldly Patron feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,otherworldly-patron-improvement-3,Otherworldly Patron feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,overchannel,Overchannel,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,pact-boon,Pact Boon,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,pact-magic,Pact Magic,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,pact-of-the-blade,Pact of the Blade,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,pact-of-the-chain,Pact of the Chain,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,pact-of-the-tome,Pact of the Tome,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,paladin-ability-score-improvement-1,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,paladin-ability-score-improvement-2,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,paladin-ability-score-improvement-3,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,paladin-ability-score-improvement-4,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,paladin-ability-score-improvement-5,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,paladin-extra-attack,Extra Attack,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,paladin-fighting-style,Fighting Style,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,patient-defense,Patient Defense,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,peerless-skill,Peerless Skill,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,perfect-self,Perfect Self,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,persistent-rage,Persistent Rage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,potent-cantrip,Potent Cantrip,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,primal-champion,Primal Champion,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,primal-path,Primal Path,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,primal-path-improvement-1,Path feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,primal-path-improvement-2,Path feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,primal-path-improvement-3,Path feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,primeval-awareness,Primeval Awareness,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,purity-of-body,Purity of Body,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,purity-of-spirit,Purity of Spirit,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,quivering-palm,Quivering Palm,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,rage,Rage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-ability-score-improvement-1,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-ability-score-improvement-2,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-ability-score-improvement-3,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-ability-score-improvement-4,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-ability-score-improvement-5,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-archetype,Ranger Archetype,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-archetype-improvement-1,Ranger Archetype feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-archetype-improvement-2,Ranger Archetype feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-archetype-improvement-3,Ranger Archetype feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-extra-attack,Extra Attack,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-fighting-style,Fighting Style,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-fighting-style-archery,Fighting Style: Archery,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-fighting-style-defense,Fighting Style: Defense,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-fighting-style-dueling,Fighting Style: Dueling,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-fighting-style-two-weapon-fighting,Fighting Style: Two-Weapon Fighting,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-lands-stride,Land's Stride,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,reckless-attack,Reckless Attack,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,relentless-rage,Relentless Rage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,reliable-talent,Reliable Talent,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,remarkable-athlete,Remarkable Athlete,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,retaliation,Retaliation,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,rogue-ability-score-improvement-1,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,rogue-ability-score-improvement-2,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,rogue-ability-score-improvement-3,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,rogue-ability-score-improvement-4,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,rogue-ability-score-improvement-5,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,rogue-ability-score-improvement-6,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,rogue-evasion,Evasion,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,rogue-expertise-1,Expertise,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,rogue-expertise-2,Expertise,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,roguish-archetype,Roguish Archetype,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,roguish-archetype-improvement-1,Roguish Archetype feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,roguish-archetype-improvement-2,Roguish Archetype feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,roguish-archetype-improvement-3,Roguish Archetype feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sacred-oath,Sacred Oath,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sacred-oath-improvement-1,Sacred Oath feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sacred-oath-improvement-2,Sacred Oath feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sacred-oath-improvement-3,Sacred Oath feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sculpt-spells,Sculpt Spells,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,second-story-work,Second-Story Work,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,second-wind,Second Wind,srd51-2018-r2,supported,Self healing and bonus action. Stores preserve use and rest accounting.
+features,signature-spell,Signature Spell,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,slippery-mind,Slippery Mind,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,slow-fall,Slow Fall,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sneak-attack,Sneak Attack,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,song-of-rest-d10,Song of Rest (d10),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,song-of-rest-d12,Song of Rest (d12),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,song-of-rest-d6,Song of Rest (d6),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,song-of-rest-d8,Song of Rest (d8),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sorcerer-ability-score-improvement-1,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sorcerer-ability-score-improvement-2,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sorcerer-ability-score-improvement-3,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sorcerer-ability-score-improvement-4,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sorcerer-ability-score-improvement-5,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sorcerous-origin,Sorcerous Origin,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sorcerous-origin-improvement-1,Sorcerous Origin feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sorcerous-origin-improvement-2,Sorcerous Origin feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sorcerous-origin-improvement-3,Sorcerous Origin feature,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,sorcerous-restoration,Sorcerous Restoration,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,spell-mastery,Spell Mastery,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,spellcasting-bard,Spellcasting: Bard,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,spellcasting-cleric,Spellcasting: Cleric,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,spellcasting-druid,Spellcasting: Druid,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,spellcasting-paladin,Spellcasting: Paladin,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,spellcasting-ranger,Spellcasting: Ranger,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,spellcasting-sorcerer,Spellcasting: Sorcerer,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,spellcasting-wizard,Spellcasting: Wizard,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,step-of-the-wind,Step of the Wind,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,stillness-of-mind,Stillness of Mind,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,stroke-of-luck,Stroke of Luck,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,stunning-strike,Stunning Strike,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,superior-critical,Superior Critical,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,superior-hunters-defense,Superior Hunter's Defense,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,superior-hunters-defense-evasion,Superior Hunter's Defense: Evasion,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,superior-hunters-defense-stand-against-the-tide,Superior Hunter's Defense: Stand Against the Tide,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,superior-hunters-defense-uncanny-dodge,Superior Hunter's Defense: Uncanny Dodge,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,superior-inspiration,Superior Inspiration,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,supreme-healing,Supreme Healing,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,supreme-sneak,Supreme Sneak,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,survivor,Survivor,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,thiefs-reflexes,Thief's Reflexes,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,thieves-cant,Thieves' Cant,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,tongue-of-the-sun-and-moon,Tongue of the Sun and Moon,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,tranquility,Tranquility,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,unarmored-movement-1,Unarmored Movement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,unarmored-movement-2,Unarmored Movement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,uncanny-dodge,Uncanny Dodge,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,use-magic-device,Use Magic Device,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,vanish,Vanish,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,warlock-ability-score-improvement-1,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,warlock-ability-score-improvement-2,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,warlock-ability-score-improvement-3,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,warlock-ability-score-improvement-4,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,warlock-ability-score-improvement-5,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,wholeness-of-body,Wholeness of Body,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,wild-shape-cr-1-2-or-below-no-flying-speed,"Wild Shape (CR 1/2 or below, no flying speed)",srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,wild-shape-cr-1-4-or-below-no-flying-or-swim-speed,"Wild Shape (CR 1/4 or below, no flying or swim speed)",srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,wild-shape-cr-1-or-below,Wild Shape (CR 1 or below),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,wizard-ability-score-improvement-1,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,wizard-ability-score-improvement-2,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,wizard-ability-score-improvement-3,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,wizard-ability-score-improvement-4,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,wizard-ability-score-improvement-5,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+proficiencies,alchemists-supplies,Alchemist's Supplies,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,all-armor,All armor,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,bagpipes,Bagpipes,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,battleaxes,Battleaxes,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,blowguns,Blowguns,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,breastplate,Breastplate,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,brewers-supplies,Brewer's Supplies,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,calligraphers-supplies,Calligrapher's Supplies,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,carpenters-tools,Carpenter's Tools,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,cartographers-tools,Cartographer's Tools,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,chain-mail,Chain Mail,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,chain-shirt,Chain Shirt,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,clubs,Clubs,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,cobblers-tools,Cobbler's Tools,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,cooks-utensils,Cook's utensils,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,crossbows-heavy,"Crossbows, heavy",srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,crossbows-light,"Crossbows, light",srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,daggers,Daggers,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,darts,Darts,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,dice-set,Dice Set,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,disguise-kit,Disguise Kit,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,drum,Drum,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,dulcimer,Dulcimer,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,flails,Flails,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,flute,Flute,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,forgery-kit,Forgery Kit,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,glaives,Glaives,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,glassblowers-tools,Glassblower's Tools,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,greataxes,Greataxes,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,greatclubs,Greatclubs,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,greatswords,Greatswords,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,halberds,Halberds,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,half-plate-armor,Half Plate Armor,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,hand-crossbows,Hand crossbows,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,handaxes,Handaxes,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,heavy-armor,Heavy Armor,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,herbalism-kit,Herbalism Kit,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,hide-armor,Hide Armor,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,horn,Horn,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,javelins,Javelins,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,jewelers-tools,Jeweler's Tools,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,lances,Lances,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,land-vehicles,Land Vehicles,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,leather-armor,Leather Armor,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,leatherworkers-tools,Leatherworker's Tools,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,light-armor,Light Armor,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,light-hammers,Light hammers,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,longbows,Longbows,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,longswords,Longswords,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,lute,Lute,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,lyre,Lyre,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,maces,Maces,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,martial-weapons,Martial Weapons,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,masons-tools,Mason's Tools,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,mauls,Mauls,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,medium-armor,Medium Armor,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,morningstars,Morningstars,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,navigators-tools,Navigator's Tools,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,nets,Nets,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,padded-armor,Padded Armor,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,painters-supplies,Painter's Supplies,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,pan-flute,Pan flute,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,pikes,Pikes,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,plate-armor,Plate Armor,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,playing-card-set,Playing Card Set,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,poisoners-kit,Poisoner's Kit,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,potters-tools,Potter's Tools,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,quarterstaffs,Quarterstaffs,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,rapiers,Rapiers,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,ring-mail,Ring Mail,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,saving-throw-cha,Saving Throw: CHA,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,saving-throw-con,Saving Throw: CON,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,saving-throw-dex,Saving Throw: DEX,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,saving-throw-int,Saving Throw: INT,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,saving-throw-str,Saving Throw: STR,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,saving-throw-wis,Saving Throw: WIS,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,scale-mail,Scale Mail,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,scimitars,Scimitars,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,shawm,Shawm,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,shields,Shields,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,shortbows,Shortbows,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,shortswords,Shortswords,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,sickles,Sickles,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,simple-weapons,Simple Weapons,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-acrobatics,Skill: Acrobatics,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-animal-handling,Skill: Animal Handling,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-arcana,Skill: Arcana,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-athletics,Skill: Athletics,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-deception,Skill: Deception,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-history,Skill: History,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-insight,Skill: Insight,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-intimidation,Skill: Intimidation,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-investigation,Skill: Investigation,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-medicine,Skill: Medicine,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-nature,Skill: Nature,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-perception,Skill: Perception,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-performance,Skill: Performance,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-persuasion,Skill: Persuasion,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-religion,Skill: Religion,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-sleight-of-hand,Skill: Sleight of Hand,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-stealth,Skill: Stealth,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,skill-survival,Skill: Survival,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,slings,Slings,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,smiths-tools,Smith's Tools,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,spears,Spears,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,splint-armor,Splint Armor,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,studded-leather-armor,Studded Leather Armor,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,thieves-tools,Thieves' Tools,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,tinkers-tools,Tinker's Tools,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,tridents,Tridents,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,viol,Viol,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,war-picks,War picks,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,warhammers,Warhammers,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,water-vehicles,Water Vehicles,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,weavers-tools,Weaver's Tools,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,whips,Whips,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+proficiencies,woodcarvers-tools,Woodcarver's Tools,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+subclasses,berserker,Berserker,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+subclasses,champion,Champion,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+subclasses,devotion,Devotion,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+subclasses,draconic,Draconic,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+subclasses,evocation,Evocation,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+subclasses,fiend,Fiend,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+subclasses,hunter,Hunter,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+subclasses,land,Land,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+subclasses,life,Life,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+subclasses,lore,Lore,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+subclasses,open-hand,Open Hand,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+subclasses,thief,Thief,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
+traits,artificers-lore,Artificer's Lore,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,brave,Brave,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,breath-weapon,Breath Weapon,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,damage-resistance,Damage Resistance,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,darkvision,Darkvision,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,draconic-ancestry,Draconic Ancestry,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,draconic-ancestry-black,Draconic Ancestry (Black),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,draconic-ancestry-blue,Draconic Ancestry (Blue),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,draconic-ancestry-brass,Draconic Ancestry (Brass),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,draconic-ancestry-bronze,Draconic Ancestry (Bronze),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,draconic-ancestry-copper,Draconic Ancestry (Copper),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,draconic-ancestry-gold,Draconic Ancestry (Gold),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,draconic-ancestry-green,Draconic Ancestry (Green),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,draconic-ancestry-red,Draconic Ancestry (Red),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,draconic-ancestry-silver,Draconic Ancestry (Silver),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,draconic-ancestry-white,Draconic Ancestry (White),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,dwarven-armor-training,Dwarven Armor Training,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,dwarven-combat-training,Dwarven Combat Training,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,dwarven-resilience,Dwarven Resilience,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,dwarven-toughness,Dwarven Toughness,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,elf-weapon-training,Elf Weapon Training,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,extra-language,Extra Language,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,fey-ancestry,Fey Ancestry,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,fleet-of-foot,Fleet of Foot,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,gnome-cunning,Gnome Cunning,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,halfling-nimbleness,Halfling Nimbleness,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,hellish-resistance,Hellish Resistance,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,high-elf-cantrip,High Elf Cantrip,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,infernal-legacy,Infernal Legacy,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,keen-senses,Keen Senses,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,lucky,Lucky,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,mask-of-the-wild,Mask of the Wild,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,menacing,Menacing,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,naturally-stealthy,Naturally Stealthy,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,relentless-endurance,Relentless Endurance,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,savage-attacks,Savage Attacks,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,skill-versatility,Skill Versatility,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,stonecunning,Stonecunning,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,stout-resilience,Stout Resilience,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,tinker,Tinker,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,tool-proficiency,Tool Proficiency,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,trance,Trance,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
