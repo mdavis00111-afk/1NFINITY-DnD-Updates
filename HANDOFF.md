@@ -2,6 +2,8 @@
 
 ## Combat artwork and lineup checkpoint
 
+Published as v0.0.50. The public updater and all changed downloads were verified. The owner can continue with the Windows playtest in NEXT_CHAT.md.
+
 Codex on Linux, branch `fix/active-combat-panel`, based on `8766e4a`. The owner reported that v0.0.49 went back to the normal Adventure layout after accepting the lineup. The turn log records confirmed participants, committed initiative, a Combat DM opening and an NPC turn. The NPC had no recorded weapon for the narrated attack, and inbound translation produced no executable action.
 
 The checkpoint mounts a dedicated full-screen Combat view while the encounter is active. The view uses the original Combat artwork from `docs/art/combat_interface_reference.png`, with live character, transcript, initiative, turn, encounter and roll information. The existing input, menu and controls move back to Adventure after combat. End Turn uses Godot's existing turn lifecycle. Each lineup side can roll a draft NPC locally. Confirmation writes the selected draft through the existing actor and initiative pipeline. Discarding the draft adds no actor to the campaign. The Combat DM is reminded to use recorded capabilities or pass. Victory and Withdraw use the original art without window chrome. Death retains its original art and uses the saved recovery destination.

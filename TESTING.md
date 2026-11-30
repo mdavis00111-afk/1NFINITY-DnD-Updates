@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## Alpha 0.0.50 live publication
+
+The public updater serves v0.0.50 from publication `9a64c56` and pins source `692706d756395bf286e6756d26a6d262622a6df4`. All 603 manifest entries match the pinned tree. All ten changed downloads match the manifest hashes, including the two artwork files and both version stamps. The packaged game differs from the verified candidate `fa07ab4` only in those stamps. Windows and live Gemini acceptance are pending. [Packaging workflow](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46354027766)
+
 ## Active Combat workspace checkpoint
 
 Godot 4.7.2 Linux passed a clean project import. The native X11 modes `lineup-review`, `shared-combat`, `escape-outcome` and `portraits-and-loss` passed with isolated user data, SQLite through the disposable Linux bridge and scripted AI replies. The lineup test checked that Roll New creates no saved actor before confirmation, the confirmed draft joins its selected side, initiative commits, and the dedicated Combat workspace opens. Native viewport captures of YOU vs THEM, Active Combat, Victory/Loot, Withdraw and Death were checked against the supplied artwork. Both distributed PNGs are byte-identical to the owner's originals. A fourth ally scrolls within its own roster while three opponents fit on screen.
