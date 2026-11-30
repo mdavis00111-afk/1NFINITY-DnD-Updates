@@ -1,5 +1,11 @@
 # Active development handoff
 
+## Owner portrait grids
+
+Codex Cloud Linux prepared `fix/classified-portrait-grids` from `94f5ecb`. Scope is `game/assets/portraits/grids/catalogue.json`, `game/players/portrait_grid.gd` and the existing `portrait_art.gd` loader. The vision catalogue covers every tile in grids 1, 3, 4 and 5. Grids 3 and 5 appeared twice in the supplied previews. The sheet originals were visible in chat only and could not be read as binary files from the workspace or Git.
+
+Next: add the original four sheets under `game/assets/portraits/grids/` as `grid-1.png`, `grid-3.png`, `grid-4.png` and `grid-5.png`, or use the corresponding WebP or JPEG extension. Check separator and border exclusion with the actual art, verify the player and NPC GUI, and include each newly shipped path in the packaging request after the asset scope is complete. Live version 0.0.44.
+
 ## Contextual gameplay and campaign cartography
 
 Codex Cloud Linux continued from `4d22d38` on `fix/contextual-turns-cartography`. Runtime scope covers campaign opening and mapping, the existing semantic adapter/controller and policy, interaction projection, NPC transfer and generation, and the existing world store and geography reconciler. The candidate carries a contextual cartography fixture, adapted map/arrival and input reference assertions, and an attributed 2014 Guard core record. The live updater serves 0.0.44 at publication `9f607a9` from `e121a859288ac2f265a2aa3ff385e859eabb07e8`. Eleven Godot Linux checks passed. All 594 Git blob hashes and both served version stamps were verified. Windows and live Gemini remain owner acceptance checks. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46335411241)

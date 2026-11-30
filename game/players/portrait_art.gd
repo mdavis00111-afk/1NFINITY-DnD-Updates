@@ -1,5 +1,6 @@
 extends RefCounted
 ## Shared, presentation-only portrait fallback, cropped from the approved sheet art.
+const GRID = preload("res://players/portrait_grid.gd")
 const SAMPLE = preload("res://art/sheet_reference.jpg")
 const ROOT = "res://assets/portraits/"
 const RACES = ["human","elf","dwarf","halfling","gnome","half_elf","half_orc","tiefling","dragonborn"]
@@ -20,6 +21,9 @@ static func path_for(record: Dictionary, template: Dictionary = {}) -> String:
 	var gender=slug(data.get("sex",data.get("gender","")))
 	var occupation=slug(data.get("occupation",""))
 	var creature=slug(template.get("index",data.get("creature_id","")))
+	var classified=GRID.path_for(data,template)
+	if not classified.is_empty():
+		return classified
 	var candidates: Array[String]=[]
 	if race in RACES and gender in ["female","male"] and not profession.is_empty():
 		candidates.append("player/"+race+"_"+profession+"_"+gender)
@@ -40,9 +44,16 @@ static func path_for(record: Dictionary, template: Dictionary = {}) -> String:
 		var path=ROOT+candidate+".webp"
 		if ResourceLoader.exists(path,"Texture2D"):
 			return path
+	classified=GRID.path_for(data,template,true)
+	if not classified.is_empty():
+		return classified
 	return "res://themes/parts/portrait_empty.png" if not template.is_empty() else ""
 
 static func texture_for(path: String = "") -> Texture2D:
+	if path.begins_with(GRID.PREFIX):
+		var atlas=GRID.texture_for(path)
+		if atlas!=null:
+			return atlas
 	if path.begins_with("res://") and ResourceLoader.exists(path,"Texture2D"):
 		return load(path)
 	if not path.is_empty() and FileAccess.file_exists(path):

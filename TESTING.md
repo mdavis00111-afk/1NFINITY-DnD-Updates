@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## Classified portrait grid candidate
+
+Godot 4.7.2 Linux used a disposable project with four synthetic sheets sized to the visible grid proportions. It imported all four, built 400 tile views, and verified representative player race/class/gender, NPC occupation/gender, and creature choices. It verified stable NPC allocation, custom portrait precedence, and invalid tile rejection. This exercises the selection and atlas loading logic. The existing `python3 design/tools/run_linux_smoke.py --semantic-mode portraits-and-loss semantic_integration` passed with the original bundled art. Actual source cropping and a rendered visual review require the four original sheets.
+
 ## Alpha 0.0.44 live publication
 
 The release workflow published `9f607a9` and the public updater pins `e121a859288ac2f265a2aa3ff385e859eabb07e8`. The public manifest matches the branch and the full 594-blob source tree. Seven direct downloads, including both version stamps and the changed translator, campaign, map and Guard files, matched their manifest hashes. The packaged game differs from the tested candidate only in the two version stamps. [Packaging run](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46335411241)

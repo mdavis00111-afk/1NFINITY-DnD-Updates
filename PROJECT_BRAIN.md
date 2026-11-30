@@ -4,6 +4,8 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance
 
+The portrait-grid candidate adds an offline visual catalogue for 400 proposed portrait matches across the four distinct owner previews, Grids 1, 3, 4 and 5. Godot resolves presentation-only tile references through its existing portrait loader. The original sheet binaries are required before final crop verification and publication. See HANDOFF.md.
+
 The owner authorized bounded prior-turn references and a separate Gemini mapper alongside the shared translator. The current player input and current DM reply alone can authorize new operations. Recent role-scoped turns resolve references. The mapper proposes geography in an independent request, and Godot binds discoveries to evidence, validates and saves approximate geometry, and executes travel. A new opening establishes the surrounding area at the map origin. Confirmed arrival supplies the place’s saved facts and local history to the Adventure DM. See HANDOFF.md and TESTING.md.
 
 Owner 0.0.43 live playtest evidence and independent Codex investigation request: [review the three logs](docs/diagnostics/0.0.43/CODEX_REVIEW.md). Owner reports good narration/interactions, repeated simple actions, no combat trigger and missing map locations. Evidence-only handoff; no implementation or release authorized. Earlier draft brief withdrawn; verify actual current implementation before proposing a fix.
