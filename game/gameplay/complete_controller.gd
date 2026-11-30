@@ -404,7 +404,7 @@ func finish(status_code: String,message: String) -> void:
 	var work=data["work"].duplicate(true)
 	var job=work["active"]
 	work["last"]={"request_id":job["intent"]["request_id"],"status":status_code,"text":job["intent"]["args"].get("text",""),"message":message}
-	if job.get("chat_refusal",false) or (status_code=="committed" and job.get("outbound_direct",false) and not job.get("direct_narrative",false) and job.get("tool",{}).get("kind")!="encounter_advance" and DTO.bounded_text(work["last"]["text"],2000)):
+	if job.get("chat_refusal",false) or (status_code=="rejected" and job.get("outbound_direct",false)) or (status_code=="committed" and job.get("outbound_direct",false) and not job.get("direct_narrative",false) and job.get("tool",{}).get("kind")!="encounter_advance" and DTO.bounded_text(work["last"]["text"],2000)):
 		var events: Array=committed_view.get("events",[])
 		work["last"]["table_reply"]={"after":0 if events.is_empty() else events.back().get("id",0),"turn":data["state"]["turn"]}
 	if job.has("npc_handoff"):

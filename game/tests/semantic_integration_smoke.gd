@@ -722,6 +722,7 @@ func contextual_cartography_case(id: String,npc: String,opening_event: int) -> v
 	reply({"player_transfer":payment})
 	if not await pump("narrate"):
 		return
+	expect(session.token(id)["actor"]["coins"]["gp"]==4,"Agreed payment settles before the DM sees it")
 	var paid="Mara accepts the gold piece."
 	payment["evidence"]=paid
 	if not await return_prose(paid,{"operations":[payment]}) or not await pump("idle"):
@@ -1635,9 +1636,12 @@ func shared_combat_case(id: String,npc: String) -> void:
 			if not await pump("interpret"):
 				return
 			reply({"direct_operation":{"kind":"roll_dice","args":{"count":1,"sides":20,"modifier":0}}})
-			if not await pump("idle"):
+			if not await pump("narrate"):
 				return
-			expect(outbound.size()-calls==1 and session.settlement(id,roll_request["request_id"]).get("status")=="committed","Self-contained combat roll uses one translator call")
+			expect(session.settlement(id,roll_request["request_id"]).get("status")=="committed","Combat roll settles before narration")
+			if not await return_prose("The die comes to rest.",{}) or not await pump("idle"):
+				return
+			expect(outbound.size()-calls==3,"Combat roll has one narration exchange")
 			var shove = "I shove Mara away from the table."
 			var shove_prose = "Mara stumbles back against a chair and catches her balance."
 			var before_shove = session.encounter_read(id)["encounter"]
@@ -1696,7 +1700,7 @@ func shared_combat_case(id: String,npc: String) -> void:
 			expect(ctrl.submit(pipeline_intent(id,wait_text)).get("ok",false),"Player can wait through the turn while hiding")
 			if not await pump("interpret"):
 				return
-			reply({"direct_operation":{"kind":"encounter_advance","args":{"encounter_id":e["id"],"active_actor_id":player},"evidence":"I stay hidden"}})
+			reply({"direct_operation":{"kind":"encounter_advance","args":{"encounter_id":e["id"],"active_actor_id":player}}})
 			if not await pump("narrate"):
 				return
 			expect(outbound.back()["prompt"].contains(counter) and not outbound.back()["prompt"].contains("blue ledger") and ctrl.inspect_dm_packet()["player_text"]==wait_text,"Combat receives the wait and its own recent dialogue")
@@ -1898,7 +1902,7 @@ func adventure_schema_recovery(id: String) -> bool:
 	var generation: Dictionary = body["generationConfig"]
 	expect(generation.get("responseMimeType")=="application/json" and not generation.has("responseJsonSchema"),"Adventure uses JSON mode without provider constraints that produced empty operation objects")
 	var geography: Dictionary=ctrl.adapter.payload["geography_fields"]
-	expect(geography.size()==7 and geography["place"]["subject"]=="ref" and geography["route"]["distance_miles"]=="number|null" and JSON.stringify(geography).length()<2000 and outbound.back()["prompt"].contains("A player debit must match player_transfer"),"Compact geography fields and consent stay in the translator prompt")
+	expect(geography.size()==7 and geography["place"]["subject"]=="ref" and geography["route"]["distance_miles"]=="number|null" and JSON.stringify(geography).length()<2000 and outbound.back()["prompt"].contains("A player debit must match the current player_transfer"),"Compact geography fields and consent stay in the translator prompt")
 	var transport = ctrl.adapter.transport
 	transport.diagnostic = {"category":"schema_rejected","http_result":0,"http_status":400}
 	transport.completed.emit(false,"Gemini HTTP 400. The specified schema produces a constraint that has too many states for serving.")
@@ -1929,7 +1933,7 @@ func translator_history_case(id: String) -> bool:
 			return false
 		var reference: Array=ctrl.adapter.payload["recent_reference"].duplicate(true)
 		if index==6:
-			expect(reference==earlier.slice(-5),"Outbound has the five newest messages, verbatim and in order")
+			expect(reference==earlier.slice(-10),"Outbound has five messages per speaker, verbatim and in order")
 			expect(ctrl.adapter.payload["intent"]["args"]["text"]==player_text,"Current outbound player text remains separate")
 		reply({})
 		if not await pump("narrate"):
@@ -1938,7 +1942,7 @@ func translator_history_case(id: String) -> bool:
 		if not await pump("inbound"):
 			return false
 		if index==6:
-			expect(ctrl.adapter.payload["recent_reference"]==(reference+[{"speaker":"player","text":player_text}]).slice(-5) and ctrl.adapter.payload["text"]==dm_text,"Inbound puts the current DM reply after the last five messages")
+			expect(ctrl.adapter.payload["recent_reference"]==ctrl.bound_translator_history(reference+[{"speaker":"player","text":player_text}]) and ctrl.adapter.payload["text"]==dm_text,"Inbound puts the current DM reply after five messages per speaker")
 		reply({})
 		if not await pump("idle"):
 			return false
@@ -1960,9 +1964,12 @@ func shared_adventure_case(id: String) -> void:
 		return
 	expect(outbound.back()["prompt"].contains("item_use"),"Outbound catalogue exposes item use")
 	reply({"items":["Potion of Healing"],"required_items":["Potion of Healing"],"direct_operation":{"kind":"item_use","args":{"instance_id":potion[0]["instance_id"],"quantity":1,"target_id":actor_id}}})
-	if not await pump("idle"):
+	if not await pump("narrate"):
 		return
-	expect(outbound.size()-calls==1 and session.token(id)["actor"]["combat"]["hp_current"]>4,"Potion heals in Godot with one translator call")
+	expect(session.token(id)["actor"]["combat"]["hp_current"]>4,"Potion heals in Godot before narration")
+	if not await return_prose("The potion is consumed.",{}) or not await pump("idle"):
+		return
+	expect(outbound.size()-calls==3,"Potion has one Adventure exchange")
 	expect(not ctrl.view["interaction_extension"]["inventory_instances"].any(func(row): return row["instance_id"]==potion[0]["instance_id"]),"GUI projection drops consumed potion")
 	for test in [
 		["I drink another healing potion.",{"items":["Potion of Healing"],"required_items":["Potion of Healing"]},"do not have"],
@@ -1996,9 +2003,12 @@ func shared_adventure_case(id: String) -> void:
 	if not await pump("interpret"):
 		return
 	reply({"spells":["Cure Wounds"],"required_spells":["Cure Wounds"],"direct_operation":{"kind":"spell_cast","args":{"spell_id":"cure-wounds","source":"auto","slot_level":null,"target_id":actor_id}}})
-	if not await pump("idle"):
+	if not await pump("narrate"):
 		return
-	expect(outbound.size()-calls==1 and session.token(id)["actor"]["spellcasting"]["slots"]["1"]["spent"]==1,"Godot checks prepared spell and expends a slot without narration")
+	expect(session.token(id)["actor"]["spellcasting"]["slots"]["1"]["spent"]==1,"Godot spends the slot before narration")
+	if not await return_prose("Your wounds close.",{}) or not await pump("idle"):
+		return
+	expect(outbound.size()-calls==3,"Spell has one Adventure exchange")
 
 	var dice = {"kind":"roll_dice","args":{"count":1,"sides":20,"modifier":0}}
 	calls=outbound.size()
@@ -2007,16 +2017,20 @@ func shared_adventure_case(id: String) -> void:
 	if not await pump("interpret"):
 		return
 	reply({"commands":[dice,{"kind":"roll_dice","args":{"count":2,"sides":6,"modifier":0}}]})
-	if not await pump("idle"):
+	if not await pump("narrate"):
 		return
-	expect(outbound.size()-calls==1 and session.settlement(id,ordered["request_id"])["status"]=="committed" and ctrl.status.contains("Dice total"),"Ordered standalone actions settle without DM")
+	var ordered_brief = ctrl.inspect_dm_packet()
+	expect(session.settlement(id,ordered["request_id"])["status"]=="committed" and ordered_brief["verified_steps"].size()==1 and ordered_brief["concise_outcome"].has("total"),"Both ordered rolls settle before the DM receives their results")
+	if not await return_prose("Both rolls are complete.",{}) or not await pump("idle"):
+		return
+	expect(outbound.size()-calls==3,"Ordered actions have one Adventure exchange")
 
 	var narration = "Mara tells you the watch changes at dusk."
 	calls=outbound.size()
 	expect(ctrl.submit(pipeline_intent(id,"Roll a d20 and ask Mara about the watch.")).get("ok",false),"Mixed intent accepted")
 	if not await pump("interpret"):
 		return
-	reply({"direct_operation":{"kind":dice["kind"],"args":dice["args"],"evidence":"Roll a d20"}})
+	reply({"direct_operation":dice})
 	if not await pump("narrate"):
 		return
 	expect(ctrl.last_dm_packet["concise_outcome"].has("total"),"Mixed DM packet carries verified Godot roll")

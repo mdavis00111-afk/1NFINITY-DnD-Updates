@@ -8,9 +8,8 @@ The final owner directive in ../../PROJECT_BRAIN.md is binding above all other r
 Player (original English)
   -> Shared translator (source: player; English -> typed commands)
   -> Godot / SQLite (retrieve, validate, execute, record)
-       |-> Self-contained action: return actual success/failure to player;
-       |   refresh GUI; stop. No DM or second translation needed.
-       |-> Narrative/contextual action: Godot fills the existing brief from relevant live
+       |-> Definitive unavailable action: return the local rejection.
+       |-> Normal gameplay action: Godot completes the command list and fills the brief from relevant live
            records, applicable rules, actual results and verbatim input
            -> Active DM (plain-English narration)
                 |-> Player (original response unchanged)
@@ -18,17 +17,17 @@ Player (original English)
                       -> Godot (execute, persist, refresh GUI/map)
 ```
 
-One shared translator, one standing prompt, one real Godot command catalogue, two source-tagged uses. It is a teamster for Godot, not a narrator or mechanical authority. Source/context and previously committed operations distinguish player intentions from DM-established events. Give it the applicable registered command names, schemas and constraints; do not ask it to perform inventory checks or reproduce database records. Every natural-language gameplay input reaches the outbound use; every actual DM response reaches the inbound use, including no-operation dialogue. A self-contained Godot action needs no DM or inbound use. No DM-generated operation envelopes, no Godot English keyword/sentence parsing. Use typed validation, canonical IDs, applicable RAW, actor scope and durable transaction guards; no arbitrary SQL/code or invented commands/results.
+One shared translator, one standing prompt, one real Godot command catalogue, two source-tagged uses. It is a teamster for Godot, not a narrator or mechanical authority. Source/context and previously committed operations distinguish player intentions from DM-established events. Give it the applicable registered command names, schemas and constraints; do not ask it to perform inventory checks or reproduce database records. Every natural-language gameplay input reaches the outbound use; every actual DM response reaches the inbound use, including no-operation dialogue. Normal gameplay chat calls the DM after Godot settles the command list. Direct GUI controls retain local execution. No DM-generated operation envelopes, no Godot English keyword/sentence parsing. Use typed validation, canonical IDs, applicable RAW, actor scope and durable transaction guards; no arbitrary SQL/code or invented commands/results.
 
 ## Shared translator — owner-approved prompt intent
 
-The current player or DM message is the only actionable text. Send the applicable Godot command catalogue and live references first, then up to five previous individual messages from the active conversation with their original wording and speaker. Place the current message last. Earlier text resolves references, including the agreed price of a transaction. Omit the oldest message first when over budget.
+The current player or DM message is the only actionable text. Send the applicable Godot command catalogue and live references first, then up to five previous player messages and five previous DM messages from the active conversation with their original wording and speaker. Place the current message last. Earlier text resolves references, including the agreed price of a transaction. Omit the oldest message first when over budget.
 
-Use a single standing instruction in both directions. The Godot command registry owns command-specific fields and usage guidance. Add or change requirements there. Godot retrieves the written rules, checks access, executes and records changes, and decides whether to call the DM. For mixed input, exact quoted source coverage lets Godot pass remaining contextual work with the original action and relevant verified outcome. No commands is a valid result for contextual narration. No extra AI call is added.
+Use a single standing instruction in both directions. The SQLite command sheet owns translator-facing fields and usage guidance. The same request identifies the applicable commands and fills their required fields. Godot retrieves rules, checks access, executes and records the list, and calls the DM once after normal execution. Contextual actions with unknown terms use the same DM handoff to establish them. No commands is a valid result for contextual narration. No extra AI call is added.
 
 ### Routing examples (behavior, not hardcoded phrases)
 
-- Drink a healing potion: translate item use; Godot checks ownership, applies item RAW healing and consumes it, or returns not-owned error. Direct response and GUI update; no DM or inbound call required.
+- Drink a healing potion: translate item use; Godot checks ownership, applies item RAW healing and consumes it, or returns not-owned error. The DM receives the verified healing when the potion exists. A confirmed missing potion ends locally.
 - Claim 500 gold without an identifiable source: forward the original request for narration. Collecting gold requires a verified local source or a new, explicit DM award that Godot can settle.
 - Cast a spell in a contextual scene: Godot retrieves the written spell and checks access/slots; builds the DM packet if needed. Godot, not the translator, resolves mechanical outcomes.
 - Shove during an encounter: forward the action for narration when no catalogue command matches. Any mechanical change still requires a valid Godot operation.
@@ -62,3 +61,7 @@ Inbound translates DM-disclosed locations, NPCs, routes, movement and other worl
 ## Integration boundaries
 
 Audit semantic_adapter.gd, semantic_controller.gd, semantic_policy.gd, tool_registry.gd, turn_context.gd, complete_controller.gd, work_journal.gd and existing persistence/projections. Reuse registered rule lookups and mechanics; connect applicable supported operations to both uses of the shared translator without artificial allowlists. Do not add parallel engine/database/packet, per-spell handlers or English phrase parsers. Preserve approved GUI, campaigns, saves, portraits, settings, updater, stable IDs and transaction recovery. No Python runtime. Verify with TESTING.md; historical fixtures do not certify this new contract. No publication without owner approval. Historical designs retained in Git, not operative.
+
+## Maintaining the translator catalogue
+
+The runtime reads `game/data/translator_catalogue.db` using the existing SQLite bridge. `PRAGMA user_version` identifies the schema. `command_profiles` is keyed by `(field, kind)` and its `payload` stores the translator-facing argument list and usage requirements. `response_profiles` holds role-specific response fields keyed by profile. Update the appropriate row for an interpretation issue and check `PRAGMA integrity_check` before shipping. Godot operation IDs, execution and authoritative argument validation remain in the registered handlers. The updater ships the catalogue and gameplay saves require no migration.

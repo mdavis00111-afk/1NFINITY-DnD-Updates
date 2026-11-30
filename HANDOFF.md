@@ -1,8 +1,8 @@
 # Active development handoff
 
-## SQLite command catalogue and turn handoff — active
+## SQLite command catalogue and turn handoff
 
-Codex / workspace and GitHub connector, base `43aacc9a320c1577fe723652d8104be3507ccbae`, branch `fix/sqlite-command-sheet`. Scope is the translator catalogue, reference window and post-execution handoff. Live Gemini remains on hold.
+Codex / workspace and GitHub connector, base `43aacc9a320c1577fe723652d8104be3507ccbae`, branch `fix/sqlite-command-sheet`. The shipped `game/data/translator_catalogue.db` holds the translator-facing command entries and response profiles. The shared instruction asks for a second pass over required fields in the same request. History uses five messages per speaker. Successful normal command lists settle ahead of one DM handoff, with prior results and the final result verified from durable receipts. Agreed player currency transfers settle before narration. Source is complete and awaiting v0.0.59 public verification. Live Gemini remains on hold.
 
 ## Shared translator simplification
 

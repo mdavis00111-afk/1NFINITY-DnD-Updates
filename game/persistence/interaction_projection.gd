@@ -72,14 +72,18 @@ static func memory_source(sets: Array, text_limit: int=2000) -> Dictionary:
 static func retired_actors_statement(location_id: String) -> Dictionary:
 	return SQL.stmt("SELECT a.id,a.kind,d.location_id,d.actor_snapshot AS payload,i.visibility,i.sheet_visibility,i.sheet,i.source_event_id FROM npc_deaths d JOIN actors a ON a.id=d.actor_id JOIN actor_instances i ON i.actor_id=d.actor_id WHERE d.location_id=? AND i.visibility='player' ORDER BY a.id LIMIT 32",[location_id])
 
-static func role_memory_commands(actor_id: String, encounter_id: String) -> Array:
+static func role_memory_commands(actor_id: String, encounter_id: String, translator_window: bool = false) -> Array:
 	var role_filter = "COALESCE(json_extract(e.payload,'$.dm_conversation'),'adventure')='adventure' AND NOT EXISTS(SELECT 1 FROM gameplay_requests q WHERE q.request_id=json_extract(e.payload,'$.standalone_request_id') AND q.kind IN ('encounter_start','encounter_order','encounter_action','encounter_attack','encounter_advance'))"
 	var args: Array = [actor_id,actor_id]
 	if not encounter_id.is_empty():
 		role_filter = "json_extract(e.payload,'$.dm_conversation')=?"
 		args.append(encounter_id)
 	var base = " FROM events e WHERE e.kind='narration' AND "+PUBLIC+" AND "+LINKED+" AND "+role_filter
-	var moves = SQL.stmt("SELECT e.id,e.turn,e.kind,e.payload,(SELECT receipt.payload FROM turn_narrations n JOIN turn_receipts tr ON tr.turn_id=n.turn_id JOIN events receipt ON receipt.id=tr.event_id WHERE n.event_id=e.id) AS receipt_event"+base+" ORDER BY e.id DESC LIMIT 6",args)
+	var source = "SELECT e.id,e.turn,e.kind,e.payload,(SELECT receipt.payload FROM turn_narrations n JOIN turn_receipts tr ON tr.turn_id=n.turn_id JOIN events receipt ON receipt.id=tr.event_id WHERE n.event_id=e.id) AS receipt_event"+base
+	var query = source+" ORDER BY e.id DESC LIMIT 6"
+	if translator_window:
+		query = "WITH messages AS ("+source+") SELECT * FROM messages WHERE id IN (SELECT id FROM messages ORDER BY id DESC LIMIT 5) OR id IN (SELECT id FROM messages WHERE length(COALESCE(json_extract(payload,'$.player_text'),json_extract(receipt_event,'$.player_text'),''))>0 ORDER BY id DESC LIMIT 5) ORDER BY id DESC"
+	var moves = SQL.stmt(query,args)
 	var recap = SQL.stmt("SELECT e.id,json_extract(e.payload,'$.narrative_recap') AS recap"+base+" AND json_type(e.payload,'$.narrative_recap')='text' AND length(json_extract(e.payload,'$.narrative_recap')) BETWEEN 1 AND 3000 ORDER BY e.id DESC LIMIT 1",args)
 	return [moves,recap]
 

@@ -1,5 +1,9 @@
 # Current work and evidence
 
+## SQLite command catalogue and turn handoff
+
+The read-only bundled SQLite catalogue supplies translation fields and command-specific requirements. Godot sends verified results after normal ordered execution. See HANDOFF.md and TESTING.md.
+
 ## Shared translator simplification
 
 One shared prompt, an applicable command list with command-specific fields in the Godot registry, and the last five verbatim messages ahead of current text. Godot routes mechanics and narration. See HANDOFF.md and TESTING.md.

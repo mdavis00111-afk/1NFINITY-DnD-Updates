@@ -256,6 +256,10 @@ func concise_outcome(kind: String, payload: Dictionary) -> Dictionary:
 		result["target_status"]=data["death"]["state"]
 	if data.has("death_saves"):
 		result["death_saves"]=data["death_saves"]
+	if kind=="currency_transfer" and data.has("coins"):
+		result["payer_id"]=data.get("from_actor_id")
+		result["recipient_id"]=data.get("to_actor_id")
+		result["paid"]=data["coins"]
 	if kind=="roll_dice" and not data.get("rolls",[]).is_empty():
 		result["total"]=data["rolls"][0]["total"]
 	if kind=="roll_save":
@@ -377,6 +381,11 @@ func dm_packet(state: Dictionary,job: Dictionary,payload: Dictionary,registry) -
 	packet["binding"]={"schema_version":"1","campaign_id":state["campaign_id"],"actor_id":state["actor_id"],"intent_request_id":intent["request_id"],"tool_request_id":request["request_id"],"expected_revision":request["expected_revision"],"revision":state["revision"],"turn_id":turn_id}
 	packet["player_text"]=intent["args"].get("text",payload.get("player_text",""))
 	packet["recent_outcomes"]=earlier["outcomes"]
+	if not earlier["outcomes"].is_empty():
+		var compact: Array = []
+		for step in earlier["outcomes"]:
+			compact.append(concise_outcome(step["kind"],{"settlement":{"result":step.get("result",{})},"receipt":step.get("receipt",{})}))
+		packet["verified_steps"]=compact+packet.get("verified_steps",[])
 	# Continuations identify an earlier outcome. Leave the old proposal and
 	# uncommitted prose out of the confirmed history.
 	var prior = payload.get("prior_outcome",{})

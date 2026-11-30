@@ -100,7 +100,7 @@ func interpreter_context(state: Dictionary,job: Dictionary) -> Dictionary:
 	if not packet.is_empty():
 		var applicable = ADVENTURE_DIRECT if encounter.is_empty() else COMBAT_DIRECT
 		packet["source"]="player"
-		var role_rows=registry.session.read(state,INTERACTION.role_memory_commands(state["actor_id"],str(encounter.get("id",""))))
+		var role_rows=registry.session.read(state,INTERACTION.role_memory_commands(state["actor_id"],str(encounter.get("id","")),true))
 		if role_rows.get("ok",false):
 			var memory=INTERACTION.memory_source(role_rows["sets"],12000)
 			packet["recent_reference"]=translator_history(memory.get("moves",[]))
@@ -121,7 +121,18 @@ static func translator_history(moves: Array) -> Array:
 			messages.append({"speaker":"player","text":row["player_text"]})
 		if not row["text"].is_empty():
 			messages.append({"speaker":"dm","text":row["text"]})
-	return messages.slice(-TRANSLATOR_HISTORY_LIMIT)
+	return bound_translator_history(messages)
+
+static func bound_translator_history(messages: Array) -> Array:
+	var counts = {"player":0,"dm":0}
+	var selected: Array = []
+	for index in range(messages.size()-1,-1,-1):
+		var message: Dictionary = messages[index]
+		var speaker: String = message["speaker"]
+		if counts[speaker]<TRANSLATOR_HISTORY_LIMIT:
+			selected.push_front(message)
+			counts[speaker]+=1
+	return selected
 
 func combat_reference_roster(state: Dictionary, ids: Array) -> Array:
 	var scope=JSON.stringify(ids)
@@ -260,7 +271,7 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 		if not death.is_empty():
 			npc["status"]=death
 	expanded["concise_outcome"]=context_builder.concise_outcome(job.get("tool",{}).get("kind",""),payload)
-	if job.has("player_transfer"):
+	if job.has("player_transfer") and job["player_transfer"].get("kind")!="currency_transfer":
 		expanded["pending_payment"]=job["player_transfer"]
 	if job.has("direct_failure"):
 		expanded["concise_outcome"]["error"]=job["direct_failure"]
@@ -436,30 +447,17 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 	var commands = envelope.get("commands",[])
 	var transfer = envelope.get("player_transfer",{})
 	var text = job["intent"]["args"].get("text","")
-	var coverage = text
-	var has_evidence = false
-	if commands is Array and commands.size()<=4:
-		commands = commands.duplicate(true)
-		for command in commands:
-			if command is Dictionary and command.has("evidence"):
-				has_evidence=true
-				coverage=remove_command_evidence(coverage,command)
-	if direct is Dictionary and direct.has("evidence"):
-		direct=direct.duplicate()
-		has_evidence=true
-		coverage=remove_command_evidence(coverage,direct)
-	var needs_context: bool=has_evidence and has_message_content(coverage)
 	if DTO.bounded_text(envelope.get("destination"),100):
 		job["requested_destination"]=envelope["destination"]
-		needs_context=true
 	var clock = Time.get_ticks_msec()
 	var encounter = registry.session._encounter_read(state)
 	if not encounter.get("ok",false):
 		stop("retry","Combat state unavailable.")
 		return failure(status)
 	var adventure: bool = encounter["encounter"].is_empty()
-	if not commands is Array or commands.size()>4 or (not commands.is_empty() and (not adventure or direct!={} or not commands.all(func(command): return registry.interpreter_action_valid(command) and command["kind"] in ADVENTURE_DIRECT))):
-		adapter.boundary("ordered_translation","registered ordered Adventure commands",commands)
+	var allowed = ADVENTURE_DIRECT if adventure else COMBAT_DIRECT
+	if not commands is Array or commands.size()>4 or (not commands.is_empty() and (direct!={} or not commands.all(func(command): return registry.interpreter_action_valid(command) and command["kind"] in allowed))):
+		adapter.boundary("ordered_translation","registered ordered commands for the active scene",commands)
 		commands=[]
 		direct={}
 	elif not commands.is_empty():
@@ -470,7 +468,6 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 		transfer={}
 	if not transfer.is_empty():
 		job["player_transfer"]=transfer
-		needs_context=true
 	var active_id = state["actor_id"]
 	if job.get("automatic_combat",false):
 		var active_encounter = registry.session._encounter_read(state)
@@ -507,17 +504,18 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 	if not direct is Dictionary or (not direct.is_empty() and (job.get("automatic_combat",false) or not registry.interpreter_action_valid(direct) or not direct["kind"] in (ADVENTURE_DIRECT if adventure else COMBAT_DIRECT))):
 		adapter.boundary("direct_translation","registered outbound mechanical request",direct)
 		direct={}
-	if not adventure and needs_context and direct.get("kind")=="encounter_advance":
-		var battle: Dictionary=encounter["encounter"]
-		if direct["args"]["encounter_id"]==battle["id"] and direct["args"]["active_actor_id"]==state["actor_id"] and battle["active_actor_id"]==state["actor_id"]:
-			job["pass_after_narration"]=true
-			direct={}
+	var payment_requested: bool = transfer.get("kind")=="currency_transfer" and not job.has("direct_failure")
+	if payment_requested:
+		if direct.is_empty():
+			direct=transfer
+		else:
+			commands.append(transfer)
 	if not direct.is_empty():
 		job["tool"]=tool_for(job["intent"],state,direct["kind"],direct["args"])
 		job["outbound_direct"]=true
 		job["direct_adventure"]=adventure
 		job["direct_combat"]=not adventure
-		job["direct_narrative"]=needs_context or (not adventure and direct["kind"] in ["encounter_attack","spell_cast"])
+		job["direct_narrative"]=true
 		job["remaining"]=commands
 		job["stage"]="execute"
 		job["attempt"]={}
@@ -530,14 +528,6 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 	else:
 		ask_unresolved_dm(job)
 	return {"ok":true}
-
-static func remove_command_evidence(remaining: String, command: Dictionary) -> String:
-	var evidence = command.get("evidence")
-	command.erase("evidence")
-	if not DTO.bounded_text(evidence,2000):
-		return remaining
-	var start = remaining.find(evidence)
-	return remaining if start<0 else remaining.erase(start,evidence.length())
 
 func basic_check_operation(state: Dictionary,job: Dictionary,check: Dictionary,scene: Dictionary) -> Dictionary:
 	var sources: Array = scene.get("recent_events",[])+scene.get("location_history",[])
@@ -906,7 +896,7 @@ func ask_inbound(job: Dictionary) -> void:
 	if not packet["current_player_action"].is_empty():
 		var history: Array = packet.get("recent_reference",[])
 		history.append({"speaker":"player","text":packet["current_player_action"]})
-		packet["recent_reference"]=history.slice(-TRANSLATOR_HISTORY_LIMIT)
+		packet["recent_reference"]=bound_translator_history(history)
 	packet.erase("direct_operations")
 	packet.erase("transfer_operations")
 	packet["player_transfer"]=job.get("player_transfer",{})
@@ -1954,7 +1944,7 @@ func finish(status_code: String,message: String) -> void:
 			return
 		var done=job.get("completed_steps",[])
 		done.append({"request_id":job["tool"]["request_id"],"kind":job["tool"]["kind"],"args":job["tool"]["args"],"event_id":settled["event_id"],"revision":settled["revision"]})
-		if done.size()>=4:
+		if done.size()>=5:
 			stop("clarification","Ordered action limit reached; remaining actions not executed.")
 			return
 		var remaining=job["remaining"].duplicate(true)
@@ -1972,8 +1962,8 @@ func finish(status_code: String,message: String) -> void:
 				super.finish("cancelled","Prior steps committed; repeated dependent action requires new intent.")
 				return
 		var next={"intent":job["intent"],"stage":"execute","tool":req,"attempt":{},"remaining":remaining,"completed_steps":done,"selected_context":job.get("selected_context",[])}
-		if job.get("direct_adventure",false):
-			for key in ["direct_adventure","direct_narrative","outbound_direct","lookup_facts","required_spells","chronicle","lookup_revision"]:
+		if job.get("outbound_direct",false):
+			for key in ["direct_adventure","direct_combat","direct_narrative","outbound_direct","lookup_facts","required_spells","chronicle","lookup_revision"]:
 				next[key]=job[key]
 			next["player_transfer"]=job.get("player_transfer",{})
 		if job["intent"]["kind"]=="chat":
@@ -2260,7 +2250,7 @@ func reject_local(req: Dictionary, message: String, code: String="") -> void:
 	var steps: Array=job.get("dm_steps",[]).duplicate(true)
 	var state: Dictionary=data["state"]
 	var unresolved_translation = code in ["invalid","unsupported","decision_required","review_required","eligibility_unknown"]
-	var resume_dm = job.get("outbound_direct",false) and job.get("completed_steps",[]).is_empty() and unresolved_translation
+	var resume_dm = job.get("outbound_direct",false) and job.get("completed_steps",[]).is_empty() and unresolved_translation and req["kind"]!="currency_transfer"
 	var preserve_reply = job.has("unresolved_prose") and (job.get("dm_basic_check",false) or job.get("dm_selected",false))
 	if (resume_dm or preserve_reply) and registry.session.same_request(job.get("tool"),req) and state["revision"]==req["expected_revision"] and state["pending_turn_id"]==null and idle_database():
 		var attempted=registry.session.settlement(campaign_id,req["request_id"])

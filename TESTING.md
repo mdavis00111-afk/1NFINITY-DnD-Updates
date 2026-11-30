@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## v0.0.59 SQLite command catalogue and turn handoff
+
+Godot 4.7.2 syntax and startup checks passed. SQLite integrity check passed for the bundled catalogue. Ten focused checks opened the database through the bridge protocol using the existing Linux development worker and verified all eligible command projections, the currency requirements, the common instruction, packet ordering, five messages per speaker, and the verified payment summary. The production Windows bridge and gameplay routing remain owner acceptance checks. Scripted fixtures were updated and syntax checked. No live Gemini calls or automated playthroughs were made.
+
 ## v0.0.58 shared translator simplification
 
 Godot 4.7.2 passed syntax checks for the three changed runtime scripts and the revised semantic fixture. Startup passed. Twelve focused local assertions verified request ordering, the five individual verbatim messages, currency guidance in the command entry, identical standing instructions, the response schema and source-quote routing. The public v0.0.58 manifest matches all 603 source blobs and all six changed downloads match their hashes. No live Gemini requests or automated playthroughs were run. Owner acceptance is pending for payment references, simple dialogue, unavailable items, mixed action and dialogue, and Combat return translation.
