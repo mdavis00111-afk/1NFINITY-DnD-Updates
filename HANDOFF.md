@@ -1,5 +1,9 @@
 # Active development handoff
 
+## Shared translator simplification — active
+
+Codex / workspace and GitHub connector, base `d27c10ee97452dc3903b4ab0e749bca65c920c59`, branch `fix/shared-translator-five-messages`. Scope is the shared translation prompt, its reference window and Godot routing. Live Gemini remains on hold.
+
 ## Purse payments and encounter recovery
 
 Codex / workspace and GitHub connector. Base `372cebd790f9518981a4315256b67004d5e7ec12`, branch `fix/purse-and-encounter-recovery`. Source complete against coordination commit `79e633d9e6809b0bbb82d21f193b596fd95554d4`. Adventure and Combat show all five coin denominations. Verified local player payments use exact denominations first and make change at the bundled 2014 rates. Deterministic rejections finish without reattempting a debit. Adventure encounter review can recover already-saved lineups that reference missing new-NPC proposals and can normalize provider-generated fields before staging fresh proposals. Published v0.0.57 at `c6f0cb77670495ae0991dd941e8afe26f9352198`, pinned source `c700113b1203a0b306ffc3c0fa74d5015a6ace46`. Verified all 603 manifest entries and seven changed downloads. Owner playtest pending. Live Gemini remains on hold.
