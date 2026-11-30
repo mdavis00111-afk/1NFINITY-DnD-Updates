@@ -1,6 +1,10 @@
 # Validation and release evidence
 
-## Adventure return schema and concise DM prompts
+## Alpha 0.0.46 live publication
+
+The public updater serves v0.0.46 from publication `1243b7c` and pins `66e496a3969733bb9e4af962e063161fab2836a9`. All 601 manifest entries match the pinned source tree. The seven changed public downloads match their Git blob hashes, including both version stamps. Only those stamps differ from tested candidate `00148fe` under `game/`. Windows and live Gemini playtesting are pending. [Packaging workflow](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46343499098)
+
+### Adventure return schema and concise DM prompts
 
 The owner’s live 0.0.45 Turn Log records a successful first Adventure narration and a Gemini 400 before inbound translation. The rejected request carried a 15,437-character JSON response schema. The revised production serializer sends a 363-character Adventure schema. The typed catalogue, exact evidence and detailed geography contract stay in the request text and Godot still validates the result. The no-op fixture reproduces the ale offer with a scripted 400. Retry uses the stored narration without another DM call and commits it once, with no unapproved debit.
 

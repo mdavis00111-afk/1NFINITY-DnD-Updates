@@ -2,7 +2,9 @@
 
 ## Adventure first-turn rejection and concise DM briefs
 
-Branch `fix/adventure-inbound-provider-schema`, based on `2f02898` after live 0.0.45. Owner Windows trace recorded Gemini HTTP 400 before inbound translation of the first ale offer. Gemini reported too many constraint states. The failed turn retained the original DM reply, with no verified settlement. The adapter sends a shallow Adventure response schema and keeps the existing command catalogue and geography contract in the prompt. The controller's typed validation, receipt guards and SQLite remain in use. After a future install, Menu → Turn / Retry can resume the saved inbound stage.
+Published v0.0.46 at `1243b7c` and verified the public updater and changed downloads. The next step is the owner Windows and live Gemini test. See NEXT_CHAT.md.
+
+Branch `fix/adventure-inbound-provider-schema`, based on `2f02898` after live 0.0.45. Owner Windows trace recorded Gemini HTTP 400 before inbound translation of the first ale offer. Gemini reported too many constraint states. The failed turn retained the original DM reply, with no verified settlement. The adapter sends a shallow Adventure response schema and keeps the existing command catalogue and geography contract in the prompt. The controller's typed validation, receipt guards and SQLite remain in use. After updating to v0.0.46, Menu → Turn / Retry can resume the saved inbound stage.
 
 The same branch now sends both uses of the translator the latest five completed exchanges, with original wording and a separate current source. Long packets drop the oldest complete exchange first. The Adventure inbound request includes a compact geography field list generated from the same shapes used by the mapper schema and removes repeated inventory definition references.
 
