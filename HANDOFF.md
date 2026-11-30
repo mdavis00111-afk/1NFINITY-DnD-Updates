@@ -2,7 +2,7 @@
 
 ## M04 equipment and item artwork — active
 
-Codex / workspace and GitHub connector. Owner approved M04 from `731e409db15668644d24d6a17aeb76c2279e7101` and the M03 checkpoint `2d97922ff358975f6b3c0c73b089d75f98c73e2f` on `feature/mechanical-m04-equipment-icons`. Scope is the first equipment rules batch, canonical SQL icon mapping, existing GUI views, and report. Carry forward the M03 spell prerequisites. M05, M08 and publication remain outside this checkpoint. Live Gemini remains on hold.
+Codex Cloud Linux / GitHub connector. Coordination base `7430785992f56a86c9ef1461bd1fabf0109f2aa9`. Resume `feature/mechanical-m04-equipment-icons` from `0a41c0c3f9783c6fd2c2f7f09ffdf7db61f5cc7f` using the clean restart at `3ffbeda8837b47c5708303467bf4652755d9fb36`. The owner approved all six M04 steps in the order prescribed by the build map, including mechanical data, SQL authoring, source implementation, runtime routing, parity fixtures and artwork. Use the M03 executor contract and preserve save and gameplay compatibility. Continue through steps and batches under this approval. Run available static checks during authoring and defer catalogue compilation and native Godot/runtime checks until M04 implementation is complete. Commit coherent checkpoints and update the project brain, branch handoff, current-work and this coordination handoff. Carry forward Fire Bolt’s verified range and target/object eligibility and Mage Hand’s verified targeting and durable effect requirements. M05 is separately authorized after M04 passes its gate. M06–M08 remain outside scope. The live updater stays at v0.0.61 and live Gemini testing remains on hold.
 
 ## M03 potion and item artwork checkpoint
 
