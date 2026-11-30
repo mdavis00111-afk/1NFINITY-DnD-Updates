@@ -1,5 +1,9 @@
 # Active development handoff
 
+## Menu navigation restructure — active
+
+ChatGPT / GitHub connector, base `fbab13e5edeb2a60bfe2a45c2175aacb7d7d6cd2`, branch `feature/menu-navigation-restructure`. Owner approved home and Start Quest navigation, direct managers, campaign draft character creation loop, Developer submenu, API key link and corner fullscreen toggle. Write scope: main.gd, campaign and character UI scripts, release documentation and version stamps. Preserve artwork and gameplay. Implementation pending; live Gemini held.
+
 ## Development chat kickoff
 
 Codex / GitHub connector, base `3470d7090611623f55533f880b10597879da83cf`, branch `docs/owner-playtest-release-workflow`, documentation only. Use NEXT_CHAT.md for the current prompt. Discuss and agree the scope, then carry “build it” through edits, Git integration, the existing live updater and the written handoff in one turn. The owner playtests manually after publication. Automated gameplay and GUI tests are opt-in. Existing packaging and public updater checks still apply. The current updater manifest identifies v0.0.54. Live Gemini testing remains on hold. This checkpoint updates NEXT_CHAT.md, AGENTS.md, PROJECT_BRAIN.md, HANDOFF.md and TESTING.md.
