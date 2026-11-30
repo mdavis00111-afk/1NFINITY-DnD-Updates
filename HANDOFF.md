@@ -1,8 +1,10 @@
 # Active development handoff
 
-## M03 mechanical slices — active
+## M03 potion and item artwork checkpoint
 
-Codex / workspace and GitHub connector. Owner approved M03 from `f49bbec960426612df117d2809d43b44215fc791` and the verified M02 foundation `1189399d70d2a2cd6702bc578e7fb2e9a175e524` on `feature/mechanical-m03-slices`. Use the existing atlas and coordinate resolver. No incoming ZIP dependency. Scope is shared record execution, first mechanical profiles, the Potion of Healing presentation pilot, focused checks and handoff. M04, M08 and public distribution remain outside this checkpoint. Live Gemini remains on hold.
+Codex / workspace and GitHub connector. Scope approved for M03 on `feature/mechanical-m03-slices`, reconciling coordination base `21f65d6dff92119a0ab4d8d3af41e766898a1476` with the verified M02 foundation `1189399d70d2a2cd6702bc578e7fb2e9a175e524`. The owner confirmed use of the existing atlas. No ZIP dependency. [M03 evidence](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/blob/2d97922ff358975f6b3c0c73b089d75f98c73e2f/docs/mechanical-restructure/03-engine-slices.md#development-checkpoint) covers the executable potion, GUI SQL mapping and reproducible report. Both spell slices still need typed, verified local facts. Mage Hand also needs durable effect lifecycle support. No release or live Gemini.
+
+Runtime work covers `game/data/mechanics_catalogue.{db,sha256}`, `game/rules/{mechanics_catalogue,mechanical_executor}.gd`, `game/persistence/noncombat_store.gd`, `game/gameplay/{game_workspace,turn_context}.gd`, `game/turns/mechanical_receipt.gd` and existing fixture `game/tests/noncombat_smoke.gd`. Authoring and compare work is in `design/mechanics/` and `design/tools/{build_mechanics_catalogue,report_item_icons}.py`. The verified checkpoint is `2d97922ff358975f6b3c0c73b089d75f98c73e2f`. See [validation](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/blob/2d97922ff358975f6b3c0c73b089d75f98c73e2f/TESTING.md). M04 full mapping and publication await approval.
 
 ## Item icon mapping — staged requirements
 
