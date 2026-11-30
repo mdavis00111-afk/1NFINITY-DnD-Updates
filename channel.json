@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.49",
-  "source_commit": "6fc92e045ca5cd11d86f01704d4b9896fdc4b994",
-  "notes": "Adds a YOU vs THEM fight lineup with portraits and separate add and remove controls for allies and opponents. Godot rolls initiative after the player confirms the lineup.",
+  "version": "0.0.50",
+  "source_commit": "692706d756395bf286e6756d26a6d262622a6df4",
+  "notes": "Uses the supplied YOU vs THEM artwork with editable rosters and Roll New. Opens the dedicated Combat screen after initiative and restores the original full-screen Victory and Withdraw artwork.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -1954,7 +1954,7 @@
     },
     {
       "path": "gameplay/complete_controller.gd",
-      "blob": "8cdfce7cfd024f0bfba71047a88952a1e32951a6"
+      "blob": "9ea46bc468108ad0acdb5984a26ca7d283009b5d"
     },
     {
       "path": "gameplay/display_values.gd",
@@ -1962,7 +1962,7 @@
     },
     {
       "path": "gameplay/game_workspace.gd",
-      "blob": "204eedb33349d62e942a80e79c2b0aa43a4f8075"
+      "blob": "af4d924a1a399934e0876af843d3403eeb742cb0"
     },
     {
       "path": "gameplay/independent_review.gd",
@@ -2002,15 +2002,15 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "05796bb34db291690617d781982af6f230e2ad6d"
+      "blob": "28b26afa8c012a3e318906844f021fd616b299b5"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "dfd21aa54ea76ad0f7cd8832cfb741352d96ee18"
+      "blob": "9a7f9bd1b038f0e5a316e72acb6083f6b6fd1829"
     },
     {
       "path": "gameplay/semantic_policy.gd",
-      "blob": "b3345157c4a48fb083ce8c8e71415d9ee633b027"
+      "blob": "61b5207eb65f237ad447e4cb58b9bbe176d7d60c"
     },
     {
       "path": "gameplay/tool_registry.gd",
@@ -2118,7 +2118,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "f562995ce9f792c6a0288f837837b30e64e7618a"
+      "blob": "2781381198e1cf1e0aa71e49a30295a00e14b8f0"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2254,7 +2254,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "6e0bc230eb9095dcc34d1ebb3b50a09ac7cb71ad"
+      "blob": "f2c656cfc7d024ed04b4707a3435f6865e14fad0"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2269,12 +2269,20 @@
       "blob": "eac8bb8e11a693fbc6eff88c7cbd428c6cfadc2e"
     },
     {
+      "path": "themes/combat_outcomes/active_combat.png",
+      "blob": "466216bbad05e8a9292ee90d7ea519d97bc9a752"
+    },
+    {
       "path": "themes/combat_outcomes/death_scene.jpeg",
       "blob": "46172e174739e8e19a1c7b9094e8669b105d62ab"
     },
     {
       "path": "themes/combat_outcomes/escape_scene.png",
       "blob": "fb5630b5bf6a64f85f20c594d7286b43f243e87b"
+    },
+    {
+      "path": "themes/combat_outcomes/fight_lineup.png",
+      "blob": "18620009db7a9fc1a4693e921ffcdb84e3794ad8"
     },
     {
       "path": "themes/combat_outcomes/victory_scene.png",
@@ -2386,7 +2394,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "50f402a45838c3d546e42c47a249abb04b775275"
+      "blob": "85ab4c643833a29c1ef6f0df1f15aeddd11cac7c"
     },
     {
       "path": "world/geography_reconciler.gd",
