@@ -1,10 +1,10 @@
 # Current work and evidence
 
-Published 0.0.52 (manifest source 585b940bacf41ba069414de97bdbe1655f3578ba). The binding owner directive is in PROJECT_BRAIN.md. Review branch `fix/shared-adventure-translator` is based on coordination commit `fc10fee5d5c37ff0e8a8f22d8a9537e3b21ee1ad`.
+Published 0.0.53 (manifest source 406c534a24a54bcec0b2ef9a672c2cbf49daf76c). The binding owner directive is in PROJECT_BRAIN.md. Review branch `fix/shared-adventure-translator` is based on coordination commit `fc10fee5d5c37ff0e8a8f22d8a9537e3b21ee1ad`.
 
 ## Active Combat workspace
 
-The Combat DM brief specifies one move per reply and uses the scheduled combatant. The shared inbound translator passes each attempted move to Godot for resolution. See HANDOFF.md.
+Live v0.0.53 specifies one move per reply and uses the scheduled combatant. The shared inbound translator passes each attempted move to Godot for resolution. See HANDOFF.md.
 
 Live v0.0.52 groups SQLite references by combatant, carries verified results through the NPC initiative chain and uses Player and DM labels across the game window. Backend details remain in Copy Turn Log. See HANDOFF.md.
 
