@@ -4,6 +4,8 @@
 
 Godot 4.7.2 parsed the project and opened it headless on Linux with isolated data directories. SQLite integrity and schema version 2 checked successfully. Comparison against the prior asset confirmed identical command and response rows and twelve new mechanical/generation records. Godot also loaded the exchange, healing and transfer-command rows through the existing disposable Linux SQLite transport. No automated playthrough or live Gemini call. Native Windows payment, narration and combat acceptance remain for the owner. See NEXT_CHAT.md.
 
+The public updater reports v0.0.61 and pins `02566080561eb054fb6d8b55e10d265fc3dce5dd`. Compared all 605 manifest entries against the immutable game tree, verified the 12 changed public downloads by Git blob hash, and confirmed both version stamps. No new distribution paths.
+
 ## v0.0.60 Combat brief and player rolls
 
 Godot 4.7.2 syntax checks passed on all eleven changed scripts. Startup passed. SQLite integrity check passed. Twelve focused offline checks covered staging a save without advancing, rejecting a stale confirmation, accepting the exact request once, rejecting a second click, identifying a skill check, and projecting a named actor, target, damage type and remaining HP. The focused control-flow check used an in-memory controller double. The v0.0.60 public manifest matches all 605 blobs at `38bc0f377f9496de9586b20d8d0c785359c3543c`, and all fourteen changed public downloads matched their hashes. Windows UI interaction, real saved-turn recovery and live narration remain owner acceptance checks. No live Gemini requests or automated playthroughs were run.

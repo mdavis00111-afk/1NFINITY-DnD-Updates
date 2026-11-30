@@ -4,7 +4,7 @@
 
 Codex / workspace and GitHub connector. Coordination base `b01f2b89fda41b1acd63c9e9b108e597460d0b9d`, branch `fix/sqlite-mechanics-and-payments`. Implementation complete for the typed payment handoff, retained Adventure settlements and the existing mechanical/generation profiles documented in PROJECT_BRAIN.md. Remaining coverage includes broader spell effects, additional generation branches and owner Windows playtesting.
 
-Runtime files are `game/data/translator_catalogue.db`, `game/gameplay/{complete_controller,semantic_adapter,semantic_controller,tool_registry,translator_command_sheet,turn_context}.gd`, `game/persistence/{actor_generation,noncombat_store}.gd` and `game/rules/character_rules.gd`. Uses existing assets and updater paths. See TESTING.md for build evidence. The next step is publication verification and owner playtesting. Live Gemini remains on hold.
+Runtime files are `game/data/translator_catalogue.db`, `game/gameplay/{complete_controller,semantic_adapter,semantic_controller,tool_registry,translator_command_sheet,turn_context}.gd`, `game/persistence/{actor_generation,noncombat_store}.gd` and `game/rules/character_rules.gd`. Uses existing assets and updater paths. See TESTING.md for build evidence. Published v0.0.61 at `6efaab5e96150f86a530c27f0ecafe6c62d05f67`. The scoped candidate is `838c28c753b314d495384c0a7dbbfd4924fe6e9b` and the updater pins stamped source `02566080561eb054fb6d8b55e10d265fc3dce5dd`. All 605 manifest entries, all 12 changed downloads and both version stamps were verified. Owner Windows playtesting is next. Live Gemini remains on hold.
 
 ## Combat turn briefing and player rolls
 
