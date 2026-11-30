@@ -1,5 +1,9 @@
 # Active development handoff
 
+## SQLite command catalogue and turn handoff — active
+
+Codex / workspace and GitHub connector, base `43aacc9a320c1577fe723652d8104be3507ccbae`, branch `fix/sqlite-command-sheet`. Scope is the translator catalogue, reference window and post-execution handoff. Live Gemini remains on hold.
+
 ## Shared translator simplification
 
 Codex / workspace and GitHub connector, base `d27c10ee97452dc3903b4ab0e749bca65c920c59`, branch `fix/shared-translator-five-messages`. The shared instruction is direction-neutral. `tool_registry.gd` owns command-specific fields and currency reference guidance. The adapter sends that list and up to five verbatim messages ahead of the current text. Godot owns availability and routes mixed moves using the command's quoted source coverage. The candidate includes updated semantic fixtures. Published v0.0.58 at `f5ce9eb603f98e349d3b040c662d2b6f1daf9c81`, pinned source `67c6b4ee2046ce340b612a7058e4ec149fab0ad2`. Verified all 603 manifest entries and six changed downloads. Owner playtest pending. Live Gemini remains on hold.
