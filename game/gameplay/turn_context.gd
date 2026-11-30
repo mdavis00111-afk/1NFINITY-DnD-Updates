@@ -241,13 +241,16 @@ func concise_outcome(kind: String, payload: Dictionary) -> Dictionary:
 		return {}
 	var result = {"action":kind}
 	var data = payload.get("settlement",{}).get("result",{})
-	for key in ["attacker_id","target_id","hp_restored","hp_current","consumed","inscription","object_id","status","reward_claimed","member_actor_id","spell_id","instance_id","definition_id","quest_id","container_id"]:
+	for key in ["attacker_id","target_id","weapon","hp_restored","hp_current","combat_budget","slot_level","slot_spent","slots_remaining","consumed","inscription","object_id","status","reward_claimed","member_actor_id","spell_id","instance_id","definition_id","quest_id","container_id"]:
 		if data.has(key):
 			result[key]=data[key]
 	if data.has("attack_result"):
-		result["hit"]=data["attack_result"].get("hit")
+		var attack: Dictionary=data["attack_result"]
+		result["hit"]=attack.get("hit")
+		result["attack_total"]=attack.get("attack",{}).get("total")
+		result["critical"]=attack.get("critical",false)
 	if data.get("damage") is Dictionary:
-		result["damage"]=maxi(0,int(data["damage"].get("hp_before",0))-int(data["damage"].get("hp_after",0)))
+		result["damage"]=data["damage"].get("damage",0)
 		result["target_hp"]=data["damage"].get("hp_after")
 	if data.get("death",{}).has("state"):
 		result["target_status"]=data["death"]["state"]

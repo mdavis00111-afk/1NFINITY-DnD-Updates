@@ -93,18 +93,25 @@ func interpreter_context(state: Dictionary,job: Dictionary) -> Dictionary:
 	if not packet.is_empty():
 		if not encounter.is_empty():
 			packet["combat"]={"status":encounter.get("status"),"encounter_id":encounter.get("id"),"active_actor_id":encounter.get("active_actor_id"),"participant_ids":encounter.get("order",[]),"automatic_combat":job.get("automatic_combat",false)}
-			var equipment=registry.session.read(state,[combat_equipment_statement([encounter["active_actor_id"]])])
+			var equipment=registry.session.read(state,[
+				combat_equipment_statement([encounter["active_actor_id"]]),
+				SQL.stmt("SELECT id,json_extract(payload,'$.name') AS name FROM actors WHERE id IN (SELECT value FROM json_each(?))",[JSON.stringify(encounter.get("order",[]))])
+			])
 			if not equipment.get("ok",false):
 				return {}
 			packet["references"]["active_equipment"]=equipment["sets"][0]
+			packet["combat"]["participants"]=equipment["sets"][1]
+			for key in ["locations","npcs","local_loot","routes"]:
+				packet["references"].erase(key)
 		var applicable = ADVENTURE_DIRECT if encounter.is_empty() else COMBAT_DIRECT
 		packet["source"]="player"
 		var role_rows=registry.session.read(state,INTERACTION.role_memory_commands(state["actor_id"],str(encounter.get("id",""))))
 		if role_rows.get("ok",false):
 			var memory=INTERACTION.memory_source(role_rows["sets"],12000)
 			packet["recent_reference"]=memory.get("moves",[]).slice(-5).map(func(row): return {"turn":row["turn"],"player":row["player_text"],"dm":row["text"]})
-		var ext = context_view(state).get("interaction_extension",{})
-		packet["references"]["local_quests"]=ext.get("public_quests",[]).filter(func(row): return row.get("location_id") in [null,state["location_id"]]).slice(0,12)
+		if encounter.is_empty():
+			var ext = context_view(state).get("interaction_extension",{})
+			packet["references"]["local_quests"]=ext.get("public_quests",[]).filter(func(row): return row.get("location_id") in [null,state["location_id"]]).slice(0,12)
 		var tools = command_catalogue()["tools"]
 		packet["direct_operations"]=tools.filter(func(row): return row["id"] in applicable)
 		if encounter.is_empty():
@@ -225,32 +232,33 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 			expanded["combat_circumstances"]=opening["moves"].back()["text"].left(800)
 	expanded["combat"]={"active":not encounter.is_empty(),"status":encounter.get("status","none"),"encounter_id":encounter.get("id"),"round":encounter.get("round",0),"order":encounter.get("order",[]),"initiative_groups":encounter.get("groups",[]),"active_actor_id":encounter.get("active_actor_id"),"allied_ids":encounter.get("allied_ids",[]),"resources":encounter.get("resources",{}),"death_states":encounter.get("death_states",{})}
 	if not encounter.is_empty():
-		var controlled = state["actor"]
-		var vitals = controlled.get("combat",{})
-		expanded["npc_state"].append({"id":state["actor_id"],"name":controlled.get("name",""),"hp":vitals.get("hp_current"),"conditions":vitals.get("conditions",[]),"effects":vitals.get("active_effects",[]),"status":encounter.get("death_states",{}).get(state["actor_id"],{}).get("state","")})
 		var participants: Array = encounter["resources"].keys()
-		var combatants = registry.session.read(state,[SQL.stmt("SELECT a.id,a.payload,i.sheet FROM actors a LEFT JOIN actor_instances i ON i.actor_id=a.id WHERE a.id IN (SELECT value FROM json_each(?))",[JSON.stringify(participants)])])
+		var combatants = registry.session.read(state,[
+			SQL.stmt("SELECT a.id,a.payload FROM actors a WHERE a.id IN (SELECT value FROM json_each(?))",[JSON.stringify(participants)]),
+			combat_equipment_statement(participants),
+			SQL.stmt("SELECT kind,result_payload FROM gameplay_requests WHERE status='committed' AND kind IN ('encounter_attack','encounter_action','apply_mechanics','spell_cast','resource_use','item_use') AND request_id<>? AND coalesce(json_extract(result_payload,'$.encounter.id'),json_extract(result_payload,'$.encounter_id'))=? ORDER BY event_id DESC LIMIT 1",[job.get("tool",{}).get("request_id",""),encounter["id"]])
+		])
 		if not combatants.get("ok",false):
 			stop("retry","Current combatant capabilities unavailable.")
 			return
-		expanded["combat_capabilities"]=[]
 		for row in combatants["sets"][0]:
 			var actor = JSON.parse_string(row["payload"])
-			var sheet = JSON.parse_string(row["sheet"]) if row["sheet"] is String else {}
 			if not actor is Dictionary:
 				continue
 			var participant_vitals: Dictionary = actor.get("combat",{})
 			var death = encounter.get("death_states",{}).get(row["id"],{}).get("state","")
-			if not expanded["npc_state"].any(func(entry): return entry["id"]==row["id"]):
-				expanded["npc_state"].append({"id":row["id"],"name":actor.get("name",""),"hp":participant_vitals.get("hp_current"),"conditions":participant_vitals.get("conditions",[]),"effects":participant_vitals.get("active_effects",[]),"status":death})
-			var block = sheet.get("stat_block",{}) if sheet is Dictionary else {}
-			if death!="dead":
-				expanded["combat_capabilities"].append({"id":row["id"],"ac":participant_vitals.get("armor_class"),"actions":block.get("actions",[]),"traits":block.get("special_abilities",[]),"reactions":block.get("reactions",[]),"damage_resistances":block.get("damage_resistances",[]),"damage_vulnerabilities":block.get("damage_vulnerabilities",[]),"damage_immunities":block.get("damage_immunities",[]),"condition_immunities":block.get("condition_immunities",[])})
-		var equipped = registry.session.read(state,[combat_equipment_statement(participants)])
-		if not equipped.get("ok",false):
-			stop("retry","Combatant equipment unavailable.")
-			return
-		expanded["combat_equipment"]=equipped["sets"][0]
+			var index: int=expanded["npc_state"].find_custom(func(entry): return entry["id"]==row["id"])
+			var participant={"id":row["id"],"name":actor.get("name",""),"hp":participant_vitals.get("hp_current"),"conditions":participant_vitals.get("conditions",[]),"effects":participant_vitals.get("active_effects",[]),"status":death}
+			if index<0:
+				expanded["npc_state"].append(participant)
+			else:
+				expanded["npc_state"][index].merge(participant,true)
+		expanded["combat_equipment"]=combatants["sets"][1]
+		expanded["combat_recent_results"]=[]
+		for row in combatants["sets"][2]:
+			var result=JSON.parse_string(row["result_payload"])
+			if result is Dictionary:
+				expanded["combat_recent_results"].push_front(context_builder.concise_outcome(row["kind"],{"settlement":{"result":result}}))
 	expanded["public_quests"]=ext.get("public_quests",[]).slice(0,32)
 	if job.get("tool",{}).get("kind")=="outcome_acknowledge":
 		expanded["verified_objectives"]=ext.get("story_records",[]).filter(func(row): return row.get("kind")=="objective" and row.get("visibility")=="player" and row.get("status")=="completed").slice(0,32)
@@ -420,12 +428,17 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 	if not direct is Dictionary or (not direct.is_empty() and (job.get("automatic_combat",false) or not registry.interpreter_action_valid(direct) or not direct["kind"] in (ADVENTURE_DIRECT if adventure else COMBAT_DIRECT))):
 		adapter.boundary("direct_translation","registered outbound mechanical request",direct)
 		direct={}
+	if not adventure and narrative and direct.get("kind")=="encounter_advance":
+		var battle: Dictionary=encounter["encounter"]
+		if direct["args"]["encounter_id"]==battle["id"] and direct["args"]["active_actor_id"]==state["actor_id"] and battle["active_actor_id"]==state["actor_id"]:
+			job["pass_after_narration"]=true
+			direct={}
 	if not direct.is_empty():
 		job["tool"]=tool_for(job["intent"],state,direct["kind"],direct["args"])
 		job["outbound_direct"]=true
 		job["direct_adventure"]=adventure
 		job["direct_combat"]=not adventure
-		job["direct_narrative"]=narrative
+		job["direct_narrative"]=narrative or (not adventure and direct["kind"] in ["encounter_attack","spell_cast"])
 		job["remaining"]=commands
 		job["stage"]="execute"
 		job["attempt"]={}
@@ -814,6 +827,7 @@ func ask_inbound(job: Dictionary) -> void:
 		packet["opening"]=job.get("combat_entry",false)
 		packet["operations"]=registry.catalogue()["tools"].filter(func(row): return not packet["opening"] and row["id"] in COMBAT_RETURN)
 		packet["lookup_facts"]=job.get("lookup_facts",[])
+		packet["combat"]["resolved_player_move"]=job.get("direct_combat",false) and not job["tool"].is_empty()
 		if not job["tool"].is_empty():
 			var earlier=context_builder.dm_step_outcomes(state,job,registry.session)
 			var current=outcome(job)
@@ -868,6 +882,8 @@ func receive_combat_translation(identity: Dictionary,result: Dictionary,job: Dic
 	var continues = result.get("continue",false)
 	if not continues is bool or result.keys().any(func(key):return not key in ["operations","lookup","continue"]) or not operations is Array or operations.size()>1 or not lookup is Dictionary or (not lookup.is_empty() and (not operations.is_empty() or not registry.lookup_subjects_valid(lookup))) or (job.get("combat_entry",false) and (not operations.is_empty() or not lookup.is_empty())):
 		return skip_combat_translation(identity,result,job,"Invalid combat return translation.")
+	if job.get("direct_combat",false) and not job["tool"].is_empty() and (not operations.is_empty() or not lookup.is_empty()):
+		return skip_combat_translation(identity,result,job,"The player move already has a committed combat receipt.")
 	var operation: Dictionary={}
 	if not operations.is_empty():
 		var entry=operations[0]
@@ -910,7 +926,14 @@ func continue_combat_reply(job: Dictionary) -> void:
 		var passed: bool=job.get("automatic_combat",false)
 		if passed:
 			trace_stage("Godot","Godot","NPC turn passed","No executable NPC action was returned.")
-		finish("committed","No verified NPC action. Turn passed." if passed else "Combat reply saved.")
+		var message="Combat reply saved."
+		if passed:
+			message="No verified NPC action. Turn passed."
+		elif job.get("pass_after_narration",false):
+			message="Combat reply saved. Turn passed."
+		elif not job.get("combat_entry",false) and job.get("combat_previous",{}).is_empty():
+			message="Combat reply saved. No mechanical action was resolved."
+		finish("committed",message)
 		return
 	job["combat_translated"]=true
 	job["combat_reply_anchor"]=job["tool"]["request_id"]
@@ -1736,7 +1759,7 @@ func finish(status_code: String,message: String) -> void:
 		if job.get("dm_resolution",false):
 			recover_active()
 			return
-		if job.get("automatic_combat",false) and not complete_npc_turn(job):
+		if not complete_narrated_combat_turn(job):
 			return
 		super.finish(status_code,message)
 		return
@@ -1746,7 +1769,7 @@ func finish(status_code: String,message: String) -> void:
 	if status_code=="committed" and standalone(job) and ((not job.get("direct_adventure",false) and not job.get("direct_combat",false)) or (job.get("direct_narrative",false) and job.get("remaining",[]).is_empty())) and job["intent"]["kind"]=="chat" and job.get("narration_event_id")==null:
 		recover_active()
 		return
-	if status_code=="committed" and job.get("automatic_combat",false) and job.get("narration_event_id")!=null and not complete_npc_turn(job):
+	if status_code=="committed" and job.get("narration_event_id")!=null and not complete_narrated_combat_turn(job):
 		return
 	if status_code=="committed" and not job.get("remaining",[]).is_empty():
 		var settled=registry.session.settlement(campaign_id,job["tool"]["request_id"])
@@ -1805,17 +1828,20 @@ func finish(status_code: String,message: String) -> void:
 
 # Finish an automatic NPC turn after its final committed narration, even
 # when the last action was a bonus action. Persist the request before advancing.
-func complete_npc_turn(job: Dictionary) -> bool:
+func complete_narrated_combat_turn(job: Dictionary) -> bool:
+	var automatic: bool=job.get("automatic_combat",false)
+	if not automatic and not job.get("pass_after_narration",false):
+		return true
 	var state: Dictionary = data["state"]
 	var request: Dictionary = job.get("npc_advance",{})
 	if request.is_empty():
 		var current = registry.session._encounter_read(state)
 		if not current.get("ok",false):
-			stop("retry","NPC turn completion unavailable.")
+			stop("retry","Combat turn completion unavailable.")
 			return false
 		var encounter: Dictionary = current["encounter"]
-		var active_id = job.get("automatic_actor_id",encounter.get("active_actor_id"))
-		if encounter.get("status")!="active" or encounter.get("active_actor_id")!=active_id or active_id==state["actor_id"] or encounter.get("death_states",{}).get(state["actor_id"],{}).get("state")=="dead":
+		var active_id=job.get("automatic_actor_id") if automatic else state["actor_id"]
+		if encounter.get("status")!="active" or encounter.get("active_actor_id")!=active_id or (active_id==state["actor_id"])==automatic or encounter.get("death_states",{}).get(state["actor_id"],{}).get("state")=="dead":
 			return true
 		var opponents: Array = encounter["order"].filter(func(actor): return not actor in encounter.get("allied_ids",[]))
 		if not opponents.is_empty() and opponents.all(func(actor): return encounter.get("death_states",{}).get(actor,{}).get("state")=="dead"):
@@ -1824,14 +1850,14 @@ func complete_npc_turn(job: Dictionary) -> bool:
 		request["request_id"]=registry.session.make_id()
 		job["npc_advance"]=request
 		if not update_active(job):
-			block_view("NPC turn completion could not be journaled.")
+			block_view("Combat turn completion could not be journaled.")
 			return false
 	var advanced = registry.session.encounter_advance(campaign_id,request)
 	if not advanced.get("ok",false):
-		stop("retry",str(advanced.get("error","NPC turn advancement unavailable.")))
+		stop("retry",str(advanced.get("error","Combat turn advancement unavailable.")))
 		return false
 	if not reload():
-		block_view("NPC advancement committed. Use Turn → Retry to refresh.")
+		block_view("Combat advancement committed. Use Turn → Retry to refresh.")
 		return false
 	return true
 
@@ -2054,7 +2080,9 @@ func reject_local(req: Dictionary, message: String, code: String="") -> void:
 			return
 	if job.get("combat_translated",false):
 		if job.get("automatic_combat",false):
-			stop("clarification",message)
+			trace_stage("Godot","Godot","NPC turn passed",{"rejected_action":req["kind"],"error":message})
+			if complete_narrated_combat_turn(job):
+				super.finish("committed","NPC action unavailable. Turn passed.")
 		else:
 			super.reject_local(req,message)
 		return

@@ -458,6 +458,7 @@ func _commit(context: Dictionary,commands: Array,result_data: Dictionary,message
 		commands.append(SQL.stmt("UPDATE encounters SET payload=? WHERE id=?",[JSON.stringify(e),e["id"]]))
 		commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
 		result_data["combat_budget"]=combat["budget"]
+		result_data["encounter_id"]=e["id"]
 		action_seconds=0
 	if prepared.has(cid):
 		var held = prepared[cid]
@@ -637,7 +638,9 @@ func spell_cast(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	if not allowed(ctx,clearance,"spell_cast"):
 		return fail("Verified quiet casting context, components and target required.")
 	var state=ctx["state"]
-	var args=req["args"]
+	var args: Dictionary=req["args"].duplicate()
+	if args["slot_level"]==null:
+		args["slot_level"]=1
 	if args["target_id"]!=state["actor_id"] or not args["spell_id"] in ["cure-wounds","healing-word"] or not DTO.whole(args["slot_level"],1,1):
 		return fail("Supported casting slice: explicit self-target Cure Wounds or Healing Word using a first-level slot.")
 	var pack=read_owned(state,state["actor_id"])
@@ -651,6 +654,11 @@ func spell_cast(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 		return fail("Existing concentration requires effect handling.")
 	var spell=catalogue.official("spells",args["spell_id"])
 	var role=str(actor.get("class_id",""))
+	if args["source"]=="auto":
+		var available=spell_sources(actor,spell)
+		if available.is_empty():
+			return {"ok":false,"code":"ineligible","error":"The caster does not have that spell available."}
+		args["source"]=available[0]
 	var source_keys={"known":"known_ids","prepared":"prepared_ids","always_prepared":"always_prepared_ids"}
 	if spell.is_empty() or spell.get("level")!=1 or not source_keys.has(args["source"]) or not sp.get(source_keys[args["source"]]) is Array or not args["spell_id"] in sp[source_keys[args["source"]]]:
 		return fail("Spell source is not actually available.")
@@ -682,7 +690,7 @@ func spell_cast(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	var commands=owned_guards(pack)
 	commands.append(SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(actor),state["actor_id"]]))
 	action_seconds=6
-	return _commit(ctx,commands,{"kind":"spell_cast","spell_id":args["spell_id"],"source":args["source"],"slot_level":1,"slot_spent":slot["spent"],"rolls":[dice],"hp_restored":restored,"hp_current":actor["combat"]["hp_current"],"rule_refs":[RAW.rule_ref("casting-a-spell"),RAW.rule_ref("damage-and-healing"),{"category":"spells","id":args["spell_id"],"ruleset":CAT.RULESET,"revision":CAT.REVISION}]},"Spell cast; restored "+str(restored)+" HP.")
+	return _commit(ctx,commands,{"kind":"spell_cast","spell_id":args["spell_id"],"source":args["source"],"attacker_id":state["actor_id"],"target_id":args["target_id"],"slot_level":1,"slot_spent":slot["spent"],"slots_remaining":int(slot["maximum"])-int(slot["spent"]),"rolls":[dice],"hp_restored":restored,"hp_current":actor["combat"]["hp_current"],"rule_refs":[RAW.rule_ref("casting-a-spell"),RAW.rule_ref("damage-and-healing"),{"category":"spells","id":args["spell_id"],"ruleset":CAT.RULESET,"revision":CAT.REVISION}]},"Spell cast; restored "+str(restored)+" HP.")
 
 func use_resource(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	var ctx=begin(id,req,"resource_use",["resource_id","quantity","target_id"])
@@ -1245,6 +1253,9 @@ func apply_mechanics(id: String, request: Dictionary) -> Dictionary:
 				spell_started=true
 				casting_seconds=cast["seconds"]
 				effect["spell_id"]=change["spell_id"]
+				if int(change.get("slot_level",0))>0:
+					var slot: Dictionary=actor["spellcasting"]["slots"][str(int(change["slot_level"]))]
+					effect["slots_remaining"]=int(slot["maximum"])-int(slot["spent"])
 			"currency":
 				var coins = actor.get("coins",{})
 				var denom = change["denomination"]
@@ -1282,7 +1293,7 @@ func apply_mechanics(id: String, request: Dictionary) -> Dictionary:
 		commands.append(SQL.stmt("UPDATE encounters SET payload=? WHERE id=?",[JSON.stringify(encounter),encounter["id"]]))
 		commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
 	action_seconds=casting_seconds
-	return super._commit(ctx,commands,{"changes":impacts},"Requested mechanical changes resolved.")
+	return super._commit(ctx,commands,{"changes":impacts,"encounter_id":encounter.get("id")},"Requested mechanical changes resolved.")
 
 func focus_available(pack: Dictionary, spell: Dictionary) -> bool:
 	var material = str(spell.get("material","")).to_lower()

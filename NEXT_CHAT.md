@@ -1,9 +1,8 @@
-# Owner live test for 0.0.50
+# Owner live test for 0.0.51
 
-1. Run the existing launcher and verify v0.0.50.
-2. Trigger a fight through ordinary interaction. Check the supplied YOU vs THEM artwork and the proposed sides.
-3. Remove a participant, use Add Participant or Roll New, then confirm. Check that the dedicated Combat screen opens with the edited sides and Godot's initiative order.
-4. Play through a fight and check that the outcome screen appears and Adventure resumes where applicable. Try Back to Adventure on a separate lineup to verify cancellation.
-5. If a step fails, capture the screen and export **Copy Log**, **Copy Chat** and **Copy Turn Log**.
+1. Run the existing launcher and verify v0.0.51. Start a fight with ordinary language and confirm it in YOU vs THEM.
+2. Enter a generic attack with a weapon equipped. Try an explicitly unarmed strike on a later turn. Check that Godot settles the attack and advances to the next combatant without End Turn.
+3. Check the NPC's narrated move. Its verified roll and any HP change should reach the GUI. In Copy Turn Log, check that the Combat DM sees the original action, the verified result and the associated combatants.
+4. Deliberately wait through a turn while still being pursued. Then try to break contact. An established escape should open Withdraw and let the original Adventure DM resume the campaign.
 
-See PROJECT_BRAIN.md, AGENTS.md, HANDOFF.md and TESTING.md for the release evidence.
+See PROJECT_BRAIN.md, HANDOFF.md and TESTING.md for the release evidence.

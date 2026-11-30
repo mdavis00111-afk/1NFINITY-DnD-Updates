@@ -241,6 +241,8 @@ func run() -> void:
 		fixture["spellcasting"]["ability"]="int"
 		fixture["spellcasting"]["save_dc"]=14
 		fixture["inventory"].append({"item_id":"component-pouch","quantity":1,"equipped":false})
+	if "--shared-combat" in OS.get_cmdline_user_args():
+		fixture["combat"]["hp_current"]=fixture["combat"]["hp_max"]
 	if not expect(players.save_record(fixture).is_empty(),"Master fixture"):
 		finish()
 		return
@@ -283,6 +285,8 @@ func run() -> void:
 	var opening_event=int(mara_row["source_event_id"])
 	var state=session.token(id)
 	var npc_args={"generation_key":session.make_id(),"template_ids":["commoner"],"existing_actor_id":mara,"kind":"npc","name":"Mara","occupation":"Innkeeper","location_id":state["location_id"],"visibility":"player","sheet_visibility":"private","source_event_id":opening_event,"possessions":[{"definition_id":"dagger","quantity":2,"equipped_slot":null,"grip":null}],"coins":money(3),"attitude":null}
+	if "--shared-combat" in OS.get_cmdline_user_args():
+		npc_args["possessions"][0].merge({"equipped_slot":"off_hand","grip":"one_handed"},true)
 	var npc_req={"schema_version":"2","campaign_id":id,"actor_id":state["actor_id"],"expected_revision":state["revision"],"request_id":session.make_id(),"kind":"actor_generate","args":npc_args}
 	if not chart_fixture and not descriptive_fixture and not lineup_fixture and not expect(GENERATOR.new().generate(id,npc_req,true).get("ok",false),"Canonical disposable NPC upgrade"):
 		finish()
@@ -1598,25 +1602,80 @@ func shared_combat_case(id: String,npc: String) -> void:
 			expect(ctrl.submit(pipeline_intent(id,shove)).get("ok",false),"Player can attempt a contextual shove during combat")
 			if not await pump("interpret"):
 				return
-			expect(outbound.back()["prompt"].contains("Leave contextual actions such as shoving to the DM"),"The translator prompt distinguishes contextual actions from weapon strikes")
+			expect(outbound.back()["prompt"].contains("Set narrative:true for contextual input"),"The translator prompt distinguishes contextual actions from weapon strikes")
 			reply({"narrative":true})
 			if not await pump("narrate"):
 				return
 			expect(ctrl.inspect_dm_packet()["player_text"]==shove,"Shove reaches the Combat DM verbatim")
-			expect(not outbound.back()["prompt"].contains('"initiative_order"') and outbound.back()["prompt"].contains("active combatant and one action"),"Routine combat keeps the one-action reminder without repeating the opening initiative packet")
+			expect(outbound.back()["prompt"].contains('"active_combatant"') and not outbound.back()["prompt"].contains('"initiative_order"'),"Routine combat sends the current actor without repeating the initiative table")
 			if not await return_prose(shove_prose,{}) or not await pump("idle"):
 				return
 			expect(outbound.slice(calls).map(func(row): return row["stage"])==["interpret","narrate","inbound"],"A shove uses the normal narration pipeline")
 			expect(session.encounter_read(id)["encounter"]==before_shove and ctrl.view["events"].any(func(row): return row.get("text")==shove_prose),"Godot saves the narration and leaves encounter mechanics unchanged")
-			expect(ctrl.submit(pipeline_intent(id,"I ask Mara to stop fighting.")).get("ok",false),"Player can seek to end hostilities")
+			var punch=pipeline_intent(id,"I hit Mara.")
+			var bare_handed={"encounter_id":e["id"],"attacker_id":player,"target_id":npc,"weapon_instance_id":"equipped"}
+			expect(ctrl.submit(punch).get("ok",false),"An unspecified strike enters the shared translator")
 			if not await pump("interpret"):
 				return
-			reply({})
+			expect(ctrl.adapter.payload["combat"]["participants"].any(func(person):return person["id"]==npc and person["name"]=="Mara"),"Combat translator can resolve Mara by name")
+			expect(not ctrl.submit(pipeline_intent(id,"I punch again.")).get("ok",false),"A second instruction is rejected while the combat move is pending")
+			reply({"direct_operation":{"kind":"encounter_attack","args":bare_handed}})
 			if not await pump("narrate"):
 				return
-			expect(outbound.back()["prompt"].contains(shove_prose) and not outbound.back()["prompt"].contains("blue ledger"),"Routine combat receives recent dialogue from its own encounter")
-			if not await combat_operation("Mara lowers her blade and agrees to end the fight.","encounter_complete",{"encounter_id":e["id"],"active_actor_id":player,"reason":"hostilities_ended"}):
+			var settled_punch: Dictionary=session.settlement(id,punch["request_id"])
+			var punch_result: Dictionary=settled_punch.get("result",{})
+			var replay=session.encounter_attack(id,settled_punch["request"])
+			expect(replay.get("replayed",false) and replay.get("result")==punch_result,"Repeating the same request reuses the stored attack roll")
+			var damage: Dictionary=punch_result.get("damage",{})
+			var combat_packet: Dictionary=ctrl.inspect_dm_packet()
+			expect(not damage.is_empty() and damage["hp_before"]-damage["hp_after"]==(1 if punch_result["attack_result"]["hit"] else 0) and not punch_result["encounter"]["resources"][player]["action"],"Unarmed hit or miss uses the persisted attack roll and one action")
+			expect(combat_packet["player_text"]=="I hit Mara." and combat_packet["npc_state"].any(func(person):return person["id"]==npc and person["hp"]==damage["hp_after"]) and combat_packet["concise_outcome"].get("attack_total")!=null and punch_result.get("weapon")=="Unarmed strike","Godot selects unarmed and supplies the exact move and target HP")
+			expect(outbound.back()["prompt"].contains('"weapon":"Unarmed strike"') and outbound.back()["prompt"].contains('"target":"Mara"') and not outbound.back()["prompt"].contains("attack_total"),"Actual Combat prompt sends the named result without the attack calculation")
+			var punch_prose="Talan lashes out at Mara with an unarmed strike."
+			if not await combat_operation(punch_prose,"encounter_attack",bare_handed) or not await pump("narrate"):
 				return
+			expect(ctrl.active().get("automatic_combat",false) and ctrl.inspect_dm_packet()["combat"]["active_actor_id"]==npc,"Godot advances to Mara after a resolved move without End Turn")
+			expect(ctrl.inspect_dm_packet()["combat_recent_results"].any(func(entry):return entry.get("attacker_id")==player and entry.get("target_hp")==damage["hp_after"]),"The NPC's briefing retains the verified player outcome")
+			expect(not ctrl.submit(pipeline_intent(id,"I punch again during Mara's turn.")).get("ok",false),"Player input cannot queue on the NPC's initiative")
+			var counter="Mara aims her bare fist at Talan."
+			if not await combat_operation(counter,"encounter_attack",{"encounter_id":e["id"],"attacker_id":npc,"target_id":player,"weapon_instance_id":null}) or not await pump("idle"):
+				return
+			var confirmed_attacks=session.read(session.token(id),[SQL.stmt("SELECT result_payload FROM gameplay_requests WHERE kind='encounter_attack' AND status='committed' ORDER BY event_id",[])])
+			expect(confirmed_attacks.get("ok",false) and confirmed_attacks["sets"][0].size()==2,"The player and NPC each settle one attack, with no repeat from narration")
+			expect(session.encounter_read(id)["encounter"]["active_actor_id"]==player,"Godot advances back to the player after the NPC acts")
+			var wait_text="I stay hidden until Mara gives up looking."
+			expect(ctrl.submit(pipeline_intent(id,wait_text)).get("ok",false),"Player can wait through the turn while hiding")
+			if not await pump("interpret"):
+				return
+			reply({"direct_operation":{"kind":"encounter_advance","args":{"encounter_id":e["id"],"active_actor_id":player}},"narrative":true})
+			if not await pump("narrate"):
+				return
+			expect(outbound.back()["prompt"].contains(counter) and not outbound.back()["prompt"].contains("blue ledger") and ctrl.inspect_dm_packet()["player_text"]==wait_text,"Combat receives the wait and its own recent dialogue")
+			var pursuit="Mara keeps searching the alley. Talan has not escaped."
+			var malformed={"operations":[{"id":"encounter_complete","arguments":{"encounter_id":e["id"],"active_actor_id":player,"reason":"encounter_end"},"evidence":pursuit}]}
+			if not await return_prose(pursuit,malformed) or not await pump("narrate"):
+				return
+			expect(ctrl.inspect_dm_packet()["combat"]["active_actor_id"]==npc and ctrl.active().get("automatic_combat",false),"A deliberate wait hands initiative to the pursuer without closing combat")
+			var dagger: Array=ctrl.inspect_dm_packet()["combat_equipment"].filter(func(row):return row["actor_id"]==npc and row["name"]=="Dagger")
+			if not expect(dagger.size()==1,"The Combat DM receives Mara's actual off-hand dagger"):
+				return
+			if not await combat_operation("Mara thrusts her dagger toward Talan.","encounter_attack",{"encounter_id":e["id"],"attacker_id":npc,"target_id":player,"weapon_instance_id":"equipped"}) or not await pump("idle"):
+				return
+			expect(ctrl.submit(pipeline_intent(id,"I slip out the far end and leave the fight.")).get("ok",false),"Player can attempt to break contact")
+			if not await pump("interpret"):
+				return
+			reply({"narrative":true})
+			if not await pump("narrate"):
+				return
+			var latest: Array=ctrl.inspect_dm_packet()["combat_recent_results"]
+			expect(latest.any(func(entry):return entry.get("attacker_id")==npc and entry.get("weapon")=="Dagger" and entry.get("target_hp")==session.token(id)["actor"]["combat"]["hp_current"]),"The next briefing carries the settled armed result and player HP")
+			if not await combat_operation("Talan breaks contact and escapes down the open lane.","encounter_complete",{"encounter_id":e["id"],"active_actor_id":player,"reason":"retreat"}) or not await pump("idle"):
+				return
+			expect(session.pending_outcome(session.token(id))["encounter"]["completion"]["escaped"],"An established escape completes the encounter without victory")
+			await process_frame
+			if not expect(is_instance_valid(ctrl.outcome_dialog) and ctrl.outcome_dialog.title=="Escaped","The existing Withdraw screen opens"):
+				return
+			ctrl.outcome_dialog.confirmed.emit()
 		else:
 			var cast=pipeline_intent(id,"I cast Fireball at Mara.")
 			expect(ctrl.submit(cast).get("ok",false),"Contextual spell intent accepted")
@@ -1873,7 +1932,7 @@ func shared_adventure_case(id: String) -> void:
 	expect(ctrl.submit(pipeline_intent(id,"I cast Cure Wounds on myself.")).get("ok",false),"Prepared spell intent accepted")
 	if not await pump("interpret"):
 		return
-	reply({"spells":["Cure Wounds"],"required_spells":["Cure Wounds"],"direct_operation":{"kind":"spell_cast","args":{"spell_id":"cure-wounds","source":"prepared","slot_level":1,"target_id":actor_id}}})
+	reply({"spells":["Cure Wounds"],"required_spells":["Cure Wounds"],"direct_operation":{"kind":"spell_cast","args":{"spell_id":"cure-wounds","source":"auto","slot_level":null,"target_id":actor_id}}})
 	if not await pump("idle"):
 		return
 	expect(outbound.size()-calls==1 and session.token(id)["actor"]["spellcasting"]["slots"]["1"]["spent"]==1,"Godot checks prepared spell and expends a slot without narration")

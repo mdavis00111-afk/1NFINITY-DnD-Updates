@@ -234,12 +234,15 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 	elif not busy and (ext.get("phase")!="idle" or queue_wait):
 		phase="blocked"
 	var caps: Array=[]
-	if phase=="idle":
+	var battle: Dictionary=fresh.get("combat_presentation",{})
+	var fighting: bool=battle.get("active",false)
+	var combat_input: bool=battle.get("status")=="active" and battle.get("active_actor_id")==actor_id
+	if phase=="idle" and (not fighting or combat_input):
 		caps=["chat","skill_check","ability_check","saving_throw"]
 		if fresh.get("interaction") is Dictionary:
 			caps+=DIRECT+["rest","resource_use","spell_prepare","spell_unprepare","travel","quest_interact"]
 	# One durable queued chat, not a rebase of an old mechanical selection.
-	if busy and work["queued"].is_empty():
+	if busy and not fighting and work["queued"].is_empty():
 		caps.append("chat")
 	var last=work["last"]
 	var settled_id=last.get("request_id",ext.get("settled_request_id"))
@@ -255,7 +258,7 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 		ext[key]=values[key]
 	ext["active_turn_id"]=job.get("turn_id",job.get("intent",{}).get("request_id",ext.get("active_turn_id")))
 	ext["queued_text"]=work["queued"].get("intent",{}).get("args",{}).get("text","")
-	ext["can_queue"]=busy and work["queued"].is_empty()
+	ext["can_queue"]=busy and not fighting and work["queued"].is_empty()
 	ext["processing"]=busy
 	ext["provider_retry_available"]=phase=="retryable" and job.get("message","")==GEMINI_UNAVAILABLE
 	ext["reviewed_preview"]=preview_text(job,data["state"])
@@ -334,6 +337,12 @@ func submit_intent(intent: Dictionary) -> Dictionary:
 	if not (registry.session.request_valid(intent,"1") or registry.session.request_valid(intent,"2")) or intent["campaign_id"]!=campaign_id or intent["actor_id"]!=actor_id or intent["expected_revision"]!=state["revision"]:
 		return acknowledge(intent,false,"Stale or invalid intention.")
 	var kind=intent["kind"]
+	var encounter: Dictionary=death_read["encounter"]
+	if not encounter.is_empty():
+		if encounter.get("status")!="active" or encounter.get("active_actor_id")!=actor_id:
+			return acknowledge(intent,false,"It is not your combat turn.")
+		if not active().is_empty() or not encounter.get("resources",{}).get(actor_id,{}).get("action",false):
+			return acknowledge(intent,false,"Wait for the current combat action to finish.")
 	if intent["schema_version"]=="1":
 		if kind=="chat":
 			if not DTO.exact_keys(intent["args"],["text"]) or not DTO.bounded_text(intent["args"]["text"],2000):

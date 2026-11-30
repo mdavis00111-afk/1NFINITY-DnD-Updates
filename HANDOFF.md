@@ -1,5 +1,13 @@
 # Active development handoff
 
+## v0.0.50 combat turn correction
+
+Codex on Linux, branch `fix/combat-turn-resolution` from `d676a90`. Two owner traces show an ordinary insult or physical action can trigger combat. In the retained tail, an unarmed strike returned narrative only. NPC weapon attempts returned empty translations. Repeated waiting and hiding did not advance initiative. Two inbound attempts used `arguments` or `id` and `reason:encounter_end` instead of registered fields and a valid reason. The logs had dropped older entries, so they do not establish the cause of every earlier armed strike.
+
+The shared attack command lets Godot select the equipped weapon or use an unarmed strike when none is equipped. An explicit strike choice still takes precedence. Godot checks the active actor, spends the action, rolls and updates HP in one settlement. A resolved move reaches Combat with the original player text and its verified result. Godot advances spent turns and refuses queued input during combat. An explicit wait through the turn can be narrated before advancing. A narrated escape with a valid return command uses the existing Withdraw screen and Adventure aftermath. The Combat DM receives the scene and initiative at entry. During a move it receives the original action, the named result and the applicable state changes from the saved records. The latest verified action can supply context. The request exposes a compact combatant list and up to five exchanges to the shared translator. The shared translator instructions stay brief and use the supplied catalogue. The user’s editable narrator settings and the Adventure route are preserved.
+
+Changed sources are `game/gameplay/{complete_controller,semantic_adapter,semantic_controller,tool_registry,turn_context}.gd`, `game/persistence/{gameplay_session,noncombat_store}.gd`, `game/turns/combat_attack.gd` and the existing `game/tests/semantic_integration_smoke.gd`. No save migration or added AI service. Direct self-healing spells can select the existing spell source and slot locally. Spells outside the direct catalogue retain the existing contextual path. Windows and live Gemini acceptance are pending.
+
 ## Combat artwork and lineup checkpoint
 
 Published as v0.0.50. The public updater and all changed downloads were verified. The owner can continue with the Windows playtest in NEXT_CHAT.md.

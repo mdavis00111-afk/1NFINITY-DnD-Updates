@@ -18,7 +18,8 @@ static func attack_outcome(values: Array, mode: String, modifier: int, ac: int) 
 # Caller resolves proficiency, finesse, range, cover, conditions, equipment
 # and feature modifiers from authoritative state before calling this helper.
 static func resolve(modifier: int, ac: int, advantage: bool, disadvantage: bool, count: int, sides: int, damage_modifier: int, damage_type: String) -> Dictionary:
-	if not DTO.whole(modifier,-30,100) or not DTO.whole(ac,0,100) or not DTO.whole(count,1,100) or not sides in [4,6,8,10,12,20] or not DTO.whole(damage_modifier,-30,100) or not damage_type in ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"]:
+	var valid_damage = (count==0 and sides==0) or (DTO.whole(count,1,100) and sides in [4,6,8,10,12,20])
+	if not DTO.whole(modifier,-30,100) or not DTO.whole(ac,0,100) or not valid_damage or not DTO.whole(damage_modifier,-30,100) or not damage_type in ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"]:
 		return RAW.fail("Unsupported attack or damage specification.")
 	var mode = "normal" if advantage==disadvantage else ("advantage" if advantage else "disadvantage")
 	var attack = RAW.roll_receipt("attack",mode,modifier,ac)

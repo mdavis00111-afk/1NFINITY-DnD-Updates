@@ -1,6 +1,11 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.51 owner playtest
+
+- Uses the shared translator to relay combat actions. Godot selects the equipped weapon or an unarmed strike for a generic attack, settles the roll and HP, and advances initiative.
+- Gives the Combat DM a shorter brief with the original move and the confirmed outcome. An explicit wait can advance the turn and an established escape opens Withdraw.
+
 ## 0.0.50 owner playtest
 
 - Uses the supplied YOU vs THEM artwork with live rosters, portraits, and Add Participant and Roll New on either side.

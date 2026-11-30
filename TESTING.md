@@ -1,5 +1,13 @@
 # Validation and release evidence
 
+## Combat relay and verified brief
+
+Godot 4.7.2 Linux imported a clean disposable project. Native X11 `shared-combat`, `lineup-review` and `escape-outcome` passed. Headless `descriptive-combat`, `gameplay`, `noncombat`, `contextual-cartography` and `shared-adventure` passed. The smoke scripts ran with `godot --path <disposable-project> --audio-driver Dummy --script res://tests/<suite>_smoke.gd`, plus `--headless` or a semantic mode as applicable. AI replies were scripted and the SQLite transport was isolated in the Linux test copy.
+
+The combat fixture covered an unspecified strike with no equipped weapon, an explicit unarmed NPC strike while holding a weapon, and an unspecified NPC strike resolved with its equipped off-hand dagger. It checked the stored roll on replay, the original input and named outcome in the emitted Combat prompt, exactly one committed attack per accepted move, automatic initiative advancement and rejection of extra input during resolution or an NPC turn. A wait advanced initiative during active pursuit. Malformed retreat data failed validation and a later established escape opened Withdraw. The separate encounter checked a save, damage, one spell-slot debit, Victory and a scoped Adventure handoff. Shared Adventure also verified that Godot can select an available source and slot for an existing direct self-healing spell.
+
+Unimplemented spells and effects remain a limitation. Contextual offensive spells still use the existing continuation to identify applicable mechanics with the Combat DM. Native Windows and live Gemini acceptance are pending.
+
 ## Alpha 0.0.50 live publication
 
 The public updater serves v0.0.50 from publication `9a64c56` and pins source `692706d756395bf286e6756d26a6d262622a6df4`. All 603 manifest entries match the pinned tree. All ten changed downloads match the manifest hashes, including the two artwork files and both version stamps. The packaged game differs from the verified candidate `fa07ab4` only in those stamps. Windows and live Gemini acceptance are pending. [Packaging workflow](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46354027766)

@@ -749,22 +749,62 @@ func encounter_completed_read(id: String, encounter_id: String) -> Dictionary:
 # Future weapon/spell handlers must derive every spec field from owned gear,
 # rules and verified context. Reject unsupported zero-HP transitions for now.
 # Provider selects identities only; all numerical inputs come from pinned rules and saved actors.
+# Player sheets store proficiency. Generated combatants keep the pinned CR
+# on their instance sheet, including campaigns created before this release.
+func combat_proficiency(actor: Dictionary, stored_sheet: Variant) -> int:
+	var bonus=actor.get("proficiency_bonus")
+	if DTO.whole(bonus,2,9):
+		return int(bonus)
+	var sheet=JSON.parse_string(stored_sheet) if stored_sheet is String else {}
+	var challenge=sheet.get("stat_block",{}).get("challenge_rating") if sheet is Dictionary else null
+	if challenge is String:
+		match challenge:
+			"1/8","1/4","1/2": return 2
+		if challenge.is_valid_float():
+			challenge=challenge.to_float()
+	if DTO.number(challenge,0,30):
+		return maxi(2,ceili(float(challenge)/4.0)+1)
+	return 0
+
 func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 	var ctx=begin(id,request,"encounter_attack",["encounter_id","attacker_id","target_id","weapon_instance_id"])
 	if not ctx.get("ok",false) or ctx.get("replayed",false):
 		return ctx
 	var a: Dictionary=request["args"]
 	var state: Dictionary=ctx["state"]
-	var q=read(state,[SQL.stmt("SELECT a.payload AS actor,d.catalog_id,d.origin,d.attributes,e.grip,i.condition,i.attunement,d.id AS definition_id FROM actors a JOIN equipment_assignments e ON e.actor_id=a.id JOIN item_instances i ON i.id=e.instance_id AND i.actor_id=a.id JOIN item_definitions d ON d.id=i.definition_id WHERE a.id=? AND a.location_id=? AND e.slot='main_hand' AND i.id=?",[a["attacker_id"],state["location_id"],a["weapon_instance_id"]]),SQL.stmt("SELECT payload FROM actors WHERE id=? AND location_id=?",[a["target_id"],state["location_id"]])])
-	if not q.get("ok",false) or q["sets"][0].size()!=1 or q["sets"][1].size()!=1:
-		return fail("Equipped weapon or local target unavailable.")
-	var row: Dictionary=q["sets"][0][0]
-	var actor=JSON.parse_string(row["actor"])
-	var target=JSON.parse_string(q["sets"][1][0]["payload"])
-	var weapon=JSON.parse_string(row["attributes"])
+	var selected=a["weapon_instance_id"]
+	var q=read(state,[SQL.stmt("SELECT a.payload AS actor,g.sheet,d.catalog_id,d.origin,d.name,d.attributes,e.grip,i.id AS instance_id,i.condition,i.attunement,d.id AS definition_id FROM actors a LEFT JOIN actor_instances g ON g.actor_id=a.id LEFT JOIN equipment_assignments e ON e.actor_id=a.id AND e.slot IN ('main_hand','off_hand') LEFT JOIN item_instances i ON i.id=e.instance_id AND i.actor_id=a.id LEFT JOIN item_definitions d ON d.id=i.definition_id WHERE a.id=? AND a.location_id=? ORDER BY CASE e.slot WHEN 'main_hand' THEN 0 ELSE 1 END",[a["attacker_id"],state["location_id"]])])
+	if not q.get("ok",false):
+		return q
+	var equipped: Array=q["sets"][0]
+	if equipped.is_empty():
+		return {"ok":false,"code":"ineligible","error":"The attacking combatant is unavailable."}
+	var actor=JSON.parse_string(equipped[0]["actor"])
+	if not actor is Dictionary:
+		return fail("Invalid attacking combatant record.")
+	var mods=actor.get("ability_modifiers",{})
+	var proficiency=combat_proficiency(actor,equipped[0]["sheet"])
+	if not mods is Dictionary or not DTO.whole(mods.get("str"),-5,10) or proficiency==0:
+		return {"ok":false,"code":"unsupported","error":"Authoritative attack statistics unavailable."}
+	var row: Dictionary={}
+	var weapon: Dictionary={}
+	for candidate in equipped:
+		if selected==null or candidate["instance_id"]==null:
+			continue
+		var attributes=JSON.parse_string(candidate["attributes"]) if candidate["attributes"] is String else null
+		if selected==candidate["instance_id"] or (selected=="equipped" and attributes is Dictionary and (attributes.has("weapon_category") or attributes.get("category")=="weapon")):
+			row=candidate
+			weapon=attributes if attributes is Dictionary else {}
+			break
+	if row.is_empty():
+		if selected!=null and selected!="equipped":
+			return {"ok":false,"code":"ineligible","error":"The combatant does not have that weapon equipped."}
+		var strength=int(mods["str"])
+		var unarmed_spec={"modifier":strength+proficiency,"advantage":false,"disadvantage":false,"count":0,"sides":0,"damage_modifier":1+strength,"damage_type":"bludgeoning","resistant":false,"vulnerable":false,"immune":false}
+		return _apply_encounter_attack(ctx,a,unarmed_spec,"player","Unarmed strike")
 	var catalog=preload("res://persistence/item_catalog.gd").new()
-	if not actor is Dictionary or not target is Dictionary or not weapon is Dictionary or row["condition"] in ["damaged","broken"]:
-		return fail("Unverified weapon or actor.")
+	if weapon.is_empty() or row["condition"] in ["damaged","broken"]:
+		return {"ok":false,"code":"ineligible","error":"The equipped weapon is not usable."}
 	var custom: bool=row["origin"]=="custom"
 	var attack_bonus: int=0
 	var damage_bonus: int=0
@@ -795,10 +835,9 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 		properties=weapon["properties"].map(func(p): return p.get("index",""))
 	if "special" in properties or ("heavy" in properties and actor.get("size","").to_lower() in ["small","tiny"]):
 		return fail("Weapon requires additional combat rules.")
-	var mods=actor.get("ability_modifiers",{})
 	var profs=actor.get("proficiency_ids",[])
-	if not mods is Dictionary or not profs is Array or not DTO.whole(mods.get("str"),-5,10) or not DTO.whole(mods.get("dex"),-5,10) or not DTO.whole(actor.get("proficiency_bonus"),2,6):
-		return fail("Authoritative attack statistics unavailable.")
+	if not profs is Array or not DTO.whole(mods.get("dex"),-5,10):
+		return {"ok":false,"code":"unsupported","error":"Authoritative attack statistics unavailable."}
 	var mod=int(mods["str"])
 	if "finesse" in properties:
 		mod=maxi(mod,int(mods["dex"]))
@@ -818,14 +857,14 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 		var damage=weapon.get("two_handed_damage",weapon.get("damage",{})) if row["grip"]=="two_handed" else weapon.get("damage",{})
 		dice=str(damage.get("damage_dice","")).split("d")
 		dtype=str(damage.get("damage_type",{}).get("index",""))
+		if row["sheet"] is String:
+			var sheet=JSON.parse_string(row["sheet"])
+			if sheet is Dictionary:
+				proficient=proficient or sheet.get("stat_block",{}).get("actions",[]).any(func(action): return str(action.get("name","")).nocasecmp_to(row["name"])==0)
 	if dice.size()!=2 or not dice[0].is_valid_int() or not dice[1].is_valid_int():
 		return fail("Unsupported weapon damage.")
-	var tc: Dictionary=target.get("combat",{})
-	for key in ["damage_resistances","damage_immunities","damage_vulnerabilities"]:
-		if not target.get(key,[]).is_empty() or not tc.get(key,[]).is_empty():
-			return fail("Target requires dedicated damage-type adjudication.")
-	var spec={"modifier":mod+attack_bonus+(int(actor["proficiency_bonus"]) if proficient else 0),"advantage":false,"disadvantage":false,"count":int(dice[0]),"sides":int(dice[1]),"damage_modifier":mod+damage_bonus,"damage_type":dtype,"resistant":false,"vulnerable":false,"immune":false}
-	return _apply_encounter_attack(ctx,a,spec,"player")
+	var spec={"modifier":mod+attack_bonus+(proficiency if proficient else 0),"advantage":false,"disadvantage":false,"count":int(dice[0]),"sides":int(dice[1]),"damage_modifier":mod+damage_bonus,"damage_type":dtype,"resistant":false,"vulnerable":false,"immune":false}
+	return _apply_encounter_attack(ctx,a,spec,"player",row["name"])
 
 func encounter_resolved_attack(id: String,request: Dictionary,spec: Dictionary) -> Dictionary:
 	var ctx = begin(id,request,"encounter_resolved_attack",["encounter_id","attacker_id","target_id","spec"])
@@ -836,7 +875,7 @@ func encounter_resolved_attack(id: String,request: Dictionary,spec: Dictionary) 
 		return fail("Attack specification is not bound to request.")
 	return _apply_encounter_attack(ctx,args,spec,"private")
 
-func _apply_encounter_attack(ctx: Dictionary,args: Dictionary,spec: Dictionary,visibility: String) -> Dictionary:
+func _apply_encounter_attack(ctx: Dictionary,args: Dictionary,spec: Dictionary,visibility: String,weapon: String="") -> Dictionary:
 	if not DTO.exact_keys(spec,["modifier","advantage","disadvantage","count","sides","damage_modifier","damage_type","resistant","vulnerable","immune"]):
 		return fail("Attack specification is not bound to request.")
 	for key in ["advantage","disadvantage","resistant","vulnerable","immune"]:
@@ -869,7 +908,7 @@ func _apply_encounter_attack(ctx: Dictionary,args: Dictionary,spec: Dictionary,v
 		if not actor is Dictionary or not actor.get("combat") is Dictionary:
 			return fail("Invalid combat actor.")
 		var combat: Dictionary = actor["combat"]
-		if not DTO.whole(combat.get("hp_max"),1) or not DTO.whole(combat.get("hp_current"),0,int(combat["hp_max"])) or not DTO.whole(combat.get("hp_temp"),0) or not combat.get("conditions") is Array or not combat.get("active_effects") is Array or not combat["active_effects"].is_empty():
+		if not DTO.whole(combat.get("hp_max"),1) or not DTO.whole(combat.get("hp_current"),0,int(combat["hp_max"])) or not DTO.whole(combat.get("hp_temp",0),0) or not combat.get("conditions") is Array or not combat.get("active_effects",[]) is Array or not combat.get("active_effects",[]).is_empty():
 			return fail("Actor effects or HP require a dedicated combat handler.")
 		var at_zero: bool = combat["hp_current"]==0
 		var prior: Dictionary = e.get("death_states",{}).get(row["id"],{})
@@ -882,13 +921,17 @@ func _apply_encounter_attack(ctx: Dictionary,args: Dictionary,spec: Dictionary,v
 		commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
 	var victim: Dictionary = actors[1]
 	var combat: Dictionary = victim["combat"]
+	if not weapon.is_empty():
+		for key in ["damage_resistances","damage_immunities","damage_vulnerabilities"]:
+			if not victim.get(key,[]).is_empty() or not combat.get(key,[]).is_empty():
+				return fail("Target requires dedicated damage-type adjudication.")
 	if not DTO.whole(combat.get("armor_class"),0,100) or not encounter_spend_resource(e,attacker,"action"):
 		return fail("Attack action or target AC unavailable.")
 	var result = COMBAT_ATTACK.resolve(int(spec["modifier"]),int(combat["armor_class"]),spec["advantage"],spec["disadvantage"],int(spec["count"]),int(spec["sides"]),int(spec["damage_modifier"]),spec["damage_type"])
 	if not result.get("ok",false):
 		return result
 	var amount = int(result["damage"].get("total",0))
-	var damage = COMBAT_ATTACK.damage_projection(amount,int(combat["hp_current"]),int(combat["hp_max"]),int(combat["hp_temp"]),spec["resistant"],spec["vulnerable"],spec["immune"])
+	var damage = COMBAT_ATTACK.damage_projection(amount,int(combat["hp_current"]),int(combat["hp_max"]),int(combat.get("hp_temp",0)),spec["resistant"],spec["vulnerable"],spec["immune"])
 	if not damage.get("ok",false):
 		return damage
 	var death: Dictionary = {}
@@ -913,7 +956,7 @@ func _apply_encounter_attack(ctx: Dictionary,args: Dictionary,spec: Dictionary,v
 	commands.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('combat_guard',(SELECT 'ok' FROM encounters WHERE id=? AND payload=?))",[e["id"],current["raw"]]))
 	commands.append(SQL.stmt("UPDATE encounters SET payload=? WHERE id=?",[JSON.stringify(e),e["id"]]))
 	commands.append(SQL.stmt("DELETE FROM meta WHERE key='combat_guard'"))
-	return _commit(ctx,commands,{"encounter":e,"attacker_id":attacker,"target_id":target,"attack_result":result,"damage":damage,"death":death},"Combat attack resolved.",visibility)
+	return _commit(ctx,commands,{"encounter":e,"attacker_id":attacker,"target_id":target,"weapon":weapon,"attack_result":result,"damage":damage,"death":death},"Combat attack resolved.",visibility)
 
 # Preserve foreign-key identity for historical records; remove from active location.
 # A later schema migration can separate historical identities from living actors.
