@@ -1,8 +1,8 @@
 # Active development handoff
 
-## Owner portrait grids — checkpoint ready for native verification
+## Owner-authorized 0.0.45 playtest
 
-ChatGPT lead / GitHub connector and local image inspection; completed candidate `3cd818b0e4483be455d3bdb75dc1455b6c36e8ea` on `fix/classified-portrait-grids` (coordination base `c00bc957ccc105079ab22942187e58386f4b3a57`). All five exact original PNG blobs are present under the correct titles; Grid 4/5 names were exchanged and are now corrected. 500 indexed rectangles, 500 unique exact pixel crops, all metadata shapes/bounds checked, 100 Grid 2 tags added, 21 prior visual tags corrected. Final crop contact review completed. Added focused assertions to the existing portraits-and-loss regression; local matching model is not native execution. No Godot Linux executable, Wine or workflow-dispatch action available. The 0.0.44 channel is unchanged. Owner-authorized publication after successful native verification only. See candidate HANDOFF.md and TESTING.md for exact changed files, seven approved new paths, test command, and remaining UI checks. Next developer must continue the recorded candidate, not restart or regenerate artwork.
+Integrated portrait checkpoint `3cd818b` from `fix/classified-portrait-grids`. The five original sheets retain their original blobs. The game distributes the five PNGs, the 500-entry catalogue and the grid loader. The in-game header can shorten to fit wider portraits. Character creator, character sheet and NPC cards fit the portrait without stretching or cover-cropping. The manual crop workflow still saves the selected crop and original separately. Adventure's scene prompt asks the DM to name the participants and pause when hostilities actually start. The existing translator, encounter validation, separate Combat history and verified Adventure aftermath handle the handover. The owner will test conversation, outdoors and mapping, and two ways to start a fight on Windows with live Gemini. See NEXT_CHAT.md and TESTING.md.
 
 ## Contextual gameplay and campaign cartography
 

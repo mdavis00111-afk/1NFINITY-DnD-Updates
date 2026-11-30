@@ -213,7 +213,7 @@ static func narration_prompt(payload: Dictionary,_identity: Dictionary) -> Strin
 	for key in ["lookup_facts","selected_travel","verified_steps","recent_outcomes","correction","pending_for_narrator","local_loot"]:
 		if not payload.get(key,[]).is_empty():
 			context[key]=payload[key]
-	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"Carry clear routine actions through in this reply and state any genuine obstacle. For uncertain attempts, name the ability or skill and difficulty. Distinguish offers from completed gifts, with participants and amounts. For chosen travel, describe whether the route is clear and what the terrain is like. Give known directions and distances for new places.")
+	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"Carry clear routine actions through in this reply and state any genuine obstacle. For uncertain attempts, name the ability or skill and difficulty. Distinguish offers from completed gifts, with participants and amounts. For chosen travel, describe whether the route is clear and what the terrain is like. Give known directions and distances for new places. If a fight actually starts, say so plainly, name who is involved, and pause before resolving the first blow. The table handles the fight and will bring you back with the result.")
 
 static func aftermath_prompt(payload: Dictionary) -> String:
 	var result: Dictionary = payload.get("settlement",{}).get("result",{})

@@ -450,11 +450,11 @@ func scroll(parent: Node, minimum: int = 48) -> ScrollContainer:
 	parent.add_child(sc)
 	return sc
 
-func picture(parent: Node, texture: Texture2D, dimensions: Vector2, covered: bool = false) -> TextureRect:
+func picture(parent: Node, texture: Texture2D, dimensions: Vector2) -> TextureRect:
 	var out = TextureRect.new()
 	out.texture = texture
 	out.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	out.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if covered else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	out.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	out.custom_minimum_size = dimensions
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(out)
@@ -605,21 +605,14 @@ func stat(parent: Node, caption: String, value: String, icon_id: String = "", he
 
 func build_left(parent: VBoxContainer) -> void:
 	var top = hbox(parent,6)
-	var portrait_frame = picture(top,PORTRAIT_FRAME,Vector2(104,132))
+	var portrait = actor_portrait()
+	var portrait_size = Vector2(portrait.get_size())
+	var frame_height = clampf(104.0 * portrait_size.y / portrait_size.x, 80.0, 132.0)
+	var portrait_frame = picture(top,PORTRAIT_FRAME,Vector2(104,frame_height))
 	portrait_frame.size_flags_horizontal = Control.SIZE_FILL
 	portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	portrait_frame.stretch_mode = TextureRect.STRETCH_SCALE
-	var image = picture(portrait_frame,actor_portrait(),Vector2.ZERO,true)
-	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	image.offset_left = 7
-	image.offset_right = -7
-	image.offset_top = 9
-	image.offset_bottom = -9
-	var mask = Shader.new()
-	mask.code = "shader_type canvas_item; void fragment(){ vec2 p=UV*2.0-1.0; COLOR.a*=1.0-smoothstep(0.94,1.0,length(p)); }"
-	var material_mask = ShaderMaterial.new()
-	material_mask.shader = mask
-	image.material = material_mask
+	PORTRAIT.fit_in_frame(picture(portrait_frame,portrait,Vector2.ZERO))
 	var info = vbox(top,2)
 	info.size_flags_stretch_ratio = 1.7
 	one_line(info,str(actor.get("name","Character unavailable")),22,GOLD,true)
@@ -2253,7 +2246,7 @@ func show_public_actors() -> void:
 	for individual in extension().get("public_actors",[]):
 		var row=individual
 		var card=hbox(list,8)
-		picture(card,PORTRAIT.texture_for(PORTRAIT.path_for(row)),Vector2(38,58),true)
+		picture(card,PORTRAIT.texture_for(PORTRAIT.path_for(row)),Vector2(38,58))
 		button(card,str(row["name"])+" · "+str(row["kind"]).capitalize()+" · "+str(row["occupation"]),func():
 			var response=development_controller.enquiry("actor_sheet",{"actor_id":row["actor_id"]})
 			if not response.get("ok",false):

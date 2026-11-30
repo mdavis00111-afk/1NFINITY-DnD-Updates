@@ -80,3 +80,14 @@ static func texture_for(path: String = "") -> Texture2D:
 		var region = Rect2i(roundi(extent.x * 30.0/1088.0),roundi(extent.y * 102.0/1406.0),roundi(extent.x * 232.0/1088.0),roundi(extent.y * 374.0/1406.0))
 		default_texture = ImageTexture.create_from_image(source.get_region(region))
 	return default_texture
+
+
+# The central rectangle stays inside the rounded ends of the gold frame.
+static func fit_in_frame(image: TextureRect) -> void:
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	image.anchor_left = 0.17
+	image.anchor_right = 0.83
+	image.anchor_top = 0.17
+	image.anchor_bottom = 0.83

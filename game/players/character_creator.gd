@@ -413,13 +413,21 @@ func portrait_column(parent: Container) -> void:
 		var source=Image.load_from_file(path)
 		if not source.is_empty():
 			picture=ImageTexture.create_from_image(source.get_region(pending_crop))
-	var shader = Shader.new()
-	shader.code = PORTRAIT_SHADER
-	var material = ShaderMaterial.new()
-	material.shader = shader
-	material.set_shader_parameter("picture",picture)
-	material.set_shader_parameter("photo_size",Vector2(picture.get_size()))
-	image.material = material
+	# Match the overlay bounds to the rendered frame, even when the column grows.
+	var portrait = TextureRect.new()
+	portrait.texture = picture
+	image.add_child(portrait)
+	PORTRAIT_ART.fit_in_frame(portrait)
+	var fit_portrait = func():
+		var frame_size = Vector2(PORTRAIT.get_size())
+		var fitted = frame_size * minf(image.size.x / frame_size.x,image.size.y / frame_size.y)
+		var inset = (image.size-fitted)*0.5
+		portrait.offset_left = inset.x*0.66
+		portrait.offset_right = -inset.x*0.66
+		portrait.offset_top = inset.y*0.66
+		portrait.offset_bottom = -inset.y*0.66
+	image.resized.connect(fit_portrait)
+	fit_portrait.call()
 	if step==1 and not quick:
 		action(p,"Add Portrait",choose_portrait,true,18)
 		if not path.is_empty():

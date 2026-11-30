@@ -1,6 +1,12 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.45 owner playtest
+
+- Adds 500 classified portraits from the five original sheets, with local matching and existing custom portrait priority.
+- Fits portraits in their displays and lets the compact player frame shorten for wider art.
+- Asks the Adventure DM to flag an actual fight, name the participants and pause for the combat handover.
+
 ## 0.0.44 owner playtest
 
 - Bounded prior-turn context helps the shared translator resolve current references, including accepted quoted payments.

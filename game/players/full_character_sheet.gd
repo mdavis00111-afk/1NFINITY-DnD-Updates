@@ -13,15 +13,6 @@ const GOLD = Color("#ffd989")
 const IVORY = Color("#fff0cf")
 const ABILITIES = ["str","dex","con","int","wis","cha"]
 const ABILITY_NAMES = ["Strength","Dexterity","Constitution","Intelligence","Wisdom","Charisma"]
-const PORTRAIT_MASK = """
-shader_type canvas_item;
-
-void fragment() {
-	vec2 edge = vec2((UV.x - 0.5) * 2.0, max(abs(UV.y - 0.5) - 0.24, 0.0) / 0.26);
-	float border = length(edge);
-	COLOR.a *= 1.0 - smoothstep(0.97, 1.0, border);
-}
-"""
 const XP_THRESHOLDS = [0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000]
 var cat = CAT.new()
 var data: Dictionary = {}
@@ -181,20 +172,8 @@ func portrait(parent: Container) -> void:
 	v.add_child(t)
 	var actual = TextureRect.new()
 	actual.texture = PORTRAIT_ART.texture_for(PORTRAIT_ART.path_for(data))
-	actual.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	actual.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	var mask = Shader.new()
-	mask.code = PORTRAIT_MASK
-	var art_material = ShaderMaterial.new()
-	art_material.shader = mask
-	actual.material = art_material
-	actual.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	t.add_child(actual)
-	actual.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	actual.offset_left = 20
-	actual.offset_right = -20
-	actual.offset_top = 28
-	actual.offset_bottom = -28
+	PORTRAIT_ART.fit_in_frame(actual)
 	for side in [0,1,2,3]:
 		var corner = TextureRect.new()
 		corner.texture = CORNER

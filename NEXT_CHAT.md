@@ -1,3 +1,8 @@
-# Next task — owner live test of 0.0.44
+# Owner live test for 0.0.45
 
-Read PROJECT_BRAIN.md, AGENTS.md, HANDOFF.md, architecture/current-work and TESTING.md. Verify a new campaign starts at the mapped region origin, an unknown destination can be charted and reached, returning loads the saved local page, an indirect quoted payment updates both balances once, and a newly introduced hostile NPC enters initiative. Compare against the 0.0.43 playtest diagnostics. Windows and live Gemini remain owner acceptance checks.
+1. Verify the installed version and start a fresh campaign. Have an ordinary conversation with one nearby NPC.
+2. Try “I go outside and look around.” Record whether the DM progresses the action on the first attempt and whether the map and location update.
+3. In one run, make the intended NPC clear in dialogue, then try “I slap him.” In a separate comparable run, try “I start a fight with [NPC name].” Record what the Adventure DM says, whether initiative starts and, if combat concludes, whether Adventure resumes the existing story.
+4. Before closing each session, use **Copy Log**, **Copy Chat** and **Copy Turn Log**. Upload the three files to `docs/diagnostics/0.0.45/`. Label each test run and remove private details before uploading to the public repository. Keep the original test inputs and the matching translator, DM and Godot entries.
+
+See PROJECT_BRAIN.md, AGENTS.md, HANDOFF.md and TESTING.md before interpreting the playtest.

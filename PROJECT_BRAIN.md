@@ -4,7 +4,7 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance
 
-Owner-authorized portrait source checkpoint `3cd818b0e4483be455d3bdb75dc1455b6c36e8ea` on `fix/classified-portrait-grids` contains all five exact uploaded sheets and 500 classified, bounded atlas crops. Source and image checks completed; native import/allocation/GUI/portraits-and-loss verification pending. See HANDOFF.md. No release until verification.
+The owner authorized the v0.0.45 live playtest. The update integrates all five original portrait sheets as 500 classified tiles and fits the selected image inside the character frames. The compact workspace frame can shorten for wider art. Adventure narration now explicitly signals when a fight begins and pauses for the table. Godot still validates encounter entry and passes confirmed results back to Adventure. See HANDOFF.md, TESTING.md and NEXT_CHAT.md.
 
 The owner authorized bounded prior-turn references and a separate Gemini mapper alongside the shared translator. The current player input and current DM reply alone can authorize new operations. Recent role-scoped turns resolve references. The mapper proposes geography in an independent request, and Godot binds discoveries to evidence, validates and saves approximate geometry, and executes travel. A new opening establishes the surrounding area at the map origin. Confirmed arrival supplies the place’s saved facts and local history to the Adventure DM. See HANDOFF.md and TESTING.md.
 

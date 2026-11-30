@@ -1335,13 +1335,15 @@ func combat_operation(text: String,kind: String,args: Dictionary,continues: bool
 	return await return_prose(text,translation)
 
 func start_shared_encounter(id: String,npc: String,label: String) -> bool:
-	expect(ctrl.submit(pipeline_intent(id,"I ready myself for Mara.")).get("ok",false),"Adventure may initiate encounter")
+	var player_text = "I slap her." if label=="first" else "I start a fight with Mara."
+	expect(ctrl.submit(pipeline_intent(id,player_text)).get("ok",false),"Adventure may initiate encounter")
 	if not await pump("interpret"):
 		return false
 	reply({})
 	if not await pump("narrate"):
 		return false
-	var prose = "Mara lunges. The chairs scrape back."
+	expect(ctrl.inspect_dm_packet()["player_text"]==player_text and outbound.back()["prompt"].contains("If a fight actually starts, say so plainly"),"Adventure gets the original input and the plain-English fight handover instruction")
+	var prose = "A fight breaks out between you and Mara. Mara lunges."
 	if not await combat_operation(prose,"encounter_start",{"participant_ids":[ctrl.actor_id,npc]}):
 		return false
 	if not await pump("narrate"):
