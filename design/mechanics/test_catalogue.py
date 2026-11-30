@@ -39,6 +39,21 @@ class AuthoringTests(unittest.TestCase):
         COMPILE(source, target)
         return target
 
+    def test_m04_missing_mechanics_log_matches_feature_ledger(self):
+        root = BUILDER["ROOT"]
+        report = runpy.run_path(str(root / "design/tools/report_m04_missing.py"))
+        with (root / "docs/mechanical-restructure/m04-feature-coverage.csv").open() as ledger:
+            expected = {(r["category"], r["canonical_id"], r["source_revision"])
+                        for r in csv.DictReader(ledger) if r["status"] == "missing_mechanics"}
+        with (root / "docs/mechanical-restructure/m04-missing-mechanics.csv").open() as artifact:
+            reader = csv.reader(artifact)
+            next(reader)
+            recorded = [tuple(row) for row in reader]
+        keys = {(row[0], row[1], row[3]) for row in recorded}
+        self.assertEqual(len(recorded), len(keys))
+        self.assertEqual(keys, expected)
+        self.assertEqual(recorded, [tuple(str(value) for value in row) for row in report["rows"]()])
+
     def test_m04_parity_ledger_covers_compiled_revisions(self):
         with sqlite3.connect(BUILDER["BUNDLE"].resolve().as_uri() + "?mode=ro", uri=True) as db:
             compiled = {

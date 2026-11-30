@@ -34,6 +34,8 @@ M04 Steps 4–6 reviewed batches are recorded in the build log. The verified fea
 
 The owner approved carrying artwork gaps and verified missing-source mechanics forward. The current feature ledger has 421 missing mechanics after adding sourced Archery, Dueling and three defensive traits. M04 remains active for sourced or unreviewed mechanics. See the staged build log.
 
+The [M04 missing-items log](../mechanical-restructure/m04-missing-items.md) accounts for all 421 unresolved feature identities, links the artwork backlog and carries forward the M03 dependencies. Twenty-six rows name a reviewed next action. The rest preserve a pinned RAW review task.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 ## Mechanical SQL and Godot restructure

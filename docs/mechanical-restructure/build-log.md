@@ -68,3 +68,10 @@ The coordination handoff records the exact GitHub ref after each checkpoint. For
 - A verified missing-source mechanic can carry forward with its gap recorded. The feature ledger still has 421 missing mechanics after this batch. The pinned inventory contains descriptions for these records, so their individual source sufficiency and dependencies still need review. Several exact M05–M07 dependencies are recorded.
 - Compiled eight sourced projections for Archery and Dueling, plus Dwarven Resilience, Hellish Resistance and Brave. Authoring and focused Godot parity and noncombat checks passed.
 - Resume the remaining Step 4 source-backed review and implementation. The art backlog does not gate that work. The live updater remains v0.0.61.
+
+
+## 2026-12-01 M04 backfill inventory
+
+- The [missing-items log](m04-missing-items.md) links the complete 421-record mechanics inventory, the 544 outstanding artwork candidates and the two M03 dependencies. The mechanics inventory records 26 specific follow-ups and 395 pinned records still requiring individual RAW review.
+- The source audit found descriptions for all 421 records. It established inventory and source identity for the backlog. Review and implementation remain explicit by record.
+- The deterministic missing-mechanics report was compared with the checked-in CSV. Coverage checks verify exact identity, source revision and uniqueness. The live updater remains at v0.0.61.
