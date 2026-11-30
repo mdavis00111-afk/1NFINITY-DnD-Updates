@@ -1,6 +1,10 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.49 owner playtest
+
+- Adds a pre-fight YOU vs THEM screen. Review and edit either side, then confirm the lineup to roll initiative.
+
 ## 0.0.48 owner playtest
 
 - Prepares story-only NPCs for initiative in verified encounters. A saved fight blocked on missing Dexterity can resume through Turn / Retry while keeping the NPC's existing identity.

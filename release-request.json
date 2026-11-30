@@ -1,6 +1,6 @@
 {
-  "version": "0.0.48",
-  "source_commit": "69e14afcd3da3fe566890070fec0dc98a60e4b00",
+  "version": "0.0.49",
+  "source_commit": "21ad0e67a5c47712f119a902b60ee83e2019d831",
   "approved_new_paths": [],
-  "notes": "Prepares local story-only NPCs with a pinned baseline when a verified encounter starts. Saved encounters blocked on missing Dexterity can resume through Turn / Retry."
+  "notes": "Adds a YOU vs THEM fight lineup with portraits and separate add and remove controls for allies and opponents. Godot rolls initiative after the player confirms the lineup."
 }

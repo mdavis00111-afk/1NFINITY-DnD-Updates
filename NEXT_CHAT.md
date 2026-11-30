@@ -1,7 +1,8 @@
-# Owner live test for 0.0.48
+# Owner live test for 0.0.49
 
-1. Run the existing launcher and verify v0.0.48.
-2. Open the affected campaign and use **Menu → Turn / Retry** on the saved Gisela fight. Check that Adventure narration appears once, initiative rolls, and Combat opens with the same Gisela.
-3. Try a fresh encounter with an existing story NPC and check the handover. If it stalls, export **Copy Log**, **Copy Chat** and **Copy Turn Log** before closing.
+1. Run the existing launcher and verify v0.0.49.
+2. Trigger a fight. Check that the YOU vs THEM screen shows the local allies and enemies implied by the scene.
+3. Remove a participant, add an available local character, and confirm initiative. Check combat uses the edited sides.
+4. Try Back to Adventure on another proposed fight and check combat stays closed. If needed, export **Copy Log**, **Copy Chat** and **Copy Turn Log**.
 
 See PROJECT_BRAIN.md, AGENTS.md, HANDOFF.md and TESTING.md for the release evidence.
