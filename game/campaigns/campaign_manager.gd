@@ -27,6 +27,8 @@ var store = STORE.new()
 var gemini
 var opening_mapper: Node
 var exit_action: Callable
+var add_character_action: Callable
+var initial_draft: Dictionary = {}
 var settings_action: Callable
 var mode = "library"
 var active: Dictionary = {}
@@ -64,12 +66,16 @@ var novel_campaign_id = ""
 var novel_title = ""
 var novel_chapters: Array = []
 
-func configure(initial_mode: String, on_exit: Callable, on_settings: Callable, on_workspace_settings: Callable = Callable(), campaign_id: String = "") -> void:
+func configure(initial_mode: String, on_exit: Callable, on_settings: Callable, on_workspace_settings: Callable = Callable(), campaign_id: String = "", on_add_character: Callable = Callable(), draft: Dictionary = {}) -> void:
 	mode = initial_mode
 	exit_action = on_exit
 	settings_action = on_settings
 	workspace_settings_action = on_workspace_settings
 	resume_id = campaign_id
+	add_character_action = on_add_character
+	initial_draft = draft.duplicate(true)
+	selected_player = str(initial_draft.get("player", ""))
+	selected_start = str(initial_draft.get("start", "tavern"))
 
 func _ready() -> void:
 	var local_theme = load("res://themes/master_theme.tres").duplicate() as Theme
@@ -232,7 +238,7 @@ func render() -> void:
 	if host != null:
 		host.set_gameplay_menu_active(false)
 	var root = column(layout,8)
-	var title = "Existing Campaigns" if mode=="library" else "New Campaign"
+	var title = "Campaign Manager" if mode=="library" else "New Campaign"
 	var title_label = text_label(title,34,true)
 	title_label.max_lines_visible=2
 	root.add_child(title_label)
@@ -249,6 +255,12 @@ func render() -> void:
 	nav.alignment = BoxContainer.ALIGNMENT_BEGIN
 	action(nav,"Exit",leave)
 	if mode=="library":
+		action(nav,"New Campaign",func():
+			mode = "new"
+			initial_draft = {}
+			selected_player = ""
+			selected_start = "tavern"
+			render())
 		resume_button = action(nav,"Resume",resume)
 		delete_button = action(nav,"Delete",confirm_delete)
 		var read_novel = action(nav,"Read the Novel",open_novel)
@@ -261,6 +273,8 @@ func render() -> void:
 		elif not listing_error.is_empty():
 			show_note(listing_error)
 	elif mode=="new":
+		if add_character_action.is_valid():
+			action(nav,"Add Character",add_character_action)
 		action(nav,"Content Rules",func(): settings_action.call())
 		var begin = action(nav,"Create Campaign",create)
 		begin.tooltip_text = "Save the campaign and open its opening workspace. Experimental gameplay follows the opening."
@@ -287,6 +301,10 @@ func leave() -> void:
 		render()
 		if was_pending:
 			show_note("Opening request canceled. Your saved campaign is unchanged; resume to retry.")
+	elif mode == "new":
+		mode = "library"
+		initial_draft = {}
+		render()
 	else:
 		exit_action.call()
 
@@ -503,6 +521,7 @@ func build_new(parent: Container) -> void:
 	var right = panel(parent)
 	title_input = LineEdit.new()
 	title_input.placeholder_text = "Campaign Name"
+	title_input.text = str(initial_draft.get("title", ""))
 	title_input.max_length = 100
 	title_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_input.custom_minimum_size.y = 38
@@ -521,6 +540,12 @@ func build_new(parent: Container) -> void:
 	adult_confirmation.text = "I confirm everyone at this table is an adult (18+)."
 	adult_confirmation.visible = false
 	right.add_child(adult_confirmation)
+	for i in range(maturity_choice.item_count):
+		if str(maturity_choice.get_item_metadata(i)) == str(initial_draft.get("profile", "")):
+			maturity_choice.select(i)
+	if maturity_choice.selected >= 0:
+		adult_confirmation.visible = MATURITY.needs_adult_confirmation(str(maturity_choice.get_item_metadata(maturity_choice.selected)))
+		adult_confirmation.set_pressed_no_signal(bool(initial_draft.get("adult", false)))
 	maturity_choice.item_selected.connect(func(i: int):
 		adult_confirmation.set_pressed_no_signal(false)
 		adult_confirmation.visible = MATURITY.needs_adult_confirmation(str(maturity_choice.get_item_metadata(i))))
@@ -539,6 +564,9 @@ func build_new(parent: Container) -> void:
 	var preview = STARTS.find_start(selected_start)
 	synopsis = read_only_text(right,str(preview.get("description","")))
 	synopsis.custom_minimum_size.y=80
+
+func capture_draft() -> Dictionary:
+	return {"title": title_input.text, "player": selected_player, "start": selected_start, "profile": str(maturity_choice.get_item_metadata(maturity_choice.selected)) if maturity_choice.selected >= 0 else "", "adult": adult_confirmation.button_pressed}
 
 func select_start(id: String) -> void:
 	if mode!="new" or STARTS.find_start(id).is_empty():
