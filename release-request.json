@@ -1,9 +1,6 @@
 {
-  "version": "0.0.59",
-  "source_commit": "f1b46de20be2d128d8ab5e7ec367bf62bf6ac69e",
-  "approved_new_paths": [
-    "data/translator_catalogue.db",
-    "gameplay/translator_command_sheet.gd"
-  ],
-  "notes": "Loads translator commands and requirements from SQLite and sends normal gameplay to the DM after Godot settles the commands. Uses five prior messages per speaker."
+  "version": "0.0.60",
+  "source_commit": "c6395564f63ba91ddda7ace3a3e8fa8add2a5ede",
+  "approved_new_paths": [],
+  "notes": "Gives the Combat DM verified actor, action and effect facts, and pauses initiative for the player to trigger required saves and checks."
 }
