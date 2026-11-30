@@ -1,0 +1,27 @@
+{
+  "sources": [
+    {
+      "key": "exchange-rates",
+      "category": "rule-sections",
+      "id": "standard-exchange-rates"
+    }
+  ],
+  "records": [
+    {
+      "category": "rule-sections",
+      "id": "standard-exchange-rates",
+      "revision": 1,
+      "name": "Standard Exchange Rates",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "exchange-rates",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 ## Mechanical SQL and Godot restructure
 
-See the [source audit and master stages](../mechanical-restructure/README.md). v0.0.61 shipped the first twelve mechanical parameter records. The future work covers standardised executable data and major execution-path changes. The [M01 package](../mechanical-restructure/01-contract.md#delivered-for-review) contains the inventory, executable contract, dry examples and gates. It is ready for owner review. M02 and runtime work have yet to start.
+See the [source audit and master stages](../mechanical-restructure/README.md). v0.0.61 shipped the first twelve mechanical parameter records. The future work covers standardised executable data and major execution-path changes. The [M01 package](../mechanical-restructure/01-contract.md#delivered-for-review) contains the inventory, executable contract, dry examples and gates. M01 was accepted. The [M02 foundation](../mechanical-restructure/02-foundation.md#delivered-development-checkpoint) is complete on its development branch. M03 gameplay routing awaits approval.
 
 ## Typed payments, verified Adventure brief and SQLite mechanics
 
