@@ -907,7 +907,10 @@ func continue_combat_reply(job: Dictionary) -> void:
 	var lookup: Dictionary=job["combat_lookup"]
 	var continues: bool=job.get("combat_continue",false)
 	if operation.is_empty() and lookup.is_empty():
-		finish("committed","Combat reply saved.")
+		var passed: bool=job.get("automatic_combat",false)
+		if passed:
+			trace_stage("Godot","Godot","NPC turn passed","No executable NPC action was returned.")
+		finish("committed","No verified NPC action. Turn passed." if passed else "Combat reply saved.")
 		return
 	job["combat_translated"]=true
 	job["combat_reply_anchor"]=job["tool"]["request_id"]
@@ -1081,7 +1084,7 @@ func valid_inbound_operation(entry: Variant,text: String) -> bool:
 		if not DTO.exact_keys(args,["participant_ids"]) or not args["participant_ids"] is Array or not allies is Array:
 			return false
 		var ids: Array=args["participant_ids"]
-		return ids.size()>=2 and ids.size()<=12 and allies.size()<=ids.size() and allies.all(func(id): return id in ids) and ids.all(func(id): return DTO.id_valid(id) or (id is String and id.begins_with("@") and id.substr(1) in ["0","1","2","3","4","5","6","7"]))
+		return ids.size()>=2 and ids.size()<=12 and allies.size()<=ids.size() and allies.all(func(id): return id in ids) and ids.all(func(id): return DTO.id_valid(id) or (id is String and id.begins_with("@") and id.substr(1).is_valid_int() and int(id.substr(1))>=0 and int(id.substr(1))<32 and id=="@"+str(int(id.substr(1)))))
 	return registry.arguments_valid(args,REG.TOOLS[entry["kind"]][0])
 
 func receive(identity: Dictionary,result: Dictionary) -> Dictionary:
@@ -1460,6 +1463,45 @@ func stage_encounter_review(req: Dictionary,job: Dictionary,state: Dictionary) -
 		refresh_confirmed(true)
 	return true
 
+func end_player_combat_turn() -> Dictionary:
+	if closed or running or notifying or not reload() or not active().is_empty():
+		return failure("Finish the pending action first.")
+	var state=data["state"]
+	var battle=registry.session._encounter_read(state)
+	var encounter: Dictionary=battle.get("encounter",{})
+	if encounter.get("status")!="active" or encounter.get("active_actor_id")!=actor_id or encounter.get("death_states",{}).get(actor_id,{}).get("state")=="dead":
+		return failure("It is not your turn.")
+	var req={"schema_version":"2","campaign_id":campaign_id,"actor_id":actor_id,"expected_revision":state["revision"],"request_id":registry.session.make_id(),"kind":"encounter_advance","args":{"encounter_id":encounter["id"],"active_actor_id":actor_id}}
+	var result=combat_lifecycle(req)
+	if result.get("ok",false):
+		advance.call_deferred()
+	return result
+
+func roll_new_encounter_actor(review_id: String) -> Dictionary:
+	if closed or running or notifying or not reload():
+		return failure("Fight lineup is unavailable.")
+	var job=active().duplicate(true)
+	var review=job.get("encounter_review",{})
+	if job.get("stage")!="encounter_review" or review.get("id")!=review_id or review.get("revision")!=data["state"]["revision"]:
+		return failure("Fight lineup changed.")
+	var drafts: Array=review["actors"].filter(func(row): return row.get("draft",false))
+	if drafts.size()>=11:
+		return failure("This lineup already has eleven new character drafts.")
+	var names: Array=review["actors"].map(func(row): return row["name"].to_lower())
+	var generator=preload("res://persistence/actor_generation.gd")
+	var name: String=""
+	for attempt in range(32):
+		name=generator.FIRST_NAMES.pick_random()+" "+generator.LAST_NAMES.pick_random()
+		if not name.to_lower() in names:
+			break
+	if name.to_lower() in names:
+		return failure("A unique local name could not be rolled.")
+	var row={"id":registry.session.make_id(),"name":name,"role":"Commoner","draft":true}
+	review["actors"].append(row)
+	if not update_active(job):
+		return failure("The new combatant draft could not be saved.")
+	return {"ok":true,"actor":row}
+
 func resolve_encounter_review(review_id: String, sides: Dictionary, cancelled: bool=false) -> Dictionary:
 	if closed or running or notifying or not reload():
 		return failure("Fight lineup is unavailable.")
@@ -1475,10 +1517,23 @@ func resolve_encounter_review(review_id: String, sides: Dictionary, cancelled: b
 	if sides.size()>11 or not sides.keys().all(func(id): return id in allowed) or not sides.values().all(func(side): return side in ["ally","enemy"]) or not "enemy" in sides.values():
 		return failure("Choose at least one opponent and at most eleven other combatants.")
 	var ids: Array=[actor_id]
-	ids.append_array(sides.keys())
 	var allies: Array=[actor_id]
-	allies.append_array(sides.keys().filter(func(id): return sides[id]=="ally"))
-	job["discoveries"][int(job["discovery_index"])]["args"]["participant_ids"]=ids
+	var index=int(job["discovery_index"])
+	var encounter: Dictionary=job["discoveries"][index]
+	for row in review["actors"]:
+		var selected=row["id"]
+		if not sides.has(selected):
+			continue
+		var ref: String=selected
+		if row.get("draft",false):
+			var args={"template_ids":["commoner"],"existing_actor_id":null,"kind":"npc","name":row["name"],"occupation":"Commoner","location_id":data["state"]["location_id"],"visibility":"player","sheet_visibility":"private","possessions":[],"coins":null,"attitude":null}
+			job["discoveries"].insert(index,{"kind":"actor_generate","args":args,"evidence":encounter["evidence"]})
+			ref="@"+str(index)
+			index+=1
+		ids.append(ref)
+		if sides[selected]=="ally":
+			allies.append(ref)
+	encounter["args"]["participant_ids"]=ids
 	job["confirmed_encounter_allies"]=allies
 	job.erase("encounter_review")
 	job.erase("story_request")

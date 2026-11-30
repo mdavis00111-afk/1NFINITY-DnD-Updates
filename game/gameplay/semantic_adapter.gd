@@ -234,7 +234,7 @@ static func combat_prompt(payload: Dictionary) -> String:
 			packet[key]=payload[key]
 	packet["equipment"]=payload.get("combat_equipment",[]).filter(func(row): return opening or row["actor_id"]==active)
 	packet["capabilities"]=payload.get("combat_capabilities",[]).filter(func(row): return opening or row["id"]==active)
-	var instructions = "On entry, set the scene briefly. On later turns, stay with the active combatant and one action. Play opponents to their own aims. Name the actor and target, then leave any unresolved result to the table."
+	var instructions = "On entry, set the scene briefly and leave actions for the actual turn. On later turns, stay with the active combatant and one action. Use their listed equipment and capabilities, or have them pass. Name the actor and target, then leave any unresolved result to the table."
 	return NARRATOR.build(str(payload.get("maturity_id","standard")),packet,{},instructions,NARRATOR.COMBAT_KEY)
 
 func trace_role() -> String:

@@ -1,5 +1,15 @@
 # Active development handoff
 
+## Combat artwork and lineup checkpoint
+
+Codex on Linux, branch `fix/active-combat-panel`, based on `8766e4a`. The owner reported that v0.0.49 went back to the normal Adventure layout after accepting the lineup. The turn log records confirmed participants, committed initiative, a Combat DM opening and an NPC turn. The NPC had no recorded weapon for the narrated attack, and inbound translation produced no executable action.
+
+The checkpoint mounts a dedicated full-screen Combat view while the encounter is active. The view uses the original Combat artwork from `docs/art/combat_interface_reference.png`, with live character, transcript, initiative, turn, encounter and roll information. The existing input, menu and controls move back to Adventure after combat. End Turn uses Godot's existing turn lifecycle. Each lineup side can roll a draft NPC locally. Confirmation writes the selected draft through the existing actor and initiative pipeline. Discarding the draft adds no actor to the campaign. The Combat DM is reminded to use recorded capabilities or pass. Victory and Withdraw use the original art without window chrome. Death retains its original art and uses the saved recovery destination.
+
+Scope includes `game/gameplay/{complete_controller,game_workspace,semantic_adapter,semantic_controller,semantic_policy}.gd`, `game/themes/combat_outcomes/active_combat.png`, `game/tests/semantic_integration_smoke.gd`, and this checkpoint's Markdown updates. Linux Godot 4.7.2 results are in TESTING.md.
+
+The YOU vs THEM mockup is visible in chat. Its original image file was unavailable in the workspace and inspected Git branches. Import the PNG when available, match the two roster panels and use the live portrait and review controls over it. Verify all five screens and include the new game art paths in the approved packaging request. Windows and live Gemini acceptance are pending. The live updater still serves v0.0.49.
+
 ## Encounter lineup review
 
 Published as v0.0.49. The public updater and changed downloads were verified. Owner next tests the screen and the live translator's suggested sides.

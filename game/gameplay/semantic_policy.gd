@@ -112,7 +112,16 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 		if ids.size()<2 or ids.size()>64 or not state["actor_id"] in ids:
 			return {"ok":false,"error":"Encounter requires the player and local opponents."}
 		var allies = job.get("confirmed_encounter_allies")
-		return {"ok":true,"ruling":{} if allies==null else {"allied_ids":allies}}
+		if allies==null:
+			return {"ok":true,"ruling":{}}
+		var original: Array=job["discoveries"][int(job["discovery_index"])]["args"]["participant_ids"]
+		var resolved: Array=[]
+		for ally in allies:
+			var index:int=original.find(ally)
+			if index<0 or index>=ids.size():
+				return {"ok":false,"error":"Confirmed ally is missing from the lineup."}
+			resolved.append(ids[index])
+		return {"ok":true,"ruling":{"allied_ids":resolved}}
 	if kind in DESCRIPTIVE:
 		if descriptive_assessment(req,job,state).is_empty():
 			return {"ok":false,"error":"Committed descriptive source or staged proposal unavailable."}

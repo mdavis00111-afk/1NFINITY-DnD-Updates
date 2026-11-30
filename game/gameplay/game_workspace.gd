@@ -49,6 +49,15 @@ var victory_pickup_waiting=false
 var victory_dialog: AcceptDialog
 var encounter_review_dialog: CanvasLayer
 var encounter_review_id = ""
+var combat_panel: VBoxContainer
+var combat_panel_key: Array=[]
+var combat_art_overlay: CanvasLayer
+var combat_art_stage: Control
+var combat_art_parents: Dictionary={}
+var combat_art_status: VBoxContainer
+var combat_art_party: VBoxContainer
+var combat_art_roll: VBoxContainer
+var combat_art_location: Label
 var victory_batch: Array=[]
 var local_pending_text=""
 var view: Dictionary = {}
@@ -1137,6 +1146,7 @@ func popup_status(parent: Node) -> void:
 	popup_status_labels.append(note)
 
 func refresh_intent_controls() -> void:
+	sync_combat_art.call_deferred()
 	sync_encounter_review.call_deferred()
 	var live: Array = []
 	for binding in intent_buttons:
@@ -1156,10 +1166,177 @@ func refresh_intent_controls() -> void:
 		send_button.text="Queue" if is_instance_valid(development_controller) and extension().get("can_queue",false) else "Send"
 		send_button.tooltip_text = "Enter to send · Shift+Enter for a new line" if can_intent("chat") else intent_reason("chat")
 
+const COMBAT_ART = preload("res://themes/combat_outcomes/active_combat.png")
+const ART_LAYOUT = preload("res://gameplay/outcome_art.gd")
+
+func combat_art_region(region: Vector4) -> VBoxContainer:
+	var panel=PanelContainer.new()
+	var texture=AtlasTexture.new()
+	texture.atlas=COMBAT_ART
+	texture.region=Rect2(575,595,565,141)
+	texture.filter_clip=true
+	var style=StyleBoxTexture.new()
+	style.texture=texture
+	for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:
+		style.set_content_margin(side,10)
+	panel.add_theme_stylebox_override("panel",style)
+	combat_art_stage.place(panel,region)
+	return vbox(panel,7)
+
+func move_to_combat_art(control: Control, parent: Control) -> void:
+	combat_art_parents[control]={"parent":control.get_parent(),"index":control.get_index()}
+	control.reparent(parent,false)
+
+func sync_combat_art() -> void:
+	if not is_inside_tree() or not is_instance_valid(composer):
+		return
+	var battle: Dictionary=view.get("combat_presentation",{})
+	if not battle.get("active",false):
+		if is_instance_valid(combat_art_overlay):
+			var controls=combat_art_parents.keys()
+			controls.reverse()
+			for control in controls:
+				if is_instance_valid(control) and is_instance_valid(combat_art_parents[control]["parent"]):
+					var original=combat_art_parents[control]
+					control.reparent(original["parent"],false)
+					original["parent"].move_child(control,mini(original["index"],original["parent"].get_child_count()-1))
+			combat_art_parents.clear()
+			combat_art_overlay.hide()
+			combat_art_overlay.queue_free()
+			combat_art_overlay=null
+		combat_panel_key=[]
+		return
+	if not is_instance_valid(combat_art_overlay):
+		build_combat_art()
+	refresh_combat_art(battle)
+
+func build_combat_art() -> void:
+	combat_art_overlay=CanvasLayer.new()
+	combat_art_overlay.layer=10
+	add_child(combat_art_overlay)
+	var root=Control.new()
+	root.theme=theme
+	combat_art_overlay.add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var backdrop=ColorRect.new()
+	backdrop.color=Color("#090e12")
+	root.add_child(backdrop)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	combat_art_stage=ART_LAYOUT.mount(root,COMBAT_ART)
+	var campaign_controls=hbox(combat_art_region(Vector4(0.013,0.014,0.354,0.067)),8)
+	move_to_combat_art(menu_button,campaign_controls)
+	one_line(campaign_controls,str(campaign.get("title","Campaign")),22,GOLD)
+	combat_art_location=one_line(combat_art_region(Vector4(0.704,0.013,0.985,0.067)),"",22,GOLD)
+	combat_art_location.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	combat_art_status=combat_art_region(Vector4(0.010,0.099,0.263,0.373))
+	var tools=combat_art_region(Vector4(0.010,0.380,0.263,0.978))
+	var tabs=hbox(tools,4)
+	for tab in [["Items","Inventory"],["Spells","Spells"],["Skills","Skills"],["Actions","Rules"]]:
+		var key: String=tab[1]
+		button(tabs,tab[0],func(): show_tab(key),22)
+	move_to_combat_art(tab_scroll,tools)
+	var narrative=combat_art_region(Vector4(0.288,0.223,0.720,0.802))
+	combat_panel=vbox(narrative,4)
+	move_to_combat_art(log_scroll,narrative)
+	var actions=combat_art_region(Vector4(0.287,0.810,0.719,0.978))
+	move_to_combat_art(composer,actions)
+	var footer=hbox(actions,5)
+	move_to_combat_art(status,footer)
+	move_to_combat_art(provider_retry_button,footer)
+	move_to_combat_art(send_button,footer)
+	var encounter=combat_art_region(Vector4(0.746,0.165,0.983,0.574))
+	combat_art_party=vbox(scroll(encounter,80),7)
+	combat_art_roll=combat_art_region(Vector4(0.746,0.657,0.983,0.974))
+	show_tab("Spells" if not actor.get("spellcasting",{}).is_empty() else "Inventory")
+
+func refresh_combat_art(battle: Dictionary) -> void:
+	var own_turn: bool=battle.get("active_actor_id")==actor.get("id")
+	var ready: bool=extension().get("phase")=="idle"
+	var key=[battle,ready,actor.get("combat"),actor.get("spellcasting"),actor.get("coins")]
+	if combat_panel_key==key:
+		return
+	combat_panel_key=key.duplicate(true)
+	combat_art_location.text=str(view.get("location",{}).get("name",""))+" · Round "+str(int(battle.get("round",0)))
+	clear_children(combat_art_status)
+	var hero=hbox(combat_art_status,12)
+	picture(hero,actor_portrait(),Vector2(164,194))
+	var stats=vbox(hero,5)
+	one_line(stats,str(actor.get("name","You")),32,GOLD)
+	one_line(stats,title_for("classes",actor.get("class_id"))+" · Level "+number(actor.get("level")),23,GOLD)
+	var health: Dictionary=actor.get("combat",{})
+	one_line(stats,"HP "+number(health.get("hp_current"))+" / "+number(health.get("hp_max")),23,IVORY)
+	combat_health_bar(stats,health.get("hp_current"),health.get("hp_max"))
+	one_line(stats,number(actor.get("coins",{}).get("gp",0))+" GP",23,GOLD)
+	var slots: Dictionary=actor.get("spellcasting",{}).get("slots",{})
+	var amounts: PackedStringArray=[]
+	for level in slots:
+		var slot: Dictionary=slots[level]
+		if slot.get("maximum",0)>0:
+			amounts.append("L"+str(level)+": "+DISPLAY.remaining_text(slot.get("maximum"),slot.get("spent")))
+	if not amounts.is_empty():
+		one_line(stats,"Spell slots",19,IVORY)
+		one_line(stats,"  ".join(amounts),17)
+	clear_children(combat_panel)
+	var header=hbox(combat_panel,8)
+	var order: Array=battle.get("order",[])
+	var current=order.filter(func(row): return row["id"]==battle.get("active_actor_id"))
+	one_line(header,"Rolling initiative…" if current.is_empty() else ("Your turn" if own_turn else str(current[0]["name"])+"’s turn"),23,GOLD)
+	var end_turn=button(header,"End Turn",func():
+		var result=development_controller.end_player_combat_turn()
+		if not result.get("ok",false):
+			show_status(str(result.get("error","Turn could not be ended."))),20)
+	end_turn.name="EndCombatTurn"
+	end_turn.disabled=not (own_turn and ready and is_instance_valid(development_controller) and development_controller.has_method("end_player_combat_turn"))
+	var chips: PackedStringArray=[]
+	for row in order:
+		chips.append(str(row["name"])+": "+number(row["initiative"]))
+	label(combat_panel,"Initiative · "+"   ".join(chips),19)
+	clear_children(combat_art_party)
+	for entry in order:
+		if entry["id"]==actor.get("id"):
+			continue
+		var card=hbox(frame(combat_art_party,1.0,false,entry["id"]==battle.get("active_actor_id"),8),10)
+		picture(card,PORTRAIT.texture_for(entry.get("portrait","")),Vector2(100,106))
+		var details=vbox(card,4)
+		one_line(details,entry["name"],27,GOLD)
+		var hp=entry.get("hp")
+		var maximum=entry.get("hp_max")
+		var side="Ally" if entry["ally"] else "Opponent"
+		if hp!=null:
+			side+=" · HP "+number(hp)+(" / "+number(maximum) if maximum!=null else "")
+		one_line(details,side,19,IVORY)
+		combat_health_bar(details,hp,maximum)
+	clear_children(combat_art_roll)
+	var roll: Dictionary=battle.get("latest_roll",{})
+	if roll.is_empty() and not order.is_empty():
+		roll={"label":"Initiative · "+str(order[0]["name"]),"total":order[0]["initiative"]}
+	one_line(combat_art_roll,roll.get("label","Waiting for a combat roll"),25,GOLD)
+	if roll.has("total"):
+		label(combat_art_roll,number(roll["total"]),62,GOLD,true)
+	if roll.has("target_ac"):
+		label(combat_art_roll,"Target AC "+number(roll["target_ac"]),22)
+		label(combat_art_roll,"Hit" if roll.get("hit",false) else "Miss",23,Color("#75de90") if roll.get("hit",false) else IVORY)
+	if roll.has("damage"):
+		label(combat_art_roll,number(roll["damage"])+" damage",23)
+
+func combat_health_bar(parent: Node, hp: Variant, maximum: Variant) -> void:
+	if hp==null or maximum==null:
+		return
+	var bar=ProgressBar.new()
+	bar.show_percentage=false
+	bar.custom_minimum_size.y=17
+	bar.max_value=maxf(1.0,float(maximum))
+	bar.value=float(hp)
+	var fill=StyleBoxFlat.new()
+	fill.bg_color=Color("#b23130")
+	fill.set_corner_radius_all(4)
+	bar.add_theme_stylebox_override("fill",fill)
+	parent.add_child(bar)
+
 func sync_encounter_review() -> void:
 	if not is_inside_tree() or not is_instance_valid(development_controller) or not development_controller.has_method("resolve_encounter_review"):
 		return
-	var review: Dictionary=extension().get("encounter_review",{})
+	var review: Dictionary=extension().get("encounter_review",{}).duplicate(true)
 	var id: String=review.get("id","")
 	if is_instance_valid(encounter_review_dialog):
 		if id==encounter_review_id:
@@ -1248,6 +1425,16 @@ func sync_encounter_review() -> void:
 		pair[0].set_meta("lineup_change",change)
 	ally_picker.item_selected.connect(func(index): change.call(str(ally_picker.get_item_metadata(index)),"ally"))
 	enemy_picker.item_selected.connect(func(index): change.call(str(enemy_picker.get_item_metadata(index)),"enemy"))
+	for side_panel in [[yours,"ally"],[opponents,"enemy"]]:
+		var side: String=side_panel[1]
+		var roll_new=button(side_panel[0],"Roll New",func():
+			var result=development_controller.roll_new_encounter_actor(id)
+			if not result.get("ok",false):
+				feedback.text=str(result.get("error","A new combatant could not be rolled."))
+				return
+			review["actors"].append(result["actor"])
+			change.call(result["actor"]["id"],side),16)
+		roll_new.name="RollNewAlly" if side=="ally" else "RollNewEnemy"
 	render_lineup_side(ally_list,ally_picker,review,sides,"ally")
 	render_lineup_side(enemy_list,enemy_picker,review,sides,"enemy")
 	confirm.disabled=not "enemy" in sides.values()
@@ -2527,7 +2714,8 @@ func show_victory_loot() -> void:
 	popup.canceled.connect(func():
 		popup.hide()
 		show_victory_loot.call_deferred())
-	popup.popup_centered(Vector2i(1100,619))
+	popup.borderless=true
+	popup.popup_centered(Vector2i(get_viewport_rect().size))
 
 func _submit_next_victory_pickup(popup: Window=null) -> void:
 	if victory_batch.is_empty():

@@ -1,5 +1,11 @@
 # Validation and release evidence
 
+## Active Combat workspace checkpoint
+
+Godot 4.7.2 Linux passed a clean project import. The native X11 modes `lineup-review`, `shared-combat`, `escape-outcome` and `portraits-and-loss` passed with isolated user data, SQLite through the disposable Linux bridge and scripted AI replies. The lineup test checked that Roll New creates no saved actor before confirmation, the confirmed draft joins its selected side, initiative commits, and the dedicated Combat workspace opens. Native viewport captures of Active Combat, Victory/Loot, Withdraw and Death were checked against the repository artwork. The distributed Active Combat PNG is byte-identical to the owner's source image. The lineup capture still shows the existing art and awaits the original mockup file.
+
+Headless modes `descriptive-combat`, `contextual-cartography` and `shared-adventure` also passed, including advancing directly to the NPC after the player's End Turn. The modes ran with `godot --path <disposable-project> --audio-driver Dummy --script res://tests/semantic_integration_smoke.gd -- --<mode>`, with `--headless` for the three headless modes. Windows and live Gemini were outside this run.
+
 ## Alpha 0.0.49 live publication
 
 The public updater serves v0.0.49 from publication `2a67af1` and pins source `6fc92e045ca5cd11d86f01704d4b9896fdc4b994`. All 601 manifest entries match the pinned tree. Eleven changed downloads match the manifest hashes, including both version stamps. The packaged game differs from tested candidate `21ad0e6` only in those stamps. Windows live acceptance is pending. [Packaging workflow](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46349182914)

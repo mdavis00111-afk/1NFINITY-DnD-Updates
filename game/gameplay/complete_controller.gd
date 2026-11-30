@@ -189,6 +189,32 @@ func refresh_confirmed(reuse_projection: bool=false) -> void:
 		fresh["combat_presentation"]["player_dead"]=registry.session.player_death_state(state,encounter)=="dead"
 		if not encounter.is_empty():
 			observed_encounter_id=str(encounter.get("id",""))
+			var public_actors: Dictionary={}
+			public_actors[actor_id]={"name":fresh["actor"].get("name","You")}
+			for row in ext.get("public_actors",[]):
+				public_actors[row["actor_id"]]=row
+			var order: Array=[]
+			for entry in encounter.get("entries",[]):
+				var id=entry["actor_id"]
+				var official: Dictionary=public_actors.get(id,{})
+				var disclosed=official.get("sheet")
+				order.append({"id":id,"name":official.get("name","Unknown combatant"),"portrait":official.get("portrait",""),"hp":official.get("current_hp"),"hp_max":disclosed.get("combat",{}).get("hp_max") if disclosed is Dictionary else null,"initiative":entry["roll"]["total"],"ally":id in encounter.get("allied_ids",[]),"status":encounter.get("death_states",{}).get(id,{}).get("state","")})
+			var ranked: Array=encounter.get("order",[])
+			if not ranked.is_empty():
+				order.sort_custom(func(a,b): return ranked.find(a["id"])<ranked.find(b["id"]))
+			var latest_roll: Dictionary={}
+			var recent=registry.session.read(state,[SQL.stmt("SELECT result_payload FROM gameplay_requests WHERE status='committed' AND kind='encounter_attack' AND json_extract(result_payload,'$.encounter.id')=? ORDER BY event_id DESC LIMIT 1",[encounter["id"]])])
+			if recent.get("ok",false) and not recent["sets"][0].is_empty():
+				var result=JSON.parse_string(recent["sets"][0][0]["result_payload"])
+				if result is Dictionary:
+					var attack=result.get("attack_result",{})
+					var roll=attack.get("attack",{})
+					if roll.has("total"):
+						var target: Dictionary=public_actors.get(result.get("target_id"),{})
+						latest_roll={"label":"Attack · "+str(target.get("name","Target")),"total":roll["total"],"target_ac":roll.get("target"),"hit":attack.get("hit",false)}
+						if not attack.get("damage",{}).is_empty():
+							latest_roll["damage"]=result.get("damage",{}).get("damage",attack["damage"]["total"])
+			fresh["combat_presentation"].merge({"encounter_id":encounter["id"],"active_actor_id":encounter.get("active_actor_id"),"order":order,"latest_roll":latest_roll})
 		else:
 			var completed=registry.session.pending_outcome(state)
 			if completed.get("ok",false) and not completed["encounter"].is_empty():
@@ -1139,21 +1165,24 @@ func _sync_outcome_screen() -> void:
 	stage.action("Return to a known location",Vector4(0.515,0.864,0.882,0.969),func(): outcome_dialog.custom_action.emit("return"))
 	var allies_fallen=outcome.get("fallen_allied_ids",[]).size()
 	var rows=[
-		{"top":0.610,"bottom":0.648,"value":str(outcome.get("defeated_actor_ids",[]).size())},
-		{"top":0.659,"bottom":0.699,"value":"Survived" if allies_fallen==0 else "Allies fallen: "+str(allies_fallen)}
+		{"top":0.610,"bottom":0.648,"original":"0","value":str(outcome.get("defeated_actor_ids",[]).size())},
+		{"top":0.659,"bottom":0.699,"original":"Survived","value":"Survived" if allies_fallen==0 else "Allies fallen: "+str(allies_fallen)}
 	]
 	for row in rows:
+		if row["value"]==row["original"]:
+			continue
 		var result_panel=ColorRect.new()
 		result_panel.color=Color("#ddbb81")
 		result_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		stage.place(result_panel,Vector4(0.480,row["top"],0.653,row["bottom"]))
 		var result=Label.new()
 		result.text=row["value"]
+		result.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 		result.tooltip_text="Rounds: %s · Allies fallen: %s" % [outcome.get("round",0),allies_fallen]
 		result.add_theme_font_override("font",preload("res://themes/fonts/EBGaramond.ttf"))
 		result.add_theme_font_size_override("font_size",26)
 		result.add_theme_color_override("font_color",Color("#322010"))
-		stage.place(result,Vector4(0.485,row["top"],0.653,row["bottom"]))
+		stage.place(result,Vector4(0.485,row["top"],0.640,row["bottom"]))
 	outcome_dialog.custom_action.connect(func(action):
 		if action=="return":
 			if acknowledge_current_outcome(true):
@@ -1174,7 +1203,8 @@ func _sync_outcome_screen() -> void:
 		shown_outcomes.erase(outcome_id)
 		if is_instance_valid(outcome_dialog): outcome_dialog.queue_free()
 		_sync_outcome_screen.call_deferred())
-	outcome_dialog.popup_centered(Vector2i(1000,563))
+	outcome_dialog.borderless=true
+	outcome_dialog.popup_centered(Vector2i(workspace.get_viewport_rect().size))
 
 func _open_escape_map_when_ready() -> void:
 	if closed or escape_return_request_id.is_empty() or death_workspace==null:

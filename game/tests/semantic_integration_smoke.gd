@@ -566,6 +566,14 @@ func encounter_lineup_case(id: String,locals: Array) -> void:
 		if add_ally.get_item_metadata(i)==ids["Etta"]:
 			add_ally.item_selected.emit(i)
 			break
+	var roll_new=screen.find_child("RollNewAlly",true,false)
+	roll_new.pressed.emit()
+	var drafts: Array=ctrl.active()["encounter_review"]["actors"].filter(func(row): return row.get("draft",false))
+	if not expect(drafts.size()==1 and session.encounter_read(id)["encounter"].is_empty(),"Roll New drafts a local ally before initiative"):
+		return
+	var rolled_name: String=drafts[0]["name"]
+	var before = session.read(session.token(id),[SQL.stmt("SELECT id FROM actors WHERE json_extract(payload,'$.name')=?",[rolled_name])])
+	expect(before.get("ok",false) and before["sets"][0].is_empty(),"Drafting does not create a campaign NPC")
 	var calls=outbound.size()
 	var confirm=screen.find_child("ConfirmLineup",true,false)
 	expect(confirm.get_global_rect().end.y<=root.size.y and confirm.get_global_rect().end.x<=root.size.x,"Confirm is visible inside the viewport")
@@ -573,9 +581,15 @@ func encounter_lineup_case(id: String,locals: Array) -> void:
 	if not await pump("narrate"):
 		return
 	var encounter: Dictionary=session.encounter_read(id)["encounter"]
-	expect(encounter["order"].size()==6 and ids["Ben"] not in encounter["order"] and ids["Etta"] in encounter["order"],"Initiative uses the edited lineup")
-	expect(ids["Ada"] in encounter["allied_ids"] and ids["Etta"] in encounter["allied_ids"] and encounter["allied_ids"].size()==3,"Confirmed encounter sides persist")
+	expect(encounter["order"].size()==7 and ids["Ben"] not in encounter["order"] and ids["Etta"] in encounter["order"],"Initiative uses the edited lineup")
+	expect(ids["Ada"] in encounter["allied_ids"] and ids["Etta"] in encounter["allied_ids"] and encounter["allied_ids"].size()==4,"Confirmed encounter sides persist")
 	expect(outbound.size()==calls+1 and ctrl.inspect_dm_packet().get("combat_entry",false),"Confirmation goes straight to initiative and the Combat opening")
+	var saved = session.read(session.token(id),[SQL.stmt("SELECT id FROM actors WHERE json_extract(payload,'$.name')=?",[rolled_name])])
+	expect(saved.get("ok",false) and saved["sets"][0].size()==1 and saved["sets"][0][0]["id"] in encounter["allied_ids"],"The confirmed draft gets one permanent NPC ID on the chosen side")
+	for frame in range(8):
+		await process_frame
+	expect(workspace.combat_panel.get_parent().visible and workspace.combat_panel.find_child("EndCombatTurn",true,false)!=null,"Committed initiative switches the workspace to its Combat panel")
+	await capture_outcome("active-combat")
 
 func descriptive_combat_recovery(id: String,npc: String) -> void:
 	var state = session.token(id)
@@ -608,6 +622,22 @@ func descriptive_combat_recovery(id: String,npc: String) -> void:
 	expect(not session.settlement(id,old_request).get("found",false),"The failed encounter request ID never commits")
 	expect(ctrl.inspect_dm_packet().get("combat_entry",false) and outbound.size()==calls+1,"Retry reaches Combat opening without regenerating Adventure prose or translation")
 	expect(ctrl.view["events"].filter(func(row): return row.get("text")==prose).size()==1,"Prior Adventure narration remains one committed entry")
+	if not await return_prose("The fight begins.",{}):
+		return
+	if encounter.get("active_actor_id")!=actor_id:
+		if not await pump("narrate") or not await return_prose("Mara holds back.",{}):
+			return
+	if not await pump("idle"):
+		return
+	for frame in range(4):
+		await process_frame
+	var end_turn=workspace.combat_panel.find_child("EndCombatTurn",true,false)
+	if not expect(is_instance_valid(end_turn) and not end_turn.disabled,"Combat enables End Turn for the ready player"):
+		return
+	end_turn.pressed.emit()
+	if not await pump("narrate"):
+		return
+	expect(session.encounter_read(id)["encounter"]["active_actor_id"]==npc,"End Turn advances directly to the NPC without a player translation")
 
 func contextual_cartography_case(id: String,npc: String,opening_event: int) -> void:
 	var state=session.token(id)
