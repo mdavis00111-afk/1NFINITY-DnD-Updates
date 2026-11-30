@@ -77,6 +77,23 @@ func run() -> void:
 	expect(not EXECUTOR.long_rest_recovery(rest,overnight).get("ok",false),"M04-long-rest-boundary")
 	var healed=EXECUTOR.short_rest_hit_die(rest,3600,true,10,12,1,8,6,2)
 	expect(healed.get("hp_restored")==2 and healed.get("hit_dice_spent")==1,"M04-short-rest-die")
+	var healers_kit = PROFILE_CATALOGUE.lookup("equipment","healers-kit").get("profile",{})
+	var stabilization = EXECUTOR.healers_kit_use(healers_kit,10,true,0,true)
+	expect(stabilization.get("ok",false) and stabilization.get("action_cost")==1 and stabilization.get("effect",{}).get("kind")=="stabilize","M04-healers-kit-action-stabilizes-without-roll")
+	expect(stabilization.get("uses_spent")==1 and stabilization.get("uses_remaining")==9,"M04-healers-kit-spends-one-use")
+	expect(not EXECUTOR.healers_kit_use(healers_kit,10,false,0,true).get("ok",false),"M04-healers-kit-needs-action")
+	expect(not EXECUTOR.healers_kit_use(healers_kit,10,true,1,true).get("ok",false),"M04-healers-kit-needs-zero-hp")
+	expect(not EXECUTOR.healers_kit_use(healers_kit,10,true,0,false).get("ok",false),"M04-healers-kit-cannot-revive")
+	expect(not EXECUTOR.healers_kit_use(healers_kit,0,true,0,true).get("ok",false),"M04-healers-kit-empty")
+	var antitoxin = PROFILE_CATALOGUE.lookup("equipment","antitoxin-vial").get("profile",{})
+	var poison_protection = EXECUTOR.antitoxin_use(antitoxin,1,"humanoid")
+	var poison_effect: Dictionary = poison_protection.get("effect",{})
+	expect(poison_protection.get("ok",false) and poison_effect.get("kind")=="saving_throw_advantage" and poison_effect.get("against")=="poison" and poison_effect.get("duration_seconds")==3600,"M04-antitoxin-poison-saves-one-hour")
+	for creature_type in ["construct","undead"]:
+		var excluded = EXECUTOR.antitoxin_use(antitoxin,1,creature_type)
+		expect(excluded.get("ok",false) and excluded.get("uses_spent")==1 and excluded.get("uses_remaining")==0 and excluded.get("effect",{}).is_empty(),"M04-antitoxin-no-benefit-"+creature_type)
+	expect(not EXECUTOR.antitoxin_use(antitoxin,0,"humanoid").get("ok",false),"M04-antitoxin-empty")
+	expect(not EXECUTOR.antitoxin_use(antitoxin,1,"unknown").get("ok",false),"M04-antitoxin-requires-verified-creature-type")
 	var armors = {
 		"padded-armor":[9,15],"leather-armor":[9,15],"studded-leather-armor":[10,16],
 		"hide-armor":[10,14],"chain-shirt":[11,15],"scale-mail":[12,16],

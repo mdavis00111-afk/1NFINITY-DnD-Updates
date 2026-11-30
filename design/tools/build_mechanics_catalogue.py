@@ -61,7 +61,10 @@ WAND_CHARGE_RULES = {
 }
 COMBAT_MOVEMENT = {"crawl_extra": 1, "difficult_extra": 1, "stand_speed_divisor": 2,
                    "dash_speed_multiplier": 1, "action_cost": 1}
+CONSUMABLE_EFFECT_PARAMS = {"uses": "integer", "duration_seconds": "integer", "effect_kind": "integer"}
+CONSUMABLE_EFFECTS = {"healers-kit": (10, 0, 1), "antitoxin-vial": (1, 3600, 2)}
 OPCODES = {
+    "consumable_effect": (CONSUMABLE_EFFECT_PARAMS, "effect"),
     "combat_movement": (dict.fromkeys(COMBAT_MOVEMENT, "integer"), "movement"),
     "wand_charges": (WAND_CHARGE_PARAMS, "resources"),
     "attunement_transition": (dict.fromkeys(ATTUNEMENT_LIMITS, "integer"), "attunement-transition"),
@@ -199,7 +202,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -233,7 +236,12 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["combat-movement"]:
+    if row["capabilities"] == ["consumable-effect"]:
+        require(category == "equipment" and identifier_value in CONSUMABLE_EFFECTS and not inputs
+                and opcodes == ["consumable_effect"] and operations[0]["when"] is True
+                and operations[0]["params"] == dict(zip(CONSUMABLE_EFFECT_PARAMS, CONSUMABLE_EFFECTS[identifier_value])),
+                "Invalid consumable effect plan")
+    elif row["capabilities"] == ["combat-movement"]:
         require(category == "rule-sections" and identifier_value == "movement-and-position" and not inputs
                 and set(row["rules"]) == {"actions-in-combat", "the-order-of-combat"}
                 and opcodes == ["combat_movement"] and operations[0]["when"] is True

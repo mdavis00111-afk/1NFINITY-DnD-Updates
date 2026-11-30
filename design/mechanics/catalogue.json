@@ -496,6 +496,16 @@
       "key": "movement-and-position",
       "id": "movement-and-position",
       "category": "rule-sections"
+    },
+    {
+      "key": "healers-kit",
+      "id": "healers-kit",
+      "category": "equipment"
+    },
+    {
+      "key": "antitoxin-vial",
+      "id": "antitoxin-vial",
+      "category": "equipment"
     }
   ],
   "records": [
@@ -4615,6 +4625,76 @@
       ],
       "receipt": {
         "outcomes": "table",
+        "resources": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "equipment",
+      "id": "healers-kit",
+      "revision": 1,
+      "name": "Healer's Kit",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "healers-kit",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "consumable-effect"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "consumable_effect",
+          "version": 1,
+          "params": {
+            "uses": 10,
+            "duration_seconds": 0,
+            "effect_kind": 1
+          },
+          "when": true,
+          "output": "effect"
+        }
+      ],
+      "receipt": {
+        "changes": "table",
+        "resources": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "equipment",
+      "id": "antitoxin-vial",
+      "revision": 1,
+      "name": "Antitoxin (vial)",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "antitoxin-vial",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "consumable-effect"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "consumable_effect",
+          "version": 1,
+          "params": {
+            "uses": 1,
+            "duration_seconds": 3600,
+            "effect_kind": 2
+          },
+          "when": true,
+          "output": "effect"
+        }
+      ],
+      "receipt": {
+        "changes": "table",
         "resources": "table",
         "rule_refs": "table"
       }

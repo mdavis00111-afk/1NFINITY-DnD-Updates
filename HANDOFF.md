@@ -38,6 +38,8 @@ M04 Step 2 weapon context projection covers verified reach, ranged and thrown di
 
 M04 Step 3 extends the existing owned-consumable plan to greater, superior and supreme healing potions. Dice and modifiers are checked against pinned written rules. The family-level catalogue entry remains a rarity selector reference. The ring and cloak of protection now have sourced projections for AC and saves, gated on verified worn and attuned state. Action Surge now projects an extra action, tier usage and reset limits from the reviewed fighter feature. The attunement profile now projects initiation and ending conditions. Three pinned wands now supply reviewed charge limits, action cost and dawn recovery. The Magic Missiles wand projects its last-charge destruction check. Other core-rule families remain open.
 
+M04 Step 3 adds pinned ground movement, rest recovery, Healer's Kit stabilization and Antitoxin descriptors with passing local Godot fixtures. The build log records the next map work and the complete-build settlement boundaries.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 Changed files: PROJECT_BRAIN.md, HANDOFF.md, TESTING.md, docs/brain/current-work.md, docs/mechanical-restructure/04-equipment-and-rules.md, design/mechanics/catalogue.json, design/tools/build_mechanics_catalogue.py, game/data/mechanics_catalogue.db, game/data/mechanics_catalogue.sha256, game/persistence/noncombat_store.gd, game/rules/mechanical_executor.gd, game/turns/turn_resolver.gd and game/tests/noncombat_smoke.gd.

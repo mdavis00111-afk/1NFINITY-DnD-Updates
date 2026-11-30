@@ -429,3 +429,23 @@ static func short_rest_hit_die(profile: Dictionary, elapsed: int, quiet_rest: bo
 		return {"ok":false,"error":"Invalid verified Hit Die, roll or Constitution modifier."}
 	var restored=mini(max_hp-hp,maxi(0,face+constitution))
 	return {"ok":true,"hp_after":hp+restored,"hp_restored":restored,"hit_dice_spent":1}
+
+static func healers_kit_use(profile: Dictionary, uses_left: int, action_available: bool, target_hp: int, target_alive: bool) -> Dictionary:
+	var params=single_parameters(profile,"consumable-effect","consumable_effect")
+	if params.get("effect_kind")!=1 or uses_left<1 or uses_left>int(params.get("uses",0)) or not action_available:
+		return {"ok":false,"error":"Healer's kit use or action unavailable."}
+	if target_hp!=0 or not target_alive:
+		return {"ok":false,"error":"The target must be living and have zero hit points."}
+	return {"ok":true,"uses_spent":1,"uses_remaining":uses_left-1,"action_cost":1,
+		"effect":{"kind":"stabilize"}}
+
+static func antitoxin_use(profile: Dictionary, uses_left: int, creature_type: String) -> Dictionary:
+	var params=single_parameters(profile,"consumable-effect","consumable_effect")
+	if params.get("effect_kind")!=2 or uses_left!=int(params.get("uses",0)):
+		return {"ok":false,"error":"Antitoxin dose unavailable."}
+	if not creature_type in ["aberration","beast","celestial","construct","dragon","elemental","fey","fiend","giant","humanoid","monstrosity","ooze","plant","undead"]:
+		return {"ok":false,"error":"Verified creature type unavailable."}
+	var effect = {}
+	if not creature_type in ["construct","undead"]:
+		effect={"kind":"saving_throw_advantage","against":"poison","duration_seconds":int(params["duration_seconds"])}
+	return {"ok":true,"uses_spent":1,"uses_remaining":0,"effect":effect}
