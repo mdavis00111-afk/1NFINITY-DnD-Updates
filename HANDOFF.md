@@ -2,6 +2,8 @@
 
 ## M04 — clean restart
 
+M04 step 1 batch: 50 canonical weapon/armour/shield reference records and 3 attack/check/proficiency rule references authored using existing catalogue grammar. Contextual coverage only; executable operations and runtime routing not yet authored. Compilation and native validation pending. No release. Base `3b76c33974d6b232618486dfff18e00d40e8b70f`.
+
 M04 step 1: source route inventory recorded in docs/mechanical-restructure/m04-route-inventory.md. Next ordinary weapons/unarmed, armour/shields, equipment changes and attack/DC records. No runtime tests or release.
 
 ChatGPT lead / GitHub connector; branch `feature/mechanical-m04-equipment-icons`. M04 restarted by explicit owner direction from verified M03 checkpoint `2d97922ff358975f6b3c0c73b089d75f98c73e2f`. All previous M04 implementation discarded from active tree; history retained. Scope exactly the six steps of M04, in order. No other stage or release work. Native validation deferred by owner. Step 1 begins with route inventory.

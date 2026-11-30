@@ -1,5 +1,7 @@
 # 1NFINITY D&D — active project brain
 
+M04 step 1 batch: 50 canonical weapon/armour/shield reference records and 3 attack/check/proficiency rule references authored using existing catalogue grammar. Contextual coverage only; executable operations and runtime routing not yet authored. Compilation and native validation pending. No release.
+
 M04 step 1: source route inventory recorded in docs/mechanical-restructure/m04-route-inventory.md. Next ordinary weapons/unarmed, armour/shields, equipment changes and attack/DC records. No runtime tests or release.
 
 M04 restarted by explicit owner direction from verified M03 checkpoint `2d97922ff358975f6b3c0c73b089d75f98c73e2f`. All previous M04 implementation discarded from active tree; history retained. Scope exactly the six steps of M04, in order. No other stage or release work. Native validation deferred by owner. Step 1 begins with route inventory.
