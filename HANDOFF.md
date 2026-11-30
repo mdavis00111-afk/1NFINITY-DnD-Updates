@@ -14,6 +14,8 @@ Step 6 artwork and runtime checkpoint `df9e6279c4d674434b5028c6947ca15547085e7b`
 
 The current assignment is M04 only under the prescribed map. Ability modifier checkpoint `04267bb1ff005b55db22e7635a89c410c8472b2a` compiles the pinned score-to-modifier rule and routes RAW checks and saves through it. Catalogue and static checks passed. Godot testing is deferred until the staged build is finished. Proposed M07 examples are outside this assignment.
 
+M04 Step 1 draw/stow cost checkpoint `cbcea9bc8fb21a676e3f0fa49fe043f7fb7890c9`: the catalogue projects ordinary equipment interaction costs against verified free interaction and action budgets. Compiler checks pass; fixtures await full-build Godot testing. Multi-turn armour changes still need the official timing table in the pinned rule source. Continue M04 in map order.
+
 ## M03 potion and item artwork checkpoint
 
 Codex / workspace and GitHub connector. Scope approved for M03 on `feature/mechanical-m03-slices`, reconciling coordination base `21f65d6dff92119a0ab4d8d3af41e766898a1476` with the verified M02 foundation `1189399d70d2a2cd6702bc578e7fb2e9a175e524`. The owner confirmed use of the existing atlas. No ZIP dependency. [M03 evidence](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/blob/2d97922ff358975f6b3c0c73b089d75f98c73e2f/docs/mechanical-restructure/03-engine-slices.md#development-checkpoint) covers the executable potion, GUI SQL mapping and reproducible report. Both spell slices still need typed, verified local facts. Mage Hand also needs durable effect lifecycle support. No release or live Gemini.
