@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.45",
-  "source_commit": "886fee11de542486d44a98c811f9100ca65c4ff4",
-  "notes": "Adds the five original portrait sheets with 500 classified portraits and improved portrait fit. Adventure narration now signals when a fight starts and pauses for the table before the existing combat handover.",
+  "version": "0.0.46",
+  "source_commit": "66e496a3969733bb9e4af962e063161fab2836a9",
+  "notes": "Simplifies the Adventure return request that Gemini rejected in 0.0.45. Both translator directions use five verbatim recent exchanges and compact references. Adventure and Combat use shorter routine briefs.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -2002,11 +2002,11 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "8b86c993d33539c5f4daeb03203e972098583872"
+      "blob": "dc5635199d56dfd0e6f05a9d6de0579732fbb843"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "f085791b94097120ba0d8f7e3aed6ce753a411f6"
+      "blob": "baf1767ea7a741d001195ae064e9e79b9df6708e"
     },
     {
       "path": "gameplay/semantic_policy.gd",
@@ -2062,7 +2062,7 @@
     },
     {
       "path": "persistence/interaction_projection.gd",
-      "blob": "338da1d5d85fa9305598f88242f50c550357e48f"
+      "blob": "11b1de1985aa14e1e9b280d5dccb75e74424f4a2"
     },
     {
       "path": "persistence/item_catalog.gd",
@@ -2118,7 +2118,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "8ba7695cf2d198e42335caad7aa731a5d8ca4baf"
+      "blob": "9fecb40351c64cd4e04dc32752164b1dad720d1c"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2254,7 +2254,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "7a3e42d7abb7182ad928f307cc155a12202b845a"
+      "blob": "8c8ca59ab90f739cc360ae93268d2215e5a49d5a"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2354,7 +2354,7 @@
     },
     {
       "path": "turns/agent_packets.gd",
-      "blob": "566654305f368844ada22254da43a2d8aee1999b"
+      "blob": "e870ea28fe9100844ba2327aed8895bebdd9d167"
     },
     {
       "path": "turns/combat_attack.gd",
@@ -2386,7 +2386,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "31c01c92cf4623a127aacaea5123a731d5b58ed1"
+      "blob": "1df5b7ec1786d6d616699c2e22c9d2b7eb666f7d"
     },
     {
       "path": "world/geography_reconciler.gd",
