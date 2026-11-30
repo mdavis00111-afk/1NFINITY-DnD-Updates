@@ -1,6 +1,6 @@
 {
-  "version": "0.0.53",
-  "source_commit": "c87cad8ea7e08d7bb92a0268b9a45fcb18938103",
+  "version": "0.0.54",
+  "source_commit": "dd0fe4fc0be1739a1c7143cb7a05428fde921835",
   "approved_new_paths": [],
-  "notes": "Keeps each 2014 D&D 5e Combat DM reply on the prompted player move or NPC action and narrates verified results from Godot."
+  "notes": "Corrects four visually mismatched portrait atlas species/role labels. Existing portrait art and saved references are unchanged."
 }
