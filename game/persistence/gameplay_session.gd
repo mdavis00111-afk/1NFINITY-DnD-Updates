@@ -875,7 +875,7 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 				proficient=proficient or sheet.get("stat_block",{}).get("actions",[]).any(func(action): return str(action.get("name","")).nocasecmp_to(row["name"])==0)
 	if dice.size()!=2 or not dice[0].is_valid_int() or not dice[1].is_valid_int():
 		return fail("Unsupported weapon damage.")
-	var spec={"modifier":mod+attack_bonus+(proficiency if proficient else 0),"advantage":false,"disadvantage":heavy_disadvantage or (actor.get("equipment",{}).get("armor_penalty",false) and (mod==int(mods["str"]) or mod==int(mods["dex"]))),"count":int(dice[0]),"sides":int(dice[1]),"damage_modifier":mod+damage_bonus,"damage_type":dtype,"resistant":false,"vulnerable":false,"immune":false}
+	var spec={"modifier":mod+attack_bonus+(proficiency if proficient else 0),"advantage":false,"disadvantage":heavy_disadvantage or actor.get("equipment",{}).get("armor_penalty",false),"count":int(dice[0]),"sides":int(dice[1]),"damage_modifier":mod+damage_bonus,"damage_type":dtype,"resistant":false,"vulnerable":false,"immune":false}
 	return _apply_encounter_attack(ctx,a,spec,"player",row["name"])
 
 func encounter_resolved_attack(id: String,request: Dictionary,spec: Dictionary) -> Dictionary:

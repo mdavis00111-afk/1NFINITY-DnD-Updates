@@ -42,6 +42,8 @@ static func project(weapon_id: String, mode: String, facts: Dictionary, modifier
 	if not DTO.whole(modifiers.get(ability),-5,10) or not DTO.whole(limits.get("normal"),1,100000):
 		return {"ok":false,"error":"Invalid attack parameters."}
 	var normal = int(limits["normal"])
+	if mode=="melee" and "reach" in props:
+		normal+=int(rules["reach_bonus_feet"])
 	var maximum = int(limits.get("long",normal))
 	var distance = int(facts["distance_feet"])
 	if distance>maximum:

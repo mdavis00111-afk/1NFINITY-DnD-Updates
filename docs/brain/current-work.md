@@ -2,6 +2,8 @@
 
 ## Mechanical SQL and Godot restructure
 
+M04 restart review R1: returned to build-map step 1; retained 50 equipment profiles after exact comparison to pinned equipment JSON, retained healing records pending step 3 review. Corrected reach projection (+5 feet for reach property in melee) and redundant armour penalty expression. No native validation. Step 1 route inventory and remaining scope recorded in m04-restart-review.md; steps 1–6 remain open.
+
 M04 E: three additional executable owned-consumable healing potion records, Greater 4d4+4, Superior 8d4+8, Supreme 10d4+20. Existing shared consume handler already dispatches executable canonical records and commits quantity/HP with replay protection; no handler changes needed. Native and compilation validation deferred. Ration, class actions and rest migration still open.
 
 M04 D: authored canonical ammunition relationships and pure verified-context weapon projection for melee/ranged/thrown ability, range, cover and visibility. Not wired into encounter execution: current encounter has no verified distance/cover/visibility state; atomic ammo and thrown-item debit, loading and recovery remain outstanding. Existing attack route unchanged. No native or compilation tests.

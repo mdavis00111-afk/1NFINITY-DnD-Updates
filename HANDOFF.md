@@ -1,5 +1,9 @@
 # Active development handoff
 
+## M04 restart R1
+
+M04 restart review R1: returned to build-map step 1; retained 50 equipment profiles after exact comparison to pinned equipment JSON, retained healing records pending step 3 review. Corrected reach projection (+5 feet for reach property in melee) and redundant armour penalty expression. No native validation. Step 1 route inventory and remaining scope recorded in m04-restart-review.md; steps 1–6 remain open. Base `8c71ff7d51449e7fd9a7b50301b187ab86d864dd`; coordination pending. Live unchanged.
+
 ## M04 checkpoint E — source only
 
 ChatGPT lead / GitHub connector; base `694e3d9c85206ffe82bb1689cf02f7d191573b00`. M04 E: three additional executable owned-consumable healing potion records, Greater 4d4+4, Superior 8d4+8, Supreme 10d4+20. Existing shared consume handler already dispatches executable canonical records and commits quantity/HP with replay protection; no handler changes needed. Native and compilation validation deferred. Ration, class actions and rest migration still open. Validate each potion in Adventure and Combat, capped HP, missing ownership, action budget and replay. Live unchanged; coordination pending.
