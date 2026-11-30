@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.43",
-  "source_commit": "23d77978cd679b0748bc20f7845efd09f27cecba",
-  "notes": "Gameplay Gemini HTTP 404 and server errors retry up to three times, ten seconds apart. Try again resumes the saved turn if Gemini is still unavailable. The workspace has clearer header, dice, equipment, spell-slot and inventory spacing, and party portraits and names fit their cards.",
+  "version": "0.0.44",
+  "source_commit": "e121a859288ac2f265a2aa3ff385e859eabb07e8",
+  "notes": "Recent turns help the shared translator resolve references without replaying them. Godot records accepted coin transfers and waits. A dedicated mapper charts the starting region and places disclosed during play. Confirmed travel supplies the saved destination briefing. Newly introduced guards can enter initiative.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -762,7 +762,7 @@
     },
     {
       "path": "campaigns/campaign_manager.gd",
-      "blob": "c9dbe3276a0d1540d988db214264dda59d029c94"
+      "blob": "771f4d26bd9a3fa884fa97fef006dbf11c2237cc"
     },
     {
       "path": "campaigns/campaign_starts.gd",
@@ -770,7 +770,7 @@
     },
     {
       "path": "campaigns/campaign_store.gd",
-      "blob": "5c295aad96f22b74fa8359358a994f2b21d9fe02"
+      "blob": "a90efed5928f136eba00e26f4b0ac60079ff62dd"
     },
     {
       "path": "campaigns/death_screen.gd",
@@ -794,7 +794,7 @@
     },
     {
       "path": "campaigns/opening_scene.gd",
-      "blob": "d2f40efb4125456a98c4007d08d94a003172ac41"
+      "blob": "c84258cf00aac9a73572133454662f1a5f9e26c1"
     },
     {
       "path": "campaigns/prompt_sharing.gd",
@@ -1854,7 +1854,7 @@
     },
     {
       "path": "data/2014/creature_core_batch_001.json",
-      "blob": "9c6458d16e9b1e90d8540fe1e71843712e4bfc33"
+      "blob": "325d790c5f95e3d66f85d99a37573ebf461599bc"
     },
     {
       "path": "data/2014/equipment-categories.json",
@@ -1930,7 +1930,7 @@
     },
     {
       "path": "gameplay/complete_controller.gd",
-      "blob": "61d74bd0f690f7f6666daa21099dbabc99a5b2fb"
+      "blob": "d4d3d12d0275103aa5a1cb6f0b0fda7a4c831ecb"
     },
     {
       "path": "gameplay/display_values.gd",
@@ -1978,15 +1978,15 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "c578b2574fa8ca8ea21ca47019b608a4155d195d"
+      "blob": "5c0322a89e4496a6dd681cc085e9680ce821d24b"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "5e5118eab9bd4d53fae38fec3067359f34c38974"
+      "blob": "f085791b94097120ba0d8f7e3aed6ce753a411f6"
     },
     {
       "path": "gameplay/semantic_policy.gd",
-      "blob": "bb1dd7faa252d1a48c5f8b7cc49a874290f617a2"
+      "blob": "5fc77236b3c8422ed35f5f6590f06154f2e458a8"
     },
     {
       "path": "gameplay/tool_registry.gd",
@@ -2002,7 +2002,7 @@
     },
     {
       "path": "gameplay/work_journal.gd",
-      "blob": "caf970a5656ae931ab38f51c9338d61c41f08ecd"
+      "blob": "44be0fcb4f1964021d487d121bc258780f6cdde5"
     },
     {
       "path": "main.gd",
@@ -2014,7 +2014,7 @@
     },
     {
       "path": "persistence/actor_generation.gd",
-      "blob": "12fb82ecac260867fa9e3c280893cf3641112a80"
+      "blob": "8358a0f4f26093cdeb5c1ffe549fa59705c9505e"
     },
     {
       "path": "persistence/equipment_store.gd",
@@ -2038,7 +2038,7 @@
     },
     {
       "path": "persistence/interaction_projection.gd",
-      "blob": "0ff24c77f299a952978d47ba35ac47558556c5d0"
+      "blob": "338da1d5d85fa9305598f88242f50c550357e48f"
     },
     {
       "path": "persistence/item_catalog.gd",
@@ -2050,7 +2050,7 @@
     },
     {
       "path": "persistence/noncombat_store.gd",
-      "blob": "3b8a9db1fd2ba088969b8722e087cbf7ff75e43d"
+      "blob": "ec4b8b57c955ca7d3d6c305992f46967d405617f"
     },
     {
       "path": "persistence/story_store.gd",
@@ -2090,7 +2090,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "cd51982f397c41fa98ffed13c6b04b829bb4e95b"
+      "blob": "5ec67ba5d64ca3cdf6403eda8b17fea346bdace5"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2178,7 +2178,7 @@
     },
     {
       "path": "tests/ai_profile_smoke.gd",
-      "blob": "11c8fafe7b5bfec6dc3ad67a384b5636339ccf92"
+      "blob": "f1b040b0ff3ee6bd62d0ed5c91b09ce5e916749e"
     },
     {
       "path": "tests/assets_smoke.gd",
@@ -2226,7 +2226,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "14f0c685275b843e215a38fb47e2652dae0860d5"
+      "blob": "18330af6ee740a6be0a5c033bb84adc934d4b694"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2358,11 +2358,11 @@
     },
     {
       "path": "version.txt",
-      "blob": "5c49468df5d7450f78dc946ec3335e0e540a6b3c"
+      "blob": "2aa91601658f74d0e2c41c513718767c00f1b683"
     },
     {
       "path": "world/geography_reconciler.gd",
-      "blob": "d3139eeac1dd1636a5ffcc95e8a0f20b28cf3062"
+      "blob": "e33188d3c61fa1ee0caff727d79a0588bbaae7c2"
     },
     {
       "path": "world/world_dto.gd",
@@ -2370,7 +2370,7 @@
     },
     {
       "path": "world/world_migration.gd",
-      "blob": "3e76b4d5a7a29cf93d6ee75305759be8fa9c6d1a"
+      "blob": "bc2b135fe7df7fe7f48cec8301390d00679d9072"
     },
     {
       "path": "world/world_schema.sql",
@@ -2378,7 +2378,7 @@
     },
     {
       "path": "world/world_store.gd",
-      "blob": "b8000b2688f761f0855c9db122b835f0a753cbe4"
+      "blob": "f8f39c08777d224375606e8ad6ecd67ecdcc4bf4"
     }
   ]
 }
