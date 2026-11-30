@@ -284,6 +284,21 @@
       "key": "making-an-attack",
       "category": "rule-sections",
       "id": "making-an-attack"
+    },
+    {
+      "key": "potion-of-healing-greater",
+      "category": "magic-items",
+      "id": "potion-of-healing-greater"
+    },
+    {
+      "key": "potion-of-healing-superior",
+      "category": "magic-items",
+      "id": "potion-of-healing-superior"
+    },
+    {
+      "key": "potion-of-healing-supreme",
+      "category": "magic-items",
+      "id": "potion-of-healing-supreme"
     }
   ],
   "records": [
@@ -1220,6 +1235,192 @@
       "active": true,
       "operations": [],
       "receipt": {}
+    },
+    {
+      "category": "magic-items",
+      "id": "potion-of-healing-greater",
+      "revision": 1,
+      "name": "Potion of Greater Healing",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "potion-of-healing-greater",
+      "rules": [
+        "damage-and-healing",
+        "activating-an-item"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "owned-consumable"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "consume_item",
+          "version": 1,
+          "params": {
+            "quantity": 1,
+            "seconds": 6
+          },
+          "when": true,
+          "output": "consumption"
+        },
+        {
+          "ordinal": 20,
+          "opcode": "roll_dice",
+          "version": 1,
+          "params": {
+            "count": 4,
+            "sides": 4,
+            "modifier": 4
+          },
+          "when": true,
+          "output": "healing_total"
+        },
+        {
+          "ordinal": 30,
+          "opcode": "heal_hp",
+          "version": 1,
+          "params": {
+            "amount": {
+              "output": "healing_total"
+            }
+          },
+          "when": true,
+          "output": "restored"
+        }
+      ],
+      "receipt": {
+        "rolls": "table",
+        "changes": "table",
+        "resources": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "magic-items",
+      "id": "potion-of-healing-superior",
+      "revision": 1,
+      "name": "Potion of Superior Healing",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "potion-of-healing-superior",
+      "rules": [
+        "damage-and-healing",
+        "activating-an-item"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "owned-consumable"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "consume_item",
+          "version": 1,
+          "params": {
+            "quantity": 1,
+            "seconds": 6
+          },
+          "when": true,
+          "output": "consumption"
+        },
+        {
+          "ordinal": 20,
+          "opcode": "roll_dice",
+          "version": 1,
+          "params": {
+            "count": 8,
+            "sides": 4,
+            "modifier": 8
+          },
+          "when": true,
+          "output": "healing_total"
+        },
+        {
+          "ordinal": 30,
+          "opcode": "heal_hp",
+          "version": 1,
+          "params": {
+            "amount": {
+              "output": "healing_total"
+            }
+          },
+          "when": true,
+          "output": "restored"
+        }
+      ],
+      "receipt": {
+        "rolls": "table",
+        "changes": "table",
+        "resources": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "magic-items",
+      "id": "potion-of-healing-supreme",
+      "revision": 1,
+      "name": "Potion of Supreme Healing",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "potion-of-healing-supreme",
+      "rules": [
+        "damage-and-healing",
+        "activating-an-item"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "owned-consumable"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "consume_item",
+          "version": 1,
+          "params": {
+            "quantity": 1,
+            "seconds": 6
+          },
+          "when": true,
+          "output": "consumption"
+        },
+        {
+          "ordinal": 20,
+          "opcode": "roll_dice",
+          "version": 1,
+          "params": {
+            "count": 10,
+            "sides": 4,
+            "modifier": 20
+          },
+          "when": true,
+          "output": "healing_total"
+        },
+        {
+          "ordinal": 30,
+          "opcode": "heal_hp",
+          "version": 1,
+          "params": {
+            "amount": {
+              "output": "healing_total"
+            }
+          },
+          "when": true,
+          "output": "restored"
+        }
+      ],
+      "receipt": {
+        "rolls": "table",
+        "changes": "table",
+        "resources": "table",
+        "rule_refs": "table"
+      }
     }
   ],
   "item_presentation": [

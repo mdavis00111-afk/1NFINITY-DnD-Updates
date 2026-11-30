@@ -1,5 +1,9 @@
 # Active development handoff
 
+## M04 checkpoint E — source only
+
+ChatGPT lead / GitHub connector; base `694e3d9c85206ffe82bb1689cf02f7d191573b00`. M04 E: three additional executable owned-consumable healing potion records, Greater 4d4+4, Superior 8d4+8, Supreme 10d4+20. Existing shared consume handler already dispatches executable canonical records and commits quantity/HP with replay protection; no handler changes needed. Native and compilation validation deferred. Ration, class actions and rest migration still open. Validate each potion in Adventure and Combat, capped HP, missing ownership, action budget and replay. Live unchanged; coordination pending.
+
 ## M04 checkpoint D — source only
 
 ChatGPT lead / GitHub connector; base `e0f63098dd968ea9cd9d8bad64a134dac865fe4c`. M04 D: authored canonical ammunition relationships and pure verified-context weapon projection for melee/ranged/thrown ability, range, cover and visibility. Not wired into encounter execution: current encounter has no verified distance/cover/visibility state; atomic ammo and thrown-item debit, loading and recovery remain outstanding. Existing attack route unchanged. No native or compilation tests. Changed catalogue.json and game/rules/weapon_attack_context.gd plus brain/handoff/current-work. Live unchanged; coordination pending.
