@@ -6,6 +6,11 @@ func run() -> void:
 	expect(EXECUTOR.ability_modifier(ability,9)==-1,"M04-ability-odd-negative")
 	expect(EXECUTOR.ability_modifier(ability,21)==5,"M04-ability-odd-positive")
 	expect(EXECUTOR.ability_modifier(ability,31)==null,"M04-ability-score-out-of-range")
+	var interaction=PROFILE_CATALOGUE.lookup("rule-sections","the-order-of-combat").get("profile",{})
+	expect(EXECUTOR.equipment_interaction_cost(interaction,1,1,0).get("actions_spent")==0,"M04-equipment-first-interaction")
+	var exchange=EXECUTOR.equipment_interaction_cost(interaction,2,1,1)
+	expect(exchange.get("free_interactions_spent")==1 and exchange.get("actions_spent")==1,"M04-equipment-stow-and-draw")
+	expect(not EXECUTOR.equipment_interaction_cost(interaction,1,0,0).get("ok",false),"M04-equipment-spent-budget")
 	var armors = {
 		"padded-armor":[9,15],"leather-armor":[9,15],"studded-leather-armor":[10,16],
 		"hide-armor":[10,14],"chain-shirt":[11,15],"scale-mail":[12,16],

@@ -414,6 +414,16 @@
       "key": "ability-scores-and-modifiers",
       "category": "rule-sections",
       "id": "ability-scores-and-modifiers"
+    },
+    {
+      "key": "the-order-of-combat",
+      "category": "rule-sections",
+      "id": "the-order-of-combat"
+    },
+    {
+      "key": "actions-in-combat",
+      "category": "rule-sections",
+      "id": "actions-in-combat"
     }
   ],
   "records": [
@@ -3841,6 +3851,40 @@
           },
           "when": true,
           "output": "modifier"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "rule-sections",
+      "id": "the-order-of-combat",
+      "revision": 1,
+      "name": "The Order of Combat",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "the-order-of-combat",
+      "rules": [
+        "actions-in-combat"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "equipment-interaction-cost"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "equipment_interaction_cost",
+          "version": 1,
+          "params": {
+            "free_interactions": 1,
+            "interactions_per_action": 1
+          },
+          "when": true,
+          "output": "budget"
         }
       ],
       "receipt": {

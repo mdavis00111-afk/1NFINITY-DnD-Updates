@@ -181,3 +181,17 @@ static func ability_modifier(profile: Dictionary, score: int) -> Variant:
 	if params.get("score")!={"input":"score"} or params.get("baseline")!=10 or params.get("divisor")!=2 or score<1 or score>30:
 		return null
 	return floori(float(score-int(params["baseline"]))/float(params["divisor"]))
+
+# The caller supplies verified ordinary object interactions and the acting
+# creature's remaining turn resources. Project costs before committing either.
+static func equipment_interaction_cost(profile: Dictionary, interactions: int, free_remaining: int, actions_remaining: int) -> Dictionary:
+	var params = single_parameters(profile,"equipment-interaction-cost","equipment_interaction_cost")
+	if params.get("free_interactions")!=1 or params.get("interactions_per_action")!=1:
+		return {"ok":false,"error":"Invalid equipment interaction plan."}
+	if interactions<1 or free_remaining<0 or free_remaining>int(params["free_interactions"]) or actions_remaining<0:
+		return {"ok":false,"error":"Invalid equipment interaction budget."}
+	var free_spent = mini(interactions,free_remaining)
+	var actions_spent = ceili(float(interactions-free_spent)/int(params["interactions_per_action"]))
+	if actions_spent>actions_remaining:
+		return {"ok":false,"error":"Equipment interaction budget is insufficient."}
+	return {"ok":true,"free_interactions_spent":free_spent,"actions_spent":actions_spent}

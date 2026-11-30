@@ -30,6 +30,8 @@ Linux integration evidence and baseline reproduction are recorded in TESTING.md.
 
 M04 ability modifier batch uses the pinned score-to-modifier rule for RAW checks and saving throws. Compiler, SQL bundle and parity fixtures were updated. Godot execution of fixtures is deferred. Continue remaining M04 work in build-map order.
 
+M04 Step 1 has an ordinary draw/stow resource-cost projection backed by the Order of Combat and Actions in Combat records. It projects the free object interaction and any action cost from verified turn resources. No legacy turn routing was added. Multi-turn armour changes remain open. The pinned rules bundle lacks the donning and doffing timing table, so its written source still needs to be pinned. Godot fixtures remain deferred until the full build.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 Changed files: PROJECT_BRAIN.md, HANDOFF.md, TESTING.md, docs/brain/current-work.md, docs/mechanical-restructure/04-equipment-and-rules.md, design/mechanics/catalogue.json, design/tools/build_mechanics_catalogue.py, game/data/mechanics_catalogue.db, game/data/mechanics_catalogue.sha256, game/persistence/noncombat_store.gd, game/rules/mechanical_executor.gd, game/turns/turn_resolver.gd and game/tests/noncombat_smoke.gd.

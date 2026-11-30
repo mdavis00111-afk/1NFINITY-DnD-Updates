@@ -35,7 +35,9 @@ FEATURE_AC = {
 }
 FEATURE_AC_PARAMS = {"base": "integer", "con": "boolean", "wis": "boolean",
                      "requires_armor": "boolean", "allows_shield": "boolean"}
+EQUIPMENT_INTERACTION = {"free_interactions": 1, "interactions_per_action": 1}
 OPCODES = {
+    "equipment_interaction_cost": (dict.fromkeys(EQUIPMENT_INTERACTION, "integer"), "equipment-budget"),
     "ability_modifier": ({"score": "integer", "baseline": "integer", "divisor": "integer"}, "integer"),
     "feature_ac": (FEATURE_AC_PARAMS, "integer"),
     "scale_proficiency": ({"bonus": "integer", "multiplier": "integer"}, "integer"),
@@ -154,7 +156,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -186,7 +188,12 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["ability-modifier"]:
+    if row["capabilities"] == ["equipment-interaction-cost"]:
+        require(category == "rule-sections" and identifier_value == "the-order-of-combat" and not inputs
+                and "actions-in-combat" in row["rules"] and opcodes == ["equipment_interaction_cost"]
+                and operations[0]["when"] is True and operations[0]["params"] == EQUIPMENT_INTERACTION,
+                "Invalid ordinary equipment interaction plan")
+    elif row["capabilities"] == ["ability-modifier"]:
         require(category == "rule-sections" and identifier_value == "ability-scores-and-modifiers"
                 and inputs == {"score": "integer"} and opcodes == ["ability_modifier"]
                 and operations[0]["when"] is True
