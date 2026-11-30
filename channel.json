@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.59",
-  "source_commit": "00c82dd429aacd3da7bbce5847f7be5c86cdc5b4",
-  "notes": "Loads translator commands and requirements from SQLite and sends normal gameplay to the DM after Godot settles the commands. Uses five prior messages per speaker.",
+  "version": "0.0.60",
+  "source_commit": "38bc0f377f9496de9586b20d8d0c785359c3543c",
+  "notes": "Gives the Combat DM verified actor, action and effect facts, and pauses initiative for the player to trigger required saves and checks.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -806,7 +806,7 @@
     },
     {
       "path": "campaigns/narrator_prompt.gd",
-      "blob": "ab8b3e0e7607a00ad1e88e78b61689ccb03e1606"
+      "blob": "d41ab09fa3cc3bf3af8137daf5ae3c1bc8d91e24"
     },
     {
       "path": "campaigns/novel_store.gd",
@@ -1950,7 +1950,7 @@
     },
     {
       "path": "data/translator_catalogue.db",
-      "blob": "84da8723c141b43f52ce970c6ba16894eb5f29c7"
+      "blob": "af3ed6e8d7406a4b9856d8ccb157857a20d43b16"
     },
     {
       "path": "gameplay/ART_PROVENANCE.md",
@@ -1958,7 +1958,7 @@
     },
     {
       "path": "gameplay/complete_controller.gd",
-      "blob": "3fd6516c6fac9a09c47129c6dbc577731e1fa6cb"
+      "blob": "1d13c309bf5aa7711a0b35597690c7dc258662c6"
     },
     {
       "path": "gameplay/display_values.gd",
@@ -1966,7 +1966,7 @@
     },
     {
       "path": "gameplay/game_workspace.gd",
-      "blob": "4e48686816b9411a0d88238cea2d9d6bb46696c3"
+      "blob": "c566562669fb5e262b689dc3a2fb386dded09e59"
     },
     {
       "path": "gameplay/independent_review.gd",
@@ -2006,19 +2006,19 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "5814547e9845ba553328700125ed934aa1930795"
+      "blob": "d2c8081e328626e31a413b99ca925fcfc14f6187"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "9342d3ea528ea27af455e3de46fcbe716dcc969e"
+      "blob": "47b42fee666617165cb287231b3ffaf16361b103"
     },
     {
       "path": "gameplay/semantic_policy.gd",
-      "blob": "86c888ea4054b55d8047c458964bab0e771c3b9d"
+      "blob": "6f3bf489fefc147b7b0802a321606998e419dfb1"
     },
     {
       "path": "gameplay/tool_registry.gd",
-      "blob": "12ad92c87ae844ee745d0805b98433bad725cb27"
+      "blob": "cb1af46f3b75395ecaf41ff9e71f9d457afb9663"
     },
     {
       "path": "gameplay/translator_command_sheet.gd",
@@ -2026,7 +2026,7 @@
     },
     {
       "path": "gameplay/turn_context.gd",
-      "blob": "3162d9fbbd23b2164ba783309f101eda99d5a9a9"
+      "blob": "7b3c7a39ff6dfa890589bfae96465b13ecf3cb89"
     },
     {
       "path": "gameplay/ui_intents.gd",
@@ -2034,7 +2034,7 @@
     },
     {
       "path": "gameplay/work_journal.gd",
-      "blob": "13c71b5faad0fd450aa3ebfdd438e2c6b15305b9"
+      "blob": "5febca4af9ee6b904447f55229250c69bd0d0098"
     },
     {
       "path": "main.gd",
@@ -2082,7 +2082,7 @@
     },
     {
       "path": "persistence/noncombat_store.gd",
-      "blob": "4f3b13bf6bc9e3a93f38b54fa72e9462b6372da4"
+      "blob": "a379f89eea106d185251e9566d6d1855d5a74874"
     },
     {
       "path": "persistence/story_store.gd",
@@ -2126,7 +2126,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "f7fb715466171e0aeec6fdac2bac480b28e13cea"
+      "blob": "88b4b08e449ecb2806fbefd0ce3334822f2df448"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2262,7 +2262,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "da3671bb4a3a499a47731d2b93f0c17df71b08f7"
+      "blob": "5f8848424ec55f1c97e1f92dfa0734bcc28c5a0a"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2402,7 +2402,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "1e7c77441b5c5274980e253345cd2c19d4c9139d"
+      "blob": "b4ae2bd060be37cf759434403e6282eed656d842"
     },
     {
       "path": "world/geography_reconciler.gd",
