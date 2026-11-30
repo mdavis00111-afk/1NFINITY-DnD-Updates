@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.46",
-  "source_commit": "66e496a3969733bb9e4af962e063161fab2836a9",
-  "notes": "Simplifies the Adventure return request that Gemini rejected in 0.0.45. Both translator directions use five verbatim recent exchanges and compact references. Adventure and Combat use shorter routine briefs.",
+  "version": "0.0.47",
+  "source_commit": "329b6dd9ad7554cf0e599278d9831935a9bd8f1a",
+  "notes": "Uses JSON mode for DM return translation and mapping, addressing empty combat commands and mapper schema rejection. Fixes the equipment-slot dialog opening over an existing modal.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -786,7 +786,7 @@
     },
     {
       "path": "campaigns/campaign_manager.gd",
-      "blob": "771f4d26bd9a3fa884fa97fef006dbf11c2237cc"
+      "blob": "35d80a0946c84b0edcc8e8334d733c791fb2be3e"
     },
     {
       "path": "campaigns/campaign_starts.gd",
@@ -1962,7 +1962,7 @@
     },
     {
       "path": "gameplay/game_workspace.gd",
-      "blob": "765d7d30800e9e8a8459f995c71834fe29409a6d"
+      "blob": "9401416fc8b277a69b1347b0c7fd6e1d4f0e71f4"
     },
     {
       "path": "gameplay/independent_review.gd",
@@ -2002,7 +2002,7 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "dc5635199d56dfd0e6f05a9d6de0579732fbb843"
+      "blob": "bf282460ca35cff05c0dd649df3833397445d490"
     },
     {
       "path": "gameplay/semantic_controller.gd",
@@ -2118,7 +2118,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "9fecb40351c64cd4e04dc32752164b1dad720d1c"
+      "blob": "1bd867ba41e275abf4ec46f5c9ec97cc298fddb8"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2178,7 +2178,7 @@
     },
     {
       "path": "systems/gemini.gd",
-      "blob": "16bde452cadc3e166103145c8a0bc5672194e74b"
+      "blob": "55d426daa0a32fc2e6a5904cf1feebe0b1a2c2cc"
     },
     {
       "path": "systems/performance_log.gd",
@@ -2254,7 +2254,7 @@
     },
     {
       "path": "tests/semantic_integration_smoke.gd",
-      "blob": "8c8ca59ab90f739cc360ae93268d2215e5a49d5a"
+      "blob": "774390bc28739724cead2583be0fabedb1e24a9c"
     },
     {
       "path": "tests/sqlite_smoke.gd",
@@ -2386,7 +2386,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "1df5b7ec1786d6d616699c2e22c9d2b7eb666f7d"
+      "blob": "fad9d0a8b92a38ce47f6e9b58bcea1f043a53512"
     },
     {
       "path": "world/geography_reconciler.gd",
