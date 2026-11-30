@@ -491,6 +491,11 @@
       "key": "wand-of-magic-missiles",
       "id": "wand-of-magic-missiles",
       "category": "magic-items"
+    },
+    {
+      "key": "movement-and-position",
+      "id": "movement-and-position",
+      "category": "rule-sections"
     }
   ],
   "records": [
@@ -3663,7 +3668,7 @@
       "capabilities": [
         "rest-clock"
       ],
-      "active": true,
+      "active": false,
       "operations": [
         {
           "ordinal": 10,
@@ -4528,6 +4533,88 @@
         }
       ],
       "receipt": {
+        "resources": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "rule-sections",
+      "id": "movement-and-position",
+      "revision": 1,
+      "name": "Movement and Position",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "movement-and-position",
+      "rules": [
+        "actions-in-combat",
+        "the-order-of-combat"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "combat-movement"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "combat_movement",
+          "version": 1,
+          "params": {
+            "crawl_extra": 1,
+            "difficult_extra": 1,
+            "stand_speed_divisor": 2,
+            "dash_speed_multiplier": 1,
+            "action_cost": 1
+          },
+          "when": true,
+          "output": "movement"
+        }
+      ],
+      "receipt": {
+        "changes": "table",
+        "resources": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "rule-sections",
+      "id": "resting",
+      "name": "Resting",
+      "revision": 2,
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "resting",
+      "rules": [
+        "time"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "rest-clock"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "rest_clock",
+          "version": 1,
+          "params": {
+            "short_seconds": 3600,
+            "long_seconds": 28800,
+            "long_interval": 86400,
+            "starting_hp_minimum": 1,
+            "maximum_light_seconds": 7200,
+            "strenuous_restart_seconds": 3600,
+            "hit_dice_divisor": 2,
+            "minimum_hit_dice_recovery": 1
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "outcomes": "table",
         "resources": "table",
         "rule_refs": "table"
       }

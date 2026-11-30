@@ -56,6 +56,27 @@ func run() -> void:
 	expect(not EXECUTOR.wand_charge_cost(wand,2,1,true,false).get("ok",false),"M04-wand-action-cost")
 	expect(EXECUTOR.wand_last_charge_outcome(wand,1).get("destroyed")==true,"M04-wand-destroy-on-one")
 	expect(EXECUTOR.wand_dawn_recharge(wand,6,6).get("charges_after")==7,"M04-wand-dawn-cap")
+	var movement=PROFILE_CATALOGUE.lookup("rule-sections","movement-and-position").get("profile",{})
+	var crawl=EXECUTOR.combat_movement(movement,"crawl",30,0,0,5,true,true)
+	expect(crawl.get("movement_cost")==15 and crawl.get("remaining_feet")==15,"M04-crawl-difficult-cost")
+	expect(not EXECUTOR.combat_movement(movement,"move",30,0,0,5,true,false).get("ok",false),"M04-prone-forbids-walking")
+	expect(not EXECUTOR.combat_movement(movement,"stand",30,0,20,0,true,false).get("ok",false),"M04-stand-needs-movement")
+	expect(EXECUTOR.combat_movement(movement,"stand",30,0,15,0,true,false).get("prone_after")==false,"M04-stand-clears-prone")
+	expect(EXECUTOR.combat_movement(movement,"drop-prone",30,0,30,0,false,false).get("movement_cost")==0,"M04-drop-prone-no-cost")
+	expect(EXECUTOR.combat_movement_action(movement,"dash",15,true).get("extra_movement_feet")==15,"M04-dash-adjusted-speed")
+	expect(EXECUTOR.combat_movement_action(movement,"disengage",30,true).get("suppresses_opportunity_attacks")==true,"M04-disengage-turn-flag")
+	expect(not EXECUTOR.combat_movement_action(movement,"dash",30,false).get("ok",false),"M04-dash-requires-action")
+	var rest=PROFILE_CATALOGUE.lookup("rule-sections","resting").get("profile",{})
+	var overnight={"elapsed":28800,"light":7200,"strenuous":3500,"since_last_benefit":86400,"starting_hp":1,"hp":3,"max_hp":12,"hit_dice_total":5,"hit_dice_spent":4}
+	var recovered=EXECUTOR.long_rest_recovery(rest,overnight)
+	expect(recovered.get("hp_after")==12 and recovered.get("hit_dice_restored")==2,"M04-long-rest-recovery")
+	overnight["starting_hp"]=0
+	expect(not EXECUTOR.long_rest_recovery(rest,overnight).get("ok",false),"M04-long-rest-starting-hp")
+	overnight["starting_hp"]=1
+	overnight["since_last_benefit"]=86399
+	expect(not EXECUTOR.long_rest_recovery(rest,overnight).get("ok",false),"M04-long-rest-boundary")
+	var healed=EXECUTOR.short_rest_hit_die(rest,3600,true,10,12,1,8,6,2)
+	expect(healed.get("hp_restored")==2 and healed.get("hit_dice_spent")==1,"M04-short-rest-die")
 	var armors = {
 		"padded-armor":[9,15],"leather-armor":[9,15],"studded-leather-armor":[10,16],
 		"hide-armor":[10,14],"chain-shirt":[11,15],"scale-mail":[12,16],

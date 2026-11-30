@@ -25,6 +25,8 @@ CLASS_HEALING = {
                      "bonus_action": False, "seconds": 6},
 }
 REST_CLOCK = {"short_seconds": 3600, "long_seconds": 28800, "long_interval": 86400}
+REST_RECOVERY = {**REST_CLOCK, "starting_hp_minimum": 1, "maximum_light_seconds": 7200,
+                 "strenuous_restart_seconds": 3600, "hit_dice_divisor": 2, "minimum_hit_dice_recovery": 1}
 EXCHANGE_RATES = {"cp": 1, "sp": 10, "ep": 50, "gp": 100, "pp": 1000}
 TRAVEL_PACE = {"slow_mph": 2, "normal_mph": 3, "fast_mph": 4, "slow_daily": 18, "normal_daily": 24, "fast_daily": 30}
 FEATURE_AC = {
@@ -57,7 +59,10 @@ WAND_CHARGE_RULES = {
     "wand-of-secrets": (3, 1, 3, 0, False),
     "wand-of-magic-missiles": (7, 7, 6, 1, True),
 }
+COMBAT_MOVEMENT = {"crawl_extra": 1, "difficult_extra": 1, "stand_speed_divisor": 2,
+                   "dash_speed_multiplier": 1, "action_cost": 1}
 OPCODES = {
+    "combat_movement": (dict.fromkeys(COMBAT_MOVEMENT, "integer"), "movement"),
     "wand_charges": (WAND_CHARGE_PARAMS, "resources"),
     "attunement_transition": (dict.fromkeys(ATTUNEMENT_LIMITS, "integer"), "attunement-transition"),
     "additional_action": (ACTION_SURGE_PARAMS, "resources"),
@@ -194,7 +199,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -215,6 +220,8 @@ def add_record(db, row, sources):
         require(type(ordinal) is int and last < ordinal <= 10000, "Operations must be in increasing order")
         last = ordinal
         schema, result = OPCODES[opcode]
+        if opcode == "rest_clock" and row["capabilities"] == ["rest-clock"] and revision == 2:
+            schema = dict.fromkeys(REST_RECOVERY, "integer")
         params, condition = operation["params"], operation["when"]
         fields(params, " ".join(schema))
         operand(condition, "boolean", inputs, unconditional)
@@ -226,7 +233,12 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["wand-charges"]:
+    if row["capabilities"] == ["combat-movement"]:
+        require(category == "rule-sections" and identifier_value == "movement-and-position" and not inputs
+                and set(row["rules"]) == {"actions-in-combat", "the-order-of-combat"}
+                and opcodes == ["combat_movement"] and operations[0]["when"] is True
+                and operations[0]["params"] == COMBAT_MOVEMENT, "Invalid combat movement plan")
+    elif row["capabilities"] == ["wand-charges"]:
         require(category == "magic-items" and identifier_value in WAND_CHARGE_RULES and not inputs
                 and opcodes == ["wand_charges"] and operations[0]["when"] is True
                 and operations[0]["params"] == dict(zip(WAND_CHARGE_PARAMS, WAND_CHARGE_RULES[identifier_value])),
@@ -298,7 +310,9 @@ def add_record(db, row, sources):
     elif row["capabilities"] == ["rest-clock"]:
         require(category == "rule-sections" and identifier_value == "resting" and not inputs
                 and opcodes == ["rest_clock"] and operations[0]["when"] is True
-                and operations[0]["params"] == REST_CLOCK, "Invalid rest clock plan")
+                and revision in {1, 2}
+                and operations[0]["params"] == (REST_RECOVERY if revision == 2 else REST_CLOCK),
+                "Invalid rest clock plan")
     elif row["capabilities"] == ["weapon-profile"]:
         require(category == "equipment" and inputs == {"two_handed": "boolean"}
                 and opcodes == ["resolve_weapon"] and operations[0]["when"] is True

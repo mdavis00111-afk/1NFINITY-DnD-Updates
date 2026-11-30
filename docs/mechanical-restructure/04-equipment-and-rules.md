@@ -2,7 +2,7 @@
 
 **Depends on** M03 executor and operation contracts. **Approval** all six steps in sequence. **Workstream** reviewed data and existing mechanics integration.
 
-The owner approved mechanical data entry, SQL records, source implementation, runtime routing, fixtures and artwork mapping for all six steps without additional batch approvals. Codex owns M04 and may compile and statically check records throughout development. Godot testing is deferred until the staged build is finished. Follow the M03 execution contract and update the brain and Git handoffs at each completed step. The current assignment is M04 only. The live updater and live Gemini remain on hold.
+The owner approved mechanical data entry, SQL records, source implementation, runtime routing, fixtures and artwork mapping for all six steps without additional batch approvals. Codex owns M04 and may compile and validate reviewed records throughout development. Record completed batches and targeted Godot checks in the [build log](build-log.md). Follow the M03 execution contract and update the brain and Git handoffs at each completed step. The active stage is M04. Complete its gate before advancing in M01–M08 order. Publication uses the M08 release gate.
 
 ## Build sequence
 

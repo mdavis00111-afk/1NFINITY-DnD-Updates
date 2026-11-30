@@ -4,6 +4,8 @@
 
 One shared translator prepares typed commands from the current message and recent references. SQLite holds versioned executable RAW definitions. Godot validates, resolves, rolls, and writes authoritative state after each command. The existing GUI projects that committed state. Adventure and Combat receive selected verified facts and written rules through their existing briefs and narrate naturally.
 
+See the [build log](build-log.md) for the active stage, verified checkpoint and remaining work.
+
 ## Master build list
 
 | Stage | Build plan | Depends on | Milestone to hand off |

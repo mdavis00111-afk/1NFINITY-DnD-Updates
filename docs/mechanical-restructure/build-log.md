@@ -1,0 +1,25 @@
+# Mechanical rebuild log
+
+## Resume point
+
+- Active branch `feature/mechanical-m04-equipment-icons`. Resume baseline `80175d9027f5844ad3b0425aa7c42e0f9ba5f56c` on GitHub. Its tree matches the pre-resume local checkpoint `2ebb65a29a2c17009c543a8b1a8259eabe77aaf5`.
+- Follow the [master build list](README.md) in M01–M08 order and each stage's prescribed sequence. The active stage is [M04](04-equipment-and-rules.md), with Step 3 rule-family authoring in progress. Advance when the applicable gate is met.
+- The owner lifted testing and validation limits. Use targeted checks for the staged rebuild and record their actual results. Complete-build routing and legacy retirement follow their assigned stages. The release channel remains v0.0.61.
+- M03 carry-forward. Fire Bolt requires verified spatial and target facts including object eligibility. Mage Hand requires verified targeting and durable effect handling. Preserve these dependencies through M05 and M07.
+
+## 2026-11-30 resume baseline
+
+| Check | Result |
+| --- | --- |
+| GitHub branch comparison | Verified `80175d9` and matching source tree |
+| `python -B design/tools/run_linux_smoke.py m04_parity noncombat world` | Passed on Godot 4.7.2 Linux with the disposable SQLite bridge |
+| Remaining coverage | M04 Step 3 still has core families to author. Step 4 feature components, Step 5 parity and Step 6 art coverage remain open. The existing art report has 14 reviewed mappings across 608 source candidates. |
+
+The coordination handoff records the exact GitHub ref after each checkpoint. For recovery, use that ref and this log to find the active batch, its validation and the next uncompleted map work.
+
+## 2026-11-30 M04 Step 3 movement and rest checkpoint
+
+- Authored `movement-and-position/1` for verified ground movement, difficult terrain and crawling, prone transitions, Dash and Disengage. The complete build supplies verified routes and commits the turn resources and stance changes.
+- Authored `resting/2` for rest eligibility and HP/Hit Die recovery. Revision 1 remains available for historical references. Rest activity, prior benefit time, occupied resources and repeat requests settle through the complete build.
+- Deterministic catalogue rebuild and 13 authoring checks passed. Godot 4.7.2 Linux import, M04 parity, noncombat, world, and gameplay passed with disposable SQLite.
+- Resume with the remaining Step 3 consumable, class-resource and supply families. M04 Steps 4–6 and their gates remain open.

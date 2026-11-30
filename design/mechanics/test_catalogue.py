@@ -37,6 +37,37 @@ class AuthoringTests(unittest.TestCase):
         COMPILE(source, target)
         return target
 
+    def test_rest_recovery_preserves_original_clock_revision(self):
+        with sqlite3.connect(self.compile()) as result:
+            rows = result.execute(
+                """SELECT r.revision, r.active, o.params_json
+                   FROM record r JOIN operation o USING(record_key)
+                   WHERE r.canonical_id='resting' ORDER BY r.revision"""
+            ).fetchall()
+            self.assertEqual([(rev, active) for rev, active, _ in rows], [(1, 0), (2, 1)])
+            recovery = json.loads(rows[1][2])
+            self.assertEqual(recovery["long_seconds"], 28800)
+            self.assertEqual(recovery["starting_hp_minimum"], 1)
+            self.assertEqual(recovery["maximum_light_seconds"], 7200)
+            self.assertEqual(recovery["strenuous_restart_seconds"], 3600)
+            self.assertEqual(recovery["hit_dice_divisor"], 2)
+            self.assertEqual(recovery["minimum_hit_dice_recovery"], 1)
+
+    def test_combat_movement_uses_sourced_costs(self):
+        with sqlite3.connect(self.compile()) as result:
+            key = "rule-sections/movement-and-position/1"
+            opcode, params = result.execute(
+                "SELECT opcode, params_json FROM operation WHERE record_key=?", (key,)
+            ).fetchone() or (None, "{}")
+            self.assertEqual(opcode, "combat_movement")
+            self.assertEqual(json.loads(params), {
+                "crawl_extra": 1, "difficult_extra": 1, "stand_speed_divisor": 2,
+                "dash_speed_multiplier": 1, "action_cost": 1,
+            })
+            self.assertEqual(result.execute(
+                "SELECT source_key FROM record_rule WHERE record_key=? ORDER BY source_key", (key,)
+            ).fetchall(), [("actions-in-combat",), ("the-order-of-combat",)])
+
     def test_branch_and_receipt_compile(self):
         with sqlite3.connect(self.compile()) as result:
             self.assertEqual(result.execute("SELECT ordinal,opcode FROM operation WHERE record_key='rule-sections/standard-exchange-rates/1' ORDER BY ordinal").fetchall(),

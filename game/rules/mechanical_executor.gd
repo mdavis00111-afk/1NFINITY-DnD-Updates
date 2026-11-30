@@ -353,3 +353,79 @@ static func wand_last_charge_outcome(profile: Dictionary, die: int) -> Dictionar
 	if params.is_empty() or not params["last_charge_check"] or die<1 or die>20:
 		return {"ok":false,"error":"Invalid last-charge check."}
 	return {"ok":true,"destroyed":die==1}
+
+# Each call projects one verified ground segment or stance change. Dash uses
+# already earned this turn scale with the current modified speed.
+static func combat_movement(profile: Dictionary, mode: String, speed: int, dash_uses: int, spent: float, feet: float, prone: bool, difficult: bool) -> Dictionary:
+	var dto = preload("res://world/world_dto.gd")
+	var params = single_parameters(profile,"combat-movement","combat_movement")
+	if params.is_empty() or speed<0 or speed>1000000 or dash_uses<0 or dash_uses>1000:
+		return {"ok":false,"error":"Invalid combat movement plan or speed."}
+	if not dto.number(spent,0,1000000000) or not dto.number(feet,0,1000000000):
+		return {"ok":false,"error":"Invalid verified movement distance."}
+	var available = maxf(0.0,speed*(1+dash_uses*int(params["dash_speed_multiplier"]))-spent)
+	var cost = 0.0
+	var prone_after = prone
+	match mode:
+		"move","crawl":
+			if feet<=0 or prone!=(mode=="crawl"):
+				return {"ok":false,"error":"Movement mode is unavailable in this stance."}
+			var multiplier = 1 + (int(params["difficult_extra"]) if difficult else 0)
+			if mode=="crawl":
+				multiplier+=int(params["crawl_extra"])
+			cost=feet*multiplier
+		"stand":
+			if not prone or speed==0 or feet!=0:
+				return {"ok":false,"error":"Standing requires a prone actor with positive speed."}
+			cost=float(speed)/int(params["stand_speed_divisor"])
+			prone_after=false
+		"drop-prone":
+			if feet!=0:
+				return {"ok":false,"error":"Dropping prone does not include a movement segment."}
+			prone_after=true
+		_:
+			return {"ok":false,"error":"Unsupported ground movement mode."}
+	if cost>available:
+		return {"ok":false,"error":"Insufficient movement remaining."}
+	return {"ok":true,"movement_cost":cost,"remaining_feet":available-cost,"prone_after":prone_after}
+
+static func combat_movement_action(profile: Dictionary, action: String, speed: int, action_available: bool) -> Dictionary:
+	var params = single_parameters(profile,"combat-movement","combat_movement")
+	if params.is_empty() or not action_available or speed<0 or speed>1000000 or not action in ["dash","disengage"]:
+		return {"ok":false,"error":"Movement action unavailable."}
+	return {"ok":true,"action_cost":int(params["action_cost"]),
+		"extra_movement_feet":speed*int(params["dash_speed_multiplier"]) if action=="dash" else 0,
+		"suppresses_opportunity_attacks":action=="disengage"}
+
+# The caller verifies the clock window, actor starting HP, rest activity and
+# prior benefit. This function projects only the sourced benefits.
+static func long_rest_recovery(profile: Dictionary, facts: Dictionary) -> Dictionary:
+	var dto = preload("res://world/world_dto.gd")
+	var params = single_parameters(profile,"rest-clock","rest_clock")
+	if not params.has("minimum_hit_dice_recovery") or not dto.exact_keys(facts,["elapsed","light","strenuous","since_last_benefit","starting_hp","hp","max_hp","hit_dice_total","hit_dice_spent"]):
+		return {"ok":false,"error":"Verified long-rest inputs or profile are incomplete."}
+	for key in ["elapsed","light","strenuous","starting_hp","hp","max_hp","hit_dice_total","hit_dice_spent"]:
+		if not dto.whole(facts[key],0):
+			return {"ok":false,"error":"Invalid rest clock or recovery value."}
+	if facts["max_hp"]<1 or facts["hp"]>facts["max_hp"] or facts["starting_hp"]>facts["max_hp"] or facts["hit_dice_total"]<1 or facts["hit_dice_spent"]>facts["hit_dice_total"]:
+		return {"ok":false,"error":"Invalid verified actor recovery state."}
+	if facts["elapsed"]<params["long_seconds"] or facts["light"]>params["maximum_light_seconds"] or facts["strenuous"]>=params["strenuous_restart_seconds"] or facts["starting_hp"]<params["starting_hp_minimum"]:
+		return {"ok":false,"error":"The rest did not satisfy the long-rest requirements."}
+	var since_last = facts["since_last_benefit"]
+	if since_last!=null and not dto.whole(since_last,int(params["long_interval"])):
+		return {"ok":false,"error":"The previous long-rest benefit was less than one day ago."}
+	var maximum = maxi(int(params["minimum_hit_dice_recovery"]),floori(float(facts["hit_dice_total"])/int(params["hit_dice_divisor"])))
+	var recovered = mini(int(facts["hit_dice_spent"]),maximum)
+	return {"ok":true,"hp_after":int(facts["max_hp"]),"hp_restored":int(facts["max_hp"])-int(facts["hp"]),
+		"hit_dice_restored":recovered,"hit_dice_spent_after":int(facts["hit_dice_spent"])-recovered}
+
+# A player decision supplies one verified available Hit Die per call. The
+# scheduler settles each result before accepting another spend decision.
+static func short_rest_hit_die(profile: Dictionary, elapsed: int, quiet_rest: bool, hp: int, max_hp: int, dice_available: int, sides: int, face: int, constitution: int) -> Dictionary:
+	var params=single_parameters(profile,"rest-clock","rest_clock")
+	if params.is_empty() or not quiet_rest or elapsed<int(params["short_seconds"]) or hp<0 or max_hp<1 or hp>max_hp:
+		return {"ok":false,"error":"Short-rest recovery requirements are unavailable."}
+	if dice_available<1 or not sides in [6,8,10,12] or face<1 or face>sides or constitution < -5 or constitution>10:
+		return {"ok":false,"error":"Invalid verified Hit Die, roll or Constitution modifier."}
+	var restored=mini(max_hp-hp,maxi(0,face+constitution))
+	return {"ok":true,"hp_after":hp+restored,"hp_restored":restored,"hit_dice_spent":1}
