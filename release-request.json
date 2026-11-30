@@ -1,6 +1,6 @@
 {
-  "version": "0.0.57",
-  "source_commit": "f37834e381a4396cbbd71de0f82e064f5ed5f42f",
+  "version": "0.0.58",
+  "source_commit": "f07469a597736472874b862474093088784acd94",
   "approved_new_paths": [],
-  "notes": "Shows the full player purse, makes change at 2014 coin rates for confirmed local payments, and recovers incomplete encounter lineups."
+  "notes": "Uses one simple translator instruction and a Godot-owned command list with per-command fields. Gives both directions the last five messages to resolve references such as a quoted price."
 }
