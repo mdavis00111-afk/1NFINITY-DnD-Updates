@@ -51,6 +51,11 @@ func run() -> void:
 	expect(EXECUTOR.end_attunement(attunement,"separation",86400,101.0).get("ends")==true,"M04-attunement-separated")
 	expect(EXECUTOR.end_attunement(attunement,"separation",86400,100.0).get("ends")==false,"M04-attunement-distance-boundary")
 	expect(EXECUTOR.end_attunement(attunement,"voluntary",0,0.0,true,true).get("ends")==false,"M04-attunement-curse")
+	var wand=PROFILE_CATALOGUE.lookup("magic-items","wand-of-magic-missiles").get("profile",{})
+	expect(EXECUTOR.wand_charge_cost(wand,2,2,true,true).get("last_charge_check")==true,"M04-wand-last-charge")
+	expect(not EXECUTOR.wand_charge_cost(wand,2,1,true,false).get("ok",false),"M04-wand-action-cost")
+	expect(EXECUTOR.wand_last_charge_outcome(wand,1).get("destroyed")==true,"M04-wand-destroy-on-one")
+	expect(EXECUTOR.wand_dawn_recharge(wand,6,6).get("charges_after")==7,"M04-wand-dawn-cap")
 	var armors = {
 		"padded-armor":[9,15],"leather-armor":[9,15],"studded-leather-armor":[10,16],
 		"hide-armor":[10,14],"chain-shirt":[11,15],"scale-mail":[12,16],

@@ -329,3 +329,27 @@ static func end_attunement(profile: Dictionary, reason: String, separation_secon
 		"voluntary":
 			return {"ok":true,"ends":focused_rest and not cursed}
 	return {"ok":false,"error":"Unknown attunement ending reason."}
+
+# State settlement must bind the item, verified ability or spell outcome,
+# the acting turn and any dawn boundary identity before writing these results.
+static func wand_charge_cost(profile: Dictionary, charges: int, requested: int, held: bool, action_available: bool) -> Dictionary:
+	var params=single_parameters(profile,"wand-charges","wand_charges")
+	if params.is_empty() or not held or not action_available or requested<1 or charges<requested:
+		return {"ok":false,"error":"The wand charge or action requirement is unavailable."}
+	if charges>int(params["capacity"]) or requested>int(params["max_spend"]):
+		return {"ok":false,"error":"Charge request exceeds the wand limits."}
+	var remaining=charges-requested
+	return {"ok":true,"charges_remaining":remaining,"action_cost":1,
+		"last_charge_check":remaining==0 and params["last_charge_check"]}
+
+static func wand_dawn_recharge(profile: Dictionary, charges: int, die: int) -> Dictionary:
+	var params=single_parameters(profile,"wand-charges","wand_charges")
+	if params.is_empty() or charges<0 or charges>int(params["capacity"]) or die<1 or die>int(params["dawn_die_sides"]):
+		return {"ok":false,"error":"Invalid wand recharge state or die."}
+	return {"ok":true,"charges_after":mini(int(params["capacity"]),charges+die+int(params["dawn_bonus"]))}
+
+static func wand_last_charge_outcome(profile: Dictionary, die: int) -> Dictionary:
+	var params=single_parameters(profile,"wand-charges","wand_charges")
+	if params.is_empty() or not params["last_charge_check"] or die<1 or die>20:
+		return {"ok":false,"error":"Invalid last-charge check."}
+	return {"ok":true,"destroyed":die==1}

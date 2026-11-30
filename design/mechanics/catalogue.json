@@ -476,6 +476,21 @@
       "key": "action-surge-2-uses",
       "id": "action-surge-2-uses",
       "category": "features"
+    },
+    {
+      "key": "wand-of-magic-detection",
+      "id": "wand-of-magic-detection",
+      "category": "magic-items"
+    },
+    {
+      "key": "wand-of-secrets",
+      "id": "wand-of-secrets",
+      "category": "magic-items"
+    },
+    {
+      "key": "wand-of-magic-missiles",
+      "id": "wand-of-magic-missiles",
+      "category": "magic-items"
     }
   ],
   "records": [
@@ -4397,6 +4412,123 @@
       ],
       "receipt": {
         "changes": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "magic-items",
+      "id": "wand-of-magic-detection",
+      "revision": 1,
+      "name": "Wand of Magic Detection",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "wand-of-magic-detection",
+      "rules": [
+        "activating-an-item",
+        "time"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "wand-charges"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "wand_charges",
+          "version": 1,
+          "params": {
+            "capacity": 3,
+            "max_spend": 1,
+            "dawn_die_sides": 3,
+            "dawn_bonus": 0,
+            "last_charge_check": false
+          },
+          "when": true,
+          "output": "resources"
+        }
+      ],
+      "receipt": {
+        "resources": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "magic-items",
+      "id": "wand-of-secrets",
+      "revision": 1,
+      "name": "Wand of Secrets",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "wand-of-secrets",
+      "rules": [
+        "activating-an-item",
+        "time"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "wand-charges"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "wand_charges",
+          "version": 1,
+          "params": {
+            "capacity": 3,
+            "max_spend": 1,
+            "dawn_die_sides": 3,
+            "dawn_bonus": 0,
+            "last_charge_check": false
+          },
+          "when": true,
+          "output": "resources"
+        }
+      ],
+      "receipt": {
+        "resources": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "magic-items",
+      "id": "wand-of-magic-missiles",
+      "revision": 1,
+      "name": "Wand of Magic Missiles",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "wand-of-magic-missiles",
+      "rules": [
+        "activating-an-item",
+        "time"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "wand-charges"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "wand_charges",
+          "version": 1,
+          "params": {
+            "capacity": 7,
+            "max_spend": 7,
+            "dawn_die_sides": 6,
+            "dawn_bonus": 1,
+            "last_charge_check": true
+          },
+          "when": true,
+          "output": "resources"
+        }
+      ],
+      "receipt": {
+        "resources": "table",
         "rule_refs": "table"
       }
     }
