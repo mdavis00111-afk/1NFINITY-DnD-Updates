@@ -1,6 +1,6 @@
 {
-  "version": "0.0.55",
-  "source_commit": "93c7b250fb61cb2a01e1bfdb4487559fb2beb3a2",
+  "version": "0.0.56",
+  "source_commit": "74803996ef0154b191426c8d6b1e6cd4b54e8600",
   "approved_new_paths": [],
-  "notes": "Reorganizes the opening menu, campaign and character managers, and Developer settings. Preserves unfinished campaign setup when creating a character and adds a fullscreen toggle and Google AI Studio link."
+  "notes": "Labels the Gemini BLOCK_NONE setting explicitly in the Developer content rules menu."
 }
