@@ -288,3 +288,44 @@ static func net_hit_effect(profile: Dictionary, target_size: String, has_form: b
 	if not has_form or target_index>sizes.find(rules["maximum_target_size"]):
 		return {"ok":true,"applies":false}
 	return {"ok":true,"applies":true,"effect":rules.duplicate(true)}
+
+static func worn_protection(profile: Dictionary, worn: bool, attuned: bool) -> Dictionary:
+	var params = single_parameters(profile,"worn-protection","worn_protection")
+	if params.is_empty():
+		return {"ok":false,"error":"Invalid protective item profile."}
+	var applies = (worn or not params["requires_worn"]) and (attuned or not params["requires_attunement"])
+	return {"ok":true,"armor_class_bonus":int(params["armor_class_bonus"]) if applies else 0,
+		"saving_throw_bonus":int(params["saving_throw_bonus"]) if applies else 0}
+
+# The profile must be the verified granted feature for the fighter class level.
+static func additional_action(profile: Dictionary, fighter_level: int, own_turn: bool, spent_since_rest: int, spent_this_turn: int) -> Dictionary:
+	var params = single_parameters(profile,"additional-action","additional_action")
+	if params.is_empty() or not own_turn or fighter_level<2 or fighter_level>20:
+		return {"ok":false,"error":"Action Surge is unavailable."}
+	if int(params["minimum_level"])!=(17 if fighter_level>=17 else 2):
+		return {"ok":false,"error":"Action Surge does not match the verified fighter level."}
+	if spent_since_rest<0 or spent_since_rest>=int(params["uses"]) or spent_this_turn<0 or spent_this_turn>=int(params["uses_per_turn"]):
+		return {"ok":false,"error":"Action Surge resource is spent."}
+	return {"ok":true,"actions_added":int(params["actions"]),"uses_spent":1,
+		"reset_on_short_rest":params["reset_on_short_rest"],"reset_on_long_rest":params["reset_on_long_rest"]}
+
+static func start_attunement(profile: Dictionary, active_count: int, duplicate: bool, eligible: bool, focused_rest_with_contact: bool, same_rest_as_identification: bool) -> Dictionary:
+	var params=single_parameters(profile,"attunement-transition","attunement_transition")
+	if params.is_empty() or active_count<0 or active_count>=int(params["max_items"]) or duplicate:
+		return {"ok":false,"error":"Attunement item limit or duplicate item."}
+	if not eligible or not focused_rest_with_contact or same_rest_as_identification:
+		return {"ok":false,"error":"Attunement prerequisites or its dedicated rest were not established."}
+	return {"ok":true,"transition":"attune"}
+
+static func end_attunement(profile: Dictionary, reason: String, separation_seconds: int = 0, minimum_distance_feet: float = 0.0, cursed: bool = false, focused_rest: bool = false) -> Dictionary:
+	var params=single_parameters(profile,"attunement-transition","attunement_transition")
+	if params.is_empty():
+		return {"ok":false,"error":"Invalid attunement plan."}
+	match reason:
+		"prerequisite_lost","creature_died","other_creature_attuned":
+			return {"ok":true,"ends":true}
+		"separation":
+			return {"ok":true,"ends":separation_seconds>=int(params["separation_seconds"]) and minimum_distance_feet>float(params["separation_feet"])}
+		"voluntary":
+			return {"ok":true,"ends":focused_rest and not cursed}
+	return {"ok":false,"error":"Unknown attunement ending reason."}

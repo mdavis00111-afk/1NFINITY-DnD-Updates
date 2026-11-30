@@ -44,7 +44,17 @@ SUPPLEMENTAL_RAW = {
 }
 CARRYING_LIMITS = {"pounds_per_strength": 15, "push_drag_lift_multiplier": 2,
                    "larger_step_multiplier": 2, "tiny_divisor": 2, "heavy_push_drag_speed": 5}
+WORN_PROTECTION = {"requires_attunement": True, "requires_worn": True,
+                   "armor_class_bonus": 1, "saving_throw_bonus": 1}
+ACTION_SURGE_LIMITS = {"action-surge-1-use": (2, 1), "action-surge-2-uses": (17, 2)}
+ACTION_SURGE_PARAMS = {"minimum_level": "integer", "uses": "integer", "actions": "integer",
+                       "uses_per_turn": "integer", "reset_on_short_rest": "boolean", "reset_on_long_rest": "boolean"}
+ATTUNEMENT_LIMITS = {"max_items": 3, "separation_feet": 100, "separation_seconds": 86400}
 OPCODES = {
+    "attunement_transition": (dict.fromkeys(ATTUNEMENT_LIMITS, "integer"), "attunement-transition"),
+    "additional_action": (ACTION_SURGE_PARAMS, "resources"),
+    "worn_protection": ({"requires_attunement": "boolean", "requires_worn": "boolean",
+                         "armor_class_bonus": "integer", "saving_throw_bonus": "integer"}, "item-modifiers"),
     "carrying_limits": (dict.fromkeys(CARRYING_LIMITS, "integer"), "carrying-limits"),
     "armor_change_cost": (dict.fromkeys(ARMOR_CHANGE, "integer"), "equipment-budget"),
     "equipment_interaction_cost": (dict.fromkeys(EQUIPMENT_INTERACTION, "integer"), "equipment-budget"),
@@ -176,7 +186,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"]), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -208,7 +218,25 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["carrying-limits"]:
+    if row["capabilities"] == ["attunement-transition"]:
+        require(category == "rule-sections" and identifier_value == "attunement" and not inputs
+                and "resting" in row["rules"] and opcodes == ["attunement_transition"]
+                and operations[0]["when"] is True and operations[0]["params"] == ATTUNEMENT_LIMITS,
+                "Invalid attunement plan")
+    elif row["capabilities"] == ["additional-action"]:
+        require(category == "features" and identifier_value in ACTION_SURGE_LIMITS
+                and "resting" in row["rules"] and not inputs and opcodes == ["additional_action"]
+                and operations[0]["when"] is True, "Invalid Action Surge plan")
+        minimum, uses = ACTION_SURGE_LIMITS[identifier_value]
+        require(operations[0]["params"] == dict(minimum_level=minimum, uses=uses, actions=1, uses_per_turn=1,
+                                                  reset_on_short_rest=True, reset_on_long_rest=True),
+                "Action Surge differs from reviewed feature limits")
+    elif row["capabilities"] == ["worn-protection"]:
+        require(category == "magic-items" and identifier_value in {"ring-of-protection", "cloak-of-protection"}
+                and "attunement" in row["rules"] and not inputs and opcodes == ["worn_protection"]
+                and operations[0]["when"] is True and operations[0]["params"] == WORN_PROTECTION,
+                "Invalid worn protection plan")
+    elif row["capabilities"] == ["carrying-limits"]:
         require(category == "rule-sections" and identifier_value == "using-each-ability"
                 and not inputs and opcodes == ["carrying_limits"] and operations[0]["when"] is True
                 and operations[0]["params"] == CARRYING_LIMITS, "Invalid carrying limit plan")
@@ -358,6 +386,16 @@ def compile_catalogue(source, target):
                 if row["capabilities"] == ["armor-class"]:
                     pinned = json.loads(raw.execute("SELECT payload FROM catalog WHERE category=? AND id=?", (row["category"], row["id"])).fetchone()[0])["armor_class"]
                     require(row["operations"][0]["params"] == {"base": pinned["base"], "dex_bonus": pinned.get("dex_bonus", False), "max_bonus": pinned.get("max_bonus", 10), "dexterity": {"input": "dexterity_modifier"}}, "Armor parameters differ from pinned source")
+                if row["capabilities"] == ["owned-consumable"] and row["id"].startswith("potion-of-healing-"):
+                    payload = raw.execute("SELECT payload FROM catalog WHERE category=? AND id=?",
+                                          (row["category"], row["id"])).fetchone()
+                    require(payload is not None, "Unknown pinned healing potion")
+                    description = " ".join(json.loads(payload[0])["desc"])
+                    healing = re.search(r"regain (\d+)d(\d+) \+ (\d+) hit points", description)
+                    require(healing is not None, "Missing pinned potion healing expression")
+                    count, sides, modifier = map(int, healing.groups())
+                    require(row["operations"][1]["params"] == {"count": count, "sides": sides, "modifier": modifier},
+                            "Healing potion differs from pinned source")
                 add_record(db, row, sources)
             except (ValueError, TypeError, sqlite3.IntegrityError) as exc:
                 raise ValueError(f"{row['category']}/{row['id']}: {exc}") from exc

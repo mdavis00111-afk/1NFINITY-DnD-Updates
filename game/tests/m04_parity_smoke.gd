@@ -31,6 +31,26 @@ func run() -> void:
 	expect(EXECUTOR.net_hit_effect(net,"large",true).get("effect",{}).get("escape_dc")==10,"M04-net-escape-dc")
 	expect(EXECUTOR.net_hit_effect(net,"huge",true).get("applies")==false,"M04-net-huge-ineligible")
 	expect(EXECUTOR.net_hit_effect(net,"medium",false).get("applies")==false,"M04-net-formless-ineligible")
+	for tier in ["greater","superior","supreme"]:
+		var potion=PROFILE_CATALOGUE.lookup("magic-items","potion-of-healing-"+tier).get("profile",{})
+		var result=EXECUTOR.owned_consumable(potion,5,10,1,func(count,sides,modifier): return {"total":count*sides+modifier})
+		expect(result.get("hp_current")==10 and result.get("consumed")==1,"M04-healing-potion-"+tier)
+	for name in ["ring-of-protection","cloak-of-protection"]:
+		var item=PROFILE_CATALOGUE.lookup("magic-items",name).get("profile",{})
+		expect(EXECUTOR.worn_protection(item,true,true).get("armor_class_bonus")==1,"M04-worn-attuned-"+name)
+		expect(EXECUTOR.worn_protection(item,true,false).get("saving_throw_bonus")==0,"M04-unattuned-"+name)
+		expect(EXECUTOR.worn_protection(item,false,true).get("armor_class_bonus")==0,"M04-unworn-"+name)
+	var surge=PROFILE_CATALOGUE.lookup("features","action-surge-2-uses").get("profile",{})
+	expect(EXECUTOR.additional_action(surge,17,true,1,0).get("actions_added")==1,"M04-action-surge-second-use")
+	expect(not EXECUTOR.additional_action(surge,17,true,1,1).get("ok",false),"M04-action-surge-once-per-turn")
+	expect(not EXECUTOR.additional_action(surge,16,true,0,0).get("ok",false),"M04-action-surge-level-gate")
+	var attunement=PROFILE_CATALOGUE.lookup("rule-sections","attunement").get("profile",{})
+	expect(EXECUTOR.start_attunement(attunement,2,false,true,true,false).get("ok",false),"M04-attunement-third-item")
+	expect(not EXECUTOR.start_attunement(attunement,3,false,true,true,false).get("ok",false),"M04-attunement-fourth-item")
+	expect(not EXECUTOR.start_attunement(attunement,1,false,true,true,true).get("ok",false),"M04-attunement-dedicated-rest")
+	expect(EXECUTOR.end_attunement(attunement,"separation",86400,101.0).get("ends")==true,"M04-attunement-separated")
+	expect(EXECUTOR.end_attunement(attunement,"separation",86400,100.0).get("ends")==false,"M04-attunement-distance-boundary")
+	expect(EXECUTOR.end_attunement(attunement,"voluntary",0,0.0,true,true).get("ends")==false,"M04-attunement-curse")
 	var armors = {
 		"padded-armor":[9,15],"leather-armor":[9,15],"studded-leather-armor":[10,16],
 		"hide-armor":[10,14],"chain-shirt":[11,15],"scale-mail":[12,16],

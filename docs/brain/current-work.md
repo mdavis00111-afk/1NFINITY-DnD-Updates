@@ -22,6 +22,8 @@ M04 Step 1 has an ordinary draw/stow resource-cost projection backed by the Orde
 
 M04 Step 2 weapon context projection covers verified reach, ranged and thrown distance, finesse choice, proficiency, listed ammunition costs, loading limits, heavy weapons and lance handling. It returns costs and restrictions for complete-build settlement. The pinned strength rule now supplies carrying and push/drag/lift limits using verified effective size. The net profile supplies attack-count restriction and a sourced hit descriptor for eligible creatures. M05 owns durable restrained effects and their cleanup. Remaining weapon handling coverage stays open. Godot fixtures are authored and deferred.
 
+M04 Step 3 extends the existing owned-consumable plan to greater, superior and supreme healing potions. Dice and modifiers are checked against pinned written rules. The family-level catalogue entry remains a rarity selector reference. The ring and cloak of protection now have sourced projections for AC and saves, gated on verified worn and attuned state. Action Surge now projects an extra action, tier usage and reset limits from the reviewed fighter feature. The attunement profile now projects initiation and ending conditions. Other core-rule families remain open.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 ## Mechanical SQL and Godot restructure

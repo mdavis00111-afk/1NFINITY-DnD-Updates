@@ -24,8 +24,8 @@ classes,sorcerer,Sorcerer,srd51-2018-r2,reference_only,Identity or source refere
 classes,warlock,Warlock,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
 classes,wizard,Wizard,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
 feats,grappler,Grappler,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-features,action-surge-1-use,Action Surge (1 use),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-features,action-surge-2-uses,Action Surge (2 uses),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,action-surge-1-use,Action Surge (1 use),srd51-2018-r2,supported,"Action gain, fighter-level limits, once-per-turn usage and short/long-rest reset projection."
+features,action-surge-2-uses,Action Surge (2 uses),srd51-2018-r2,supported,"Action gain, fighter-level limits, once-per-turn usage and short/long-rest reset projection."
 features,additional-fighting-style,Additional Fighting Style,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,additional-magical-secrets,Additional Magical Secrets,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,arcane-recovery,Arcane Recovery,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
