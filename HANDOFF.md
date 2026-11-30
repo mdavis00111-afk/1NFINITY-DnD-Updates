@@ -2,6 +2,8 @@
 
 ## Live roster and player-facing dialogue
 
+Published as v0.0.52. Public updater and changed downloads verified. The Windows and live Gemini checks are in NEXT_CHAT.md.
+
 Codex on Linux, branch `fix/combat-roster-and-narration` from `40c62e2`. The shared translator sees a fresh, initiative-scoped roster from SQLite in both combat directions. Each participant exposes recorded item handles, weapon assignments, spell IDs and skill IDs. Adventure keeps its existing context and its inventory marks an incomplete list explicitly. The translator can reply with a short refusal before a mechanical action is submitted. The same Player and DM chat presentation applies in both roles. No actual narrator call is invented in diagnostics. Godot remains the authority for commands that reach execution.
 
 The Combat DM sees the previous NPC's verified result and only the current initiative actor's next move. The final result is narrated when control returns to the player, and that reply also reaches the shared translator. The release changes `game/gameplay/{complete_controller,game_workspace,semantic_adapter,semantic_controller,turn_context}.gd` and the existing semantic smoke fixture. No new assets, saved-data migration, updater or rule changes. See TESTING.md for Linux, Windows and Gemini status.

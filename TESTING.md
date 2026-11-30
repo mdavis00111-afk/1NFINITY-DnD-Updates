@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## Alpha 0.0.52 live publication
+
+The public updater serves v0.0.52 from publication `21adec7` and pins source `585b940bacf41ba069414de97bdbe1655f3578ba`. All 603 manifest entries match the pinned tree. All eight changed public downloads match their manifest hashes, including both version stamps. The packaged game differs from tested candidate `f4c6bae` only in those stamps. [Packaging workflow](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46364688877)
+
 ## Grouped combat references and dialogue presentation
 
 Godot 4.7.2 Linux imported the disposable project and passed native X11 `lineup-review`, `shared-combat`, `escape-outcome` and `clipboard-diagnostics`. Headless `descriptive-combat`, `gameplay`, `contextual-cartography`, `gemini-outage` and `shared-adventure` passed. Integration modes used `godot --path <disposable-project> --audio-driver Dummy --script res://tests/semantic_integration_smoke.gd -- --<mode>` with `--headless` for the headless modes. The default gameplay suite used `res://tests/gameplay_smoke.gd`. The Linux test copy used isolated SQLite data and scripted AI replies.

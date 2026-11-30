@@ -1,10 +1,10 @@
 # Current work and evidence
 
-Published 0.0.51 (manifest source 2d0991b8e82904a1bfcd7fdb11084089cc354bbe). The binding owner directive is in PROJECT_BRAIN.md. Review branch `fix/shared-adventure-translator` is based on coordination commit `fc10fee5d5c37ff0e8a8f22d8a9537e3b21ee1ad`.
+Published 0.0.52 (manifest source 585b940bacf41ba069414de97bdbe1655f3578ba). The binding owner directive is in PROJECT_BRAIN.md. Review branch `fix/shared-adventure-translator` is based on coordination commit `fc10fee5d5c37ff0e8a8f22d8a9537e3b21ee1ad`.
 
 ## Active Combat workspace
 
-The follow-up groups SQLite references by combatant, carries verified results through the NPC initiative chain and uses Player and DM labels across the game window. Backend details remain in Copy Turn Log. See HANDOFF.md.
+Live v0.0.52 groups SQLite references by combatant, carries verified results through the NPC initiative chain and uses Player and DM labels across the game window. Backend details remain in Copy Turn Log. See HANDOFF.md.
 
 Live v0.0.51 corrects unarmed and equipped attacks, Godot's turn scheduling, verified results in the Combat DM packet and the pursuit loop. See the latest section in HANDOFF.md for the implementation and TESTING.md for the evidence.
 
