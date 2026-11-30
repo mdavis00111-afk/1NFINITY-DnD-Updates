@@ -41,6 +41,9 @@ class FixtureController extends "res://gameplay/semantic_controller.gd":
 	var pause_discovery=false
 	var pause_reconcile=false
 	var fail_narration_cursor=false
+	var emulate_missing_combat_sheet=false
+	func stage_descriptive_combatants(req: Dictionary,job: Dictionary,state: Dictionary,text: String) -> bool:
+		return false if emulate_missing_combat_sheet else super.stage_descriptive_combatants(req,job,state,text)
 	var last_rejection=""
 	func reject_local(req: Dictionary,message: String,code: String="") -> void:
 		last_rejection=message
@@ -248,6 +251,7 @@ func run() -> void:
 		finish()
 		return
 	var chart_fixture="--contextual-cartography" in OS.get_cmdline_user_args()
+	var descriptive_fixture="--descriptive-combat" in OS.get_cmdline_user_args()
 	var opening_scene={"start_id":"tavern","location_name":"Oak Inn","atmosphere":"A quiet room.","npcs":[{"name":"Mara","occupation":"Innkeeper","attitude":0}],"world_facts":["The floor is wooden."],"thumbnail_id":"tavern"}
 	if chart_fixture:
 		opening_scene["starting_area"]={"name":"Oak Hollow","kind":"village"}
@@ -265,7 +269,7 @@ func run() -> void:
 	var state=session.token(id)
 	var npc_args={"generation_key":session.make_id(),"template_ids":["commoner"],"existing_actor_id":mara,"kind":"npc","name":"Mara","occupation":"Innkeeper","location_id":state["location_id"],"visibility":"player","sheet_visibility":"private","source_event_id":opening_event,"possessions":[{"definition_id":"dagger","quantity":2,"equipped_slot":null,"grip":null}],"coins":money(3),"attitude":null}
 	var npc_req={"schema_version":"2","campaign_id":id,"actor_id":state["actor_id"],"expected_revision":state["revision"],"request_id":session.make_id(),"kind":"actor_generate","args":npc_args}
-	if not chart_fixture and not expect(GENERATOR.new().generate(id,npc_req,true).get("ok",false),"Canonical disposable NPC upgrade"):
+	if not chart_fixture and not descriptive_fixture and not expect(GENERATOR.new().generate(id,npc_req,true).get("ok",false),"Canonical disposable NPC upgrade"):
 		finish()
 		return
 	if not bind(id):
@@ -278,8 +282,11 @@ func run() -> void:
 	if not expect(not shield.is_empty(),"Owned shield"):
 		finish()
 		return
-	if chart_fixture:
-		await contextual_cartography_case(id,mara,opening_event)
+	if chart_fixture or descriptive_fixture:
+		if descriptive_fixture:
+			await descriptive_combat_recovery(id,mara)
+		else:
+			await contextual_cartography_case(id,mara,opening_event)
 		ctrl.close_session()
 		workspace.queue_free()
 		ctrl.queue_free()
@@ -498,6 +505,38 @@ func menu_shortcuts_case(id: String) -> void:
 
 func chart_place(name: String,kind: String,key: String,evidence: String) -> Dictionary:
 	return {"kind":"place","subject":{"id":null,"local_key":key},"name":name,"place_kind":kind,"parent":null,"region":null,"position":null,"precision":"provisional","uncertainty_miles":null,"elevation_feet":null,"terrain":null,"footprint":[],"population":null,"occupancy":"unknown","asset_id":null,"description":null,"visibility":"player","evidence":evidence}
+
+func descriptive_combat_recovery(id: String,npc: String) -> void:
+	var state = session.token(id)
+	var actor_id = state["actor_id"]
+	var prose = "Mara lunges at you with her mug. A fight has started between you and Mara."
+	ctrl.emulate_missing_combat_sheet=true
+	expect(ctrl.submit(pipeline_intent(id,"Come on then!")).get("ok",false),"Submit the original challenge")
+	if not await pump("interpret"):
+		return
+	reply({})
+	if not await pump("narrate") or not await return_prose(prose,{"operations":[{"kind":"encounter_start","args":{"participant_ids":[actor_id,npc]},"evidence":prose}]}):
+		return
+	for frame in range(60):
+		await process_frame
+		if ctrl.active().get("stage")=="retry":
+			break
+	if not expect(ctrl.status.contains("Participant Dexterity unavailable") and ctrl.active().has("narration_event_id") and ctrl.active().get("story_request",{}).get("kind")=="encounter_start","Original behavior saves the fight prose and leaves initiative uncommitted"):
+		return
+	var old_request = ctrl.active()["story_request"]["request_id"]
+	var calls = outbound.size()
+	ctrl.emulate_missing_combat_sheet=false
+	if not expect(ctrl.retry().get("ok",false),"Retry the saved deferred encounter") or not await pump("narrate"):
+		return
+	var encounter: Dictionary = session.encounter_read(id).get("encounter",{})
+	expect(encounter.get("order",[]).size()==2 and npc in encounter.get("order",[]),"Godot rolls initiative with the exact existing NPC ID")
+	var rows = session.read(session.token(id),[SQL.stmt("SELECT catalog_id FROM actors WHERE id=?",[npc]),SQL.stmt("SELECT kind,count(*) AS total FROM gameplay_requests WHERE status='committed' AND kind IN ('actor_generate','encounter_start') GROUP BY kind ORDER BY kind")])
+	if expect(rows.get("ok",false),"Read the committed upgrade and encounter"):
+		expect(rows["sets"][0][0]["catalog_id"]=="commoner","Use the pinned Commoner baseline for the story-only NPC")
+		expect(rows["sets"][1].size()==2 and rows["sets"][1].all(func(row): return int(row["total"])==1),"Exactly one actor upgrade and encounter commit")
+	expect(not session.settlement(id,old_request).get("found",false),"The failed encounter request ID never commits")
+	expect(ctrl.inspect_dm_packet().get("combat_entry",false) and outbound.size()==calls+1,"Retry reaches Combat opening without regenerating Adventure prose or translation")
+	expect(ctrl.view["events"].filter(func(row): return row.get("text")==prose).size()==1,"Prior Adventure narration remains one committed entry")
 
 func contextual_cartography_case(id: String,npc: String,opening_event: int) -> void:
 	var state=session.token(id)

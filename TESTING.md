@@ -1,5 +1,11 @@
 # Validation and release evidence
 
+## Descriptive NPC initiative recovery
+
+The v0.0.47 Windows trace returned a valid `encounter_start` for Talan and Gisela, followed by Godot's `Participant Dexterity unavailable`. Gisela's recorded actor was descriptive-only. The preceding three dialogue turns did not require mechanics. The original logs are private.
+
+Godot 4.7.2 Linux imported the disposable project. The headless `descriptive-combat`, `contextual-cartography`, `shared-adventure` and `shared-combat` modes passed, using `godot --headless --path <disposable-project> --script res://tests/semantic_integration_smoke.gd -- --<mode>` with isolated user data, SQLite and scripted replies. The recovery fixture reproduced the original failure after committing the prose. Retry kept the existing NPC ID, attached one private Commoner sheet, committed one encounter with both combatants, and opened Combat without re-requesting Adventure narration or translation. The prior failed encounter request remained uncommitted. Windows acceptance of the updated save path is pending.
+
 ## Alpha 0.0.47 live publication
 
 The public updater serves v0.0.47 from publication `01dd00d` and pins source `329b6dd9ad7554cf0e599278d9831935a9bd8f1a`. All 601 manifest entries match the pinned tree. The seven changed downloads match the manifest hashes, including both version stamps. The packaged game differs from tested candidate `47269ae` only in those stamps. Windows and live Gemini playtesting are pending. [Packaging workflow](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/actions/runs/46345902619)

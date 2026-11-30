@@ -1414,6 +1414,48 @@ func discovery_request_valid(req: Dictionary,job: Dictionary,state: Dictionary,s
 	var expected=discovery_arguments(job,state,index,req.get("request_id",""),settled)
 	return not expected.is_empty() and registry.session.typed_equal(req.get("args"),expected) and registry.arguments_valid(expected,REG.TOOLS[req["kind"]][0])
 
+# A disclosed story NPC has an identity but no ability scores yet. Stage the
+# pinned baseline through the same receipt-backed path as other actor upgrades.
+func stage_descriptive_combatants(req: Dictionary,job: Dictionary,state: Dictionary,text: String) -> bool:
+	if req["kind"]!="encounter_start" or not job.get("shared_adventure",false):
+		return false
+	var ids: Array = req["args"]["participant_ids"]
+	if not state["actor_id"] in ids:
+		return false
+	var locals: Dictionary = {}
+	for row in context_view(state).get("interaction_extension",{}).get("public_actors",[]):
+		if row.get("location_id")==state["location_id"]:
+			locals[row["actor_id"]]=row
+	var upgrades: Array = []
+	var index=int(job["discovery_index"])
+	var evidence: String=job["discoveries"][index]["evidence"]
+	for actor_id in ids:
+		if ids.count(actor_id)!=1:
+			return false
+		if actor_id==state["actor_id"]:
+			continue
+		var npc: Dictionary=locals.get(actor_id,{})
+		if npc.is_empty():
+			return false
+		if npc.get("sheet_status")!="descriptive_only":
+			continue
+		if npc.get("kind")!="npc" or not text.contains(npc["name"]):
+			return false
+		var args={"template_ids":["commoner"],"existing_actor_id":actor_id,"kind":"npc","name":npc["name"],"occupation":npc["occupation"],"location_id":state["location_id"],"visibility":"player","sheet_visibility":"private","possessions":[],"coins":null,"attitude":null}
+		upgrades.append({"kind":"actor_generate","args":args,"evidence":evidence})
+	if upgrades.is_empty():
+		return false
+	# The encounter has no settlement yet. Its next attempt gets a fresh
+	# request bound to the revision after these upgrades.
+	for entry in upgrades:
+		job["discoveries"].insert(index,entry)
+		index+=1
+	job.erase("story_request")
+	if update_active(job):
+		trace_stage("Godot","Godot","Prepared descriptive encounter participants",upgrades)
+		advance.call_deferred()
+	return true
+
 func process_story() -> void:
 	if not reload():
 		return
@@ -1470,6 +1512,8 @@ func process_story() -> void:
 			stop("retry","Discovery arguments differ from staged proposal.")
 			return
 		if not prepare_review(req,"post_story"):
+			return
+		if stage_descriptive_combatants(req,job,data["state"],str(source["data"]["text"])):
 			return
 		running=true
 		executed=registry.execute(campaign_id,req,review_tool)

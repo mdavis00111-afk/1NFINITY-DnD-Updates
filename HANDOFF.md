@@ -1,5 +1,11 @@
 # Active development handoff
 
+## v0.0.47 descriptive NPC initiative recovery
+
+Branch `fix/descriptive-npc-initiative`, based on `4c2b236`. The owner trace shows a valid inbound `encounter_start` with Talan and Gisela. Godot saved the DM's prose but deferred initiative failed because Gisela was a local story-only NPC with no Dexterity score. The earlier three turns were dialogue and offers with no applicable mechanical change.
+
+Before an unsettled, source-bound Adventure encounter executes, Godot stages private Commoner baseline sheets for named descriptive NPCs in the disclosed local participant list. Existing canonical sheets and translator-proposed actor upgrades take precedence. The existing actor generator preserves the actor ID, portrait, and recorded coins and attitude. The fallback adds no items. The encounter gets a fresh request at the post-upgrade revision and initiative still comes from the existing roller. Retry handles an existing saved failed request without resending Adventure narration. This resolves missing initiative stats and leaves improvised weapons to existing combat coverage. Original Windows logs remain private.
+
 ## v0.0.46 missing inbound commands, mapper rejection and equipment modal
 
 Branch `fix/live-json-and-equipment-modal`, based on `2b788d4`. The owner confirmed v0.0.46 installed and the previous folder remained. The private Turn Log shows four inbound HTTP 200 responses containing `{"operations":[{}]}`. The third followed a clear NPC strike attempt and an explicit fight announcement. Godot rejected the empty operation and recorded observation without a mechanical change. The second turn also shows a mapper HTTP 400 for excessive schema states. The Windows console records two conflicting exclusive equipment dialogs.
