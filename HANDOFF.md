@@ -1,8 +1,8 @@
 # Active development handoff
 
-## Menu navigation restructure — active
+## Menu navigation restructure
 
-ChatGPT / GitHub connector, base `fbab13e5edeb2a60bfe2a45c2175aacb7d7d6cd2`, branch `feature/menu-navigation-restructure`. Owner approved home and Start Quest navigation, direct managers, campaign draft character creation loop, Developer submenu, API key link and corner fullscreen toggle. Write scope: main.gd, campaign and character UI scripts, release documentation and version stamps. Preserve artwork and gameplay. Implementation pending; live Gemini held.
+Codex takeover on `feature/menu-navigation-restructure` from `bcff1d2e2ceb5874086cdd8d0aeac734f85dd9d7`, with integration base `35dca58b9f9f9e0e07c2d9919e692e8228ade5e2`. The two existing manager commits are preserved. Runtime changes are `game/main.gd`, `game/campaigns/campaign_manager.gd`, `game/players/character_manager.gd` and `game/players/character_creator.gd`. Source work is complete and approved for v0.0.55 packaging. Owner next manually checks menu routes, campaign draft save/cancel, developer return paths and settings from gameplay. Build checks are in TESTING.md. Live Gemini remains on hold.
 
 ## Development chat kickoff
 

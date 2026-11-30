@@ -41,6 +41,7 @@ var step: int = 1
 var quick: bool = false
 var exit_action: Callable
 var finish_action: Callable
+var return_after_draft: bool = false
 var body: Control
 var form: VBoxContainer
 var reference: TextEdit
@@ -78,10 +79,11 @@ class TipButton extends Button:
 		panel.add_child(label)
 		return panel
 
-func configure(is_quick: bool, on_exit: Callable, on_finish: Callable, saved: Dictionary = {}) -> void:
+func configure(is_quick: bool, on_exit: Callable, on_finish: Callable, saved: Dictionary = {}, close_on_draft: bool = false) -> void:
 	quick = is_quick
 	exit_action = on_exit
 	finish_action = on_finish
+	return_after_draft = close_on_draft
 	existing = saved
 	draft = rules.fresh()
 	draft.merge(saved.get("draft",{}).duplicate(true),true)
@@ -1356,5 +1358,5 @@ func save(finalize: bool) -> void:
 		return
 	existing=record
 	note.text="Saved locally: "+str(record["status"])
-	if finalize:
+	if finalize or return_after_draft:
 		finish_action.call()

@@ -1,5 +1,11 @@
 # Validation and release evidence
 
+## v0.0.55 menu restructure
+
+Godot 4.7.2 headless imported the project resources. The editor reported optional debug socket failures in the sandbox. A separate headless startup (`--quit-after 12 -- --recovery-windowed`) exited successfully, and `--script ... --check-only` passed for all four changed runtime scripts. The source diff retains the previous artwork and persistence systems.
+
+Manual acceptance is pending. Check opening layout and the corner full-screen toggle, Start Quest and the manager Exit routes, ordinary character save/cancel, repeated campaign draft save/cancel with a newly ready character selected, the Developer return paths, the Google AI Studio link, and Settings from a running campaign. Draft and needs-review characters remain ineligible for campaign selection. No automated playtest or Gemini request was run.
+
 ## Default release checks and owner acceptance
 
 The owner manually playtests after the update is published. Automated gameplay, UI and regression testing is opt-in. Complete the existing build and packaging checks, then verify the public updater version, pinned source, both version stamps and changed download hashes. Record what was verified and list manual acceptance as pending until the owner reports the results. Live Gemini testing remains on hold.

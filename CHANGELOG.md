@@ -1,6 +1,12 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.55 owner playtest
+
+- Opens Campaign Manager and Character Manager directly from Start Quest and places the fullscreen switch in the opening screen's top-right corner.
+- Preserves unfinished New Campaign fields when adding a character, and selects the new character once it is ready.
+- Groups prompt and rules tools under Developer and links API Settings to Google AI Studio.
+
 ## 0.0.53 owner playtest
 
 - Makes the Combat DM brief explicit about the current player move or scheduled NPC action. Godot supplies the confirmed results for narration before the next move.

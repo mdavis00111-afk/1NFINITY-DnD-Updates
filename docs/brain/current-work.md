@@ -1,5 +1,9 @@
 # Current work and evidence
 
+## Menu navigation restructure
+
+The opening screen, Start Quest, direct managers, campaign-draft character loop, Developer menu, API key link and display toggle are implemented using the existing screens and theme. See HANDOFF.md for release status and TESTING.md for build checks and owner acceptance.
+
 ## Portrait species audit
 
 Four source-supported atlas labels corrected without moving art or changing the existing 500 tile references. See TESTING.md for scope and limitations.

@@ -25,6 +25,7 @@ var screen: Control
 var campaign_screen: Control
 var backdrop: TextureRect
 var copy_log_button: Button
+var display_button: Button
 var log_feedback: Timer
 var config = ConfigFile.new()
 var active_screen = "Main"
@@ -33,10 +34,10 @@ var fullscreen = true
 var update_workspace: Control
 
 const NAV = {
-	"Main": ["Player", "Campaign", "Settings", "Full Screen", "Exit"],
-	"Settings": ["Set and Store API", "Edit AI Prompts", "Edit Content Rules", "Rules Library", "Rules Catalogue", "Update from GitHub", "Return to Main"],
-	"Player Manager": ["Create New", "Manage Players", "Exit"],
-	"Campaign Manager": ["New Campaign", "Existing Campaigns"]
+	"Main": ["Start Quest", "Settings", "Exit"],
+	"Start Quest": ["Campaign", "Character", "Exit"],
+	"Settings": ["API Settings", "Developer", "Update", "Return to Main"],
+	"Developer": ["Edit AI Prompts", "Edit Content Rules", "Rules Library", "Rules Catalogue", "Return to Settings"]
 }
 const RULES = preload("res://rules/library.gd")
 const MASTER = preload("res://rules/master_reference.gd")
@@ -50,7 +51,9 @@ const CAMPAIGN = preload("res://campaigns/campaign_manager.gd")
 const MATURITY = preload("res://campaigns/maturity_profiles.gd")
 const NARRATOR = preload("res://campaigns/narrator_prompt.gd")
 var editing_record: Dictionary = {}
-var browser_return: String = "Settings"
+var campaign_draft: Dictionary = {}
+var content_rules_return: String = "Developer"
+var browser_return: String = "Developer"
 var settings_campaign_id = ""
 var library = RULES.new()
 const DETAILS = {
@@ -155,16 +158,21 @@ func add_log_button() -> void:
 	copy_log_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	add_child(copy_log_button)
 	copy_log_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	copy_log_button.offset_left = -108
-	copy_log_button.offset_right = -12
 	copy_log_button.offset_top = 12
 	copy_log_button.offset_bottom = 44
+	position_log_button()
 	copy_log_button.pressed.connect(copy_game_log)
 	log_feedback = Timer.new()
 	log_feedback.one_shot = true
 	log_feedback.wait_time = 2.0
 	log_feedback.timeout.connect(func(): copy_log_button.text = "Copy log")
 	add_child(log_feedback)
+
+func position_log_button() -> void:
+	if is_instance_valid(copy_log_button):
+		var shift = 46 if active_screen == "Main" else 0
+		copy_log_button.offset_left = -108 - shift
+		copy_log_button.offset_right = -12 - shift
 
 func game_log_path() -> String:
 	# The installed launcher directs the engine log to the installation root.
@@ -213,7 +221,25 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if busy or active_screen == "Main" or not event is InputEventKey or not event.pressed or event.echo or event.keycode != KEY_ESCAPE:
 		return
 	get_viewport().set_input_as_handled()
-	return_to_main.call_deferred(screen)
+	navigate_back.call_deferred(screen)
+
+func navigate_back(previous: Control) -> void:
+	if busy or screen != previous:
+		return
+	match active_screen:
+		"Create New", "Edit Character": show_screen("Character Manager")
+		"Campaign Character": show_screen("New Campaign")
+		"Edit Content Rules": show_screen(content_rules_return)
+		"Edit AI Prompts", "Rules Library": show_screen("Developer")
+		"Rules Catalogue": show_screen(browser_return)
+		"Master Reference": show_screen("Rules Library")
+		"Developer", "API Settings", "Update": show_screen("Settings")
+		"Settings": navigate("Return to Main")
+		_:
+			if is_instance_valid(campaign_screen) and campaign_screen.mode == "new":
+				campaign_screen.leave()
+			else:
+				return_to_main(previous)
 
 func return_to_main(previous: Control) -> void:
 	if busy or screen != previous or active_screen == "Main":
@@ -236,6 +262,7 @@ func show_screen(name: String) -> void:
 			remove_child(screen)
 			screen.queue_free()
 	active_screen = name
+	position_log_button()
 	campaign_screen = null
 	screen = retained_menus.get(name)
 	if is_instance_valid(screen):
@@ -245,7 +272,7 @@ func show_screen(name: String) -> void:
 		PERF.record("menu_cache_hit", started)
 		return
 	screen = Control.new()
-	if name in ["Main", "Player Manager", "Campaign Manager"]:
+	if name in ["Main", "Start Quest"]:
 		retained_menus[name] = screen
 	add_child(screen)
 	if is_instance_valid(copy_log_button):
@@ -258,11 +285,11 @@ func show_backdrop(name: String) -> bool:
 	var art = "castle"
 	if name == "Main":
 		art = "castle"
-	elif name == "Settings" or name in NAV["Settings"]:
+	elif name in ["Start Quest", "Settings"] or name in NAV["Settings"] or name in NAV["Developer"]:
 		art = "hall" # Reuse approved artwork until dedicated Settings art is supplied.
-	elif name == "Player Manager" or name in NAV["Player Manager"] or name in ["Delete Players","Edit Character"]:
+	elif name in ["Character Manager", "Create New", "Campaign Character", "Edit Character"]:
 		art = "hall"
-	elif name == "Campaign Manager" or name in NAV["Campaign Manager"] or name=="Game Workspace":
+	elif name in ["Campaign Manager", "New Campaign", "Game Workspace"]:
 		art = "valley"
 	var painted_title = false
 	var art_loaded = false
@@ -297,26 +324,31 @@ func show_backdrop(name: String) -> bool:
 
 func build_screen(name: String) -> void:
 	var painted_title = show_backdrop(name)
-	if name in ["Create New","Edit Character"]:
+	if name in ["Create New", "Edit Character", "Campaign Character"]:
 		var creator = CREATOR.new()
-		creator.configure(false,func(): show_screen("Player Manager"),func(): show_screen("Manage Players"),editing_record if name=="Edit Character" else {})
+		if name == "Campaign Character":
+			creator.configure(false, func(): show_screen("New Campaign"), finish_campaign_character.bind(creator))
+		else:
+			var return_to_characters = func(): show_screen("Character Manager")
+			creator.configure(false, return_to_characters, return_to_characters, editing_record if name == "Edit Character" else {}, name == "Create New")
 		creator.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		screen.add_child(creator)
 		creator.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		return
-	if name in ["Manage Players","Delete Players"]:
+	if name == "Character Manager":
 		var manager = MANAGER.new()
-		manager.configure(edit_character,func(): show_screen("Player Manager"),open_catalogue_from_manager)
+		manager.configure(edit_character, func(): show_screen("Main"), open_catalogue_from_manager, func(): show_screen("Create New"))
 		manager.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		screen.add_child(manager)
 		manager.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		return
-	if name in ["New Campaign","Existing Campaigns","Game Workspace"]:
+	if name in ["Campaign Manager", "New Campaign", "Game Workspace"]:
 		var campaign = CAMPAIGN.new()
 		campaign_screen = campaign
 		var resume_id = settings_campaign_id if name=="Game Workspace" else ""
 		settings_campaign_id = ""
-		campaign.configure("new" if name=="New Campaign" else "library",func(): show_screen("Campaign Manager"),func(): show_screen("Edit Content Rules"),open_game_settings,resume_id)
+		campaign.configure("new" if name == "New Campaign" else "library", func(): show_screen("Main"), open_campaign_content_rules, open_game_settings, resume_id, add_campaign_character, campaign_draft if name == "New Campaign" else {})
+		campaign_draft = {}
 		screen.add_child(campaign)
 		campaign.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		return
@@ -332,7 +364,7 @@ func build_screen(name: String) -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 220 if painted_title else 120)
 	margin.add_theme_constant_override("margin_top", 226 if painted_title else 64)
-	margin.add_theme_constant_override("margin_right", 100 if name in ["Create New", "Generate Character", "Rules Library", "Master Reference","Edit Content Rules","Edit AI Prompts"] else 540)
+	margin.add_theme_constant_override("margin_right", 100 if name in ["Generate Character", "Rules Library", "Master Reference", "Edit Content Rules", "Edit AI Prompts"] else 540)
 	margin.add_theme_constant_override("margin_bottom", 44)
 	var scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -356,33 +388,26 @@ func build_screen(name: String) -> void:
 	footer.offset_top = -32
 	footer.offset_right = -18
 	footer.offset_bottom = -12
+	if name == "Main":
+		add_display_button()
 	if NAV.has(name):
 		for entry in NAV[name]:
 			var item: String = entry
 			var caption = "Return to Campaign" if name=="Settings" and item=="Return to Main" and not settings_campaign_id.is_empty() else item
 			menu.add_child(menu_button(caption, func(): navigate(item)))
-		if name=="Campaign Manager":
-			menu.add_child(menu_button("Exit",func(): show_screen("Main")))
 	elif name == "Rules Library":
 		rules_screen(menu)
 	elif name == "Master Reference":
 		master_screen(menu)
-	elif name in ["Generate Character", "Create New"]:
-		character_screen(menu, name == "Generate Character")
-	elif name == "Manage Players":
-		menu.add_child(make_label("Saved player storage is not yet implemented.", 19))
-		menu.add_child(menu_button("Delete Players", func(): show_screen("Delete Players")))
-		menu.add_child(menu_button("Exit", func(): show_screen("Player Manager")))
-	elif name == "Delete Players":
-		menu.add_child(make_label("No saved players available.", 19))
-		menu.add_child(menu_button("Exit", func(): show_screen("Manage Players")))
-	elif name == "Set and Store API":
+	elif name == "Generate Character":
+		character_screen(menu, true)
+	elif name == "API Settings":
 		api_screen(menu)
 	elif name == "Edit AI Prompts":
 		prompt_screen(menu)
 	elif name == "Edit Content Rules":
 		content_rules_screen(menu)
-	elif name == "Update from GitHub":
+	elif name == "Update":
 		check_button = menu_button("Check for Updates", check_updates)
 		menu.add_child(check_button)
 		status = make_label("Installed: v" + version, 18)
@@ -405,12 +430,26 @@ func open_game_settings(id: String) -> void:
 	settings_campaign_id = id
 	show_screen("Settings")
 
+func add_campaign_character() -> void:
+	campaign_draft = campaign_screen.capture_draft()
+	show_screen("Campaign Character")
+
+func finish_campaign_character(creator: Control) -> void:
+	if creator.existing.get("status") == "ready":
+		campaign_draft["player"] = str(creator.existing["id"])
+	show_screen("New Campaign")
+
+func open_campaign_content_rules() -> void:
+	campaign_draft = campaign_screen.capture_draft()
+	content_rules_return = "New Campaign"
+	show_screen("Edit Content Rules")
+
 func edit_character(rec: Dictionary) -> void:
 	editing_record=rec
 	show_screen("Edit Character")
 
 func open_catalogue_from_manager() -> void:
-	browser_return="Manage Players"
+	browser_return = "Character Manager"
 	show_screen("Rules Catalogue")
 
 func open_catalogue_from_library() -> void:
@@ -418,7 +457,7 @@ func open_catalogue_from_library() -> void:
 	show_screen("Rules Catalogue")
 
 func parent_screen(name: String) -> String:
-	for group in ["Settings", "Player Manager", "Campaign Manager"]:
+	for group in NAV:
 		if name in NAV[group]:
 			return group
 	return "Main"
@@ -429,27 +468,34 @@ func navigate(item: String) -> void:
 			get_tree().quit()
 		else:
 			show_screen("Main")
-	elif item == "Player":
-		show_screen("Player Manager")
 	elif item == "Campaign":
 		show_screen("Campaign Manager")
+	elif item == "Character":
+		show_screen("Character Manager")
 	elif item == "Rules Catalogue":
-		browser_return="Settings"
+		browser_return = "Developer"
 		show_screen(item)
-	elif item == "Full Screen":
-		toggle_game_fullscreen()
-		show_screen("Main")
+	elif item == "Edit Content Rules":
+		content_rules_return = "Developer"
+		show_screen(item)
+	elif item == "Return to Settings":
+		show_screen("Settings")
 	elif item == "Return to Main":
 		show_screen("Game Workspace" if not settings_campaign_id.is_empty() else "Main")
 	else:
 		show_screen(item)
 
 func api_screen(menu: VBoxContainer) -> void:
+	var note = make_label("Discover models, choose one, then test and save.", 18)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var key = LineEdit.new()
 	key.secret = true
 	key.placeholder_text = "Gemini API key"
 	key.text = str(config.get_value("gemini", "api_key", ""))
 	menu.add_child(key)
+	menu.add_child(menu_button("Get Gemini API Key", func():
+		if OS.shell_open("https://aistudio.google.com/apikey") != OK:
+			note.text = "Could not open Google AI Studio in your browser."))
 	var model = LineEdit.new()
 	model.placeholder_text = "Model ID"
 	model.text = str(config.get_value("gemini", "model", GEMINI.DEFAULT_MODEL))
@@ -459,8 +505,6 @@ func api_screen(menu: VBoxContainer) -> void:
 	choices.add_item("Discover available models…")
 	choices.disabled = true
 	menu.add_child(choices)
-	var note = make_label("Discover models, choose one, then test and save.", 18)
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var client = GEMINI.new()
 	screen.add_child(client)
 	var discover = menu_button("Discover Models", func():
@@ -565,7 +609,7 @@ func prompt_screen(menu: VBoxContainer) -> void:
 				editor.text=NARRATOR.load_prompt())
 	))
 	menu.add_child(note)
-	menu.add_child(menu_button("Return to Settings",func(): show_screen("Settings")))
+	menu.add_child(menu_button("Return to Developer", func(): show_screen("Developer")))
 
 func content_rules_screen(menu: VBoxContainer) -> void:
 	var intro = make_label("Edit narration guidance and Gemini thresholds by audience profile. Provider safeguards remain in force.",19)
@@ -620,8 +664,8 @@ func content_rules_screen(menu: VBoxContainer) -> void:
 			show_profile.call(id)
 		note.text = "Default restored." if error.is_empty() else error))
 	menu.add_child(note)
-	menu.add_child(menu_button("Return to Settings",func(): show_screen("Settings")))
-	menu.add_child(menu_button("Return to Campaign",func(): show_screen("Game Workspace" if not settings_campaign_id.is_empty() else "New Campaign")))
+	var return_caption = "Return to Developer" if content_rules_return == "Developer" else "Return to Campaign"
+	menu.add_child(menu_button(return_caption, func(): show_screen(content_rules_return)))
 
 func rules_screen(menu: VBoxContainer) -> void:
 	var status_line = make_label(library.status(), 19)
@@ -644,7 +688,7 @@ func rules_screen(menu: VBoxContainer) -> void:
 	results.custom_minimum_size.y = 240
 	menu.add_child(menu_button("Search", func(): results.text = library.search(query.text)))
 	menu.add_child(results)
-	menu.add_child(menu_button("Exit", func(): show_screen("Settings")))
+	menu.add_child(menu_button("Return to Developer", func(): show_screen("Developer")))
 
 func character_screen(menu: VBoxContainer, quick: bool) -> void:
 	var choices = HBoxContainer.new()
@@ -674,7 +718,7 @@ func character_screen(menu: VBoxContainer, quick: bool) -> void:
 		sheet.display(MECHANICS.draft(race.get_item_text(race.selected), role.get_item_text(role.selected), gender.text, character_name.text, true))))
 	menu.add_child(sheet)
 	menu.add_child(menu_button("Character Rules Reference", func(): show_screen("Master Reference")))
-	menu.add_child(menu_button("Exit", func(): show_screen("Player Manager")))
+	menu.add_child(menu_button("Exit", func(): show_screen("Character Manager")))
 
 func master_screen(menu: VBoxContainer) -> void:
 	menu.add_child(make_label("2014/2018 mechanics remain active. Revised 2024 rules are reference only.", 19))
@@ -716,9 +760,28 @@ func set_gameplay_menu_active(enabled: bool) -> void:
 	if is_instance_valid(copy_log_button):
 		copy_log_button.visible = not enabled
 
+func add_display_button() -> void:
+	display_button = Button.new()
+	display_button.add_theme_font_size_override("font_size", 16)
+	display_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	display_button.pressed.connect(toggle_game_fullscreen)
+	screen.add_child(display_button)
+	display_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	display_button.offset_left = -52
+	display_button.offset_right = -12
+	display_button.offset_top = 12
+	display_button.offset_bottom = 44
+	refresh_display_button()
+
+func refresh_display_button() -> void:
+	if is_instance_valid(display_button):
+		display_button.text = "↙" if fullscreen else "↗"
+		display_button.tooltip_text = "Switch to windowed mode" if fullscreen else "Switch to full screen"
+
 func toggle_game_fullscreen() -> void:
 	fullscreen = not fullscreen
 	get_window().mode = Window.MODE_FULLSCREEN if fullscreen else Window.MODE_WINDOWED
+	refresh_display_button()
 	var loaded = config.load(CONFIG_PATH)
 	if loaded == OK or loaded == ERR_FILE_NOT_FOUND:
 		config.set_value("display", "fullscreen", fullscreen)
