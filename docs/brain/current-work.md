@@ -1,5 +1,9 @@
 # Current work and evidence
 
+## Shared translator simplification
+
+One shared prompt, an applicable command list with command-specific fields in the Godot registry, and the last five verbatim messages ahead of current text. Godot routes mechanics and narration. See HANDOFF.md and TESTING.md.
+
 ## Purse payments and encounter recovery
 
 All denominations are visible. Godot uses exact coins or 2014 exchange rates to settle authorized local payments and releases a rejected deferred debit safely. Encounter entry retains valid referenced actors and can recover a stuck lineup from known participants. See HANDOFF.md and TESTING.md.

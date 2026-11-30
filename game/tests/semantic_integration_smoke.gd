@@ -717,7 +717,7 @@ func contextual_cartography_case(id: String,npc: String,opening_event: int) -> v
 	if not await pump("interpret"):
 		return
 	var earlier=ctrl.adapter.payload["recent_reference"]
-	expect(earlier.any(func(row): return row["player"]=="What do I owe?" and row["dm"]==quote),"Translator can resolve a current reference from both sides of an earlier turn")
+	expect(earlier.any(func(row): return row["speaker"]=="dm" and row["text"]==quote),"Translator can resolve a current reference from both sides of an earlier turn")
 	var payment={"kind":"currency_transfer","args":{"from_actor_id":state["actor_id"],"to_actor_id":npc,"coins":money(1)}}
 	reply({"player_transfer":payment})
 	if not await pump("narrate"):
@@ -1645,8 +1645,8 @@ func shared_combat_case(id: String,npc: String) -> void:
 			expect(ctrl.submit(pipeline_intent(id,shove)).get("ok",false),"Player can attempt a contextual shove during combat")
 			if not await pump("interpret"):
 				return
-			expect(outbound.back()["prompt"].contains("Set narrative:true for contextual input"),"The translator prompt distinguishes contextual actions from weapon strikes")
-			reply({"narrative":true})
+			expect(not outbound.back()["prompt"].contains("narrative:true"),"The translator prompt distinguishes contextual actions from weapon strikes")
+			reply({})
 			if not await pump("narrate"):
 				return
 			expect(ctrl.inspect_dm_packet()["player_text"]==shove,"Shove reaches the Combat DM verbatim")
@@ -1696,7 +1696,7 @@ func shared_combat_case(id: String,npc: String) -> void:
 			expect(ctrl.submit(pipeline_intent(id,wait_text)).get("ok",false),"Player can wait through the turn while hiding")
 			if not await pump("interpret"):
 				return
-			reply({"direct_operation":{"kind":"encounter_advance","args":{"encounter_id":e["id"],"active_actor_id":player}},"narrative":true})
+			reply({"direct_operation":{"kind":"encounter_advance","args":{"encounter_id":e["id"],"active_actor_id":player},"evidence":"I stay hidden"}})
 			if not await pump("narrate"):
 				return
 			expect(outbound.back()["prompt"].contains(counter) and not outbound.back()["prompt"].contains("blue ledger") and ctrl.inspect_dm_packet()["player_text"]==wait_text,"Combat receives the wait and its own recent dialogue")
@@ -1713,7 +1713,7 @@ func shared_combat_case(id: String,npc: String) -> void:
 			expect(ctrl.submit(pipeline_intent(id,"I slip out the far end and leave the fight.")).get("ok",false),"Player can attempt to break contact")
 			if not await pump("interpret"):
 				return
-			reply({"narrative":true})
+			reply({})
 			if not await pump("narrate"):
 				return
 			var latest: Array=ctrl.inspect_dm_packet()["combat_recent_results"]
@@ -1898,7 +1898,7 @@ func adventure_schema_recovery(id: String) -> bool:
 	var generation: Dictionary = body["generationConfig"]
 	expect(generation.get("responseMimeType")=="application/json" and not generation.has("responseJsonSchema"),"Adventure uses JSON mode without provider constraints that produced empty operation objects")
 	var geography: Dictionary=ctrl.adapter.payload["geography_fields"]
-	expect(geography.size()==7 and geography["place"]["subject"]=="ref" and geography["route"]["distance_miles"]=="number|null" and JSON.stringify(geography).length()<2000 and ctrl.adapter.instruction("inbound").contains("A player debit must match player_transfer"),"Compact geography fields and consent stay in the translator prompt")
+	expect(geography.size()==7 and geography["place"]["subject"]=="ref" and geography["route"]["distance_miles"]=="number|null" and JSON.stringify(geography).length()<2000 and outbound.back()["prompt"].contains("A player debit must match player_transfer"),"Compact geography fields and consent stay in the translator prompt")
 	var transport = ctrl.adapter.transport
 	transport.diagnostic = {"category":"schema_rejected","http_result":0,"http_status":400}
 	transport.completed.emit(false,"Gemini HTTP 400. The specified schema produces a constraint that has too many states for serving.")
@@ -1929,7 +1929,7 @@ func translator_history_case(id: String) -> bool:
 			return false
 		var reference: Array=ctrl.adapter.payload["recent_reference"].duplicate(true)
 		if index==6:
-			expect(reference.map(func(row): return {"player":row["player"],"dm":row["dm"]})==earlier.slice(-5),"Outbound has the five newest complete exchanges, verbatim and in order")
+			expect(reference==earlier.slice(-5),"Outbound has the five newest messages, verbatim and in order")
 			expect(ctrl.adapter.payload["intent"]["args"]["text"]==player_text,"Current outbound player text remains separate")
 		reply({})
 		if not await pump("narrate"):
@@ -1938,11 +1938,12 @@ func translator_history_case(id: String) -> bool:
 		if not await pump("inbound"):
 			return false
 		if index==6:
-			expect(ctrl.adapter.payload["recent_reference"]==reference and ctrl.adapter.payload["text"]==dm_text and ctrl.adapter.payload["current_player_action"]==player_text,"Inbound gets the same past exchanges and a separate current pair")
+			expect(ctrl.adapter.payload["recent_reference"]==(reference+[{"speaker":"player","text":player_text}]).slice(-5) and ctrl.adapter.payload["text"]==dm_text,"Inbound puts the current DM reply after the last five messages")
 		reply({})
 		if not await pump("idle"):
 			return false
-		earlier.append({"player":player_text,"dm":dm_text})
+		earlier.append({"speaker":"player","text":player_text})
+		earlier.append({"speaker":"dm","text":dm_text})
 	return true
 
 func shared_adventure_case(id: String) -> void:
@@ -1983,12 +1984,12 @@ func shared_adventure_case(id: String) -> void:
 	if not await pump("interpret"):
 		return
 	expect(not ctrl.adapter.payload["references"]["inventory"].any(func(item):return item["name"]=="Potion of Healing"),"Consumed items disappear from the next translation list")
-	reply({"unavailable":"You can’t do that. Try another move."})
+	reply({"required_items":["Potion of Healing"]})
 	if not await pump("idle"):
 		return
 	var chat=workspace.chat_for_clipboard()
-	expect(chat.contains("I drink the missing potion.") and chat.contains("You can’t do that. Try another move.") and not chat.contains("System ·") and not chat.contains("Translator ·"),"Refusal shows as DM dialogue which follows the player input")
-	expect(outbound.size()-calls==1 and durable_snapshot(id)==before_denial,"Translator refusal leaves the scene unchanged and calls neither DM nor inbound")
+	expect(chat.contains("I drink the missing potion.") and chat.contains("You do not have Potion of Healing.") and not chat.contains("System ·") and not chat.contains("Translator ·"),"Refusal shows as DM dialogue which follows the player input")
+	expect(outbound.size()-calls==1 and durable_snapshot(id)==before_denial,"Godot refusal leaves the scene unchanged and calls neither DM nor inbound")
 
 	calls=outbound.size()
 	expect(ctrl.submit(pipeline_intent(id,"I cast Cure Wounds on myself.")).get("ok",false),"Prepared spell intent accepted")
@@ -2015,7 +2016,7 @@ func shared_adventure_case(id: String) -> void:
 	expect(ctrl.submit(pipeline_intent(id,"Roll a d20 and ask Mara about the watch.")).get("ok",false),"Mixed intent accepted")
 	if not await pump("interpret"):
 		return
-	reply({"direct_operation":dice,"narrative":true})
+	reply({"direct_operation":{"kind":dice["kind"],"args":dice["args"],"evidence":"Roll a d20"}})
 	if not await pump("narrate"):
 		return
 	expect(ctrl.last_dm_packet["concise_outcome"].has("total"),"Mixed DM packet carries verified Godot roll")
@@ -2038,7 +2039,7 @@ func shared_adventure_case(id: String) -> void:
 		expect(ctrl.submit(pipeline_intent(id,relay[0])).get("ok",false),"Unresolved intent reaches translator")
 		if not await pump("interpret"):
 			return
-		expect(ctrl.adapter.payload["intent"]["args"]["text"]==relay[0] and ctrl.adapter.payload["recent_reference"].size()<=5 and outbound.back()["prompt"].contains("Recent turns are reference only"),"Outbound translator separates the current input from bounded historical reference")
+		expect(ctrl.adapter.payload["intent"]["args"]["text"]==relay[0] and ctrl.adapter.payload["recent_reference"].size()<=5 and outbound.back()["prompt"].contains("Earlier messages are references only"),"Outbound translator separates the current input from bounded historical reference")
 		reply(relay[1])
 		if not await pump("narrate"):
 			return

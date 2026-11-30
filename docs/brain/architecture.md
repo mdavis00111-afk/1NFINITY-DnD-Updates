@@ -22,19 +22,9 @@ One shared translator, one standing prompt, one real Godot command catalogue, tw
 
 ## Shared translator — owner-approved prompt intent
 
-The current input and current DM reply are the only actionable text. Up to five earlier exchanges from the active DM role supply the original player and DM wording as read-only reference for pronouns, named places and amounts. When unusually long exchanges exceed the request budget, omit the oldest exchange first. Godot checks typed operation scope, source, current state and replay as before.
+The current player or DM message is the only actionable text. Send the applicable Godot command catalogue and live references first, then up to five previous individual messages from the active conversation with their original wording and speaker. Place the current message last. Earlier text resolves references, including the agreed price of a transaction. Omit the oldest message first when over budget.
 
-Each translation request is fresh. It receives the current player input or DM reply, the applicable catalogue and current references. Verified results and explicit consent from the current action may be supplied to bind references and avoid replay. Full conversation history belongs to the narrators. The translator receives those role-specific exchanges separately from the current text.
-
-```text
-You are Godot's natural-language translator.
-Read the supplied text and identify anything requiring a command in the supplied Godot command catalogue.
-Distinguish player intentions from DM-established events. Do not invent facts or duplicate completed operations.
-Return the applicable recognized commands and their required parameters, or an empty list if none are required.
-Do not narrate, calculate outcomes, check possession or availability, retrieve records yourself, or construct DM packets. Godot handles those responsibilities.
-```
-
-Use one short standing instruction and the existing response contract. Trust the translator to infer meaning and select registered commands from the supplied catalogue. Keep phrase-specific rules out of the translator and Godot. A brief availability reply may use a complete supplied list. Godot validates any command that reaches execution. Preserve this relay during unrelated work. When an assigned defect touches it, first establish the actual failure from source or a trace and reuse the existing implementation.
+Use a single standing instruction in both directions. The Godot command registry owns command-specific fields and usage guidance. Add or change requirements there. Godot retrieves the written rules, checks access, executes and records changes, and decides whether to call the DM. For mixed input, exact quoted source coverage lets Godot pass remaining contextual work with the original action and relevant verified outcome. No commands is a valid result for contextual narration. No extra AI call is added.
 
 ### Routing examples (behavior, not hardcoded phrases)
 

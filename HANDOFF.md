@@ -1,8 +1,8 @@
 # Active development handoff
 
-## Shared translator simplification — active
+## Shared translator simplification
 
-Codex / workspace and GitHub connector, base `d27c10ee97452dc3903b4ab0e749bca65c920c59`, branch `fix/shared-translator-five-messages`. Scope is the shared translation prompt, its reference window and Godot routing. Live Gemini remains on hold.
+Codex / workspace and GitHub connector, base `d27c10ee97452dc3903b4ab0e749bca65c920c59`, branch `fix/shared-translator-five-messages`. The shared instruction is direction-neutral. `tool_registry.gd` owns command-specific fields and currency reference guidance. The adapter sends that list and up to five verbatim messages ahead of the current text. Godot owns availability and routes mixed moves using the command's quoted source coverage. The candidate includes updated semantic fixtures. Pending v0.0.58 publication and owner acceptance. Live Gemini remains on hold.
 
 ## Purse payments and encounter recovery
 

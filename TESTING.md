@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## v0.0.58 shared translator simplification
+
+Godot 4.7.2 passed syntax checks for the three changed runtime scripts and the revised semantic fixture. Startup passed. Twelve focused local assertions verified request ordering, the five individual verbatim messages, currency guidance in the command entry, identical standing instructions, the response schema and source-quote routing. No live Gemini requests or automated playthroughs were run. Owner acceptance is pending for payment references, simple dialogue, unavailable items, mixed action and dialogue, and Combat return translation.
+
 ## v0.0.57 purse payments and encounter recovery
 
 Private turn log evidence: the ale turn ended at a 3 cp quote with no payment input. The following fight included two NPC discovery stubs that were dropped while the encounter still referenced them. A prior trace showed a definitive unaffordable debit repeatedly queued for retry.
