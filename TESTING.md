@@ -1,5 +1,15 @@
 # Validation and release evidence
 
+## M03 potion execution and atlas lookup
+
+Godot 4.7.2 Linux with the disposable SQLite bridge passed the noncombat integration fixture, including an active encounter, replay at the same revision and the declined unsupported spells. It verified the new potion profile ID, committed HP and item quantity changes, no second roll or debit, HP cap, a same-family parameter change, packet and receipt projection, and matching atlas resolution for canonical and saved potion IDs. The M02 foundation create/reopen fixture passed with a dropped SQLite acknowledgement. Ten compiler and icon-report tests passed. The shipped catalogue and digest rebuilt byte for byte. A full corpus scan counted one structurally valid icon reference and 607 unmapped candidate rows. Native Windows, live Gemini, standalone art inspection in the GUI and executable Fire Bolt/Mage Hand remain unverified. No release was packaged or published.
+
+## M02 mechanical catalogue and receipt compatibility
+
+Godot 4.7.2 on Linux passed isolated startup and syntax checks with the production scripts. Using the disposable Linux SQLite bridge, the two-process foundation fixture passed checksum and read-only access, cache and RAW lookup, diagnostic coverage, untouched failure on an unsupported save schema, idempotent existing migration, synthetic portrait, stale and changed request rejection, standalone/adopted receipt recovery and pending journal reopen. An injected worker exit after commit and before its response proved SQLite readback recovered the same roll. A corrupted digest was refused. The existing persistence suite passed with its synthetic custom-equipment cases. Eight compiler checks passed, including rejected forward and conditional bindings, invalid types and conflicting active revisions. A clean build matched the shipped catalogue and digest byte for byte.
+
+The production packager ran against a local disposable Git remote, yielding 610 manifest entries and all five approved fixture/new-runtime paths with matching hashes. This was staging evidence only. Godot editor import in the sandbox logged debug-socket failures and completed. No live Gemini, Windows bridge or public release verification run for this stage. See the [M02 checkpoint](docs/mechanical-restructure/02-foundation.md#delivered-development-checkpoint).
+
 ## M01 mechanical SQL contract
 
 Verified the v0.0.61 asset fingerprints, both bundled SQLite integrity checks, the 2,007-entry record ledger against source identities and the 55 command inventory rows against the checked-in registry and SQL profiles. Loaded the proposed DDL in disposable SQLite and checked identity, foreign key, JSON and active-version constraints. Checked Markdown links and documentation-only scope. No game runtime, migration, UI or provider execution. The [M01 package](docs/mechanical-restructure/01-contract.md#delivered-for-review) separates design fixtures from executed document checks.

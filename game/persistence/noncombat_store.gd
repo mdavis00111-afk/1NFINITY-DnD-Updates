@@ -7,6 +7,8 @@ const PROGRESSION = preload("res://rules/mechanics.gd")
 const PROJECTION = preload("res://persistence/interaction_projection.gd")
 const PROTECTION = ["ring-of-protection","cloak-of-protection"]
 const COMMAND_SHEET = preload("res://gameplay/translator_command_sheet.gd")
+const PROFILES = preload("res://rules/mechanics_catalogue.gd")
+const EXECUTOR = preload("res://rules/mechanical_executor.gd")
 const ARMOR_SECONDS = {"Light":[60,60],"Medium":[300,60],"Heavy":[600,300],"Shield":[6,6]}
 const MAX_ITEMS = 512
 var prepared: Dictionary = {}
@@ -534,19 +536,52 @@ func consume(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	var ration=effect.get("effect")=="ration"
 	if item["condition"] in ["damaged","broken"] or item["charges"]!=null or item["attunement"]=="attuned":
 		return {"ok":false,"code":"ineligible","error":"Consumable condition, charges or attunement prevents use."}
-	if def["origin"]!="official" or (not ration and not valid_healing_profile(effect)):
-		return {"ok":false,"code":"unsupported","error":"Only supported official rations and healing potions can be consumed."}
+	if def["origin"]!="official":
+		return {"ok":false,"code":"unsupported","error":"Only supported official consumables can be used."}
 	if not official(def):
 		return {"ok":false,"code":"invalid_data","error":"Pinned consumable definition could not be verified."}
+	var loaded=PROFILES.lookup(def["catalog_category"],def["catalog_id"],0,path(id))
+	if not loaded.get("ok",false) and loaded.get("code")!="catalogue_missing":
+		return fail("Pinned consumable execution catalogue unavailable.")
+	if not loaded.get("executable",false) and (loaded.get("profile",{}).get("coverage")=="blocked" or (not ration and not valid_healing_profile(effect))):
+		return {"ok":false,"code":"unsupported","error":"Only supported official consumables can be used."}
+	var actor=pack["actor"].duplicate(true)
+	var compiled = {}
+	if loaded.get("executable",false):
+		var profile: Dictionary=loaded["profile"]
+		var combat: Dictionary=actor["combat"]
+		compiled=EXECUTOR.owned_consumable(profile,int(combat["hp_current"]),int(combat["hp_max"]),int(item["quantity"]),healing_dice)
+		if not compiled.get("ok",false):
+			return compiled
+		compiled["profile"]=profile["record_key"]
+		compiled["rule_refs"]=[]
+		for source in [profile["raw"]]+profile["rules"]:
+			compiled["rule_refs"].append({"category":source["category"],"id":source["canonical_id"],"ruleset":source["ruleset"],"revision":source["source_revision"]})
+	var consumed=int(compiled.get("consumed",1))
+	var original_quantity: int=item["quantity"]
 	var commands=owned_guards(pack)
-	if item["quantity"]==1:
+	if item["quantity"]==consumed:
 		pack["items"].erase(iid)
 		pack["definitions"].erase(iid)
 		commands.append(SQL.stmt("DELETE FROM item_instances WHERE id=? AND actor_id=?",[iid,state["actor_id"]]))
 	else:
-		item["quantity"]-=1
-		commands.append(SQL.stmt("UPDATE item_instances SET quantity=quantity-1 WHERE id=?",[iid]))
-	var actor=pack["actor"].duplicate(true)
+		item["quantity"]-=consumed
+		commands.append(SQL.stmt("UPDATE item_instances SET quantity=quantity-? WHERE id=?",[consumed,iid]))
+	if not compiled.is_empty():
+		actor["combat"]["hp_current"]=compiled["hp_current"]
+		commands.append_array(mirror_commands(pack,actor))
+		action_seconds=compiled["seconds"]
+		var changes = [
+			{"kind":"hp","actor_id":state["actor_id"],"before":compiled["hp_before"],"after":compiled["hp_current"]},
+			{"kind":"item_quantity","instance_id":iid,"before":original_quantity,"after":original_quantity-consumed},
+		]
+		var result = {
+			"kind":"item_use","profile":compiled["profile"],"instance_id":iid,"definition_id":def["id"],
+			"consumed":consumed,"rolls":compiled["rolls"],"hp_before":compiled["hp_before"],
+			"hp_restored":compiled["hp_restored"],"hp_current":compiled["hp_current"],
+			"changes":changes,"rule_refs":compiled["rule_refs"],
+		}
+		return _commit(ctx,commands,result,"Healing potion consumed; restored "+str(compiled["hp_restored"])+" HP.")
 	if ration:
 		if not quiet_context(state):
 			return fail("Daily ration consumption is not a combat action.")
@@ -643,6 +678,9 @@ func spell_cast(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	var args: Dictionary=req["args"].duplicate()
 	var effect=COMMAND_SHEET.mechanical_profile("spells",args["spell_id"])
 	if not valid_healing_profile(effect) or not DTO.whole(effect.get("slot_level"),1,1):
+		var pending=PROFILES.lookup("spells",args["spell_id"],0,path(id))
+		if pending.get("profile",{}).get("coverage")=="blocked":
+			return {"ok":false,"code":"unsupported","error":"Verified casting context unavailable: "+", ".join(pending["profile"]["requires"])}
 		return fail("This spell does not have a supported mechanical record.")
 	if args["slot_level"]==null:
 		args["slot_level"]=int(effect["slot_level"])

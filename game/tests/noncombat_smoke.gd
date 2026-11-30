@@ -8,6 +8,11 @@ const MIGRATION=preload("res://persistence/gameplay_migration.gd")
 const SESSION=preload("res://persistence/gameplay_session.gd")
 const REGISTRY=preload("res://gameplay/tool_registry.gd")
 const TURN=preload("res://turns/turn_store.gd")
+const MECHANICAL_RECEIPT=preload("res://turns/mechanical_receipt.gd")
+const PROFILE_CATALOGUE=preload("res://rules/mechanics_catalogue.gd")
+const EXECUTOR=preload("res://rules/mechanical_executor.gd")
+const WORKSPACE=preload("res://gameplay/game_workspace.gd")
+const CONTEXT=preload("res://gameplay/turn_context.gd")
 var failures: Array[String]=[]
 var base=BASE.new()
 var session=SESSION.new()
@@ -153,6 +158,35 @@ func run() -> void:
 	var replay=registry.execute(id,potion,review)
 	expect(replay.get("replayed",false) and session.typed_equal(replay.get("result"),consumed.get("result")),"Potion rerolled/replayed differently")
 	expect(not items(id).has("magic:potion-of-healing-common"),"Potion quantity not removed")
+	var outcome: Dictionary=consumed.get("result",{})
+	var profile=PROFILE_CATALOGUE.lookup("magic-items","potion-of-healing-common")["profile"]
+	expect(outcome.get("profile")==profile["record_key"] and outcome.get("changes",[]).size()==2,"SQL profile or before/after facts missing")
+	var packet=CONTEXT.new().concise_outcome("item_use",{"settlement":{"result":outcome}})
+	expect(packet.get("rolls")==outcome.get("rolls") and packet.get("changes")==outcome.get("changes"),"DM packet did not retain verified potion details")
+	var receipt=MECHANICAL_RECEIPT.read(id,potion["request_id"])
+	var public_fields=MECHANICAL_RECEIPT.table_fields(receipt,profile["receipt"])
+	expect(public_fields.has("rolls") and public_fields.has("changes") and public_fields.has("rule_refs"),"Potion receipt visibility projection failed")
+	var at_cap=EXECUTOR.owned_consumable(profile,10,11,1,func(count,sides,modifier):
+		return {"total":count+sides+modifier})
+	expect(at_cap.get("hp_restored")==1 and at_cap.get("hp_current")==11,"Profile did not cap HP")
+	var variant=profile.duplicate(true)
+	variant["operations"][1]["params"]["modifier"]=4
+	var variant_result=EXECUTOR.owned_consumable(variant,1,30,1,func(count,sides,modifier):
+		return {"total":count+sides+modifier})
+	expect(variant_result.get("hp_restored")==10,"Same executor did not read variant dice from data")
+	expect(not action(id,"item_use",potion["args"]).get("ok",false),"Unavailable potion instance was used")
+	var workspace=WORKSPACE.new()
+	var icon=workspace.item_icon("magic:potion-of-healing-common")
+	expect(icon=="loot:10:0" and workspace.item_icon("potion-of-healing-common")==icon and workspace.loot_atlas_texture(icon)!=null,"Potion presentation lookup failed")
+	expect(workspace.item_icon("shortsword")=="shortsword","Legacy icon fallback changed")
+	workspace.free()
+	for spell in ["fire-bolt","mage-hand"]:
+		var blocked=PROFILE_CATALOGUE.lookup("spells",spell)
+		expect(blocked.get("profile",{}).get("coverage")=="blocked" and not blocked["executable"],"Unverified spell advertised as executable")
+		var revision=session.token(id)["revision"]
+		var cast=action(id,"spell_cast",{"spell_id":spell,"source":"auto","slot_level":0,"target_id":actor_id})
+		expect(not cast.get("ok",false) and session.token(id)["revision"]==revision,"Blocked spell changed campaign state")
+
 	var ration=action(id,"item_use",{"instance_id":bag["rations-1-day"],"quantity":1,"target_id":actor_id})
 	expect(ration.get("ok",false) and not items(id).has("rations-1-day"),"Ration accounting failed")
 	# Inject late actor-write failure after the settlement/event inserts.
@@ -235,4 +269,39 @@ func run() -> void:
 		expect(not action(cid,"spell_cast",{"spell_id":"fireball","source":"prepared","slot_level":3,"target_id":session.token(cid)["actor_id"]}).get("ok",false),"Unsupported spell accepted")
 	else:
 		expect(false,"Caster campaign migration failed")
+	combat_potion_fixture(master)
 	finish()
+
+func combat_potion_fixture(master: String) -> void:
+	var campaign=base.create_campaign("M03 combat potion",master,"tavern","standard")
+	if campaign.is_empty() or not MIGRATION.new().ensure(campaign["id"]).get("ok",false):
+		expect(false,"Combat potion save unavailable")
+		return
+	var id: String=campaign["id"]
+	var state=session.token(id)
+	var actor_id: String=state["actor_id"]
+	var opponent=session.make_id()
+	var opponent_sheet=base.actor_record(id).duplicate(true)
+	opponent_sheet["id"]=opponent
+	var seed=SQL.run(base.path_for(id),[SQL.stmt("INSERT INTO actors(id,kind,location_id,payload) VALUES(?,'enemy',?,?)",[opponent,state["location_id"],JSON.stringify(opponent_sheet)])])
+	if not seed.get("ok",false):
+		expect(false,"Combat potion opponent unavailable")
+		return
+	var potion_id: String=items(id).get("magic:potion-of-healing-common","")
+	var encounter=session.encounter_start(id,request(id,"encounter_start",{"participant_ids":[actor_id,opponent]}),true)
+	if potion_id.is_empty() or not encounter.get("ok",false):
+		expect(false,"Combat potion initiative failed")
+		return
+	var active: Dictionary=encounter["result"]["encounter"]
+	if active["active_actor_id"]!=actor_id:
+		var advance=session.encounter_advance(id,request(id,"encounter_advance",{"encounter_id":active["id"],"active_actor_id":opponent}))
+		if not advance.get("ok",false):
+			expect(false,"Combat potion could not reach player turn")
+			return
+	var potion=request(id,"item_use",{"instance_id":potion_id,"quantity":1,"target_id":actor_id})
+	var result=registry.execute(id,potion,review)
+	var after=session.encounter_read(id).get("encounter",{})
+	expect(result.get("result",{}).get("profile")=="magic-items/potion-of-healing-common/1" and result.get("result",{}).get("combat_budget")=="action","Combat potion did not use shared profile")
+	expect(after.get("resources",{}).get(actor_id,{}).get("action",true)==false,"Combat potion did not spend the existing action budget")
+	var revision=session.token(id)["revision"]
+	expect(registry.execute(id,potion,review).get("replayed",false) and session.token(id)["revision"]==revision,"Combat potion replay committed twice")

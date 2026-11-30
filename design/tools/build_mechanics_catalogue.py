@@ -1,0 +1,202 @@
+"""Compile the reviewed M02 subset. Development tool only."""
+import argparse
+from contextlib import closing
+import gzip
+import hashlib
+import json
+import re
+import sqlite3
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[2]
+DESIGN = ROOT / "design/mechanics"
+BUNDLE = ROOT / "game/data/mechanics_catalogue.db"
+HASH_PATH = BUNDLE.with_suffix(".sha256")
+RULES = ROOT / "game/data/rules.db.gz"
+RULESET = "5e-2014-2018"
+RAW_REVISION = "srd51-2018-r2"
+OPCODES = {
+    "roll_dice": ({"count": "count", "sides": "sides", "modifier": "modifier"}, "integer"),
+    "consume_item": ({"quantity": "quantity", "seconds": "seconds"}, "integer"),
+    "heal_hp": ({"amount": "integer"}, "integer"),
+    "at_least": ({"value": "integer", "threshold": "integer"}, "boolean"),
+}
+RECEIPT_FIELDS = {"rolls", "outcomes", "changes", "resources", "rule_refs"}
+REFERENCE = re.compile(r"[a-z0-9][a-z0-9_-]{0,95}\Z")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def fields(obj, names):
+    require(type(obj) is dict and set(obj) == set(names.split()), f"Expected fields: {names}")
+
+
+def identifier(value):
+    require(type(value) is str and REFERENCE.fullmatch(value), f"Invalid ID: {value!r}")
+    return value
+
+
+def encoded(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def operand(value, expected, inputs, outputs):
+    if type(value) is dict:
+        require(len(value) == 1, "Selector needs one binding")
+        name, key = next(iter(value.items()))
+        allowed = {"input": inputs, "output": outputs}
+        require(expected in {"boolean", "integer"} and name in allowed
+                and allowed[name].get(identifier(key)) == expected,
+                f"Unknown, conditional, forward or wrong-type binding: {value}")
+        return
+    if expected == "boolean":
+        require(type(value) is bool, "Expected boolean predicate")
+        return
+    bounds = {"integer": (-1000000, 1000000), "count": (1, 100), "modifier": (-1000, 1000), "sides": (4, 100), "quantity": (1, 1), "seconds": (0, 600)}
+    lo, hi = bounds[expected]
+    require(type(value) is int and lo <= value <= hi, f"Expected bounded {expected}")
+    require(expected != "sides" or value in {4, 6, 8, 10, 12, 20, 100}, "Unsupported dice sides")
+
+
+def add_record(db, row, sources):
+    fields(row, "category id revision name kind coverage raw rules inputs requires capabilities active operations receipt")
+    category, identifier_value = identifier(row["category"]), identifier(row["id"])
+    revision = row["revision"]
+    require(type(revision) is int and 1 <= revision <= 1000000, "Invalid revision")
+    key = f"{category}/{identifier_value}/{revision}"
+    require(type(row["name"]) is str and 0 < len(row["name"].strip()) <= 120, "Invalid name")
+    require(type(row["active"]) is bool and row["raw"] in sources, "Unbound RAW source or active flag")
+    require(sources[row["raw"]] == (category, identifier_value), "Primary RAW does not match record")
+    require(type(row["rules"]) is list and len(row["rules"]) <= 16
+            and all(ref in sources and ref != row["raw"] for ref in row["rules"]), "Invalid supporting rules")
+    inputs, operations, receipt = row["inputs"], row["operations"], row["receipt"]
+    require(type(inputs) is dict and len(inputs) <= 16, "Invalid inputs")
+    for name, kind in inputs.items():
+        identifier(name)
+        require(kind in {"integer", "boolean"}, "Unsupported M02 input type")
+    require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
+    for prerequisite in row["requires"]:
+        identifier(prerequisite)
+    require(row["capabilities"] in ([], ["owned-consumable"]), "Unknown capability")
+    require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
+    require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
+    require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
+    executable = row["coverage"] == "executable"
+    require((executable and row["kind"] == "action" and bool(operations)) or
+            (not executable and not operations and not receipt), "Invalid coverage or operation list")
+    db.execute("INSERT INTO record VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+               (key, RULESET, category, identifier_value, revision, row["name"], row["kind"],
+                row["coverage"], row["raw"], encoded(inputs), encoded(row["requires"]),
+                encoded(row["capabilities"]), int(row["active"])))
+    db.executemany("INSERT INTO record_rule VALUES (?,?)", [(key, ref) for ref in sorted(row["rules"])])
+    unconditional = {}
+    last = 0
+    for operation in operations:
+        fields(operation, "ordinal opcode version params when output")
+        opcode, version, ordinal = operation["opcode"], operation["version"], operation["ordinal"]
+        require(opcode in OPCODES and type(version) is int and version == 1, f"Unsupported opcode: {opcode}")
+        require(type(ordinal) is int and last < ordinal <= 10000, "Operations must be in increasing order")
+        last = ordinal
+        schema, result = OPCODES[opcode]
+        params, condition = operation["params"], operation["when"]
+        fields(params, " ".join(schema))
+        operand(condition, "boolean", inputs, unconditional)
+        for name, kind in schema.items():
+            operand(params[name], kind, inputs, unconditional)
+        output = identifier(operation["output"])
+        db.execute("INSERT INTO operation VALUES (?,?,?,?,?,?,?)",
+                   (key, ordinal, opcode, version, encoded(params), encoded(condition), output))
+        if condition is True:
+            unconditional[output] = result
+    opcodes = [operation["opcode"] for operation in operations]
+    if "consume_item" in opcodes or "heal_hp" in opcodes or row["capabilities"]:
+        require(row["capabilities"] == ["owned-consumable"] and category == "magic-items"
+                and not inputs and opcodes == ["consume_item", "roll_dice", "heal_hp"]
+                and operations[2]["params"]["amount"] == {"output": operations[1]["output"]}
+                and all(operation["when"] is True for operation in operations),
+                "Owned consumable must stage consumption, roll and healing in that order")
+    for field, visibility in sorted(receipt.items()):
+        require(visibility in {"table", "local"}, "Invalid receipt visibility")
+        db.execute("INSERT INTO receipt_field VALUES (?,?,?,?)",
+                   (key, field, encoded({"field": field}), visibility))
+
+
+def compile_catalogue(source, target):
+    data = json.loads(source.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    fields(data, "sources records item_presentation")
+    raw_bytes = gzip.decompress(RULES.read_bytes())
+    schema = (DESIGN / "schema.sql").read_text(encoding="utf-8")
+    with closing(sqlite3.connect(":memory:")) as raw, closing(sqlite3.connect(target)) as db, db:
+        raw.deserialize(raw_bytes)
+        meta = dict(raw.execute("SELECT key, value FROM metadata"))
+        require(meta.get("ruleset") == RULESET and meta.get("revision") == RAW_REVISION, "Written rules version mismatch")
+        db.executescript(schema)
+        db.executemany("INSERT INTO bundle_meta VALUES (?,?)", sorted({
+            "ruleset": RULESET, "raw_revision": RAW_REVISION, "raw_sha256": digest(raw_bytes),
+            "format": "mechanics-v1", "compiler": "1", "authoring_sha256": digest(encoded(data).encode()),
+            "capability_version": "1",
+        }.items()))
+        sources = {}
+        for row in sorted(data["sources"], key=lambda item: item["key"]):
+            fields(row, "key category id")
+            key, category, entry = (identifier(row[k]) for k in ("key", "category", "id"))
+            require(raw.execute("SELECT 1 FROM catalog WHERE category=? AND id=?", (category, entry)).fetchone(),
+                    f"Unknown pinned RAW: {category}/{entry}")
+            db.execute("INSERT INTO rule_source VALUES (?,?,?,?,?,?,?)",
+                       (key, RULESET, RAW_REVISION, category, entry, f"{category}/{entry}", "public-link"))
+            sources[key] = (category, entry)
+        for row in sorted(data["records"], key=lambda item: (item["category"], item["id"], item["revision"])):
+            try:
+                add_record(db, row, sources)
+            except (ValueError, TypeError, sqlite3.IntegrityError) as exc:
+                raise ValueError(f"{row['category']}/{row['id']}: {exc}") from exc
+        for row in sorted(data["item_presentation"], key=lambda item: (item["category"], item["id"])):
+            fields(row, "category id icon_ref")
+            category, entry = identifier(row["category"]), identifier(row["id"])
+            require(raw.execute("SELECT 1 FROM catalog WHERE category=? AND id=?", (category, entry)).fetchone(),
+                    f"Unknown canonical item: {category}/{entry}")
+            ref = row["icon_ref"]
+            if ref is not None:
+                match = re.fullmatch(r"loot:(0|[1-9][0-9]*):(0|[1-9][0-9]*)", ref) if type(ref) is str else None
+                require(match and int(match[1]) < 18 and int(match[2]) < 34, f"Invalid existing loot atlas cell for {entry}")
+            db.execute("INSERT INTO item_presentation VALUES (?,?,?,?,?)",
+                       (RULESET, RAW_REVISION, category, entry, ref))
+        require(bool(sources) and bool(data["records"]), "Catalogue is empty")
+        require(db.execute("PRAGMA foreign_key_check").fetchone() is None, "Broken catalogue reference")
+        require(db.execute("PRAGMA integrity_check").fetchone() == ("ok",), "Catalogue integrity check failed")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Compare the shipped DB and checksum with a rebuild")
+    args = parser.parse_args()
+    with TemporaryDirectory() as work:
+        target = Path(work) / BUNDLE.name
+        compile_catalogue(DESIGN / "catalogue.json", target)
+        data = target.read_bytes()
+    checksum = digest(data) + "\n"
+    if args.check:
+        require(BUNDLE.read_bytes() == data and HASH_PATH.read_text() == checksum, "Shipped catalogue differs from rebuild")
+    else:
+        BUNDLE.write_bytes(data)
+        HASH_PATH.write_text(checksum, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

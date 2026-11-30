@@ -299,6 +299,9 @@ func concise_outcome(kind: String, payload: Dictionary) -> Dictionary:
 			result["skill"]=data["skill"]
 	if kind=="apply_mechanics":
 		result["changes"]=data.get("changes",[])
+	if kind=="item_use" and data.has("profile"):
+		result["rolls"]=data["rolls"]
+		result["changes"]=data["changes"]
 	var outcomes: Array = []
 	for entry in payload.get("receipt",{}).get("results",[]):
 		if entry is Dictionary and entry.has("outcome"):

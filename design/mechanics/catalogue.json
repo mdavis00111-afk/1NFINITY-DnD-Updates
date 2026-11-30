@@ -1,0 +1,161 @@
+{
+  "sources": [
+    {
+      "key": "exchange-rates",
+      "category": "rule-sections",
+      "id": "standard-exchange-rates"
+    },
+    {
+      "key": "healing-potion",
+      "category": "magic-items",
+      "id": "potion-of-healing-common"
+    },
+    {
+      "key": "damage-and-healing",
+      "category": "rule-sections",
+      "id": "damage-and-healing"
+    },
+    {
+      "key": "activating-an-item",
+      "category": "rule-sections",
+      "id": "activating-an-item"
+    },
+    {
+      "key": "fire-bolt",
+      "category": "spells",
+      "id": "fire-bolt"
+    },
+    {
+      "key": "mage-hand",
+      "category": "spells",
+      "id": "mage-hand"
+    }
+  ],
+  "records": [
+    {
+      "category": "rule-sections",
+      "id": "standard-exchange-rates",
+      "revision": 1,
+      "name": "Standard Exchange Rates",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "exchange-rates",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "magic-items",
+      "id": "potion-of-healing-common",
+      "revision": 1,
+      "name": "Potion of Healing",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "healing-potion",
+      "rules": [
+        "damage-and-healing",
+        "activating-an-item"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "owned-consumable"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "consume_item",
+          "version": 1,
+          "params": {
+            "quantity": 1,
+            "seconds": 6
+          },
+          "when": true,
+          "output": "consumption"
+        },
+        {
+          "ordinal": 20,
+          "opcode": "roll_dice",
+          "version": 1,
+          "params": {
+            "count": 2,
+            "sides": 4,
+            "modifier": 2
+          },
+          "when": true,
+          "output": "healing_total"
+        },
+        {
+          "ordinal": 30,
+          "opcode": "heal_hp",
+          "version": 1,
+          "params": {
+            "amount": {
+              "output": "healing_total"
+            }
+          },
+          "when": true,
+          "output": "restored"
+        }
+      ],
+      "receipt": {
+        "rolls": "table",
+        "changes": "table",
+        "resources": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "spells",
+      "id": "fire-bolt",
+      "revision": 1,
+      "name": "Fire Bolt",
+      "kind": "action",
+      "coverage": "blocked",
+      "raw": "fire-bolt",
+      "rules": [],
+      "inputs": {},
+      "requires": [
+        "verified-target-range",
+        "verified-ranged-attack-context",
+        "verified-object-damage-and-ignition"
+      ],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "spells",
+      "id": "mage-hand",
+      "revision": 1,
+      "name": "Mage Hand",
+      "kind": "action",
+      "coverage": "blocked",
+      "raw": "mage-hand",
+      "rules": [],
+      "inputs": {},
+      "requires": [
+        "verified-local-position",
+        "verified-duration-clock",
+        "verified-effect-transitions"
+      ],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    }
+  ],
+  "item_presentation": [
+    {
+      "category": "magic-items",
+      "id": "potion-of-healing-common",
+      "icon_ref": "loot:10:0"
+    }
+  ]
+}

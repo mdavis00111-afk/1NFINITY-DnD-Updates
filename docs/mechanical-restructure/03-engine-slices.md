@@ -15,3 +15,14 @@
 ## Deliverables and gate
 
 Three reviewable executable records, a reusable operation map and result projection, test evidence for successful/rejected/interrupted/retried requests, and a coverage handoff per record, plus the verified SQL-backed Potion of Healing icon and missing-icon report fixture. A missing spatial or duration prerequisite keeps affected behavior marked pending, even if companion operations pass. Prove a new same-family record uses data and existing handlers. No per-spell scripts.
+
+
+## Development checkpoint
+
+The Potion of Healing is the first executable record. It defines consumption, `2d4 + 2` and capped healing as ordered SQL operations. The existing item handler binds the owned instance, verifies eligibility and stages budget and inventory changes. It commits the actual roll, HP, inventory changes and pinned rules once, using existing replay guards. Both Adventure and active Combat exercise the same handler. Existing legacy consumables retain their routes when no new profile exists.
+
+The potion uses the existing red atlas cell `loot:10:0`. The GUI resolves the canonical or saved `magic:` identity to the SQL mapping before evaluating any legacy art fallback. No incoming ZIP, replacement art or portrait changes. Run `python3 design/tools/report_item_icons.py > item-icon-gaps.csv` to list the current mapping gaps. Static report counts are one mapped and 607 unmapped across 608 candidates. Unmapped indicates an unassigned SQL reference. It does not establish that the atlas lacks suitable artwork.
+
+Fire Bolt and Mage Hand have pinned RAW references and explicit blocked statuses. The observed campaign records store locations and world routes. They do not provide verified per-actor feet, a chosen local point or ranged attack context. Fire Bolt's object branch also needs verifiable object damage and ignition facts. The existing elapsed-time value can be unknown and does not manage expiring hand instances, movement, recast or dismissal. Both casts reject before advancing the revision. Supplying typed, verified scene/range facts and effect lifecycle transitions remains required before marking the spell slices executable. See the [worked records](m01/examples.md) for retained RAW scope.
+
+This checkpoint uses the verified M02 base plus the latest staged docs. No public release, new save migration or live Gemini. [Tests](../../TESTING.md) distinguish executed mechanical and report fixtures from unverified Windows and spell routing.

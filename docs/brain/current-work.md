@@ -2,7 +2,7 @@
 
 ## Mechanical SQL and Godot restructure
 
-See the [source audit and master stages](../mechanical-restructure/README.md). v0.0.61 shipped the first twelve mechanical parameter records. The future work covers standardised executable data and major execution-path changes. The [M01 package](../mechanical-restructure/01-contract.md#delivered-for-review) contains the inventory, executable contract, dry examples and gates. M01 was accepted and M02 is complete on its development branch. The [item icon contract](../mechanical-restructure/item-icons.md) adds SQL presentation lookup to the M03 Potion of Healing pilot and the M04 full mapping and report.
+See the [source audit and master stages](../mechanical-restructure/README.md). v0.0.61 shipped the first twelve mechanical parameter records. The future work covers standardised executable data and major execution-path changes. The [M01 package](../mechanical-restructure/01-contract.md#delivered-for-review) contains the inventory, executable contract, dry examples and gates. M01 was accepted and M02 is complete on its development branch. The [item icon contract](../mechanical-restructure/item-icons.md) defines SQL presentation lookup. The [M03 checkpoint](../mechanical-restructure/03-engine-slices.md#development-checkpoint) verifies the common potion and its atlas mapping. Fire Bolt and Mage Hand are blocked on verified context. M04 will map the remaining applicable items.
 
 ## Typed payments, verified Adventure brief and SQLite mechanics
 

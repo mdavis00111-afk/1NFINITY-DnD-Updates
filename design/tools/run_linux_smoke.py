@@ -49,6 +49,13 @@ def sqlite_worker():
                 results.append(rows)
             if not readonly:
                 db.execute("COMMIT")
+                if os.environ.get("INFINITY_TEST_DROP_ROLL_ACK") == "1" and any(
+                    statement["sql"].startswith("INSERT INTO gameplay_requests(")
+                    and "roll_dice" in statement["params"]
+                    for statement in request["statements"]
+                ):
+                    db.close()
+                    break
             if db.in_transaction:
                 raise sqlite3.OperationalError("SQLite batch left a transaction open")
             connections[key] = db

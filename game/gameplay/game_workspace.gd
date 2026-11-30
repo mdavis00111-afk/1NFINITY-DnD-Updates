@@ -6,6 +6,7 @@ signal action_requested(campaign_id: String, actor_id: String, text: String)
 const BACKGROUND_JOB = preload("res://systems/background_job.gd")
 const PERF = preload("res://systems/performance_log.gd")
 const CAT = preload("res://rules/catalog.gd")
+const PRESENTATION = preload("res://rules/mechanics_catalogue.gd")
 const STARTS = preload("res://campaigns/campaign_starts.gd")
 const PORTRAIT = preload("res://players/portrait_art.gd")
 const SHEET = preload("res://players/full_character_sheet.gd")
@@ -1867,6 +1868,12 @@ func loot_atlas_texture(key: String) -> Texture2D:
 	return texture
 
 func item_icon(id: String) -> String:
+	var canonical = id.trim_prefix("magic:")
+	var reference = PRESENTATION.item_icon_ref("equipment",canonical) if canonical==id else ""
+	if reference.is_empty():
+		reference=PRESENTATION.item_icon_ref("magic-items",canonical)
+	if reference.begins_with("loot:") and loot_atlas_texture(reference)!=null:
+		return reference
 	var path="res://themes/loot/by_id/"+id.replace(":","_")+".png"
 	if ResourceLoader.exists(path): return path
 	if id=="shortsword": return "shortsword"
