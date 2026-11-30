@@ -1,5 +1,9 @@
 # Active development handoff
 
+## M04 R2 — step 1 correction
+
+M04 R2: step 1 correction moves ordinary unarmed attack preparation into the versioned operation record and shared mechanical executor; existing guarded combat settlement still performs rolls and commits. Compiler enforces the exact operation shape. Equipment profiles remain reference data; full attack/AC/assignment migration, receipt provenance, fixtures and compilation/native validation remain open. No release. Base `bff465456ccfcf9732ada1c867790f8998570968`. Changed catalogue.json, compiler, mechanical_executor.gd, gameplay_session.gd and review/brain/handoff/current-work. Coordination pending.
+
 ## M04 restart R1
 
 M04 restart review R1: returned to build-map step 1; retained 50 equipment profiles after exact comparison to pinned equipment JSON, retained healing records pending step 3 review. Corrected reach projection (+5 feet for reach property in melee) and redundant armour penalty expression. No native validation. Step 1 route inventory and remaining scope recorded in m04-restart-review.md; steps 1–6 remain open. Base `8c71ff7d51449e7fd9a7b50301b187ab86d864dd`; coordination pending. Live unchanged.

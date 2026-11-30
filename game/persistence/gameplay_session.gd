@@ -800,9 +800,13 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 		if selected!=null and selected!="equipped":
 			return {"ok":false,"code":"ineligible","error":"The combatant does not have that weapon equipped."}
 		var strength=int(mods["str"])
-		var unarmed = preload("res://rules/mechanics_catalogue.gd").attack_parameters("unarmed")
-		var unarmed_spec={"modifier":strength+proficiency,"advantage":false,"disadvantage":actor.get("equipment",{}).get("armor_penalty",false),"count":0,"sides":0,"damage_modifier":int(unarmed.get("damage_base",1))+strength,"damage_type":str(unarmed.get("damage_type","bludgeoning")),"resistant":false,"vulnerable":false,"immune":false}
-		return _apply_encounter_attack(ctx,a,unarmed_spec,"player","Unarmed strike")
+		var record = preload("res://rules/mechanics_catalogue.gd").lookup("rule-sections","making-an-attack")
+		if not record.get("ok",false) or not record.get("executable",false):
+			return fail("Reviewed unarmed attack record unavailable.")
+		var projected = preload("res://rules/mechanical_executor.gd").unarmed_attack(record["profile"],strength,proficiency,actor.get("equipment",{}).get("armor_penalty",false))
+		if not projected.get("ok",false):
+			return projected
+		return _apply_encounter_attack(ctx,a,projected["spec"],"player","Unarmed strike")
 	var catalog=preload("res://persistence/item_catalog.gd").new()
 	if weapon.is_empty() or row["condition"] in ["damaged","broken"]:
 		return {"ok":false,"code":"ineligible","error":"The equipped weapon is not usable."}

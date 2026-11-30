@@ -30,3 +30,7 @@ E: retain three potion records for step 3; not a completed batch.
 6. Canonical icon mapping and report: open.
 
 No compiled catalogue, native tests, or release. Existing schema extensions remain subject to M04 contract review. No work outside M04.
+
+## R2 correction
+
+M04 R2: step 1 correction moves ordinary unarmed attack preparation into the versioned operation record and shared mechanical executor; existing guarded combat settlement still performs rolls and commits. Compiler enforces the exact operation shape. Equipment profiles remain reference data; full attack/AC/assignment migration, receipt provenance, fixtures and compilation/native validation remain open. No release.

@@ -1225,16 +1225,35 @@
       "id": "making-an-attack",
       "revision": 1,
       "name": "Making an Attack",
-      "kind": "reference",
-      "coverage": "contextual",
+      "kind": "action",
+      "coverage": "executable",
       "raw": "making-an-attack",
       "rules": [],
       "inputs": {},
       "requires": [],
-      "capabilities": [],
+      "capabilities": [
+        "unarmed-attack"
+      ],
       "active": true,
-      "operations": [],
-      "receipt": {}
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "unarmed_attack",
+          "version": 1,
+          "params": {
+            "damage_base": 1
+          },
+          "when": true,
+          "output": "attack_spec"
+        }
+      ],
+      "receipt": {
+        "rolls": "table",
+        "outcomes": "table",
+        "changes": "table",
+        "resources": "table",
+        "rule_refs": "table"
+      }
     },
     {
       "category": "magic-items",
@@ -2844,7 +2863,6 @@
   ],
   "attack_parameters": {
     "unarmed": {
-      "damage_base": 1,
       "damage_type": "bludgeoning",
       "reach_feet": 5,
       "ability": "str",
