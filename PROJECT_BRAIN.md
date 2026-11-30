@@ -4,7 +4,7 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance
 
-Adventure encounter entry now uses a Fight lineup review before initiative. The shared translator uses the current fight and recent references to propose actors and sides. The player can add, remove, or switch established local combatants. Confirmation and encounter sides are durable and initiative remains in Godot. See HANDOFF.md and TESTING.md.
+Live v0.0.49 uses a YOU vs THEM lineup review for Adventure encounter entry before initiative. The shared translator uses the current fight and recent references to propose actors and sides. The player can add, remove, or switch established local combatants. Confirmation and encounter sides are durable and initiative remains in Godot. See HANDOFF.md and TESTING.md.
 
 The v0.0.47 Windows playtest returned a valid encounter command but stopped on missing Dexterity for a disclosed, descriptive-only NPC. Live v0.0.48 stages a private pinned Commoner baseline for named local story NPCs in an already verified encounter proposal. It preserves actor identity and uses the existing generation and initiative receipts. A saved failed encounter can recover via Menu → Turn / Retry. See HANDOFF.md and TESTING.md.
 

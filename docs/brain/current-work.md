@@ -1,6 +1,6 @@
 # Current work and evidence
 
-Published 0.0.48 (manifest source 717c51a24ced3f53a1d82da4c0ba65df121d2413). The binding owner directive is in PROJECT_BRAIN.md. Review branch `fix/shared-adventure-translator` is based on coordination commit `fc10fee5d5c37ff0e8a8f22d8a9537e3b21ee1ad`.
+Published 0.0.49 (manifest source 6fc92e045ca5cd11d86f01704d4b9896fdc4b994). The binding owner directive is in PROJECT_BRAIN.md. Review branch `fix/shared-adventure-translator` is based on coordination commit `fc10fee5d5c37ff0e8a8f22d8a9537e3b21ee1ad`.
 
 ## Adventure return schema and DM brief size
 
