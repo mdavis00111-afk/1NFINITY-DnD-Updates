@@ -17,8 +17,11 @@ func exact_official_name(name: String) -> Dictionary:
 ## game/persistence/equipment_store.gd
 
 ```gdscript
-
+func reconcile_legacy_slots(id: String,request: Dictionary,local_review: bool = false) -> Dictionary:
+func record_party_membership(id: String,request: Dictionary,local_review: bool = false) -> Dictionary:
 ```
+
+Legacy slot reconciliation records exact hand and grip metadata for already-equipped items. Active assignment is routed through the noncombat store's guarded equipment operation. Party membership is independent of equipment assignment.
 
 ## game/persistence/noncombat_store.gd
 

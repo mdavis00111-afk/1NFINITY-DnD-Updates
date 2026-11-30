@@ -1,10 +1,10 @@
 # 1NFINITY D&D — active project brain
 
-## M04 — Step 1 implementation checkpoint
+## M04 — staged development and open gate
 
 Codex Cloud Linux owns M04 on `feature/mechanical-m04-equipment-icons`, recovered from `0a41c0c3f9783c6fd2c2f7f09ffdf7db61f5cc7f` and clean restart `3ffbeda8837b47c5708303467bf4652755d9fb36`. The owner approved all six steps in build-map order and authorized compilation, native validation and corrections throughout development. The M03 contract and save compatibility apply. M05 follows only after M04 meets its gate. M06–M08, the live updater and live Gemini are outside this checkpoint.
 
-Step 1 routes equip, quick equip, swap and unequip projections through `rule-sections/wearing-and-wielding-items/1`. Existing owned-instance and physical eligibility checks, derived stats, SQL guards and replay remain with the store. A single shield don/doff in combat uses the existing action budget. Multi-action armour and ordinary draw/stow interactions require further handling from the prescribed weapon and interaction work. Ability-check resolution stops before settlement if its catalogue outcome is unavailable. Catalogue rebuild and SQLite integrity/foreign-key checks pass. The next implementation step is canonical weapon mechanics and handling.
+Step 1 routes equip, quick equip, swap and unequip projections through `rule-sections/wearing-and-wielding-items/1`. Existing owned-instance and physical eligibility checks, derived stats, SQL guards and replay remain with the store. A single shield don/doff in combat uses the existing action budget. Multi-action armour and ordinary draw/stow interactions require further handling from the prescribed weapon and interaction work. Ability-check resolution stops before settlement if its catalogue outcome is unavailable. Catalogue rebuild and SQLite integrity/foreign-key checks pass. Later batches add weapon profiles, core rules, feature components, parity and artwork evidence.
 
 Step 2 weapon profile batch. The 37 ordinary weapons now compile as canonical weapon projections with pinned dice, grip, weapon categories, properties, range and throw range. Existing official melee attacks bind the equipped instance and catalogue revision, then use the projected damage and properties. The established attack and persistence routes remain. Ranged and thrown execution still require verified spatial and ammunition context, special weapons need dedicated execution, and carrying and handling parity are open. Existing compatible paths remain in service.
 
