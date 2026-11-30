@@ -1,5 +1,9 @@
 # Active development handoff
 
+## Combat turn briefing and player rolls — active
+
+Codex / workspace and GitHub connector, base `d281c5396a667fece9836fc1c84167d0b8c656ac`, branch `fix/combat-turn-brief-and-roll`. Scope is Combat DM briefing, initiative handoff, player-triggered checks and saves, and matching SQLite command entries. Live Gemini remains on hold.
+
 ## SQLite command catalogue and turn handoff
 
 Codex / workspace and GitHub connector, base `43aacc9a320c1577fe723652d8104be3507ccbae`, branch `fix/sqlite-command-sheet`. The shipped `game/data/translator_catalogue.db` holds the translator-facing command entries and response profiles. The shared instruction asks for a second pass over required fields in the same request. History uses five messages per speaker. Successful normal command lists settle ahead of one DM handoff, with prior results and the final result verified from durable receipts. Agreed player currency transfers settle before narration. Published v0.0.59 at `73f9129d3dfc7cefc891088d9af326be3c3e187c`, pinned source `00c82dd429aacd3da7bbce5847f7be5c86cdc5b4`. Verified all 605 manifest entries and twelve changed downloads, including both new catalogue assets. Owner Windows and provider playtest remains pending. Live Gemini remains on hold.
