@@ -1,5 +1,9 @@
 # Active development handoff
 
+## Purse payments and encounter recovery — active
+
+Codex / workspace and GitHub connector. Base `372cebd790f9518981a4315256b67004d5e7ec12`, branch `fix/purse-and-encounter-recovery`. Scope: currency transfers, purse display, payment and encounter translation and deferred recovery. Owner playtests the release. Live Gemini remains on hold.
+
 ## Gemini content threshold label
 
 Codex / workspace and GitHub connector. Base `50dd86c94e1d50a778021c02e208d8b5fd4a6662`, branch `fix/explicit-gemini-block-none`. The four existing threshold menus explicitly label `BLOCK_NONE (no category filter)`. The existing save and request path was verified locally. Published v0.0.56 at `35b1a925b3c91b749b45fb68d3e2bea607169257`, pinned source `21788f7fa53f899d0a217940cbae0b699435607a`. All 603 updater manifest entries and the three changed downloads were verified. Owner UI acceptance is pending. Live Gemini remains on hold.
