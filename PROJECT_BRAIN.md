@@ -2,6 +2,10 @@
 
 Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work.md, NEXT_CHAT.md, ROADMAP.md, TESTING.md and AGENTS.md. Update existing sections rather than append checkpoints. Re-read architecture/current-work every three actions or before a new stage.
 
+## Owner development workflow
+
+Discuss the change and agree scope in the development chat. “Build it” approves the agreed work through implementation, Git integration, publication through the existing updater and the written Git handoff in one pass, subject to explicit holds. The owner manually playtests the published version. Automated UI, gameplay and regression tests are opt-in. Build, packaging and public updater checks still apply. Use the [reusable prompt](NEXT_CHAT.md) and record the published version, source commit and pending manual checks in HANDOFF.md. Live Gemini testing remains on hold.
+
 ## Current live acceptance
 
 Owner portrait species audit corrects four visibly mismatched atlas labels. All 500 existing tile references and image bytes remain unchanged; the existing legacy halfling artwork is retained. See HANDOFF.md and TESTING.md.

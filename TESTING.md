@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## Default release checks and owner acceptance
+
+The owner manually playtests after the update is published. Automated gameplay, UI and regression testing is opt-in. Complete the existing build and packaging checks, then verify the public updater version, pinned source, both version stamps and changed download hashes. Record what was verified and list manual acceptance as pending until the owner reports the results. Live Gemini testing remains on hold.
+
 ## Portrait species metadata audit
 
 All five atlas originals were visually reviewed against the live catalogue, with local original PNG Git blob hashes matched to the pinned live tree. Four visually supported tag corrections: Grid 1 row 10 column 5 water genasi → ice-themed genasi (existing art-only label); Grid 4 row 5 column 9 human → elf ranger; Grid 5 row 1 column 5 human → elf paladin; Grid 5 row 7 column 4 human serving maid → elf adventurer (occupation uncertain). Rows/columns are one-based here. 22 individual class-specific halfling portraits and the generic halfling portrait use consistent stylized features; pointed ears alone do not establish elf ancestry. Nine generic race portraits and selected other player portraits were also inspected; no supported renames identified in that sample. Not an exhaustive visual check of the other 150+ individual portraits. All 500 tags parsed and matched the loader's existing species, gender and role syntax; sheet sizes, boundaries, positions and asset paths unchanged. No Godot executable available; native GUI acceptance not run. No changes to actors, class/race mechanics, or portrait matching code. Existing saved asset references remain valid.

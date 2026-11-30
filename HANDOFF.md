@@ -2,7 +2,7 @@
 
 ## Development chat kickoff
 
-Documentation only, based on `797eeb5`. Use the reusable prompt in NEXT_CHAT.md for the lead and scoped workstream chats. It takes the assignment from the current agreement or a clearly assigned Git handoff. Once the owner agrees the scope and says “build it”, the assigned chat starts the work with tools in that reply and carries it through verification, the approved live updater and the Git handoff, subject to explicit holds. The current live manifest identifies v0.0.54 as a portrait metadata release. The established gameplay relay remains the development baseline. Live Gemini testing is on hold until the owner explicitly resumes it. The artwork handoff in AGENTS.md and NEXT_CHAT.md specifies how to find, verify and commit original image files within an existing workstream.
+Codex / GitHub connector, base `3470d7090611623f55533f880b10597879da83cf`, branch `docs/owner-playtest-release-workflow`, documentation only. Use NEXT_CHAT.md for the current prompt. Discuss and agree the scope, then carry “build it” through edits, Git integration, the existing live updater and the written handoff in one turn. The owner playtests manually after publication. Automated gameplay and GUI tests are opt-in. Existing packaging and public updater checks still apply. The current updater manifest identifies v0.0.54. Live Gemini testing remains on hold. This checkpoint updates NEXT_CHAT.md, AGENTS.md, PROJECT_BRAIN.md, HANDOFF.md and TESTING.md.
 
 ## Portrait species audit — source verified
 
