@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M04 Steps 4–6 reviewed checkpoints
+
+The reproducible catalogue comparison, SQLite integrity and foreign-key checks, deterministic icon report comparison and all 16 authoring checks passed. Godot 4.7.2 Linux imported the disposable test copy and passed M04 parity, noncombat, world, gameplay, character and layout. M04 parity loaded the textures for all 64 reviewed source identities. A duplicate local fixture variable caused the first Step 4 parity attempt to fail; the corrected rerun passed. The current ledgers identify the remaining feature mechanics and artwork gaps.
+
 ## M04 Step 3 closeout evidence
 
 The catalogue and checksum rebuilt byte for byte, SQLite integrity returned `ok`, and the foreign-key check returned no rows. Fourteen authoring checks passed. Godot 4.7.2 Linux imported the disposable project and passed `m04_parity`, `noncombat`, `world` and `gameplay` with the disposable SQLite bridge. Focused cases cover food and water thresholds, Lay on Hands healing and cure costs, the first forced-march hour and free versus action-budget object use. These verify the staged projections. The complete-build routing and release gates remain scheduled by the build map.

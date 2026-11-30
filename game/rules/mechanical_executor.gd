@@ -524,3 +524,51 @@ static func object_use_cost(profile: Dictionary, requires_action: bool, free_rem
 	if actions_remaining<cost:
 		return {"ok":false,"error":"Use an Object action unavailable."}
 	return {"ok":true,"free_spent":0,"actions_spent":cost}
+
+# Input level is the class level for the verified feature grant.
+static func feature_check(profile: Dictionary, class_level: int, ability: String, proficiency: int, already_proficient: bool, running_long_jump: bool = false, strength_modifier: int = 0) -> Dictionary:
+	var p=single_parameters(profile,"feature-check","feature_check")
+	if p.is_empty() or not ability in ["str","dex","con","int","wis","cha"] or class_level<1 or class_level>20 or proficiency<2 or proficiency>6 or strength_modifier < -5 or strength_modifier > 10:
+		return {"ok":false}
+	var eligible=class_level>=int(p["minimum_level"])
+	var applies=eligible and not already_proficient and (not p["physical_only"] or ability in ["str","dex","con"])
+	var rounded=ceili(proficiency/2.0) if p["round_up"] else floori(proficiency/2.0)
+	return {"ok":true,"check_bonus":rounded if applies else 0,
+		"running_long_jump_bonus_feet":strength_modifier if eligible and p["jump_bonus"] and running_long_jump else 0}
+
+static func feature_speed(profile: Dictionary, class_level: int, armor: String, shield: bool) -> Dictionary:
+	var p=single_parameters(profile,"feature-speed","feature_speed")
+	if p.is_empty() or class_level<0 or class_level>20 or not armor in ["none","light","medium","heavy"]:
+		return {"ok":false}
+	var applies=class_level>=int(p["minimum_level"])
+	match int(p["armor_rule"]):
+		1: applies=applies and armor!="heavy"
+		2: applies=applies and armor=="none" and not shield
+	var bonus=int(p["bonus"])
+	if p["monk_tiers"]:
+		for threshold in [6,10,14,18]:
+			if class_level>=threshold:
+				bonus+=5
+	return {"ok":true,"base_speed":int(p["base"]) if applies and int(p["base"])>0 else null,
+		"bonus_feet":bonus if applies else 0,"vertical_or_liquid_on_turn":applies and p["monk_tiers"] and class_level>=9}
+
+static func feature_proficiency(profile: Dictionary, existing: Array) -> Dictionary:
+	var p=single_parameters(profile,"feature-proficiency","feature_proficiency")
+	if p.is_empty():
+		return {"ok":false}
+	var grants=existing.duplicate()
+	for id in p["grants"]:
+		if not id in grants:
+			grants.append(id)
+	return {"ok":true,"proficiency_ids":grants}
+
+static func grappler(profile: Dictionary, strength: int, own_grapple_verified: bool, pin_requested: bool, action_available: bool, check_succeeded: Variant = null) -> Dictionary:
+	var p=single_parameters(profile,"grappler","grappler")
+	if p.is_empty() or strength<int(p["minimum_strength"]) or strength>30 or not own_grapple_verified:
+		return {"ok":false,"error":"Verified Grappler prerequisites unavailable."}
+	if not pin_requested:
+		return {"ok":true,"attack_advantage":true}
+	if not action_available or (check_succeeded!=null and not check_succeeded is bool):
+		return {"ok":false,"error":"Pin action or grapple check unavailable."}
+	return {"ok":true,"action_cost":int(p["action_cost"]),"requires_grapple_check":check_succeeded==null,
+		"restrain_both_until_grapple_ends":check_succeeded==true}

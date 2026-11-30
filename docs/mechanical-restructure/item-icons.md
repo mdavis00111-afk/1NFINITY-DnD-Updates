@@ -53,3 +53,5 @@ Start M03 from the [verified M02 engine foundation](https://github.com/mdavis001
 ## M04 development coverage
 
 Run `python -B design/tools/report_item_icons.py` from the repository root for all candidates or add `--issues-only` for gaps. The [checked-in report](m04-item-icon-coverage.csv) uses the pinned source, compiled SQL mappings and explicit visual evidence in `design/mechanics/item_art_review.json`. The initial sweep reviewed 14 mappings for use. It recorded 590 unmapped candidates, three candidates needing art review and one rejected art candidate. The scan is conservative about applicability and records no exclusions without evidence. The full coverage gate is open.
+
+The 2026-12-01 sweep added 50 explicitly reviewed mappings from existing packaged art. The current report records 64 valid, 536 unmapped and eight unsuitable candidates. The focused Godot fixture loaded all 64 mapped textures. Review applicability and provide suitable art for remaining items before closing the gate.

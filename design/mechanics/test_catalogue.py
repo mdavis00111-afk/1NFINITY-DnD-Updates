@@ -1,5 +1,7 @@
 """Focused authoring checks, run with python3 -B design/mechanics/test_catalogue.py."""
 import copy
+import csv
+import gzip
 import json
 from pathlib import Path
 import runpy
@@ -36,6 +38,35 @@ class AuthoringTests(unittest.TestCase):
         target = self.path / "fixture.db"
         COMPILE(source, target)
         return target
+
+    def test_m04_parity_ledger_covers_compiled_revisions(self):
+        with sqlite3.connect(BUILDER["BUNDLE"].resolve().as_uri() + "?mode=ro", uri=True) as db:
+            compiled = {
+                (category, item, revision): coverage
+                for category, item, revision, coverage in db.execute(
+                    "SELECT category, canonical_id, revision, coverage FROM record"
+                )
+            }
+        with (BUILDER["ROOT"] / "docs/mechanical-restructure/m04-parity.csv").open() as ledger:
+            rows = list(csv.DictReader(ledger))
+        indexed = {(r["category"], r["canonical_id"], int(r["mechanical_revision"])): r["coverage"] for r in rows}
+        self.assertEqual(len(indexed), len(rows), "Duplicate revision in the parity ledger")
+        self.assertEqual(indexed, compiled)
+
+    def test_m04_feature_ledger_covers_pinned_inventory(self):
+        with (BUILDER["ROOT"] / "docs/mechanical-restructure/m04-feature-coverage.csv").open() as ledger:
+            rows = list(csv.DictReader(ledger))
+        classified = {(r["category"], r["canonical_id"]) for r in rows}
+        categories = ("ability-scores", "backgrounds", "classes", "feats", "features", "proficiencies", "subclasses", "traits")
+        with sqlite3.connect(":memory:") as raw:
+            raw.deserialize(gzip.decompress(BUILDER["RULES"].read_bytes()))
+            pinned = set(raw.execute(
+                "SELECT category, id FROM catalog WHERE category IN (?,?,?,?,?,?,?,?)", categories
+            ))
+        self.assertEqual(len(classified), len(rows), "Duplicate feature identity")
+        self.assertEqual(classified, pinned)
+        self.assertTrue(all(r["status"] in {"supported", "reference_only", "missing_mechanics"}
+                            and r["detail"].strip() for r in rows))
 
     def test_step_three_supply_and_touch_plans(self):
         with sqlite3.connect(self.compile()) as result:

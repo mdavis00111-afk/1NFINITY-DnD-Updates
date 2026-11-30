@@ -33,6 +33,8 @@ FEATURE_AC = {
     "barbarian-unarmored-defense": (10, True, False, False, True),
     "monk-unarmored-defense": (10, False, True, False, False),
     "draconic-resilience": (13, False, False, False, True),
+    "fighting-style-defense": (1, False, False, True, True),
+    "ranger-fighting-style-defense": (1, False, False, True, True),
     "fighter-fighting-style-defense": (1, False, False, True, True),
 }
 FEATURE_AC_PARAMS = {"base": "integer", "con": "boolean", "wis": "boolean",
@@ -68,7 +70,49 @@ LAY_ON_HANDS_V2 = {**CLASS_HEALING["lay-on-hands"], "cure_cost": 5, "replenish_o
 TRAVEL_PACE_V2 = {**TRAVEL_PACE, "normal_hours": 8, "forced_march_base_dc": 10,
                   "forced_march_exhaustion": 1, "fast_passive_perception_penalty": 5}
 OBJECT_USE_COST = {"free_per_turn": 1, "action_cost": 1}
+FEATURE_RULES = {'dwarven-armor-training': {'grants': ['light-armor', 'medium-armor']},
+ 'dwarven-combat-training': {'grants': ['battleaxes', 'handaxes', 'light-hammers', 'warhammers']},
+ 'elf-weapon-training': {'grants': ['longswords', 'shortswords', 'shortbows', 'longbows']},
+ 'fast-movement': {'armor_rule': 1,
+                   'base': 0,
+                   'bonus': 10,
+                   'minimum_level': 5,
+                   'monk_tiers': False},
+ 'fleet-of-foot': {'armor_rule': 0,
+                   'base': 35,
+                   'bonus': 0,
+                   'minimum_level': 0,
+                   'monk_tiers': False},
+ 'grappler': {'action_cost': 1, 'minimum_strength': 13},
+ 'jack-of-all-trades': {'jump_bonus': False,
+                        'minimum_level': 2,
+                        'physical_only': False,
+                        'round_up': False},
+ 'keen-senses': {'grants': ['skill-perception']},
+ 'menacing': {'grants': ['skill-intimidation']},
+ 'remarkable-athlete': {'jump_bonus': True,
+                        'minimum_level': 7,
+                        'physical_only': True,
+                        'round_up': True},
+ 'unarmored-movement-1': {'armor_rule': 2,
+                          'base': 0,
+                          'bonus': 10,
+                          'minimum_level': 2,
+                          'monk_tiers': True}}
+FEATURE_CAPABILITIES = {
+    "feature-check": ("feature_check", {"jack-of-all-trades", "remarkable-athlete"}),
+    "feature-speed": ("feature_speed", {"fleet-of-foot", "fast-movement", "unarmored-movement-1"}),
+    "feature-proficiency": ("feature_proficiency", {"keen-senses", "menacing", "dwarven-combat-training",
+                                                     "elf-weapon-training", "dwarven-armor-training"}),
+    "grappler": ("grappler", {"grappler"}),
+}
 OPCODES = {
+    "feature_check": ({"minimum_level": "integer", "round_up": "boolean", "physical_only": "boolean",
+                       "jump_bonus": "boolean"}, "modifier"),
+    "feature_speed": ({"base": "integer", "minimum_level": "integer", "bonus": "integer",
+                       "armor_rule": "integer", "monk_tiers": "boolean"}, "movement"),
+    "feature_proficiency": ({"grants": "proficiency-ids"}, "proficiency"),
+    "grappler": ({"minimum_strength": "integer", "action_cost": "integer"}, "outcome"),
     "object_use_cost": (dict.fromkeys(OBJECT_USE_COST, "integer"), "object-budget"),
     "daily_supplies": (dict.fromkeys(DAILY_SUPPLIES, "integer"), "supply-outcomes"),
     "consumable_effect": (CONSUMABLE_EFFECT_PARAMS, "effect"),
@@ -167,6 +211,10 @@ def weapon_damage(source):
 
 
 def operand(value, expected, inputs, outputs):
+    if expected == "proficiency-ids":
+        require(type(value) is list and 1 <= len(value) <= 8, "Invalid proficiency grant list")
+        require(len({identifier(item) for item in value}) == len(value), "Duplicate proficiency grant")
+        return
     if expected == "weapon-rules":
         keys = "category attack_kind range throw_range properties damage two_handed_damage"
         fields(value, keys + " net" if type(value) is dict and "net" in value else keys)
@@ -209,7 +257,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"], ["daily-supplies"], ["object-use-cost"]), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"], ["daily-supplies"], ["object-use-cost"], *([key] for key in FEATURE_CAPABILITIES)), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -247,7 +295,14 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["object-use-cost"]:
+    if len(row["capabilities"]) == 1 and row["capabilities"][0] in FEATURE_CAPABILITIES:
+        opcode, ids = FEATURE_CAPABILITIES[row["capabilities"][0]]
+        expected_category = ("feats" if opcode == "grappler" else "traits"
+                             if opcode == "feature_proficiency" or identifier_value == "fleet-of-foot" else "features")
+        require(category == expected_category and identifier_value in ids and not inputs
+                and opcodes == [opcode] and operations[0]["when"] is True
+                and operations[0]["params"] == FEATURE_RULES[identifier_value], "Invalid reviewed feature plan")
+    elif row["capabilities"] == ["object-use-cost"]:
         require(category == "rule-sections" and identifier_value == "actions-in-combat" and not inputs
                 and opcodes == ["object_use_cost"] and operations[0]["when"] is True
                 and operations[0]["params"] == OBJECT_USE_COST, "Invalid Use an Object plan")

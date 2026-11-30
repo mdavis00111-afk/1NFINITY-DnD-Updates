@@ -117,6 +117,28 @@ func run() -> void:
 	expect(EXECUTOR.object_use_cost(object_rule,false,1,0).get("free_spent")==1,"M04-object-first-interaction")
 	expect(EXECUTOR.object_use_cost(object_rule,false,0,1).get("actions_spent")==1,"M04-object-additional-interaction")
 	expect(not EXECUTOR.object_use_cost(object_rule,true,1,0).get("ok",false),"M04-object-required-action")
+	var jack=PROFILE_CATALOGUE.lookup("features","jack-of-all-trades").get("profile",{})
+	expect(EXECUTOR.feature_check(jack,5,"cha",3,false).get("check_bonus")==1,"M04-feature-jack-of-all-trades")
+	expect(EXECUTOR.feature_check(jack,5,"cha",3,true).get("check_bonus")==0,"M04-feature-jack-no-double-proficiency")
+	var athlete=PROFILE_CATALOGUE.lookup("features","remarkable-athlete").get("profile",{})
+	expect(EXECUTOR.feature_check(athlete,7,"dex",3,false,true,2).get("check_bonus")==2 and EXECUTOR.feature_check(athlete,7,"wis",3,false,true,2).get("running_long_jump_bonus_feet")==2,"M04-feature-remarkable-athlete")
+	for id in ["fighting-style-defense","ranger-fighting-style-defense"]:
+		var style=PROFILE_CATALOGUE.lookup("features",id).get("profile",{})
+		expect(EXECUTOR.feature_ac(style,{},true,true).get("armor_class")==1 and EXECUTOR.feature_ac(style,{},false,true).get("applies")==false,"M04-feature-"+id)
+	var fleet=PROFILE_CATALOGUE.lookup("traits","fleet-of-foot").get("profile",{})
+	expect(EXECUTOR.feature_speed(fleet,0,"none",false).get("base_speed")==35,"M04-feature-fleet-of-foot")
+	var barbarian_speed=PROFILE_CATALOGUE.lookup("features","fast-movement").get("profile",{})
+	expect(EXECUTOR.feature_speed(barbarian_speed,5,"medium",true).get("bonus_feet")==10 and EXECUTOR.feature_speed(barbarian_speed,5,"heavy",false).get("bonus_feet")==0,"M04-feature-fast-movement")
+	var monk_move=PROFILE_CATALOGUE.lookup("features","unarmored-movement-1").get("profile",{})
+	expect(EXECUTOR.feature_speed(monk_move,18,"none",false).get("bonus_feet")==30 and EXECUTOR.feature_speed(monk_move,9,"none",false).get("vertical_or_liquid_on_turn") and EXECUTOR.feature_speed(monk_move,9,"none",true).get("bonus_feet")==0,"M04-feature-unarmored-movement-1")
+	var trait_grants={"keen-senses":["skill-perception"],"menacing":["skill-intimidation"],"dwarven-combat-training":["battleaxes","handaxes","light-hammers","warhammers"],"elf-weapon-training":["longswords","shortswords","shortbows","longbows"],"dwarven-armor-training":["light-armor","medium-armor"]}
+	for id in trait_grants:
+		var trait_profile=PROFILE_CATALOGUE.lookup("traits",id).get("profile",{})
+		var known: Array=trait_grants[id]
+		expect(EXECUTOR.feature_proficiency(trait_profile,[known[0]]).get("proficiency_ids")==known,"M04-feature-"+id)
+	var grapple=PROFILE_CATALOGUE.lookup("feats","grappler").get("profile",{})
+	expect(EXECUTOR.grappler(grapple,13,true,false,false).get("attack_advantage") and EXECUTOR.grappler(grapple,13,true,true,true,true).get("restrain_both_until_grapple_ends"),"M04-feature-grappler")
+	expect(not EXECUTOR.grappler(grapple,12,true,false,false).get("ok",false),"M04-feature-grappler-strength-prerequisite")
 	var armors = {
 		"padded-armor":[9,15],"leather-armor":[9,15],"studded-leather-armor":[10,16],
 		"hide-armor":[10,14],"chain-shirt":[11,15],"scale-mail":[12,16],

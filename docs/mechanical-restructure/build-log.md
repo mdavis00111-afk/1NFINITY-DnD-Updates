@@ -3,7 +3,7 @@
 ## Resume point
 
 - Active branch `feature/mechanical-m04-equipment-icons`. Resume baseline `80175d9027f5844ad3b0425aa7c42e0f9ba5f56c` on GitHub. Its tree matches the pre-resume local checkpoint `2ebb65a29a2c17009c543a8b1a8259eabe77aaf5`.
-- Follow the [master build list](README.md) in M01–M08 order and each stage's prescribed sequence. The active stage is [M04](04-equipment-and-rules.md), with the reviewed Step 3 core-rule batch closed and Step 4 next. Advance when the applicable gate is met.
+- Follow the [master build list](README.md) in M01–M08 order and each stage's prescribed sequence. The active stage is [M04](04-equipment-and-rules.md), with Steps 4–6 reviewed checkpoints and the feature and artwork completion gates open. Advance when the applicable gate is met.
 - The owner lifted testing and validation limits. Use targeted checks for the staged rebuild and record their actual results. Complete-build routing and legacy retirement follow their assigned stages. The release channel remains v0.0.61.
 - M03 carry-forward. Fire Bolt requires verified spatial and target facts including object eligibility. Mage Hand requires verified targeting and durable effect handling. Preserve these dependencies through M05 and M07.
 
@@ -39,3 +39,24 @@ The coordination handoff records the exact GitHub ref after each checkpoint. For
 - Reviewed Step 3 families now cover supplies, healing, class resources, rests, trained checks, movement, interaction, exchange and the reviewed magic item charge and attunement cases. Other canonical records remain tracked by their stated coverage. Durable effects, scheduled decisions and authoritative turn settlement follow the prescribed later-stage gates.
 - Deterministic database comparison, SQLite integrity and foreign-key checks, 14 authoring checks and isolated Godot 4.7.2 Linux import, M04 parity, noncombat, world and gameplay all passed.
 - Next map work is M04 Step 4 features. This checkpoint closes the reviewed Step 3 rule-authoring batch. The M04 stage gate remains open. The live updater remains v0.0.61.
+
+## 2026-12-01 M04 Step 4 feature checkpoint
+
+- Added sourced projections for Paladin and Ranger Defense, Jack of All Trades, Remarkable Athlete, three movement traits/features, five proficiency-grant traits and Grappler.
+- Updated the feature ledger with 21 supported components, 153 reference-only entries and 429 missing mechanics. Background identities and narrative features remain contextual. Grappler and Monk movement declare the verified state they need for later integration.
+- Deterministic rebuild and 14 authoring checks passed. The Godot 4.7.2 Linux parity and noncombat rerun passed after removing a duplicate fixture variable.
+- Continue Step 5 for the compiled and classified scope. The completeness gate still records missing feature mechanics.
+
+## 2026-12-01 M04 Step 5 coverage checkpoint
+
+- Added repeatable checks that reconcile every compiled revision and coverage value with the parity matrix, and every pinned ability, trait, proficiency, background, feat, class, subclass and feature identity with the feature ledger. Duplicate identities fail the checks.
+- All 16 authoring checks passed. The approved rules and typed projection contract define expected behavior. The source inventory identifies inputs and cases. Existing noncombat replay and rejection evidence remains recorded separately from complete-build settlement.
+- Proceed with the Step 6 artwork sweep. Unmigrated feature records and complete-build validation remain explicit.
+
+
+## 2026-12-01 M04 Step 6 artwork checkpoint
+
+- Added 50 explicit canonical matches from the inspected existing atlas, theme glyphs and approved Backpack artwork. The same SQL presentation lookup resolves all 64 mapped identities.
+- Regenerated the 608-candidate report. It records 64 reviewed mappings, 536 unmapped candidates and eight unsuitable candidates, with zero excluded, empty or invalid references. The remaining applicability and artwork gaps keep Step 6 open.
+- Deterministic catalogue and icon report comparisons, SQLite integrity and foreign keys, and all 16 authoring checks passed. Godot 4.7.2 Linux imported the disposable project and passed M04 parity, noncombat, world, gameplay, character and layout. The parity fixture loaded every mapped texture.
+- Resume M04 with the unresolved feature and artwork ledgers. The M04 stage gate and later stages remain open. The live updater stays at v0.0.61.

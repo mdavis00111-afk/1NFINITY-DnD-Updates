@@ -506,6 +506,71 @@
       "key": "antitoxin-vial",
       "id": "antitoxin-vial",
       "category": "equipment"
+    },
+    {
+      "key": "jack-of-all-trades",
+      "id": "jack-of-all-trades",
+      "category": "features"
+    },
+    {
+      "key": "remarkable-athlete",
+      "id": "remarkable-athlete",
+      "category": "features"
+    },
+    {
+      "key": "fleet-of-foot",
+      "id": "fleet-of-foot",
+      "category": "traits"
+    },
+    {
+      "key": "fast-movement",
+      "id": "fast-movement",
+      "category": "features"
+    },
+    {
+      "key": "unarmored-movement-1",
+      "id": "unarmored-movement-1",
+      "category": "features"
+    },
+    {
+      "key": "fighting-style-defense",
+      "id": "fighting-style-defense",
+      "category": "features"
+    },
+    {
+      "key": "ranger-fighting-style-defense",
+      "id": "ranger-fighting-style-defense",
+      "category": "features"
+    },
+    {
+      "key": "keen-senses",
+      "id": "keen-senses",
+      "category": "traits"
+    },
+    {
+      "key": "menacing",
+      "id": "menacing",
+      "category": "traits"
+    },
+    {
+      "key": "dwarven-combat-training",
+      "id": "dwarven-combat-training",
+      "category": "traits"
+    },
+    {
+      "key": "elf-weapon-training",
+      "id": "elf-weapon-training",
+      "category": "traits"
+    },
+    {
+      "key": "dwarven-armor-training",
+      "id": "dwarven-armor-training",
+      "category": "traits"
+    },
+    {
+      "key": "grappler",
+      "id": "grappler",
+      "category": "feats"
     }
   ],
   "records": [
@@ -4861,6 +4926,453 @@
         "resources": "table",
         "rule_refs": "table"
       }
+    },
+    {
+      "category": "features",
+      "id": "jack-of-all-trades",
+      "revision": 1,
+      "name": "Jack of All Trades",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "jack-of-all-trades",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-check"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_check",
+          "version": 1,
+          "params": {
+            "minimum_level": 2,
+            "round_up": false,
+            "physical_only": false,
+            "jump_bonus": false
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "remarkable-athlete",
+      "revision": 1,
+      "name": "Remarkable Athlete",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "remarkable-athlete",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-check"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_check",
+          "version": 1,
+          "params": {
+            "minimum_level": 7,
+            "round_up": true,
+            "physical_only": true,
+            "jump_bonus": true
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "traits",
+      "id": "fleet-of-foot",
+      "revision": 1,
+      "name": "Fleet of Foot",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "fleet-of-foot",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-speed"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_speed",
+          "version": 1,
+          "params": {
+            "base": 35,
+            "minimum_level": 0,
+            "bonus": 0,
+            "armor_rule": 0,
+            "monk_tiers": false
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "fast-movement",
+      "revision": 1,
+      "name": "Fast Movement",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "fast-movement",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-speed"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_speed",
+          "version": 1,
+          "params": {
+            "base": 0,
+            "minimum_level": 5,
+            "bonus": 10,
+            "armor_rule": 1,
+            "monk_tiers": false
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "unarmored-movement-1",
+      "revision": 1,
+      "name": "Unarmored Movement",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "unarmored-movement-1",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-speed"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_speed",
+          "version": 1,
+          "params": {
+            "base": 0,
+            "minimum_level": 2,
+            "bonus": 10,
+            "armor_rule": 2,
+            "monk_tiers": true
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "fighting-style-defense",
+      "revision": 1,
+      "name": "Fighting Style: Defense",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "fighting-style-defense",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-ac"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_ac",
+          "version": 1,
+          "params": {
+            "base": 1,
+            "con": false,
+            "wis": false,
+            "requires_armor": true,
+            "allows_shield": true
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "features",
+      "id": "ranger-fighting-style-defense",
+      "revision": 1,
+      "name": "Fighting Style: Defense",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "ranger-fighting-style-defense",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-ac"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_ac",
+          "version": 1,
+          "params": {
+            "base": 1,
+            "con": false,
+            "wis": false,
+            "requires_armor": true,
+            "allows_shield": true
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "traits",
+      "id": "keen-senses",
+      "revision": 1,
+      "name": "Keen Senses",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "keen-senses",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-proficiency"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_proficiency",
+          "version": 1,
+          "params": {
+            "grants": [
+              "skill-perception"
+            ]
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "traits",
+      "id": "menacing",
+      "revision": 1,
+      "name": "Menacing",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "menacing",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-proficiency"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_proficiency",
+          "version": 1,
+          "params": {
+            "grants": [
+              "skill-intimidation"
+            ]
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "traits",
+      "id": "dwarven-combat-training",
+      "revision": 1,
+      "name": "Dwarven Combat Training",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "dwarven-combat-training",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-proficiency"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_proficiency",
+          "version": 1,
+          "params": {
+            "grants": [
+              "battleaxes",
+              "handaxes",
+              "light-hammers",
+              "warhammers"
+            ]
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "traits",
+      "id": "elf-weapon-training",
+      "revision": 1,
+      "name": "Elf Weapon Training",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "elf-weapon-training",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-proficiency"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_proficiency",
+          "version": 1,
+          "params": {
+            "grants": [
+              "longswords",
+              "shortswords",
+              "shortbows",
+              "longbows"
+            ]
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "traits",
+      "id": "dwarven-armor-training",
+      "revision": 1,
+      "name": "Dwarven Armor Training",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "dwarven-armor-training",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "feature-proficiency"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "feature_proficiency",
+          "version": 1,
+          "params": {
+            "grants": [
+              "light-armor",
+              "medium-armor"
+            ]
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "feats",
+      "id": "grappler",
+      "revision": 1,
+      "name": "Grappler",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "grappler",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "grappler"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "grappler",
+          "version": 1,
+          "params": {
+            "minimum_strength": 13,
+            "action_cost": 1
+          },
+          "when": true,
+          "output": "result"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
     }
   ],
   "item_presentation": [
@@ -4933,6 +5445,256 @@
       "category": "magic-items",
       "id": "potion-of-healing",
       "icon_ref": "loot:10:0"
+    },
+    {
+      "category": "equipment",
+      "id": "chest",
+      "icon_ref": "loot:14:14"
+    },
+    {
+      "category": "equipment",
+      "id": "pouch",
+      "icon_ref": "loot:17:20"
+    },
+    {
+      "category": "equipment",
+      "id": "spellbook",
+      "icon_ref": "loot:17:18"
+    },
+    {
+      "category": "equipment",
+      "id": "longsword",
+      "icon_ref": "loot:0:0"
+    },
+    {
+      "category": "equipment",
+      "id": "battleaxe",
+      "icon_ref": "loot:0:25"
+    },
+    {
+      "category": "equipment",
+      "id": "crystal",
+      "icon_ref": "loot:15:13"
+    },
+    {
+      "category": "equipment",
+      "id": "amulet",
+      "icon_ref": "loot:13:11"
+    },
+    {
+      "category": "equipment",
+      "id": "prayer-book",
+      "icon_ref": "loot:17:17"
+    },
+    {
+      "category": "equipment",
+      "id": "spyglass",
+      "icon_ref": "loot:17:29"
+    },
+    {
+      "category": "equipment",
+      "id": "component-pouch",
+      "icon_ref": "loot:17:27"
+    },
+    {
+      "category": "equipment",
+      "id": "wand",
+      "icon_ref": "theme:wand"
+    },
+    {
+      "category": "equipment",
+      "id": "burglars-pack",
+      "icon_ref": "texture:res://gameplay/reference_backpack.png"
+    },
+    {
+      "category": "equipment",
+      "id": "dungeoneers-pack",
+      "icon_ref": "texture:res://gameplay/reference_backpack.png"
+    },
+    {
+      "category": "equipment",
+      "id": "entertainers-pack",
+      "icon_ref": "texture:res://gameplay/reference_backpack.png"
+    },
+    {
+      "category": "equipment",
+      "id": "explorers-pack",
+      "icon_ref": "texture:res://gameplay/reference_backpack.png"
+    },
+    {
+      "category": "equipment",
+      "id": "priests-pack",
+      "icon_ref": "texture:res://gameplay/reference_backpack.png"
+    },
+    {
+      "category": "equipment",
+      "id": "scholars-pack",
+      "icon_ref": "texture:res://gameplay/reference_backpack.png"
+    },
+    {
+      "category": "equipment",
+      "id": "diplomats-pack",
+      "icon_ref": "loot:14:14"
+    },
+    {
+      "category": "magic-items",
+      "id": "spell-scroll-cantrip",
+      "icon_ref": "loot:11:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "spell-scroll-1st",
+      "icon_ref": "loot:11:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "spell-scroll-2nd",
+      "icon_ref": "loot:11:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "spell-scroll-3rd",
+      "icon_ref": "loot:11:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "spell-scroll-4th",
+      "icon_ref": "loot:11:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "spell-scroll-5th",
+      "icon_ref": "loot:11:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "spell-scroll-6th",
+      "icon_ref": "loot:11:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "spell-scroll-7th",
+      "icon_ref": "loot:11:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "spell-scroll-8th",
+      "icon_ref": "loot:11:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "spell-scroll-9th",
+      "icon_ref": "loot:11:0"
+    },
+    {
+      "category": "magic-items",
+      "id": "ring-of-protection",
+      "icon_ref": "loot:9:1"
+    },
+    {
+      "category": "magic-items",
+      "id": "gauntlets-of-ogre-power",
+      "icon_ref": "loot:6:6"
+    },
+    {
+      "category": "magic-items",
+      "id": "elemental-gem-air",
+      "icon_ref": "loot:14:2"
+    },
+    {
+      "category": "magic-items",
+      "id": "elemental-gem-earth",
+      "icon_ref": "loot:14:1"
+    },
+    {
+      "category": "magic-items",
+      "id": "elemental-gem-fire",
+      "icon_ref": "loot:14:6"
+    },
+    {
+      "category": "magic-items",
+      "id": "elemental-gem-water",
+      "icon_ref": "loot:14:5"
+    },
+    {
+      "category": "magic-items",
+      "id": "flame-tongue",
+      "icon_ref": "loot:0:19"
+    },
+    {
+      "category": "magic-items",
+      "id": "frost-brand",
+      "icon_ref": "loot:0:5"
+    },
+    {
+      "category": "magic-items",
+      "id": "wand-of-magic-detection",
+      "icon_ref": "loot:2:3"
+    },
+    {
+      "category": "magic-items",
+      "id": "wand-of-magic-missiles",
+      "icon_ref": "loot:2:24"
+    },
+    {
+      "category": "magic-items",
+      "id": "wand-of-secrets",
+      "icon_ref": "theme:wand"
+    },
+    {
+      "category": "magic-items",
+      "id": "manual-of-bodily-health",
+      "icon_ref": "loot:17:17"
+    },
+    {
+      "category": "magic-items",
+      "id": "manual-of-gainful-exercise",
+      "icon_ref": "loot:17:17"
+    },
+    {
+      "category": "magic-items",
+      "id": "manual-of-golems",
+      "icon_ref": "loot:17:17"
+    },
+    {
+      "category": "magic-items",
+      "id": "manual-of-golems-clay",
+      "icon_ref": "loot:17:17"
+    },
+    {
+      "category": "magic-items",
+      "id": "manual-of-golems-flesh",
+      "icon_ref": "loot:17:17"
+    },
+    {
+      "category": "magic-items",
+      "id": "manual-of-golems-iron",
+      "icon_ref": "loot:17:17"
+    },
+    {
+      "category": "magic-items",
+      "id": "manual-of-golems-stone",
+      "icon_ref": "loot:17:17"
+    },
+    {
+      "category": "magic-items",
+      "id": "manual-of-quickness-of-action",
+      "icon_ref": "loot:17:17"
+    },
+    {
+      "category": "magic-items",
+      "id": "tome-of-clear-thought",
+      "icon_ref": "loot:17:17"
+    },
+    {
+      "category": "magic-items",
+      "id": "tome-of-leadership-and-influence",
+      "icon_ref": "loot:17:17"
+    },
+    {
+      "category": "magic-items",
+      "id": "tome-of-understanding",
+      "icon_ref": "loot:17:17"
     }
   ]
 }

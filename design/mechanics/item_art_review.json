@@ -101,22 +101,22 @@
     "category": "equipment",
     "id": "lantern-bullseye",
     "icon_ref": "",
-    "status": "needs_art_review",
-    "detail": "Atlas lantern must be checked for the directional bullseye lens."
+    "status": "unsuitable",
+    "detail": "The lantern cells show glazed side panels without the directional bullseye lens."
   },
   {
     "category": "equipment",
     "id": "lantern-hooded",
     "icon_ref": "",
-    "status": "needs_art_review",
-    "detail": "Atlas lantern must be checked for the closing hood."
+    "status": "unsuitable",
+    "detail": "The inspected lantern cells do not depict a closing hood."
   },
   {
     "category": "equipment",
     "id": "rations-1-day",
     "icon_ref": "",
-    "status": "needs_art_review",
-    "detail": "Food atlas candidates need a selection suitable for an adventuring ration pack."
+    "status": "unsuitable",
+    "detail": "The food row lacks a recognizable dry travel ration pack."
   },
   {
     "category": "equipment",
@@ -124,5 +124,383 @@
     "icon_ref": "",
     "status": "unsuitable",
     "detail": "The inspected plate-armour cell depicts metal plates and is unsuitable for leather armour."
+  },
+  {
+    "category": "equipment",
+    "id": "chest",
+    "icon_ref": "loot:14:14",
+    "status": "valid",
+    "detail": "Lidded wooden chest with metal bands."
+  },
+  {
+    "category": "equipment",
+    "id": "pouch",
+    "icon_ref": "loot:17:20",
+    "status": "valid",
+    "detail": "Brown flap pouch."
+  },
+  {
+    "category": "equipment",
+    "id": "spellbook",
+    "icon_ref": "loot:17:18",
+    "status": "valid",
+    "detail": "Bound decorative book."
+  },
+  {
+    "category": "equipment",
+    "id": "longsword",
+    "icon_ref": "loot:0:0",
+    "status": "valid",
+    "detail": "Straight double-edged blade with crossguard."
+  },
+  {
+    "category": "equipment",
+    "id": "battleaxe",
+    "icon_ref": "loot:0:25",
+    "status": "valid",
+    "detail": "Broad double-headed axe with a wooden haft."
+  },
+  {
+    "category": "equipment",
+    "id": "crystal",
+    "icon_ref": "loot:15:13",
+    "status": "valid",
+    "detail": "Unmounted pale crystal cluster."
+  },
+  {
+    "category": "equipment",
+    "id": "amulet",
+    "icon_ref": "loot:13:11",
+    "status": "valid",
+    "detail": "Worked pendant with embossed symbol."
+  },
+  {
+    "category": "equipment",
+    "id": "prayer-book",
+    "icon_ref": "loot:17:17",
+    "status": "valid",
+    "detail": "Bound volume with visible clasp."
+  },
+  {
+    "category": "equipment",
+    "id": "spyglass",
+    "icon_ref": "loot:17:29",
+    "status": "valid",
+    "detail": "Brass optical tube with a dark opening."
+  },
+  {
+    "category": "equipment",
+    "id": "component-pouch",
+    "icon_ref": "loot:17:27",
+    "status": "valid",
+    "detail": "Visible buckled belt pouches."
+  },
+  {
+    "category": "equipment",
+    "id": "wand",
+    "icon_ref": "theme:wand",
+    "status": "valid",
+    "detail": "Registered gold wand glyph."
+  },
+  {
+    "category": "equipment",
+    "id": "burglars-pack",
+    "icon_ref": "texture:res://gameplay/reference_backpack.png",
+    "status": "valid",
+    "detail": "Approved backpack texture depicts the container listed in the pinned pack contents."
+  },
+  {
+    "category": "equipment",
+    "id": "dungeoneers-pack",
+    "icon_ref": "texture:res://gameplay/reference_backpack.png",
+    "status": "valid",
+    "detail": "Approved backpack texture depicts the container listed in the pinned pack contents."
+  },
+  {
+    "category": "equipment",
+    "id": "entertainers-pack",
+    "icon_ref": "texture:res://gameplay/reference_backpack.png",
+    "status": "valid",
+    "detail": "Approved backpack texture depicts the container listed in the pinned pack contents."
+  },
+  {
+    "category": "equipment",
+    "id": "explorers-pack",
+    "icon_ref": "texture:res://gameplay/reference_backpack.png",
+    "status": "valid",
+    "detail": "Approved backpack texture depicts the container listed in the pinned pack contents."
+  },
+  {
+    "category": "equipment",
+    "id": "priests-pack",
+    "icon_ref": "texture:res://gameplay/reference_backpack.png",
+    "status": "valid",
+    "detail": "Approved backpack texture depicts the container listed in the pinned pack contents."
+  },
+  {
+    "category": "equipment",
+    "id": "scholars-pack",
+    "icon_ref": "texture:res://gameplay/reference_backpack.png",
+    "status": "valid",
+    "detail": "Approved backpack texture depicts the container listed in the pinned pack contents."
+  },
+  {
+    "category": "equipment",
+    "id": "diplomats-pack",
+    "icon_ref": "loot:14:14",
+    "status": "valid",
+    "detail": "Chest depicts the container listed in the pinned pack contents."
+  },
+  {
+    "category": "magic-items",
+    "id": "spell-scroll-cantrip",
+    "icon_ref": "loot:11:0",
+    "status": "valid",
+    "detail": "Same reviewed written-parchment cell as the generic spell scroll. Rarity is represented by the canonical identity."
+  },
+  {
+    "category": "magic-items",
+    "id": "spell-scroll-1st",
+    "icon_ref": "loot:11:0",
+    "status": "valid",
+    "detail": "Same reviewed written-parchment cell as the generic spell scroll. Rarity is represented by the canonical identity."
+  },
+  {
+    "category": "magic-items",
+    "id": "spell-scroll-2nd",
+    "icon_ref": "loot:11:0",
+    "status": "valid",
+    "detail": "Same reviewed written-parchment cell as the generic spell scroll. Rarity is represented by the canonical identity."
+  },
+  {
+    "category": "magic-items",
+    "id": "spell-scroll-3rd",
+    "icon_ref": "loot:11:0",
+    "status": "valid",
+    "detail": "Same reviewed written-parchment cell as the generic spell scroll. Rarity is represented by the canonical identity."
+  },
+  {
+    "category": "magic-items",
+    "id": "spell-scroll-4th",
+    "icon_ref": "loot:11:0",
+    "status": "valid",
+    "detail": "Same reviewed written-parchment cell as the generic spell scroll. Rarity is represented by the canonical identity."
+  },
+  {
+    "category": "magic-items",
+    "id": "spell-scroll-5th",
+    "icon_ref": "loot:11:0",
+    "status": "valid",
+    "detail": "Same reviewed written-parchment cell as the generic spell scroll. Rarity is represented by the canonical identity."
+  },
+  {
+    "category": "magic-items",
+    "id": "spell-scroll-6th",
+    "icon_ref": "loot:11:0",
+    "status": "valid",
+    "detail": "Same reviewed written-parchment cell as the generic spell scroll. Rarity is represented by the canonical identity."
+  },
+  {
+    "category": "magic-items",
+    "id": "spell-scroll-7th",
+    "icon_ref": "loot:11:0",
+    "status": "valid",
+    "detail": "Same reviewed written-parchment cell as the generic spell scroll. Rarity is represented by the canonical identity."
+  },
+  {
+    "category": "magic-items",
+    "id": "spell-scroll-8th",
+    "icon_ref": "loot:11:0",
+    "status": "valid",
+    "detail": "Same reviewed written-parchment cell as the generic spell scroll. Rarity is represented by the canonical identity."
+  },
+  {
+    "category": "magic-items",
+    "id": "spell-scroll-9th",
+    "icon_ref": "loot:11:0",
+    "status": "valid",
+    "detail": "Same reviewed written-parchment cell as the generic spell scroll. Rarity is represented by the canonical identity."
+  },
+  {
+    "category": "magic-items",
+    "id": "ring-of-protection",
+    "icon_ref": "loot:9:1",
+    "status": "valid",
+    "detail": "Gold ring with raised bezel; the written record specifies no alternate appearance."
+  },
+  {
+    "category": "magic-items",
+    "id": "gauntlets-of-ogre-power",
+    "icon_ref": "loot:6:6",
+    "status": "valid",
+    "detail": "Gold articulated gauntlets."
+  },
+  {
+    "category": "magic-items",
+    "id": "elemental-gem-air",
+    "icon_ref": "loot:14:2",
+    "status": "valid",
+    "detail": "Faceted blue gem matches the source color."
+  },
+  {
+    "category": "magic-items",
+    "id": "elemental-gem-earth",
+    "icon_ref": "loot:14:1",
+    "status": "valid",
+    "detail": "Faceted yellow gem matches the source color."
+  },
+  {
+    "category": "magic-items",
+    "id": "elemental-gem-fire",
+    "icon_ref": "loot:14:6",
+    "status": "valid",
+    "detail": "Faceted red gem matches the source color."
+  },
+  {
+    "category": "magic-items",
+    "id": "elemental-gem-water",
+    "icon_ref": "loot:14:5",
+    "status": "valid",
+    "detail": "Faceted green gem matches the source color."
+  },
+  {
+    "category": "magic-items",
+    "id": "flame-tongue",
+    "icon_ref": "loot:0:19",
+    "status": "valid",
+    "detail": "Orange flames surround a sword blade."
+  },
+  {
+    "category": "magic-items",
+    "id": "frost-brand",
+    "icon_ref": "loot:0:5",
+    "status": "valid",
+    "detail": "Cold-blue luminous sword blade."
+  },
+  {
+    "category": "magic-items",
+    "id": "wand-of-magic-detection",
+    "icon_ref": "loot:2:3",
+    "status": "valid",
+    "detail": "Slender gold-headed wand."
+  },
+  {
+    "category": "magic-items",
+    "id": "wand-of-magic-missiles",
+    "icon_ref": "loot:2:24",
+    "status": "valid",
+    "detail": "Slender violet glowing wand."
+  },
+  {
+    "category": "magic-items",
+    "id": "wand-of-secrets",
+    "icon_ref": "theme:wand",
+    "status": "valid",
+    "detail": "Recognizable wand glyph; the written record specifies no alternate appearance."
+  },
+  {
+    "category": "magic-items",
+    "id": "manual-of-bodily-health",
+    "icon_ref": "loot:17:17",
+    "status": "valid",
+    "detail": "Clasped bound volume matches the pinned book description."
+  },
+  {
+    "category": "magic-items",
+    "id": "manual-of-gainful-exercise",
+    "icon_ref": "loot:17:17",
+    "status": "valid",
+    "detail": "Clasped bound volume matches the pinned book description."
+  },
+  {
+    "category": "magic-items",
+    "id": "manual-of-golems",
+    "icon_ref": "loot:17:17",
+    "status": "valid",
+    "detail": "Clasped bound volume matches the pinned book description."
+  },
+  {
+    "category": "magic-items",
+    "id": "manual-of-golems-clay",
+    "icon_ref": "loot:17:17",
+    "status": "valid",
+    "detail": "Clasped bound volume matches the pinned book description."
+  },
+  {
+    "category": "magic-items",
+    "id": "manual-of-golems-flesh",
+    "icon_ref": "loot:17:17",
+    "status": "valid",
+    "detail": "Clasped bound volume matches the pinned book description."
+  },
+  {
+    "category": "magic-items",
+    "id": "manual-of-golems-iron",
+    "icon_ref": "loot:17:17",
+    "status": "valid",
+    "detail": "Clasped bound volume matches the pinned book description."
+  },
+  {
+    "category": "magic-items",
+    "id": "manual-of-golems-stone",
+    "icon_ref": "loot:17:17",
+    "status": "valid",
+    "detail": "Clasped bound volume matches the pinned book description."
+  },
+  {
+    "category": "magic-items",
+    "id": "manual-of-quickness-of-action",
+    "icon_ref": "loot:17:17",
+    "status": "valid",
+    "detail": "Clasped bound volume matches the pinned book description."
+  },
+  {
+    "category": "magic-items",
+    "id": "tome-of-clear-thought",
+    "icon_ref": "loot:17:17",
+    "status": "valid",
+    "detail": "Clasped bound volume matches the pinned book description."
+  },
+  {
+    "category": "magic-items",
+    "id": "tome-of-leadership-and-influence",
+    "icon_ref": "loot:17:17",
+    "status": "valid",
+    "detail": "Clasped bound volume matches the pinned book description."
+  },
+  {
+    "category": "magic-items",
+    "id": "tome-of-understanding",
+    "icon_ref": "loot:17:17",
+    "status": "valid",
+    "detail": "Clasped bound volume matches the pinned book description."
+  },
+  {
+    "category": "equipment",
+    "id": "net",
+    "icon_ref": "",
+    "status": "unsuitable",
+    "detail": "The inspected atlas does not contain a recognizable mesh weapon."
+  },
+  {
+    "category": "equipment",
+    "id": "trident",
+    "icon_ref": "",
+    "status": "unsuitable",
+    "detail": "The weapon row lacks a verified three-pronged weapon."
+  },
+  {
+    "category": "magic-items",
+    "id": "lantern-of-revealing",
+    "icon_ref": "",
+    "status": "unsuitable",
+    "detail": "The written item is a hooded lantern. The inspected lantern cells lack a closing hood."
+  },
+  {
+    "category": "magic-items",
+    "id": "winged-boots",
+    "icon_ref": "",
+    "status": "unsuitable",
+    "detail": "The inspected boot row lacks wings."
   }
 ]

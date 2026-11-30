@@ -42,6 +42,8 @@ M04 Step 3 adds pinned ground movement, rest recovery, Healer's Kit stabilizatio
 
 M04 Step 3 reviewed rule-authoring batch is closed. Daily food and water, Lay on Hands touch and cures, forced march, and ordinary object costs compile and pass targeted Godot fixtures. The next map work is Step 4 features. Complete-build effects and settlement remain with the prescribed later stages.
 
+M04 Steps 4–6 reviewed batches are recorded in the build log. The verified feature projections and coverage checks pass. Reviewed icon mappings increased to 64. The ledgers retain 429 missing feature mechanics, 536 unmapped icon candidates and eight unsuitable candidates. M04 stays open.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 Changed files: PROJECT_BRAIN.md, HANDOFF.md, TESTING.md, docs/brain/current-work.md, docs/mechanical-restructure/04-equipment-and-rules.md, design/mechanics/catalogue.json, design/tools/build_mechanics_catalogue.py, game/data/mechanics_catalogue.db, game/data/mechanics_catalogue.sha256, game/persistence/noncombat_store.gd, game/rules/mechanical_executor.gd, game/turns/turn_resolver.gd and game/tests/noncombat_smoke.gd.

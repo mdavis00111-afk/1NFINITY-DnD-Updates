@@ -5,12 +5,12 @@ ability-scores,dex,DEX,srd51-2018-r2,reference_only,Identity or source reference
 ability-scores,int,INT,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
 ability-scores,str,STR,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
 ability-scores,wis,WIS,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
-backgrounds,acolyte,Acolyte,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-backgrounds,criminal,Criminal,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-backgrounds,folk-hero,Folk Hero,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-backgrounds,noble,Noble,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-backgrounds,sage,Sage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-backgrounds,soldier,Soldier,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+backgrounds,acolyte,Acolyte,srd51-2018-r2,reference_only,"Pinned background identity, grants and narrative feature are source references. Choice generation and contextual outcomes require verified M06/M07 inputs."
+backgrounds,criminal,Criminal,srd51-2018-r2,reference_only,"Pinned background identity, grants and narrative feature are source references. Choice generation and contextual outcomes require verified M06/M07 inputs."
+backgrounds,folk-hero,Folk Hero,srd51-2018-r2,reference_only,"Pinned background identity, grants and narrative feature are source references. Choice generation and contextual outcomes require verified M06/M07 inputs."
+backgrounds,noble,Noble,srd51-2018-r2,reference_only,"Pinned background identity, grants and narrative feature are source references. Choice generation and contextual outcomes require verified M06/M07 inputs."
+backgrounds,sage,Sage,srd51-2018-r2,reference_only,"Pinned background identity, grants and narrative feature are source references. Choice generation and contextual outcomes require verified M06/M07 inputs."
+backgrounds,soldier,Soldier,srd51-2018-r2,reference_only,"Pinned background identity, grants and narrative feature are source references. Choice generation and contextual outcomes require verified M06/M07 inputs."
 classes,barbarian,Barbarian,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
 classes,bard,Bard,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
 classes,cleric,Cleric,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
@@ -23,7 +23,7 @@ classes,rogue,Rogue,srd51-2018-r2,reference_only,Identity or source reference us
 classes,sorcerer,Sorcerer,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
 classes,warlock,Warlock,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
 classes,wizard,Wizard,srd51-2018-r2,reference_only,Identity or source reference used by existing character rules. Individual mechanical effects require separate executable coverage.
-feats,grappler,Grappler,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+feats,grappler,Grappler,srd51-2018-r2,supported,Compiled grappler projection. Caller binds verified feature grant and context. Grappler restraint and vertical/liquid movement follow later state contracts.
 features,action-surge-1-use,Action Surge (1 use),srd51-2018-r2,supported,"Action gain, fighter-level limits, once-per-turn usage and short/long-rest reset projection."
 features,action-surge-2-uses,Action Surge (2 uses),srd51-2018-r2,supported,"Action gain, fighter-level limits, once-per-turn usage and short/long-rest reset projection."
 features,additional-fighting-style,Additional Fighting Style,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
@@ -197,7 +197,7 @@ features,extra-attack-1,Extra Attack,srd51-2018-r2,missing_mechanics,No reviewed
 features,extra-attack-2,Extra Attack (2),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,extra-attack-3,Extra Attack (3),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,fast-hands,Fast Hands,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-features,fast-movement,Fast Movement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fast-movement,Fast Movement,srd51-2018-r2,supported,Compiled feature_speed projection from pinned RAW. Caller binds verified feature grant and context.
 features,favored-enemy-1-type,Favored Enemy (1 type),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,favored-enemy-2-types,Favored Enemy (2 types),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,favored-enemy-3-enemies,Favored Enemy (3 enemies),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
@@ -218,7 +218,7 @@ features,fighter-fighting-style-dueling,Fighting Style: Dueling,srd51-2018-r2,mi
 features,fighter-fighting-style-great-weapon-fighting,Fighting Style: Great Weapon Fighting,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,fighter-fighting-style-protection,Fighting Style: Protection,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,fighter-fighting-style-two-weapon-fighting,Fighting Style: Two-Weapon Fighting,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-features,fighting-style-defense,Fighting Style: Defense,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,fighting-style-defense,Fighting Style: Defense,srd51-2018-r2,supported,Compiled feature_ac projection from pinned RAW. Caller binds verified feature grant and context.
 features,fighting-style-dueling,Fighting Style: Dueling,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,fighting-style-great-weapon-fighting,Fighting Style: Great Weapon Fighting,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,fighting-style-protection,Fighting Style: Protection,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
@@ -243,7 +243,7 @@ features,indomitable-2-uses,Indomitable (2 uses),srd51-2018-r2,missing_mechanics
 features,indomitable-3-uses,Indomitable (3 uses),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,indomitable-might,Indomitable Might,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,intimidating-presence,Intimidating Presence,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-features,jack-of-all-trades,Jack of All Trades,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,jack-of-all-trades,Jack of All Trades,srd51-2018-r2,supported,Compiled feature_check projection from pinned RAW. Caller binds verified feature grant and context.
 features,ki,Ki,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,ki-empowered-strikes,Ki Empowered Strikes,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,lay-on-hands,Lay on Hands,srd51-2018-r2,supported,Self healing and action. Other target and cure options remain open.
@@ -340,14 +340,14 @@ features,ranger-archetype-improvement-3,Ranger Archetype feature,srd51-2018-r2,m
 features,ranger-extra-attack,Extra Attack,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,ranger-fighting-style,Fighting Style,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,ranger-fighting-style-archery,Fighting Style: Archery,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-features,ranger-fighting-style-defense,Fighting Style: Defense,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,ranger-fighting-style-defense,Fighting Style: Defense,srd51-2018-r2,supported,Compiled feature_ac projection from pinned RAW. Caller binds verified feature grant and context.
 features,ranger-fighting-style-dueling,Fighting Style: Dueling,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,ranger-fighting-style-two-weapon-fighting,Fighting Style: Two-Weapon Fighting,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,ranger-lands-stride,Land's Stride,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,reckless-attack,Reckless Attack,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,relentless-rage,Relentless Rage,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,reliable-talent,Reliable Talent,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-features,remarkable-athlete,Remarkable Athlete,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,remarkable-athlete,Remarkable Athlete,srd51-2018-r2,supported,Compiled feature_check projection from pinned RAW. Caller binds verified feature grant and context.
 features,retaliation,Retaliation,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,rogue-ability-score-improvement-1,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,rogue-ability-score-improvement-2,Ability Score Improvement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
@@ -412,7 +412,7 @@ features,thiefs-reflexes,Thief's Reflexes,srd51-2018-r2,missing_mechanics,No rev
 features,thieves-cant,Thieves' Cant,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,tongue-of-the-sun-and-moon,Tongue of the Sun and Moon,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,tranquility,Tranquility,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-features,unarmored-movement-1,Unarmored Movement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+features,unarmored-movement-1,Unarmored Movement,srd51-2018-r2,supported,Compiled feature_speed projection. Caller binds verified feature grant and context. Grappler restraint and vertical/liquid movement follow later state contracts.
 features,unarmored-movement-2,Unarmored Movement,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,uncanny-dodge,Uncanny Dodge,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 features,use-magic-device,Use Magic Device,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
@@ -576,23 +576,23 @@ traits,draconic-ancestry-green,Draconic Ancestry (Green),srd51-2018-r2,missing_m
 traits,draconic-ancestry-red,Draconic Ancestry (Red),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,draconic-ancestry-silver,Draconic Ancestry (Silver),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,draconic-ancestry-white,Draconic Ancestry (White),srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-traits,dwarven-armor-training,Dwarven Armor Training,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-traits,dwarven-combat-training,Dwarven Combat Training,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,dwarven-armor-training,Dwarven Armor Training,srd51-2018-r2,supported,Compiled feature_proficiency projection from pinned RAW. Caller binds verified feature grant and context.
+traits,dwarven-combat-training,Dwarven Combat Training,srd51-2018-r2,supported,Compiled feature_proficiency projection from pinned RAW. Caller binds verified feature grant and context.
 traits,dwarven-resilience,Dwarven Resilience,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,dwarven-toughness,Dwarven Toughness,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-traits,elf-weapon-training,Elf Weapon Training,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,elf-weapon-training,Elf Weapon Training,srd51-2018-r2,supported,Compiled feature_proficiency projection from pinned RAW. Caller binds verified feature grant and context.
 traits,extra-language,Extra Language,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,fey-ancestry,Fey Ancestry,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-traits,fleet-of-foot,Fleet of Foot,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,fleet-of-foot,Fleet of Foot,srd51-2018-r2,supported,Compiled feature_speed projection from pinned RAW. Caller binds verified feature grant and context.
 traits,gnome-cunning,Gnome Cunning,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,halfling-nimbleness,Halfling Nimbleness,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,hellish-resistance,Hellish Resistance,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,high-elf-cantrip,High Elf Cantrip,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,infernal-legacy,Infernal Legacy,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-traits,keen-senses,Keen Senses,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,keen-senses,Keen Senses,srd51-2018-r2,supported,Compiled feature_proficiency projection from pinned RAW. Caller binds verified feature grant and context.
 traits,lucky,Lucky,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,mask-of-the-wild,Mask of the Wild,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
-traits,menacing,Menacing,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
+traits,menacing,Menacing,srd51-2018-r2,supported,Compiled feature_proficiency projection from pinned RAW. Caller binds verified feature grant and context.
 traits,naturally-stealthy,Naturally Stealthy,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,relentless-endurance,Relentless Endurance,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
 traits,savage-attacks,Savage Attacks,srd51-2018-r2,missing_mechanics,No reviewed M04 executor mapping for this record.
