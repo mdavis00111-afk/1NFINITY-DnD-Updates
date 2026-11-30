@@ -2,7 +2,7 @@
 
 ## Development chat kickoff
 
-Documentation only, based on `797eeb5`. Use the reusable prompt in NEXT_CHAT.md for the lead and scoped workstream chats. Once the owner agrees the scope and says “build it”, the assigned chat carries it through verification, the approved live updater and the Git handoff, subject to explicit holds. The current live manifest identifies v0.0.54 as a portrait metadata release. The established gameplay relay remains the development baseline. Live Gemini testing is on hold until the owner explicitly resumes it. The artwork handoff in AGENTS.md and NEXT_CHAT.md specifies how to find, verify and commit original image files within an existing workstream.
+Documentation only, based on `797eeb5`. Use the reusable prompt in NEXT_CHAT.md for the lead and scoped workstream chats. Once the owner agrees the scope and says “build it”, the assigned chat starts the work with tools in that reply and carries it through verification, the approved live updater and the Git handoff, subject to explicit holds. The current live manifest identifies v0.0.54 as a portrait metadata release. The established gameplay relay remains the development baseline. Live Gemini testing is on hold until the owner explicitly resumes it. The artwork handoff in AGENTS.md and NEXT_CHAT.md specifies how to find, verify and commit original image files within an existing workstream.
 
 ## Portrait species audit — source verified
 
