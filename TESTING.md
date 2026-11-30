@@ -4,7 +4,7 @@
 
 Private turn log evidence: the ale turn ended at a 3 cp quote with no payment input. The following fight included two NPC discovery stubs that were dropped while the encounter still referenced them. A prior trace showed a definitive unaffordable debit repeatedly queued for retry.
 
-Godot 4.7.2 headless syntax checks passed on all five changed scripts, and the startup check passed. Eleven local assertions covered exact copper, gold change for copper and silver, insufficient funds, exact-only transfers, input preservation, punctuation-only input, and validated distinct actors from the two proposed NPC stubs. Native GUI interaction, provider interpretation and live-save recovery are owner acceptance checks. No live Gemini request was made.
+Godot 4.7.2 headless syntax checks passed on all five changed scripts, and the startup check passed. Eleven local assertions covered exact copper, gold change for copper and silver, insufficient funds, exact-only transfers, input preservation, punctuation-only input, and validated distinct actors from the two proposed NPC stubs. The public v0.0.57 manifest matches all 603 source blobs at `c700113b1203a0b306ffc3c0fa74d5015a6ace46`. The five changed scripts and both version stamps match their public download hashes. Native GUI interaction, provider interpretation and live-save recovery are owner acceptance checks. No live Gemini request was made.
 
 ## v0.0.56 Gemini content threshold label
 
