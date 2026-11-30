@@ -1,5 +1,5 @@
 PRAGMA foreign_keys = ON;
-PRAGMA user_version = 3;
+PRAGMA user_version = 4;
 CREATE TABLE bundle_meta (
   key TEXT PRIMARY KEY NOT NULL,
   value TEXT NOT NULL
@@ -67,5 +67,11 @@ CREATE TABLE item_presentation (
 
 CREATE TABLE equipment_profile (
   record_key TEXT PRIMARY KEY NOT NULL REFERENCES record(record_key),
+  parameters_json TEXT NOT NULL CHECK (json_valid(parameters_json) AND json_type(parameters_json) = 'object')
+) WITHOUT ROWID;
+
+CREATE TABLE attack_parameter (
+  family TEXT PRIMARY KEY NOT NULL,
+  record_key TEXT NOT NULL REFERENCES record(record_key),
   parameters_json TEXT NOT NULL CHECK (json_valid(parameters_json) AND json_type(parameters_json) = 'object')
 ) WITHOUT ROWID;

@@ -800,7 +800,8 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 		if selected!=null and selected!="equipped":
 			return {"ok":false,"code":"ineligible","error":"The combatant does not have that weapon equipped."}
 		var strength=int(mods["str"])
-		var unarmed_spec={"modifier":strength+proficiency,"advantage":false,"disadvantage":false,"count":0,"sides":0,"damage_modifier":1+strength,"damage_type":"bludgeoning","resistant":false,"vulnerable":false,"immune":false}
+		var unarmed = preload("res://rules/mechanics_catalogue.gd").attack_parameters("unarmed")
+		var unarmed_spec={"modifier":strength+proficiency,"advantage":false,"disadvantage":actor.get("equipment",{}).get("armor_penalty",false),"count":0,"sides":0,"damage_modifier":int(unarmed.get("damage_base",1))+strength,"damage_type":str(unarmed.get("damage_type","bludgeoning")),"resistant":false,"vulnerable":false,"immune":false}
 		return _apply_encounter_attack(ctx,a,unarmed_spec,"player","Unarmed strike")
 	var catalog=preload("res://persistence/item_catalog.gd").new()
 	if weapon.is_empty() or row["condition"] in ["damaged","broken"]:
@@ -838,7 +839,13 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 		if weapon.get("weapon_range")!="Melee" or not weapon.get("properties") is Array:
 			return fail("This attack requires a supported melee weapon.")
 		properties=weapon["properties"].map(func(p): return p.get("index",""))
-	if "special" in properties or ("heavy" in properties and actor.get("size","").to_lower() in ["small","tiny"]):
+	if "special" in properties:
+		return fail("Weapon requires additional combat rules.")
+	if "two-handed" in properties and row["grip"]!="two_handed":
+		return fail("Weapon requires two hands.")
+	var attack_rules = preload("res://rules/mechanics_catalogue.gd").attack_parameters("weapon")
+	var heavy_disadvantage = "heavy" in properties and actor.get("size","").to_lower() in attack_rules.get("heavy_disadvantage_sizes",["small","tiny"])
+	if "ammunition" in properties:
 		return fail("Weapon requires additional combat rules.")
 	var profs=actor.get("proficiency_ids",[])
 	if not profs is Array or not DTO.whole(mods.get("dex"),-5,10):
@@ -868,7 +875,7 @@ func encounter_attack(id: String,request: Dictionary) -> Dictionary:
 				proficient=proficient or sheet.get("stat_block",{}).get("actions",[]).any(func(action): return str(action.get("name","")).nocasecmp_to(row["name"])==0)
 	if dice.size()!=2 or not dice[0].is_valid_int() or not dice[1].is_valid_int():
 		return fail("Unsupported weapon damage.")
-	var spec={"modifier":mod+attack_bonus+(proficiency if proficient else 0),"advantage":false,"disadvantage":false,"count":int(dice[0]),"sides":int(dice[1]),"damage_modifier":mod+damage_bonus,"damage_type":dtype,"resistant":false,"vulnerable":false,"immune":false}
+	var spec={"modifier":mod+attack_bonus+(proficiency if proficient else 0),"advantage":false,"disadvantage":heavy_disadvantage or (actor.get("equipment",{}).get("armor_penalty",false) and (mod==int(mods["str"]) or mod==int(mods["dex"]))),"count":int(dice[0]),"sides":int(dice[1]),"damage_modifier":mod+damage_bonus,"damage_type":dtype,"resistant":false,"vulnerable":false,"immune":false}
 	return _apply_encounter_attack(ctx,a,spec,"player",row["name"])
 
 func encounter_resolved_attack(id: String,request: Dictionary,spec: Dictionary) -> Dictionary:

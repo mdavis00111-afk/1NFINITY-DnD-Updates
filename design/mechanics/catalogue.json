@@ -279,6 +279,11 @@
       "key": "equipment-shield",
       "category": "equipment",
       "id": "shield"
+    },
+    {
+      "key": "making-an-attack",
+      "category": "rule-sections",
+      "id": "making-an-attack"
     }
   ],
   "records": [
@@ -1192,6 +1197,22 @@
       "kind": "reference",
       "coverage": "contextual",
       "raw": "equipment-shield",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [],
+      "active": true,
+      "operations": [],
+      "receipt": {}
+    },
+    {
+      "category": "rule-sections",
+      "id": "making-an-attack",
+      "revision": 1,
+      "name": "Making an Attack",
+      "kind": "reference",
+      "coverage": "contextual",
+      "raw": "making-an-attack",
       "rules": [],
       "inputs": {},
       "requires": [],
@@ -2619,5 +2640,23 @@
         "weight": 6
       }
     }
-  ]
+  ],
+  "attack_parameters": {
+    "unarmed": {
+      "damage_base": 1,
+      "damage_type": "bludgeoning",
+      "reach_feet": 5,
+      "ability": "str",
+      "proficient": true
+    },
+    "weapon": {
+      "melee_ability": "str",
+      "ranged_ability": "dex",
+      "reach_bonus_feet": 5,
+      "heavy_disadvantage_sizes": [
+        "small",
+        "tiny"
+      ]
+    }
+  }
 }

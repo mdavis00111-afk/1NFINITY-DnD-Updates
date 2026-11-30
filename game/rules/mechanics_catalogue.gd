@@ -6,7 +6,7 @@ const CAT = preload("res://rules/catalog.gd")
 const TRACE = preload("res://systems/turn_trace.gd")
 const DATABASE = "res://data/mechanics_catalogue.db"
 const DIGEST = "res://data/mechanics_catalogue.sha256"
-const SCHEMA_VERSION = 3
+const SCHEMA_VERSION = 4
 const FORMAT = "mechanics-v1"
 
 static var bundle: Dictionary = {}
@@ -27,11 +27,12 @@ static func load_bundle() -> Dictionary:
 		SQL.stmt("SELECT * FROM receipt_field ORDER BY record_key,field"),
 		SQL.stmt("SELECT catalog_category,catalog_id,icon_ref FROM item_presentation WHERE ruleset=? AND catalog_revision=?",[CAT.RULESET,CAT.REVISION]),
 		SQL.stmt("SELECT record_key,parameters_json FROM equipment_profile"),
+		SQL.stmt("SELECT family,parameters_json FROM attack_parameter"),
 	], true)
 	if not response.get("ok",false):
 		return {"ok":false,"code":"catalogue_read","error":response.get("error","Mechanical catalogue could not be read.")}
 	var rows: Array = response.get("results",[])
-	if rows.size()!=9 or rows[0].size()!=1 or str(rows[0][0].get("user_version",""))!=str(SCHEMA_VERSION):
+	if rows.size()!=10 or rows[0].size()!=1 or str(rows[0][0].get("user_version",""))!=str(SCHEMA_VERSION):
 		return {"ok":false,"code":"catalogue_schema","error":"Mechanical catalogue schema is unsupported."}
 	var metadata = {}
 	for row in rows[1]:
@@ -73,7 +74,13 @@ static func load_bundle() -> Dictionary:
 		if not parameters is Dictionary:
 			return {"ok":false,"code":"catalogue_schema","error":"Invalid equipment parameters."}
 		equipment[row["record_key"]]=parameters
-	bundle={"records":records,"active":active,"icons":icons,"equipment":equipment}
+	var attacks = {}
+	for row in rows[9]:
+		var parameters = JSON.parse_string(row["parameters_json"])
+		if not parameters is Dictionary:
+			return {"ok":false,"code":"catalogue_schema","error":"Invalid attack parameters."}
+		attacks[row["family"]]=parameters
+	bundle={"records":records,"active":active,"icons":icons,"equipment":equipment,"attacks":attacks}
 	return {"ok":true}
 
 static func lookup(category: String,id: String,revision: int = 0,campaign_database: String = "") -> Dictionary:
@@ -102,3 +109,8 @@ static func equipment_parameters(id: String) -> Dictionary:
 		return {}
 	var key = bundle["active"].get(["equipment",id],"")
 	return bundle["equipment"].get(key,{}).duplicate(true)
+
+static func attack_parameters(family: String) -> Dictionary:
+	if not load_bundle().get("ok",false):
+		return {}
+	return bundle["attacks"].get(family,{}).duplicate(true)

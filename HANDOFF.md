@@ -1,5 +1,9 @@
 # Active development handoff
 
+## M04 checkpoint C — source only
+
+ChatGPT lead / GitHub connector; base `76a85756995db85889c92a1caf79accfb4923015`. M04 C: SQL unarmed and weapon attack parameters linked to making-an-attack; ordinary unarmed damage, heavy weapon disadvantage, armour nonproficiency disadvantage and two-handed grip checks routed through existing attack settlement. Ranged/throwing and special weapons remain gated; verified distance, cover, ammunition and atomic debit still required. No compilation/native tests; schema v4 requires DB/digest rebuild. Coordination reconciliation pending. Live v0.0.61 unchanged.
+
 ## M04 checkpoint B — source only
 
 ChatGPT lead / GitHub connector; base `a01d4141a82fd3d115473f29070176b74bd1ad4a`. M04 checkpoint B: existing melee attack and armour/shield AC projections read reviewed SQL parameters after canonical verification, retaining legacy fallback, custom definitions and existing transaction boundaries. Compiler compares parameters against pinned RAW payload. Source only; no compilation or native tests. Unarmed, ranged/ammunition, restrictions, resources and icons remain open; rebuild DB/digest before testing. Changed: game/persistence/{gameplay_session,noncombat_store}.gd, design/tools/build_mechanics_catalogue.py, PROJECT_BRAIN.md, HANDOFF.md, docs/brain/current-work.md. Coordination reconciliation pending. Live v0.0.61 unchanged.

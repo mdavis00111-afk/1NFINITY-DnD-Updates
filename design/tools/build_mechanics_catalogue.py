@@ -139,7 +139,7 @@ def add_record(db, row, sources):
 
 def compile_catalogue(source, target):
     data = json.loads(source.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
-    fields(data, "sources records item_presentation equipment_profiles")
+    fields(data, "sources records item_presentation equipment_profiles attack_parameters")
     raw_bytes = gzip.decompress(RULES.read_bytes())
     schema = (DESIGN / "schema.sql").read_text(encoding="utf-8")
     with closing(sqlite3.connect(":memory:")) as raw, closing(sqlite3.connect(target)) as db, db:
@@ -166,6 +166,10 @@ def compile_catalogue(source, target):
                 add_record(db, row, sources)
             except (ValueError, TypeError, sqlite3.IntegrityError) as exc:
                 raise ValueError(f"{row['category']}/{row['id']}: {exc}") from exc
+        fields(data["attack_parameters"], "unarmed weapon")
+        for family, params in sorted(data["attack_parameters"].items()):
+            db.execute("INSERT INTO attack_parameter VALUES (?,?,?)",
+                       (family, "rule-sections/making-an-attack/1", encoded(params)))
         for row in sorted(data["equipment_profiles"], key=lambda item: item["id"]):
             fields(row, "id parameters")
             entry = identifier(row["id"])
