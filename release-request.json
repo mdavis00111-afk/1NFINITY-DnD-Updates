@@ -1,6 +1,6 @@
 {
-  "version": "0.0.54",
-  "source_commit": "dd0fe4fc0be1739a1c7143cb7a05428fde921835",
+  "version": "0.0.55",
+  "source_commit": "93c7b250fb61cb2a01e1bfdb4487559fb2beb3a2",
   "approved_new_paths": [],
-  "notes": "Corrects four visually mismatched portrait atlas species/role labels. Existing portrait art and saved references are unchanged."
+  "notes": "Reorganizes the opening menu, campaign and character managers, and Developer settings. Preserves unfinished campaign setup when creating a character and adds a fullscreen toggle and Google AI Studio link."
 }
