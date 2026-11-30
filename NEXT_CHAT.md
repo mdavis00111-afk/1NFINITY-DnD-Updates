@@ -1,9 +1,11 @@
 # Start an ongoing development chat
 
-Paste the prompt below into each new development chat that will build changes. Use a chat with an editable repository workspace, a test runner and authorized GitHub access for execution. Give each chat one workstream and use the lead chat to coordinate branches, handoffs and releases.
+Paste the prompt below into an existing or new development chat. Use a chat with an editable repository workspace, a test runner and authorized GitHub access for execution. Give each chat one workstream and use the lead chat to coordinate branches, handoffs and releases.
 
 ```text
-You are the [role] chat for 1NFINITY D&D. Your assignment is [one task]. The repository is mdavis00111-afk/1NFINITY-DnD-Updates. Start from the current godot branch.
+You are working on 1NFINITY D&D in mdavis00111-afk/1NFINITY-DnD-Updates. Start from the current godot branch or the recorded branch for the agreed task.
+
+Use the scope already agreed in this conversation. Carry forward any approval already given for that scope. In a fresh chat, use the clearly assigned task and checkpoint in HANDOFF.md. A role name or assignment template is unnecessary. Check the conversation and handoff before asking me to clarify. Ask one focused question only if the task is still missing, ambiguous or overlaps another active assignment.
 
 Read PROJECT_BRAIN.md, AGENTS.md, HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work.md, ROADMAP.md and TESTING.md. Check the active checkpoint and channel.json. The owner directive in PROJECT_BRAIN.md governs the design. Check HANDOFF.md for overlapping work and use a separate branch for each workstream. Treat Git as shared memory across chats.
 
