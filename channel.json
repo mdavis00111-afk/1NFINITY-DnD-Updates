@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.56",
-  "source_commit": "21788f7fa53f899d0a217940cbae0b699435607a",
-  "notes": "Labels the Gemini BLOCK_NONE setting explicitly in the Developer content rules menu.",
+  "version": "0.0.57",
+  "source_commit": "c700113b1203a0b306ffc3c0fa74d5015a6ace46",
+  "notes": "Shows the full player purse, makes change at 2014 coin rates for confirmed local payments, and recovers incomplete encounter lineups.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -1962,7 +1962,7 @@
     },
     {
       "path": "gameplay/game_workspace.gd",
-      "blob": "0f53830fb1f84be39b0f2168203e4e5421bd8eb2"
+      "blob": "4e48686816b9411a0d88238cea2d9d6bb46696c3"
     },
     {
       "path": "gameplay/independent_review.gd",
@@ -2002,15 +2002,15 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "0a74c6cba14f88f7db868e0a827dcd0bf4686ad4"
+      "blob": "6b6ec4d48e8c6155f293dd53bafc18b45a04f843"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "c9335d34a713ee43424d6c96a39fb621c5582b32"
+      "blob": "64d6a72fe2c266918606a07b810b4c11c6885d49"
     },
     {
       "path": "gameplay/semantic_policy.gd",
-      "blob": "61b5207eb65f237ad447e4cb58b9bbe176d7d60c"
+      "blob": "9e129e468e661e23563c13fe3db6f4de3afaf445"
     },
     {
       "path": "gameplay/tool_registry.gd",
@@ -2074,7 +2074,7 @@
     },
     {
       "path": "persistence/noncombat_store.gd",
-      "blob": "d90e658ad1b18adf814ddfb83d4d860034966b72"
+      "blob": "4f3b13bf6bc9e3a93f38b54fa72e9462b6372da4"
     },
     {
       "path": "persistence/story_store.gd",
@@ -2118,7 +2118,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "d5480711c50a718da49be3b30bb50d3ca45338b8"
+      "blob": "e2341daf6b40be77ea9c9e0a1c6b0ee5e14d1b8a"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2394,7 +2394,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "ea7f03086773158603c503934e1a7bb1456870c4"
+      "blob": "a758e3a841b137329ece39f22dfa7b4809c1cbea"
     },
     {
       "path": "world/geography_reconciler.gd",
