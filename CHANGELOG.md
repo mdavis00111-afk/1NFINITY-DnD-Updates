@@ -1,6 +1,12 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.61 owner playtest
+
+- Executes agreed local coin payments before narration, with change from the existing purse.
+- Carries verified inbound results into the next Adventure brief and includes applicable written rules from the settled command list.
+- Uses SQLite records for currency exchange, supported healing and ration effects, and selected character and NPC generation defaults.
+
 ## 0.0.57 owner playtest
 
 - Displays the full purse on player screens and makes change for verified local payments at the 2014 rates.

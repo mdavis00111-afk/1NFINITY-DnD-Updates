@@ -188,7 +188,7 @@ static func narration_prompt(payload: Dictionary,_identity: Dictionary) -> Strin
 		context["People nearby"]=locals.map(func(npc): return {"name":npc.get("name",""),"role":npc.get("occupation",""),"attitude":npc.get("attitude"),"status":npc.get("status")})
 	if payload.has("local_map"):
 		context["Local map"]=payload["local_map"]["places"].map(func(row): return {"name":row["name"],"x":row.get("x"),"y":row.get("y")})
-	for key in ["pending_payment","concise_outcome","lookup_facts","selected_travel","verified_steps","rules","correction","pending_for_narrator","local_loot"]:
+	for key in ["pending_payment","concise_outcome","lookup_facts","selected_travel","previous_inbound_results","verified_steps","rules","correction","pending_for_narrator","local_loot"]:
 		if not payload.get(key,[]).is_empty():
 			context[key]=payload[key]
 	return NARRATOR.build(str(payload.get("maturity_id","standard")),context,{},"Follow through on clear actions. Use the confirmed table results. Give NPCs their own motives and let them disagree. State offers, obstacles and new places plainly. Name any check and its difficulty. If a fight actually starts, say so plainly, name who is involved, and pause for the table to handle it.")

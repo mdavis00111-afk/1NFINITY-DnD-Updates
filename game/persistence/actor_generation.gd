@@ -5,9 +5,16 @@ const CAT = preload("res://rules/catalog.gd")
 const BATCH = preload("res://rules/batch_catalog.gd")
 const DISPLAY = preload("res://gameplay/display_values.gd")
 const ABILITY_KEYS = {"str":"strength","dex":"dexterity","con":"constitution","int":"intelligence","wis":"wisdom","cha":"charisma"}
-const FIRST_NAMES = ["Aerin","Talan","Mira","Corin","Seren","Riven","Mara","Finn","Elin","Rowan","Tessa","Bram"]
-const LAST_NAMES = ["Starbrook","Ashfield","Greywood","Stormvale","Dawnmere","Stonebrook","Willowmere","Oakfield"]
+const COMMAND_SHEET = preload("res://gameplay/translator_command_sheet.gd")
 const DENOMINATIONS = ["cp","sp","ep","gp","pp"]
+
+static func roll_name() -> String:
+	var profile=COMMAND_SHEET.mechanical_profile("generation","npc-names")
+	var first: Array=profile.get("first_names",[])
+	var last: Array=profile.get("last_names",[])
+	if first.is_empty() or last.is_empty():
+		return ""
+	return str(first.pick_random())+" "+str(last.pick_random())
 
 func template(id: String) -> Dictionary:
 	var catalogue = ITEMS.new()
@@ -133,9 +140,11 @@ func generate(id: String,request: Dictionary,local_review: bool = false) -> Dict
 	var template_roll = randi_range(0,templates.size()-1)
 	var selected: Dictionary = templates[template_roll]
 	var actor_id = make_id()
-	var name = str(args["name"]) if args["name"]!=null else FIRST_NAMES.pick_random()+" "+LAST_NAMES.pick_random()
+	var name = str(args["name"]) if args["name"]!=null else roll_name()
 	if args["name"]==null and str(selected["block"].get("type","")).to_lower()!="humanoid":
 		name=selected["block"]["name"]+" "+actor_id.left(6)
+	if name.is_empty():
+		return fail("Generated name list unavailable.")
 	var legacy: Dictionary = {}
 	if args["existing_actor_id"]==null:
 		# Named local NPCs must be reused explicitly rather than generating a
@@ -153,8 +162,8 @@ func generate(id: String,request: Dictionary,local_review: bool = false) -> Dict
 				return fail("Named local individual already exists. Reuse or explicitly upgrade its ID.")
 			var found = false
 			for attempt in range(16):
-				name=FIRST_NAMES.pick_random()+" "+LAST_NAMES.pick_random()
-				if not name.to_lower() in names:
+				name=roll_name()
+				if not name.is_empty() and not name.to_lower() in names:
 					found=true
 					break
 			if not found:

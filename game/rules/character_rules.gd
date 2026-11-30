@@ -1,6 +1,7 @@
 extends RefCounted
 ## Original 5e, level-one character builder. No AI controls numbers or choices.
 const CATALOG = preload("res://rules/catalog.gd")
+const COMMAND_SHEET = preload("res://gameplay/translator_command_sheet.gd")
 const ABILITIES = ["str","dex","con","int","wis","cha"]
 const POINT_COST = {8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9}
 const SUBCLASS_AT = {"cleric":1,"sorcerer":1,"warlock":1,"druid":2,"wizard":2,"barbarian":3,"bard":3,"fighter":3,"monk":3,"paladin":3,"ranger":3,"rogue":3}
@@ -72,8 +73,8 @@ func base(d: Dictionary) -> Dictionary:
 	var p = cat.references(role.get("proficiencies",[])) + cat.references(bg.get("starting_proficiencies",[]))
 	for id in traits:
 		p.append_array(cat.references(cat.get_record("traits",id).get("proficiencies",[])))
-	if d.get("subclass_id") == "life":
-		p.append("heavy-armor")
+	var subclass_profile=COMMAND_SHEET.mechanical_profile("generation",str(d.get("subclass_id","")))
+	p.append_array(subclass_profile.get("proficiencies",[]))
 	var profs: Array = []
 	var duplicates: Array = []
 	for id in p:
@@ -84,9 +85,10 @@ func base(d: Dictionary) -> Dictionary:
 		else:
 			profs.append(id)
 	var langs = cat.references(race.get("languages",[]))
-	if d.get("subclass_id") == "draconic" and not "draconic" in langs:
-		langs.append("draconic")
-	return {"race":race,"sub":sub,"role":role,"bg":bg,"level":lv,"traits":traits,"features":features,"profs":profs,"duplicates":duplicates,"langs":langs}
+	for language in subclass_profile.get("languages",[]):
+		if not language in langs:
+			langs.append(language)
+	return {"race":race,"sub":sub,"role":role,"bg":bg,"level":lv,"traits":traits,"features":features,"profs":profs,"duplicates":duplicates,"langs":langs,"subclass_profile":subclass_profile}
 
 func option(table: String, id: String, amount: int = 1, caption: String = "") -> Dictionary:
 	var label = caption if not caption.is_empty() else cat.title(table,id)
@@ -461,8 +463,8 @@ func full_record(d: Dictionary) -> Dictionary:
 		ac += int(mods["con"])
 	if role_id == "monk":
 		ac += int(mods["wis"])
-	if d.get("subclass_id") == "draconic":
-		ac = 13+int(mods["dex"])
+	if b["subclass_profile"].has("unarmored_ac"):
+		ac = int(b["subclass_profile"]["unarmored_ac"])+int(mods["dex"])
 	for id in inventory:
 		var item = cat.get_record("equipment",id)
 		var category = str(item.get("armor_category",""))
@@ -489,7 +491,8 @@ func full_record(d: Dictionary) -> Dictionary:
 		if armor.is_empty():
 			if role_id=="barbarian": ac+=int(mods["con"])
 			if role_id=="monk" and shield.is_empty(): ac+=int(mods["wis"])
-			if d.get("subclass_id")=="draconic": ac=13+int(mods["dex"])
+			if b["subclass_profile"].has("unarmored_ac"):
+				ac=int(b["subclass_profile"]["unarmored_ac"])+int(mods["dex"])
 		else:
 			var ar=cat.get_record("equipment",armor).get("armor_class",{})
 			ac=int(ar.get("base",10))
@@ -501,15 +504,14 @@ func full_record(d: Dictionary) -> Dictionary:
 	var hit_die = int(b["role"].get("hit_die",0))
 	var hp = maxi(1,hit_die + int(mods["con"]))
 	if "dwarven-toughness" in traits:
-		hp += 1
-	if d.get("subclass_id") == "draconic":
-		hp += 1
+		hp += int(COMMAND_SHEET.mechanical_profile("generation","dwarven-toughness").get("hp_bonus",0))
+	hp += int(b["subclass_profile"].get("hp_bonus",0))
 	var cantrips = collect(gs,d,"cantrips")
 	var racial = collect(gs,d,"racial-spell")
 	if "infernal-legacy" in traits:
 		racial.append("thaumaturgy")
 	var prepared = collect(gs,d,"prepared")
-	var always: Array = ["bless","cure-wounds"] if d.get("subclass_id")=="life" else []
+	var always: Array = b["subclass_profile"].get("always_prepared",[])
 	var casting = str(b["role"].get("spellcasting",{}).get("spellcasting_ability",{}).get("index",""))
 	if int(b["level"].get("spellcasting",{}).get("spell_slots_level_1",0))==0:
 		casting=""

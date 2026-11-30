@@ -128,10 +128,18 @@ func rules(packet: Dictionary,kind: String) -> Dictionary:
 	if packet.get("combat_entry",false):
 		for section in ["the-order-of-combat","making-an-attack","damage-and-healing"]:
 			requested.append(["rule-sections",section])
-	for id in REG.TOOLS.get(kind,[{},"",[]])[2]:
-		requested.append(["rule-sections",id])
+	var actions: Array = [kind]
 	var outcome = packet.get("receipt",packet.get("settlement",{}).get("result",{}))
-	for ref in outcome.get("rule_refs",[]):
+	var references: Array = outcome.get("rule_refs",[]).duplicate()
+	for step in packet.get("recent_outcomes",[]):
+		actions.append(step["kind"])
+		references.append_array(step.get("receipt",step.get("result",{})).get("rule_refs",[]))
+	for action in actions:
+		for id in REG.TOOLS.get(action,[{},"",[]])[2]:
+			var key = ["rule-sections",id]
+			if not key in requested:
+				requested.append(key)
+	for ref in references:
 		# Older standalone equipment settlements use section IDs as strings.
 		var key: Array = []
 		if ref is String and DTO.bounded_text(ref,128):
@@ -236,12 +244,32 @@ func campaign_gist(story: Array, scene: Dictionary) -> String:
 			return str(row["text"]).left(500)
 	return ""
 
+func inbound_results(state: Dictionary,requests: Array,session) -> Array:
+	var results: Array = []
+	for request_id in requests.slice(-12):
+		if not DTO.id_valid(request_id):
+			continue
+		var settled=session.settlement(state["campaign_id"],request_id)
+		if not settled.get("found",false) or settled.get("status")!="committed" or settled["request"]["actor_id"]!=state["actor_id"]:
+			continue
+		var source=session.source(state,settled["event_id"])
+		if not session.public_source(source):
+			continue
+		var outcome=concise_outcome(settled["request"]["kind"],{"settlement":{"result":settled["result"]}})
+		if outcome.get("action") in ["loot_take_all","loot_pickup"]:
+			for key in ["coins","items"]:
+				if settled["result"].has(key):
+					outcome[key]=settled["result"][key]
+		if outcome.size()>1:
+			results.append(outcome)
+	return results
+
 func concise_outcome(kind: String, payload: Dictionary) -> Dictionary:
 	if kind.is_empty():
 		return {}
 	var result = {"action":kind}
 	var data = payload.get("settlement",{}).get("result",{})
-	for key in ["attacker_id","target_id","weapon","hp_restored","hp_current","combat_budget","slot_level","slot_spent","slots_remaining","consumed","inscription","object_id","status","reward_claimed","member_actor_id","spell_id","instance_id","definition_id","quest_id","container_id"]:
+	for key in ["attacker_id","target_id","weapon","hp_restored","hp_current","combat_budget","slot_level","slot_spent","slots_remaining","consumed","inscription","object_id","status","reward_claimed","member_actor_id","spell_id","instance_id","definition_id","quest_id","container_id","actor_id","location_id","record_id","quantity","food_ration"]:
 		if data.has(key):
 			result[key]=data[key]
 	if data.has("attack_result"):

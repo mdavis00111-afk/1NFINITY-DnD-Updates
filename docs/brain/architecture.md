@@ -69,3 +69,5 @@ Audit semantic_adapter.gd, semantic_controller.gd, semantic_policy.gd, tool_regi
 ## Maintaining the translator catalogue
 
 The runtime reads `game/data/translator_catalogue.db` using the existing SQLite bridge. `PRAGMA user_version` identifies the schema. `command_profiles` is keyed by `(field, kind)` and its `payload` stores the translator-facing argument list and usage requirements. `response_profiles` holds role-specific response fields keyed by profile. Update the appropriate row for an interpretation issue and check `PRAGMA integrity_check` before shipping. Godot operation IDs, execution and authoritative argument validation remain in the registered handlers. The updater ships the catalogue and gameplay saves require no migration.
+
+`mechanical_profiles` is keyed by category and canonical ID. Its typed data selects supported parameters for existing Godot handlers. It is separate from the translator-visible command profiles. Godot validates and resolves the operation, updates state and emits the receipt. A profile is neither arbitrary executable code nor a change to the published written rules. Current coverage is listed in PROJECT_BRAIN.md.

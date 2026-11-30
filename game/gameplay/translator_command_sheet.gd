@@ -2,10 +2,11 @@ extends RefCounted
 
 const SQL = preload("res://systems/sqlite.gd")
 const DATABASE = "res://data/translator_catalogue.db"
-const SCHEMA_VERSION = 1
+const SCHEMA_VERSION = 2
 
 static var response_profiles: Dictionary = {}
 static var command_profiles: Dictionary = {}
+static var mechanical_profiles: Dictionary = {}
 
 static func load_catalogue() -> bool:
 	if not response_profiles.is_empty():
@@ -13,10 +14,11 @@ static func load_catalogue() -> bool:
 	var result = SQL.run(DATABASE, [
 		SQL.stmt("PRAGMA user_version"),
 		SQL.stmt("SELECT profile,payload FROM response_profiles"),
-		SQL.stmt("SELECT field,kind,payload FROM command_profiles")
+		SQL.stmt("SELECT field,kind,payload FROM command_profiles"),
+		SQL.stmt("SELECT category,id,payload FROM mechanical_profiles")
 	], true)
 	var rows: Array = result.get("results",[])
-	if not result.get("ok",false) or rows.size()!=3 or rows[0].is_empty() or int(rows[0][0].get("user_version",0))!=SCHEMA_VERSION:
+	if not result.get("ok",false) or rows.size()!=4 or rows[0].is_empty() or int(rows[0][0].get("user_version",0))!=SCHEMA_VERSION:
 		return false
 	var profiles: Dictionary = {}
 	var commands: Dictionary = {}
@@ -32,11 +34,23 @@ static func load_catalogue() -> bool:
 		if not commands.has(row["field"]):
 			commands[row["field"]]={}
 		commands[row["field"]][row["kind"]]=data
-	if profiles.is_empty() or commands.is_empty():
+	var mechanics: Dictionary = {}
+	for row in rows[3]:
+		var profile=JSON.parse_string(row["payload"])
+		if not profile is Dictionary:
+			return false
+		mechanics[[row["category"],row["id"]]]=profile
+	if profiles.is_empty() or commands.is_empty() or mechanics.is_empty():
 		return false
 	response_profiles=profiles
 	command_profiles=commands
+	mechanical_profiles=mechanics
 	return true
+
+static func mechanical_profile(category: String,id: String) -> Dictionary:
+	if not load_catalogue():
+		return {}
+	return mechanical_profiles.get([category,id],{})
 
 static func project(stage: String, payload: Dictionary) -> Dictionary:
 	if not load_catalogue():

@@ -29,8 +29,10 @@ Keep working after interim updates. Proceed with routine decisions and recoverab
 # Owner live test
 
 1. Run the existing launcher and verify the current version in channel.json.
-2. Try to use an item or spell the character lacks. Check that a short DM line asks for another move, initiative stays put, and Copy Turn Log identifies the real sender.
-3. Start a fight with at least two NPCs. Use natural wording for a recorded item, spell or attack. Check that each Combat DM reply stays with the prompted move and actor. The final result should be narrated before the player gets a new turn.
-4. Check the Adventure and Combat windows and Copy Chat for Player and DM dialogue. Use Copy Turn Log to review technical details if a move fails.
+2. Get an NPC quote for three copper and accept it in a later message. With 10 gp and no other coins, a single payment should leave 9 gp, 9 sp and 7 cp. Check that the quote by itself does not pay and a DM acknowledgement does not pay again.
+3. Accept a DM award and make another move. Copy Turn Log should show the actual committed award in the next Adventure briefing, with your new move verbatim.
+4. Try to use an item or spell the character lacks. Check that a short DM line asks for another move, initiative stays put, and Copy Turn Log identifies the real sender.
+5. Start a fight with at least two NPCs. Use natural wording for a recorded item, spell or attack. Check that each Combat DM reply stays with the prompted move and actor. The final result should be narrated before the player gets a new turn.
+6. Check the Adventure and Combat windows and Copy Chat for Player and DM dialogue. Use Copy Turn Log to review technical details if a move fails.
 
 See PROJECT_BRAIN.md, AGENTS.md, HANDOFF.md and TESTING.md for the release evidence.

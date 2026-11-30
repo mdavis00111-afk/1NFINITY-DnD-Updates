@@ -417,7 +417,9 @@ func _execute(id: String,req: Dictionary,review: Callable,attribute: Dictionary)
 		return resolve_adopted(id,req,state,prior,decision["ruling"])
 	if prior.get("found",false) or resolver.unresolved.has(id):
 		return error_result("busy","Reconcile the pending logical request before standalone execution.")
-	if not decision["ruling"].is_empty() and not (kind=="encounter_start" and DTO.exact_keys(decision["ruling"],["allied_ids"])):
+	var ruling: Dictionary=decision["ruling"]
+	var make_change=kind=="currency_transfer" and DTO.exact_keys(ruling,["make_change"]) and ruling.get("make_change") is bool and ruling["make_change"]
+	if not ruling.is_empty() and not make_change and not (kind=="encounter_start" and DTO.exact_keys(ruling,["allied_ids"])):
 		return error_result("invalid","Standalone tool does not accept additional mechanical ruling fields.")
 	var catalog=ITEMS.new()
 	for section in TOOLS[kind][2]:
@@ -445,7 +447,7 @@ func _execute(id: String,req: Dictionary,review: Callable,attribute: Dictionary)
 		"resource_use": return noncombat.use_resource(id,req,permit)
 		"rest": return noncombat.rest(id,req,permit)
 		"object_interact": return noncombat.object_interact(id,req,permit)
-		"item_transfer","currency_transfer": return noncombat.transfer(id,req,permit)
+		"item_transfer","currency_transfer": return noncombat.transfer(id,req,permit,make_change)
 		"loot_pickup","loot_take_all","item_drop":
 			var eligible = noncombat.safe_actor(state) if kind=="item_drop" else noncombat.can_handle_loot(state)
 			if not eligible or not noncombat.quiet_context(state):

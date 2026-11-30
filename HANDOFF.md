@@ -1,8 +1,10 @@
 # Active development handoff
 
-## Payment execution and mechanical records — active
+## Typed payments, verified Adventure brief and SQLite mechanics
 
-Codex / workspace and GitHub connector, base `367ca6fccbb1768c2d2937a77f95f31768892e9e`, branch `fix/sqlite-mechanics-and-payments`. Scope is typed payments, retained inbound results, and data-driven resolution and generation using existing Godot handlers. Live Gemini remains on hold.
+Codex / workspace and GitHub connector. Coordination base `b01f2b89fda41b1acd63c9e9b108e597460d0b9d`, branch `fix/sqlite-mechanics-and-payments`. Implementation complete for the typed payment handoff, retained Adventure settlements and the existing mechanical/generation profiles documented in PROJECT_BRAIN.md. Remaining coverage includes broader spell effects, additional generation branches and owner Windows playtesting.
+
+Runtime files are `game/data/translator_catalogue.db`, `game/gameplay/{complete_controller,semantic_adapter,semantic_controller,tool_registry,translator_command_sheet,turn_context}.gd`, `game/persistence/{actor_generation,noncombat_store}.gd` and `game/rules/character_rules.gd`. Uses existing assets and updater paths. See TESTING.md for build evidence. The next step is publication verification and owner playtesting. Live Gemini remains on hold.
 
 ## Combat turn briefing and player rolls
 

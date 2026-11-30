@@ -6,10 +6,9 @@ const RAW = preload("res://turns/raw_mechanics.gd")
 const PROGRESSION = preload("res://rules/mechanics.gd")
 const PROJECTION = preload("res://persistence/interaction_projection.gd")
 const PROTECTION = ["ring-of-protection","cloak-of-protection"]
-const HEALING = {"potion-of-healing-common":[2,4,2],"potion-of-healing-greater":[4,4,4],"potion-of-healing-superior":[8,4,8],"potion-of-healing-supreme":[10,4,20]}
+const COMMAND_SHEET = preload("res://gameplay/translator_command_sheet.gd")
 const ARMOR_SECONDS = {"Light":[60,60],"Medium":[300,60],"Heavy":[600,300],"Shield":[6,6]}
 const MAX_ITEMS = 512
-const COIN_VALUE_CP = {"cp":1,"sp":10,"ep":50,"gp":100,"pp":1000}
 var prepared: Dictionary = {}
 var catalogue = ITEMS.new()
 
@@ -37,8 +36,7 @@ func shared_combat_budget(ctx: Dictionary) -> Dictionary:
 	var budget="action"
 	match req["kind"]:
 		"spell_cast":
-			if args["spell_id"]=="healing-word":
-				budget="bonus_action"
+			budget=str(COMMAND_SHEET.mechanical_profile("spells",args["spell_id"]).get("action_cost","action"))
 		"resource_use":
 			if args["resource_id"]=="second_wind":
 				budget="bonus_action"
@@ -426,6 +424,9 @@ func equipment_action(id: String,req: Dictionary,clearance: Dictionary) -> Dicti
 	return _commit(ctx,commands,{"kind":kind,"instance_id":iid,"slot_assignments":pack["slots"],"equipment":stats["equipment"],"armor_class":stats["armor_class"],"speed_feet":stats["speed_feet"],"saving_throws":stats["saving_throws"],"rule_refs":["wearing-and-wielding-items","attunement" if kind in ["attune","unattune"] else "movement"]},"Equipment updated.")
 
 # Receipts for healing dice (never supplied by caller) persisted with outcome.
+func valid_healing_profile(effect: Dictionary) -> bool:
+	return effect.get("effect")=="heal" and DTO.whole(effect.get("dice_count"),1,20) and DTO.whole(effect.get("dice_sides"),2,20) and DTO.whole(effect.get("modifier"),0,100) and DTO.whole(effect.get("seconds"),0,600)
+
 func healing_dice(count: int,sides: int,modifier: int) -> Dictionary:
 	var rolls: Array = []
 	var total = modifier
@@ -529,10 +530,11 @@ func consume(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 		return {"ok":false,"code":"ineligible","error":"Consumable unavailable or equipped."}
 	var item=pack["items"][iid]
 	var def=pack["definitions"][iid]
-	var ration=def.get("catalog_category")=="equipment" and def.get("catalog_id")=="rations-1-day"
+	var effect=COMMAND_SHEET.mechanical_profile(str(def.get("catalog_category","")),str(def.get("catalog_id","")))
+	var ration=effect.get("effect")=="ration"
 	if item["condition"] in ["damaged","broken"] or item["charges"]!=null or item["attunement"]=="attuned":
 		return {"ok":false,"code":"ineligible","error":"Consumable condition, charges or attunement prevents use."}
-	if def["origin"]!="official" or (not ration and not HEALING.has(def.get("catalog_id"))):
+	if def["origin"]!="official" or (not ration and not valid_healing_profile(effect)):
 		return {"ok":false,"code":"unsupported","error":"Only supported official rations and healing potions can be consumed."}
 	if not official(def):
 		return {"ok":false,"code":"invalid_data","error":"Pinned consumable definition could not be verified."}
@@ -550,13 +552,12 @@ func consume(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 			return fail("Daily ration consumption is not a combat action.")
 		commands.append_array(mirror_commands(pack,actor))
 		# Quantity and event only; no invented hydration/exhaustion cure.
-		action_seconds=600
+		action_seconds=int(effect["seconds"])
 		return _commit(ctx,commands,{"kind":"item_use","instance_id":iid,"definition_id":def["id"],"consumed":1,"rolls":[],"food_ration":1,"rule_refs":[RAW.rule_ref("the-environment"),{"category":"equipment","id":def["catalog_id"],"ruleset":CAT.RULESET,"revision":CAT.REVISION}]},"One daily ration consumed.")
-	var dice_spec=HEALING[def["catalog_id"]]
-	var dice=healing_dice(dice_spec[0],dice_spec[1],dice_spec[2])
+	var dice=healing_dice(int(effect["dice_count"]),int(effect["dice_sides"]),int(effect["modifier"]))
 	var restored=heal(actor,dice)
 	commands.append_array(mirror_commands(pack,actor))
-	action_seconds=6
+	action_seconds=int(effect["seconds"])
 	return _commit(ctx,commands,{"kind":"item_use","instance_id":iid,"definition_id":def["id"],"consumed":1,"rolls":[dice],"hp_restored":restored,"hp_current":actor["combat"]["hp_current"],"rule_refs":[RAW.rule_ref("damage-and-healing"),RAW.rule_ref("activating-an-item"),{"category":"magic-items","id":def["catalog_id"],"ruleset":CAT.RULESET,"revision":CAT.REVISION}]},"Healing potion consumed; restored "+str(restored)+" HP.")
 
 # Known first-level resource reset rules only. Unknown features fail closed.
@@ -640,9 +641,12 @@ func spell_cast(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 		return fail("Verified quiet casting context, components and target required.")
 	var state=ctx["state"]
 	var args: Dictionary=req["args"].duplicate()
+	var effect=COMMAND_SHEET.mechanical_profile("spells",args["spell_id"])
+	if not valid_healing_profile(effect) or not DTO.whole(effect.get("slot_level"),1,1):
+		return fail("This spell does not have a supported mechanical record.")
 	if args["slot_level"]==null:
-		args["slot_level"]=1
-	if args["target_id"]!=state["actor_id"] or not args["spell_id"] in ["cure-wounds","healing-word"] or not DTO.whole(args["slot_level"],1,1):
+		args["slot_level"]=int(effect["slot_level"])
+	if args["target_id"]!=state["actor_id"] or not DTO.whole(args["slot_level"],1,1):
 		return fail("Supported casting slice: explicit self-target Cure Wounds or Healing Word using a first-level slot.")
 	var pack=read_owned(state,state["actor_id"])
 	if not pack.get("ok",false):
@@ -667,7 +671,7 @@ func spell_cast(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 		return fail("A spellbook or class list entry is not a prepared spell.")
 	if not role in ["bard","cleric","druid","sorcerer","warlock","wizard"] or (not role in catalogue.cat.references(spell.get("classes",[])) and not args["source"]=="always_prepared"):
 		return fail("Class/subclass spell access not verified.")
-	if args["source"]=="always_prepared" and not (actor.get("subclass_id")=="life" and args["spell_id"]=="cure-wounds"):
+	if args["source"]=="always_prepared" and not actor.get("subclass_id") in effect["always_prepared_subclasses"]:
 		return fail("Always-prepared source requires verified subclass rule.")
 	if "S" in spell.get("components",[]) and not casting_hand_free(pack):
 		return fail("Somatic component needs an explicitly free hand.")
@@ -681,16 +685,13 @@ func spell_cast(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	var slot=sp["slots"].get("1",{})
 	if slot.get("maximum")!=(1 if role=="warlock" else 2) or not DTO.whole(slot.get("spent"),0,int(slot["maximum"])-1):
 		return fail("No eligible spell slot remaining.")
-	var sides=8 if args["spell_id"]=="cure-wounds" else 4
-	var bonus=int(modifier)
-	if actor.get("subclass_id")=="life":
-		bonus+=3 # Disciple of Life, 2 + spell level
-	var dice=healing_dice(1,sides,bonus)
+	var bonus=int(modifier)+int(effect["modifier"])+int(effect["healing_bonus_by_subclass"].get(actor.get("subclass_id",""),0))
+	var dice=healing_dice(int(effect["dice_count"]),int(effect["dice_sides"]),bonus)
 	var restored=heal(actor,dice)
 	slot["spent"]=int(slot["spent"])+1
 	var commands=owned_guards(pack)
 	commands.append(SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(actor),state["actor_id"]]))
-	action_seconds=6
+	action_seconds=int(effect["seconds"])
 	return _commit(ctx,commands,{"kind":"spell_cast","spell_id":args["spell_id"],"source":args["source"],"attacker_id":state["actor_id"],"target_id":args["target_id"],"slot_level":1,"slot_spent":slot["spent"],"slots_remaining":int(slot["maximum"])-int(slot["spent"]),"rolls":[dice],"hp_restored":restored,"hp_current":actor["combat"]["hp_current"],"rule_refs":[RAW.rule_ref("casting-a-spell"),RAW.rule_ref("damage-and-healing"),{"category":"spells","id":args["spell_id"],"ruleset":CAT.RULESET,"revision":CAT.REVISION}]},"Spell cast; restored "+str(restored)+" HP.")
 
 func use_resource(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
@@ -798,18 +799,30 @@ func rest(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 # Quote and balance are in denomination counts, with exact arithmetic in copper.
 func payment_purse(purse: Dictionary,price: Dictionary,make_change: bool) -> Dictionary:
 	var balance = purse.duplicate()
-	var remaining: int = 0
+	var unpaid: Dictionary = {}
 	for denomination in DENOMS:
 		var paid = mini(int(balance[denomination]),int(price[denomination]))
 		balance[denomination] = int(balance[denomination])-paid
-		remaining += (int(price[denomination])-paid)*int(COIN_VALUE_CP[denomination])
-	if remaining==0:
+		if paid!=int(price[denomination]):
+			unpaid[denomination]=int(price[denomination])-paid
+	if unpaid.is_empty():
 		return balance
 	if not make_change:
 		return {}
+	var rates=COMMAND_SHEET.mechanical_profile("rule-sections","standard-exchange-rates")
+	if not DTO.exact_keys(rates,DENOMS) or rates["cp"]!=1:
+		return {}
+	var previous=0
+	for denomination in DENOMS:
+		if not DTO.whole(rates[denomination],previous+1,100000):
+			return {}
+		previous=int(rates[denomination])
+	var remaining: int = 0
+	for denomination in unpaid:
+		remaining+=unpaid[denomination]*int(rates[denomination])
 	# Spend whole coins at the 2014 exchange rates. Only break the last coin.
 	for denomination in ["pp","gp","ep","sp","cp"]:
-		var value: int = COIN_VALUE_CP[denomination]
+		var value: int = int(rates[denomination])
 		@warning_ignore("integer_division")
 		var paid = mini(int(balance[denomination]),remaining/value)
 		balance[denomination] -= paid
@@ -817,13 +830,13 @@ func payment_purse(purse: Dictionary,price: Dictionary,make_change: bool) -> Dic
 	if remaining==0:
 		return balance
 	for denomination in DENOMS:
-		var value: int = COIN_VALUE_CP[denomination]
+		var value: int = int(rates[denomination])
 		if balance[denomination]<=0 or value<=remaining:
 			continue
 		balance[denomination] -= 1
 		var change = value-remaining
 		for unit in ["gp","sp","cp"]:
-			var unit_value: int = COIN_VALUE_CP[unit]
+			var unit_value: int = int(rates[unit])
 			@warning_ignore("integer_division")
 			balance[unit] += change/unit_value
 			change %= unit_value
@@ -831,7 +844,7 @@ func payment_purse(purse: Dictionary,price: Dictionary,make_change: bool) -> Dic
 	return {}
 
 # Move coins or unequipped possessions between the player and a local NPC.
-func transfer(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
+func transfer(id: String,req: Dictionary,clearance: Dictionary,make_change: bool = false) -> Dictionary:
 	var kind=str(req.get("kind",""))
 	if not kind in ["item_transfer","currency_transfer"]:
 		return fail("Unknown transfer.")
@@ -877,7 +890,7 @@ func transfer(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 			b["coins"][denom]+=n
 		if total==0:
 			return fail("No currency selected.")
-		var balance = payment_purse(a["coins"],args["coins"],from_id==state["actor_id"] and clearance.get("ruling",{}).get("make_change",false))
+		var balance = payment_purse(a["coins"],args["coins"],from_id==state["actor_id"] and make_change)
 		if balance.is_empty():
 			return {"ok":false,"code":"insufficient_resources","error":"The purse cannot cover that payment."}
 		a["coins"]=balance

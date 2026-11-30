@@ -417,6 +417,8 @@ func finish(status_code: String,message: String) -> void:
 		work["last"]["table_reply"]={"after":0 if events.is_empty() else events.back().get("id",0),"turn":data["state"]["turn"]}
 	if job.has("npc_handoff"):
 		work["last"]["npc_handoff"]=job["npc_handoff"]
+	if status_code=="committed" and job.get("shared_adventure",false) and job.get("narration_event_id")!=null:
+		work["last"]["adventure_inbound_requests"]=job.get("adventure_inbound_requests",[])
 	work["history"].append(work["last"].duplicate(true))
 	work["history"]=work["history"].slice(maxi(0,work["history"].size()-64))
 	work["active"]={}
@@ -926,6 +928,12 @@ func continue_after_narration(request_id: String) -> void:
 # C3 story writes are standalone post-settlement operations, not part of the
 # B2 receipt. Each receives a persisted local request ID and current revision.
 # Only evidence present in the ACTUAL committed narration may be used.
+func remember_adventure_inbound(job: Dictionary,req: Dictionary) -> void:
+	if job.get("shared_adventure",false):
+		var requests: Array=job.get("adventure_inbound_requests",[])
+		requests.append(req["request_id"])
+		job["adventure_inbound_requests"]=requests.slice(-12)
+
 func process_story() -> void:
 	if not reload():
 		return
@@ -980,6 +988,7 @@ func process_story() -> void:
 	if not prior.get("ok",false) or not prior.get("found",false) or not registry.session.same_request(prior.get("request"),req) or prior.get("status")!="committed":
 		stop("retry","Deferred settlement differs or was not committed; preserve the pending work.")
 		return
+	remember_adventure_inbound(job,req)
 	job["story_index"]=index+1
 	job.erase("story_request")
 	if update_active(job):

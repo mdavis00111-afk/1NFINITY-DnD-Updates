@@ -1,5 +1,5 @@
 # Roadmap
-Published 0.0.49. Binding final architecture in PROJECT_BRAIN; status in current-work. No new engine or GUI.
+Binding final architecture in PROJECT_BRAIN; status in current-work. No new engine or GUI.
 
 ## Current priority — architecture restoration
 The ordered work is implemented across the Combat verification, clipboard diagnostics and approved outcomes/portraits branches. Local acceptance covers Linux and X11. Owner playtest covers the live Windows update, live Gemini and the original map case. The stateless relay and dialogue recovery correction is live for owner testing. The active DM narrates contextual actions such as shoving when no catalogue command matches. See TESTING.md and HANDOFF.md.
@@ -7,6 +7,8 @@ The ordered work is implemented across the Combat verification, clipboard diagno
 ## Corrective 0.0.39
 
 The four corrective workstreams were integrated into godot and alpha 0.0.39 is live. See TESTING.md for the scoped evidence, release checks and Windows owner acceptance.
+
+The SQLite command sheet and the first mechanical/generation profiles are in place. Extend structured profiles as verified 2014 rules are available, reusing existing Godot handlers for other spell effects, item and weapon operations, and NPC and character generation branches. The written rules and executable parameters stay independently traceable.
 
 ## Deferred / separate work
 Performance: preserve existing pinned rules, persistent IPC, background paths and retained UI; review initial binding, remaining main-thread mechanical/reconciliation paths, revision-aware inventory/equipment/spell projections and owner latency. Keep diagnostics safe and bounded.

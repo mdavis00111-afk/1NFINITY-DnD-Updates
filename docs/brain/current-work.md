@@ -1,5 +1,13 @@
 # Current work and evidence
 
+## Typed payments, verified Adventure brief and SQLite mechanics
+
+The shared translator already returns the agreed payer, payee and exact denomination counts in `currency_transfer`. The Godot dispatcher now passes its own exact change authorization to the existing atomic transfer handler. The sender and eligible local recipient settle once under the durable request ID. Godot gets 2014 exchange values from SQLite and resolves the payment before narrating. The translator instructions and command profiles stay the same.
+
+The next Adventure brief projects bounded public settlements from the preceding inbound reply alongside the current move. The brief also resolves written rule references from preceding commands in the same outbound move. These are verified results from the existing journal and SQLite, with no automatic Adventure DM round trip.
+
+The shipped catalogue schema v2 adds executable parameter records for the existing ration, four healing potions, first-level self-target Cure Wounds and Healing Word, exchange rates, the NPC name pool, and selected level-one character traits and subclass data. Godot retains reusable execution, dice, validation and writes. Existing saves require no migration. Other mechanical rules and generation branches still use existing pinned data and Godot code or remain unsupported. See HANDOFF.md and TESTING.md.
+
 ## Combat turn briefing and player rolls
 
 One scheduled actor per Combat DM move. Godot sends verified who, what and effect facts. A required player save or check pauses the saved turn for the Roll control. See HANDOFF.md and TESTING.md.

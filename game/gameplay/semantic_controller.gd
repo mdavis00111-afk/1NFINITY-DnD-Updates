@@ -380,12 +380,6 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 	var rule_action = job["tool"].get("kind",job["intent"]["kind"] if job["intent"]["kind"]=="travel" else "")
 	expanded["situational_context"]=context_builder.situational(expanded["player_text"],rule_action,scene,ext)
 	expanded["local_loot"]=ext.get("loot_containers",[]).slice(0,16)
-	var rules = context_builder.rules(expanded,rule_action)
-	trace_stage("Godot","Godot","Narrator rules selected",rules)
-	if not rules.get("ok",false):
-		stop("retry","Pinned narration rule records unavailable.")
-		return
-	expanded["rules"]=rules["records"]
 	expanded["correction"]=job.get("correction","")
 	expanded["prior_outcome"]=job.get("prior_outcome",{})
 	if job.has("pending_consequence"):
@@ -398,6 +392,20 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 	if expanded.is_empty():
 		stop("retry","Narration packet could not verify the current or earlier committed outcomes.")
 		return
+	if encounter.is_empty() and not expanded.get("combat_entry",false):
+		var history: Array=data["work"]["history"]
+		for index in range(history.size()-1,-1,-1):
+			var previous=history[index]
+			if not previous is Dictionary or not previous.get("adventure_inbound_requests") is Array:
+				continue
+			expanded["previous_inbound_results"]=context_builder.inbound_results(state,previous["adventure_inbound_requests"],registry.session)
+			break
+	var rules = context_builder.rules(expanded,rule_action)
+	trace_stage("Godot","Godot","Narrator rules selected",rules)
+	if not rules.get("ok",false):
+		stop("retry","Pinned narration rule records unavailable.")
+		return
+	expanded["rules"]=rules["records"]
 	sample("narration_context_build",Time.get_ticks_msec()-clock)
 	super.ask(stage,job,expanded)
 
@@ -1672,10 +1680,10 @@ func roll_new_encounter_actor(review_id: String) -> Dictionary:
 	var generator=preload("res://persistence/actor_generation.gd")
 	var name: String=""
 	for attempt in range(32):
-		name=generator.FIRST_NAMES.pick_random()+" "+generator.LAST_NAMES.pick_random()
+		name=generator.roll_name()
 		if not name.to_lower() in names:
 			break
-	if name.to_lower() in names:
+	if name.is_empty() or name.to_lower() in names:
 		return failure("A unique local name could not be rolled.")
 	var row={"id":registry.session.make_id(),"name":name,"role":"Commoner","draft":true}
 	review["actors"].append(row)
@@ -1873,6 +1881,7 @@ func process_story() -> void:
 	if not job.has("discovery_receipts"):
 		job["discovery_receipts"]={}
 	job["discovery_receipts"][str(index)]=req.duplicate(true)
+	remember_adventure_inbound(job,req)
 	if entry["kind"] in ["define_official","define_custom"] and prior["result"].has("definition_id"):
 		job["definition_refs"][str(index)]=prior["result"]["definition_id"]
 	if job.get("shared_adventure",false) and entry.get("award",false) and DTO.id_valid(prior["result"].get("container_id")):
@@ -1930,6 +1939,7 @@ func collect_award(job: Dictionary) -> void:
 	if not settled.get("found",false) or settled.get("status")!="committed" or not registry.session.same_request(settled.get("request"),req) or not reload():
 		stop("retry",result.get("error","Award pickup requires recovery."))
 		return
+	remember_adventure_inbound(job,req)
 	job.erase("award_container")
 	job.erase("story_request")
 	if update_active(job):
