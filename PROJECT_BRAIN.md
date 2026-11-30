@@ -6,6 +6,10 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 Discuss the change and agree scope in the development chat. “Build it” approves the agreed work through implementation, Git integration, publication through the existing updater and the written Git handoff in one pass, subject to explicit holds. The owner manually playtests the published version. Automated UI, gameplay and regression tests are opt-in. Build, packaging and public updater checks still apply. Use the [reusable prompt](NEXT_CHAT.md) and record the published version, source commit and pending manual checks in HANDOFF.md. Live Gemini testing remains on hold.
 
+## Purse payments and encounter recovery
+
+The Adventure and Combat player panels show all five denominations. The shared translator proposes a player payment only for current consent and a confirmed exchange. Godot uses exact coins first, then makes change by 2014 exchange rates for verified local player payments. Definitive payment rejections retain the DM reply and advance past the rejected operation. The encounter translator can propose newly disclosed opponents with Godot-owned generation keys; unavailable references in a saved lineup are removed before presenting the remaining combatants for review. See HANDOFF.md and TESTING.md.
+
 ## Gemini content threshold label
 
 The Developer content rules editor explicitly lists `BLOCK_NONE (no category filter)` for each configurable Gemini category. Saving applies the exact threshold to that category for the selected profile. Existing defaults and stored settings retain their values. See HANDOFF.md and TESTING.md.

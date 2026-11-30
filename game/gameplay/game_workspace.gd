@@ -100,7 +100,7 @@ var location_label: Label
 var left_body: VBoxContainer
 var hp_value: Label
 var hp_bar: ProgressBar
-var gold_value: Label
+var purse_value: Label
 var party_hp_value: Label
 var character_sheet_dialog: AcceptDialog
 var character_sheet_actor: Dictionary = {}
@@ -210,7 +210,7 @@ func same_actor_except_vitals(previous: Dictionary, next: Dictionary) -> bool:
 		var ignored: Array
 		match key:
 			"combat": ignored = ["hp_current", "hp_max"]
-			"coins": ignored = ["gp"]
+			"coins": ignored = ["pp","gp","ep","sp","cp"]
 			_: return false
 		if not previous[key] is Dictionary or not next[key] is Dictionary:
 			return false
@@ -232,7 +232,14 @@ func refresh_vitals() -> void:
 	hp_bar.value = float(current) if current != null else 0.0
 	hp_value.text = health
 	party_hp_value.text = health
-	gold_value.text = "Gold: " + number(actor.get("coins", {}).get("gp")) + " gp"
+	purse_value.text = purse_text()
+
+func purse_text() -> String:
+	var coins: Dictionary = actor.get("coins",{})
+	var amounts: PackedStringArray = []
+	for denomination in ["gp","sp","cp","ep","pp"]:
+		amounts.append(number(coins.get(denomination,0))+" "+denomination)
+	return "Purse: "+" · ".join(amounts)
 
 func can_refresh_transcript(previous: Dictionary,next: Dictionary) -> bool:
 	if previous.is_empty() or previous.keys().size()!=next.keys().size():
@@ -631,13 +638,7 @@ func build_left(parent: VBoxContainer) -> void:
 	one_line(info,"Level "+number(actor.get("level"))+" · "+title_for("classes",actor.get("class_id"))+" · "+race_name,14,GOLD,true)
 	var combat = actor.get("combat",{})
 	stat(info,"HP",number(combat.get("hp_current"))+" / "+number(combat.get("hp_max")),"health",true)
-	var coins: PackedStringArray = []
-	for denomination in ["pp","ep","sp","cp"]:
-		if actor.get("coins",{}).has(denomination) and actor["coins"][denomination]!=0:
-			coins.append(number(actor["coins"][denomination])+" "+denomination)
-	gold_value = one_line(info,"Gold: "+number(actor.get("coins",{}).get("gp"))+" gp",16,GOLD)
-	if not coins.is_empty():
-		one_line(info,"Other: "+" · ".join(coins),13,IVORY)
+	purse_value = label(info,purse_text(),14,GOLD)
 	var sp = actor.get("spellcasting",{})
 	var slot_lines: PackedStringArray = []
 	for level in range(1,10):
@@ -1272,7 +1273,7 @@ func refresh_combat_art(battle: Dictionary) -> void:
 	var health: Dictionary=actor.get("combat",{})
 	one_line(stats,"HP "+number(health.get("hp_current"))+" / "+number(health.get("hp_max")),23,IVORY)
 	combat_health_bar(stats,health.get("hp_current"),health.get("hp_max"))
-	one_line(stats,number(actor.get("coins",{}).get("gp",0))+" GP",23,GOLD)
+	label(stats,purse_text(),18,GOLD)
 	var slots: Dictionary=actor.get("spellcasting",{}).get("slots",{})
 	var amounts: PackedStringArray=[]
 	for level in slots:

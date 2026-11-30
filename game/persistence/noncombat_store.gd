@@ -9,6 +9,7 @@ const PROTECTION = ["ring-of-protection","cloak-of-protection"]
 const HEALING = {"potion-of-healing-common":[2,4,2],"potion-of-healing-greater":[4,4,4],"potion-of-healing-superior":[8,4,8],"potion-of-healing-supreme":[10,4,20]}
 const ARMOR_SECONDS = {"Light":[60,60],"Medium":[300,60],"Heavy":[600,300],"Shield":[6,6]}
 const MAX_ITEMS = 512
+const COIN_VALUE_CP = {"cp":1,"sp":10,"ep":50,"gp":100,"pp":1000}
 var prepared: Dictionary = {}
 var catalogue = ITEMS.new()
 
@@ -794,9 +795,42 @@ func rest(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	commands.append(SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(actor),state["actor_id"]]))
 	return _commit(ctx,commands,{"kind":"rest","rest_kind":args["rest_kind"],"rolls":rolls,"hp_restored":restored,"combat":combat,"resources":actor["resources"],"spellcasting":actor["spellcasting"],"rule_refs":[RAW.rule_ref("resting"),RAW.rule_ref("time")]},"Completed "+args["rest_kind"]+" rest.")
 
-# Transfer one selected unequipped/unattuned instance or explicit denomination
-# amounts between the controlled actor and a disclosed generated local NPC.
-# No change to NPC template, actions, fixed AC/HP or any combat outcome.
+# Quote and balance are in denomination counts, with exact arithmetic in copper.
+func payment_purse(purse: Dictionary,price: Dictionary,make_change: bool) -> Dictionary:
+	var balance = purse.duplicate()
+	var remaining: int = 0
+	for denomination in DENOMS:
+		var paid = mini(int(balance[denomination]),int(price[denomination]))
+		balance[denomination] = int(balance[denomination])-paid
+		remaining += (int(price[denomination])-paid)*int(COIN_VALUE_CP[denomination])
+	if remaining==0:
+		return balance
+	if not make_change:
+		return {}
+	# Spend whole coins at the 2014 exchange rates. Only break the last coin.
+	for denomination in ["pp","gp","ep","sp","cp"]:
+		var value: int = COIN_VALUE_CP[denomination]
+		@warning_ignore("integer_division")
+		var paid = mini(int(balance[denomination]),remaining/value)
+		balance[denomination] -= paid
+		remaining -= paid*value
+	if remaining==0:
+		return balance
+	for denomination in DENOMS:
+		var value: int = COIN_VALUE_CP[denomination]
+		if balance[denomination]<=0 or value<=remaining:
+			continue
+		balance[denomination] -= 1
+		var change = value-remaining
+		for unit in ["gp","sp","cp"]:
+			var unit_value: int = COIN_VALUE_CP[unit]
+			@warning_ignore("integer_division")
+			balance[unit] += change/unit_value
+			change %= unit_value
+		return balance if coin_map(balance) else {}
+	return {}
+
+# Move coins or unequipped possessions between the player and a local NPC.
 func transfer(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	var kind=str(req.get("kind",""))
 	if not kind in ["item_transfer","currency_transfer"]:
@@ -837,13 +871,16 @@ func transfer(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 		var total=0
 		for denom in DENOMS:
 			var n=int(args["coins"][denom])
-			if n>int(a["coins"][denom]) or not DTO.whole(int(b["coins"][denom])+n):
-				return fail("Currency unavailable or exceeds supported amount.")
+			if not DTO.whole(int(b["coins"][denom])+n):
+				return {"ok":false,"code":"invalid_data","error":"The recipient's purse cannot hold that many coins."}
 			total+=n
-			a["coins"][denom]-=n
 			b["coins"][denom]+=n
 		if total==0:
 			return fail("No currency selected.")
+		var balance = payment_purse(a["coins"],args["coins"],from_id==state["actor_id"] and clearance.get("ruling",{}).get("make_change",false))
+		if balance.is_empty():
+			return {"ok":false,"code":"insufficient_resources","error":"The purse cannot cover that payment."}
+		a["coins"]=balance
 		result["coins"]=args["coins"]
 	else:
 		var iid=args["instance_id"]
@@ -892,7 +929,7 @@ func transfer(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	commands.append_array(mirror_commands(sender,a))
 	commands.append_array(mirror_commands(receiver,b))
 	action_seconds=6
-	return _commit(ctx,commands,result,"Selected possessions transferred.")
+	return _commit(ctx,commands,result,"Payment recorded." if kind=="currency_transfer" else "Selected possessions transferred.")
 
 # Preparation decision immediately after a completed verified long rest.
 func prepare_spells(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:

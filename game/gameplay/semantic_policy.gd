@@ -171,9 +171,10 @@ func local_decision(req: Dictionary,job: Dictionary,state: Dictionary) -> Dictio
 			return {"ok":false,"error":"Uninterrupted rest or attunement needs contextual adjudication."}
 	elif kind in ["item_transfer","currency_transfer","party_membership"]:
 		if job.get("shared_adventure",false) and kind in controller.TRANSFERS and args["from_actor_id"]==state["actor_id"]:
-			var consent=job.get("player_transfer",{})
-			if consent.get("kind")!=kind or not controller.registry.session.typed_equal(consent.get("args"),args):
+			if not controller.player_consents_to_transfer(job,req):
 				return {"ok":false,"error":"Player consent for this exact transfer is missing."}
+			if kind=="currency_transfer":
+				ruling={"make_change":true}
 		if not dm_selected:
 			return {"ok":false,"error":"Participant consent needs contextual adjudication."}
 	elif kind in ["loot_pickup","loot_take_all"]:

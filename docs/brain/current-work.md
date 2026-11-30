@@ -1,5 +1,9 @@
 # Current work and evidence
 
+## Purse payments and encounter recovery
+
+All denominations are visible. Godot uses exact coins or 2014 exchange rates to settle authorized local payments and releases a rejected deferred debit safely. Encounter entry retains valid referenced actors and can recover a stuck lineup from known participants. See HANDOFF.md and TESTING.md.
+
 ## Menu navigation restructure
 
 The opening screen, Start Quest, direct managers, campaign-draft character loop, Developer menu, API key link and display toggle are implemented using the existing screens and theme. Published as v0.0.55. See HANDOFF.md for the release evidence and TESTING.md for the pending owner checks.

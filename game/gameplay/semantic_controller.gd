@@ -250,6 +250,8 @@ func ask(stage: String,job: Dictionary,payload: Dictionary) -> void:
 		if not death.is_empty():
 			npc["status"]=death
 	expanded["concise_outcome"]=context_builder.concise_outcome(job.get("tool",{}).get("kind",""),payload)
+	if job.has("player_transfer"):
+		expanded["pending_payment"]=job["player_transfer"]
 	if job.has("direct_failure"):
 		expanded["concise_outcome"]["error"]=job["direct_failure"]
 	if job.get("dm_resolution",false) or not job.get("dm_steps",[]).is_empty():
@@ -425,12 +427,12 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 	var direct = envelope.get("direct_operation",{})
 	var commands = envelope.get("commands",[])
 	var transfer = envelope.get("player_transfer",{})
+	var text = job["intent"]["args"].get("text","")
 	var narrative: bool=envelope.get("narrative",false)==true
 	if DTO.bounded_text(envelope.get("destination"),100):
 		job["requested_destination"]=envelope["destination"]
 		narrative=true
 	var clock = Time.get_ticks_msec()
-	var text = job["intent"]["args"].get("text","")
 	var encounter = registry.session._encounter_read(state)
 	if not encounter.get("ok",false):
 		stop("retry","Combat state unavailable.")
@@ -443,7 +445,7 @@ func receive_interpreter_envelope(identity: Dictionary,envelope: Dictionary) -> 
 	elif not commands.is_empty():
 		commands=commands.duplicate()
 		direct=commands.pop_front()
-	if not transfer is Dictionary or (not transfer.is_empty() and (not adventure or not registry.interpreter_action_valid(transfer) or not transfer["kind"] in TRANSFERS or transfer["args"]["from_actor_id"]!=state["actor_id"])):
+	if not transfer is Dictionary or (not transfer.is_empty() and (not adventure or not registry.interpreter_action_valid(transfer) or not transfer["kind"] in TRANSFERS or transfer["args"]["from_actor_id"]!=state["actor_id"] or not transfer_has_current_text(job))):
 		adapter.boundary("transfer_translation","explicit typed player transfer consent",transfer)
 		transfer={}
 	if not transfer.is_empty():
@@ -1050,6 +1052,8 @@ func receive_inbound(identity: Dictionary,result: Dictionary,job: Dictionary) ->
 		travel={}
 		check={}
 	var discoveries = translated.get("discoveries",[])
+	if discoveries is Array:
+		translated["discoveries"]=normalize_actor_proposals(discoveries)
 	if discoveries is Array and discoveries.filter(func(entry): return entry is Dictionary and entry.get("kind")=="loot_discover").size()>1:
 		adapter.boundary("return_loot","one loot container per reply",discoveries)
 		translated.erase("discoveries")
@@ -1070,6 +1074,9 @@ func receive_inbound(identity: Dictionary,result: Dictionary,job: Dictionary) ->
 			encounter_entry=operation.duplicate(true)
 			job["encounter_suggested_allies"]=encounter_entry["args"].get("allied_ids",[])
 			encounter_entry["args"].erase("allied_ids")
+			continue
+		if operation["kind"] in TRANSFERS and operation["args"]["from_actor_id"]==actor_id and not player_consents_to_transfer(job,operation):
+			adapter.boundary("transfer_consent","player authorization for this exact transfer in the current move",operation)
 			continue
 		if not normalized["discoveries"].any(func(entry): return entry["kind"]==operation["kind"] and registry.session.typed_equal(entry["args"],operation["args"])):
 			var was_completed = (job.get("completed_steps",[])+[job["tool"]]).any(func(step): return step.get("kind")==operation["kind"] and registry.session.typed_equal(step.get("args"),operation["args"]))
@@ -1392,6 +1399,35 @@ func standalone_narration_saved(result: Dictionary, job: Dictionary, started: in
 	PERF.record("committed_narration_publish", publication_started)
 
 
+func transfer_has_current_text(job: Dictionary) -> bool:
+	var text: String = job.get("intent",{}).get("args",{}).get("text","")
+	return RegEx.create_from_string("[\\p{L}\\p{N}]").search(text)!=null
+
+func player_consents_to_transfer(job: Dictionary, operation: Dictionary) -> bool:
+	var consent: Dictionary = job.get("player_transfer",{})
+	return transfer_has_current_text(job) and consent.get("kind")==operation["kind"] and registry.session.typed_equal(consent.get("args"),operation["args"])
+
+func normalize_actor_proposals(entries: Array) -> Array:
+	var normalized = entries.duplicate(true)
+	var names: Dictionary = {}
+	for entry in normalized:
+		if not entry is Dictionary or entry.get("kind")!="actor_generate" or not entry.get("args") is Dictionary:
+			continue
+		var args: Dictionary = entry["args"]
+		# Godot owns the durable key. Public discoveries use private stat blocks.
+		args.erase("generation_key")
+		if args.get("sheet_visibility")=="descriptive_only":
+			args["sheet_visibility"]="private"
+		args.merge({"existing_actor_id":null,"coins":null,"attitude":null})
+		if args["existing_actor_id"]==null and DTO.bounded_text(args.get("name"),80):
+			var name: String = args["name"]
+			var key = name.strip_edges().to_lower()
+			names[key]=int(names.get(key,0))+1
+			if names[key]>1:
+				var suffix = " "+str(names[key])
+				args["name"]=name.left(80-suffix.length())+suffix
+	return normalized
+
 func valid_discoveries(value: Variant,text: String) -> bool:
 	if not value is Array or value.size()>8:
 		return false
@@ -1693,7 +1729,9 @@ func process_story() -> void:
 		if job.has("pending_consequence"):
 			process_consequence()
 			return
-		finish("committed","Narration saved. A proposed action could not be verified." if job.get("translation_warning",false) else "Narration and deferred processing complete.")
+		var notice = str(job.get("deferred_notice",""))
+		var message = "Narration saved. A proposed action could not be verified." if job.get("translation_warning",false) else "Narration and deferred processing complete."
+		finish("committed",notice if not notice.is_empty() else message)
 		return
 	var entry=discoveries[index]
 	var source=registry.session.source(data["state"],job["narration_event_id"])
@@ -1702,6 +1740,23 @@ func process_story() -> void:
 		return
 	var req=job.get("story_request",{})
 	if req.is_empty():
+		if entry["kind"]=="encounter_start":
+			var participants: Array = entry["args"]["participant_ids"]
+			var available = participants.filter(func(id):
+				if not str(id).begins_with("@"):
+					return true
+				var ref = int(str(id).substr(1))
+				return ref>=0 and ref<index and discoveries[ref].get("kind")=="actor_generate"
+			)
+			if available.size()!=participants.size():
+				trace_stage("Godot","Godot","Unavailable encounter proposals",{"participants":participants,"retained":available})
+				if available.size()<2 or not actor_id in available:
+					skip_rejected_discovery(job,"The fight lineup could not be verified.")
+					return
+				entry["args"]["participant_ids"]=available
+				if update_active(job):
+					advance.call_deferred()
+				return
 		var request_id=registry.session.make_id()
 		var args=discovery_arguments(job,data["state"],index,request_id)
 		if args.is_empty():
@@ -1718,6 +1773,9 @@ func process_story() -> void:
 		stop("retry","Discovery settlement unavailable.")
 		return
 	if not prior.get("found",false):
+		if entry["kind"] in TRANSFERS and req["args"]["from_actor_id"]==actor_id and not player_consents_to_transfer(job,req) and not registry.noncombat.prepared.has(campaign_id):
+			skip_rejected_discovery(job,"Payment was not authorized for this move.")
+			return
 		if not discovery_request_valid(req,job,data["state"]):
 			stop("retry","Discovery arguments differ from staged proposal.")
 			return
@@ -1732,6 +1790,9 @@ func process_story() -> void:
 		running=false
 		trace_stage("Godot","Godot","Deferred operation result",executed)
 		prior=registry.session.settlement(campaign_id,req["request_id"])
+		if entry["kind"]=="currency_transfer" and executed.get("code") in ["insufficient_resources","invalid_data"] and prior.get("ok",false) and not prior.get("found",false) and not registry.noncombat.prepared.has(campaign_id):
+			skip_rejected_discovery(job,executed["error"])
+			return
 	if not prior.get("found",false) or not registry.session.same_request(prior["request"],req) or prior["status"]!="committed" or not reload():
 		stop("retry","Discovery not committed. "+str(executed.get("error","Review or skip the saved proposal.")))
 		return
@@ -1755,6 +1816,18 @@ func process_story() -> void:
 	job.erase("story_request")
 	if update_active(job):
 		refresh()
+		advance.call_deferred()
+
+func skip_rejected_discovery(job: Dictionary,message: String) -> void:
+	var index = int(job.get("discovery_index",0))
+	var kind: String = job["discoveries"][index]["kind"]
+	trace_stage("Godot","Godot","Deferred operation skipped",{"index":index,"kind":kind,"reason":message})
+	if kind in TRANSFERS:
+		job["chat_refusal"]=true
+	job["discovery_index"]=index+1
+	job.erase("story_request")
+	job["deferred_notice"]=message
+	if update_active(job):
 		advance.call_deferred()
 
 # Collect the exact container created by the current narration's discovery.

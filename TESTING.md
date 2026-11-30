@@ -1,5 +1,11 @@
 # Validation and release evidence
 
+## v0.0.57 purse payments and encounter recovery
+
+Private turn log evidence: the ale turn ended at a 3 cp quote with no payment input. The following fight included two NPC discovery stubs that were dropped while the encounter still referenced them. A prior trace showed a definitive unaffordable debit repeatedly queued for retry.
+
+Godot 4.7.2 headless syntax checks passed on all five changed scripts, and the startup check passed. Eleven local assertions covered exact copper, gold change for copper and silver, insufficient funds, exact-only transfers, input preservation, punctuation-only input, and validated distinct actors from the two proposed NPC stubs. Native GUI interaction, provider interpretation and live-save recovery are owner acceptance checks. No live Gemini request was made.
+
 ## v0.0.56 Gemini content threshold label
 
 Godot 4.7.2 passed the headless syntax check for `main.gd`. A local request-payload check with disposable settings saved `BLOCK_NONE` for one Standard category, confirmed that exact value in `safetySettings`, and confirmed another category retained `BLOCK_ONLY_HIGH`. No provider call was made. The v0.0.56 public manifest matched all 603 entries in the pinned tree. The menu script and both version stamps matched their public download hashes. Owner UI acceptance is pending.

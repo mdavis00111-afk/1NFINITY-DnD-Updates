@@ -1,6 +1,11 @@
 # 1NFINITY D&D — Changelog
 Live channel: `godot`. See [channel.json](channel.json) for the current release manifest.
 
+## 0.0.57 owner playtest
+
+- Displays the full purse on player screens and makes change for verified local payments at the 2014 rates.
+- Keeps insufficient payments from blocking later actions and recovers fight lineups whose deferred NPC references are missing.
+
 ## 0.0.55 owner playtest
 
 - Opens Campaign Manager and Character Manager directly from Start Quest and places the fullscreen switch in the opening screen's top-right corner.
