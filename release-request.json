@@ -1,6 +1,6 @@
 {
-  "version": "0.0.52",
-  "source_commit": "f4c6baee032001982fd2b7062b5cac77793aeb72",
+  "version": "0.0.53",
+  "source_commit": "c87cad8ea7e08d7bb92a0268b9a45fcb18938103",
   "approved_new_paths": [],
-  "notes": "Live combatant references, verified NPC result handoffs, and Player and DM dialogue across the gameplay window."
+  "notes": "Keeps each 2014 D&D 5e Combat DM reply on the prompted player move or NPC action and narrates verified results from Godot."
 }
