@@ -1,6 +1,6 @@
 {
-  "version": "0.0.51",
-  "source_commit": "087f5d5e4bc6737b8c050c5726976d138bfea627",
+  "version": "0.0.52",
+  "source_commit": "f4c6baee032001982fd2b7062b5cac77793aeb72",
   "approved_new_paths": [],
-  "notes": "Godot settles armed and unarmed combat from the shared translator, advances turns and sends the original move and verified result to the Combat DM."
+  "notes": "Live combatant references, verified NPC result handoffs, and Player and DM dialogue across the gameplay window."
 }
