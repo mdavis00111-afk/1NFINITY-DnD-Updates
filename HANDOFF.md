@@ -24,6 +24,8 @@ M04 Step 3 continued at `d33087c84b39133afa826d676df12e313c7c65da` for movement 
 
 M04 Step 3 reviewed rule-authoring closeout is `293a70cf22c75d2714b4c1fe0ecbf13c1385c50b`. Daily supplies, Lay on Hands, forced march and ordinary object interactions compile and pass the authoring, SQLite and focused Godot Linux suites. Resume with M04 Step 4. The staged build log records later-stage settlement boundaries. Live stays v0.0.61.
 
+M04 ordered Steps 4–6 checkpoint `2a3cea464925b99857ba3200fb79a8277ba87db6`: reviewed feature projections, verified parity and feature ledger reconciliation, and 50 additional reviewed art references. All 16 authoring checks and six targeted Godot Linux suites pass. Feature ledger retains 429 missing mechanics. Icon report retains 536 unmapped and eight unsuitable candidates, with 64 Godot-resolved reviewed mappings. M04 stays open under the staged map. Live updater remains v0.0.61.
+
 ## M03 potion and item artwork checkpoint
 
 Codex / workspace and GitHub connector. Scope approved for M03 on `feature/mechanical-m03-slices`, reconciling coordination base `21f65d6dff92119a0ab4d8d3af41e766898a1476` with the verified M02 foundation `1189399d70d2a2cd6702bc578e7fb2e9a175e524`. The owner confirmed use of the existing atlas. No ZIP dependency. [M03 evidence](https://github.com/mdavis00111-afk/1NFINITY-DnD-Updates/blob/2d97922ff358975f6b3c0c73b089d75f98c73e2f/docs/mechanical-restructure/03-engine-slices.md#development-checkpoint) covers the executable potion, GUI SQL mapping and reproducible report. Both spell slices still need typed, verified local facts. Mage Hand also needs durable effect lifecycle support. No release or live Gemini.
