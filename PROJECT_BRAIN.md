@@ -4,7 +4,7 @@ Read first, then HANDOFF.md, docs/brain/architecture.md, docs/brain/current-work
 
 ## Current live acceptance
 
-Owner-authorized portrait grid completion in progress on `fix/classified-portrait-grids`. See HANDOFF.md. No release until verification.
+Owner-authorized portrait source checkpoint `3cd818b0e4483be455d3bdb75dc1455b6c36e8ea` on `fix/classified-portrait-grids` contains all five exact uploaded sheets and 500 classified, bounded atlas crops. Source and image checks completed; native import/allocation/GUI/portraits-and-loss verification pending. See HANDOFF.md. No release until verification.
 
 The owner authorized bounded prior-turn references and a separate Gemini mapper alongside the shared translator. The current player input and current DM reply alone can authorize new operations. Recent role-scoped turns resolve references. The mapper proposes geography in an independent request, and Godot binds discoveries to evidence, validates and saves approximate geometry, and executes travel. A new opening establishes the surrounding area at the map origin. Confirmed arrival supplies the place’s saved facts and local history to the Adventure DM. See HANDOFF.md and TESTING.md.
 

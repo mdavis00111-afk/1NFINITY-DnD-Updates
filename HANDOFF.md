@@ -1,8 +1,8 @@
 # Active development handoff
 
-## Owner portrait grids — active completion
+## Owner portrait grids — checkpoint ready for native verification
 
-ChatGPT lead / GitHub connector and local image inspection; base godot `94f5ecb189b263b647d5ed3bf45559877e71a3f8`, existing scoped branch `fix/classified-portrait-grids` at `202a8e325ec05cc28327db66110b8fbd12f79d12` (owner checkpoint 40150b4 plus uploaded binaries). Scope: existing five original grid PNG paths, grid catalogue, portrait matcher/loader, focused portrait test and related project records. All five uploaded files matched Git blobs byte-for-byte; visual titles reveal Grid 4/5 paths reversed. No gameplay or save schema changes. Owner authorizes release only after verification. No overlapping active implementation recorded; native Godot unavailable in this environment. Published 0.0.44.
+ChatGPT lead / GitHub connector and local image inspection; completed candidate `3cd818b0e4483be455d3bdb75dc1455b6c36e8ea` on `fix/classified-portrait-grids` (coordination base `c00bc957ccc105079ab22942187e58386f4b3a57`). All five exact original PNG blobs are present under the correct titles; Grid 4/5 names were exchanged and are now corrected. 500 indexed rectangles, 500 unique exact pixel crops, all metadata shapes/bounds checked, 100 Grid 2 tags added, 21 prior visual tags corrected. Final crop contact review completed. Added focused assertions to the existing portraits-and-loss regression; local matching model is not native execution. No Godot Linux executable, Wine or workflow-dispatch action available. The 0.0.44 channel is unchanged. Owner-authorized publication after successful native verification only. See candidate HANDOFF.md and TESTING.md for exact changed files, seven approved new paths, test command, and remaining UI checks. Next developer must continue the recorded candidate, not restart or regenerate artwork.
 
 ## Contextual gameplay and campaign cartography
 
