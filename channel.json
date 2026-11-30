@@ -1,8 +1,8 @@
 {
   "channel": "godot",
-  "version": "0.0.60",
-  "source_commit": "38bc0f377f9496de9586b20d8d0c785359c3543c",
-  "notes": "Gives the Combat DM verified actor, action and effect facts, and pauses initiative for the player to trigger required saves and checks.",
+  "version": "0.0.61",
+  "source_commit": "02566080561eb054fb6d8b55e10d265fc3dce5dd",
+  "notes": "Agreed coin payments settle before narration, verified Adventure results carry forward, and existing healing, exchange and generation parameters load from SQLite.",
   "files": [
     {
       "path": "art/arcane.svg",
@@ -1950,7 +1950,7 @@
     },
     {
       "path": "data/translator_catalogue.db",
-      "blob": "af3ed6e8d7406a4b9856d8ccb157857a20d43b16"
+      "blob": "96f01757fa0b05c18cf5bd8ad36f752ae1c9db7e"
     },
     {
       "path": "gameplay/ART_PROVENANCE.md",
@@ -1958,7 +1958,7 @@
     },
     {
       "path": "gameplay/complete_controller.gd",
-      "blob": "1d13c309bf5aa7711a0b35597690c7dc258662c6"
+      "blob": "cec422dc1f76c20e875cabbf3efe706a0e8bf818"
     },
     {
       "path": "gameplay/display_values.gd",
@@ -2006,11 +2006,11 @@
     },
     {
       "path": "gameplay/semantic_adapter.gd",
-      "blob": "d2c8081e328626e31a413b99ca925fcfc14f6187"
+      "blob": "0bb30607178ccfea0e3771ba93208b7e76cc7066"
     },
     {
       "path": "gameplay/semantic_controller.gd",
-      "blob": "47b42fee666617165cb287231b3ffaf16361b103"
+      "blob": "95836b0ba2b61219a69db4de915fce19f86b438f"
     },
     {
       "path": "gameplay/semantic_policy.gd",
@@ -2018,15 +2018,15 @@
     },
     {
       "path": "gameplay/tool_registry.gd",
-      "blob": "cb1af46f3b75395ecaf41ff9e71f9d457afb9663"
+      "blob": "9b1c32746fc670712964555df63faf7d020a04bd"
     },
     {
       "path": "gameplay/translator_command_sheet.gd",
-      "blob": "b6f2b1bca0059dde99747fa7dc03075cb010757c"
+      "blob": "0c48beb4b9ad81c8473cd3baee416c18b4363c08"
     },
     {
       "path": "gameplay/turn_context.gd",
-      "blob": "7b3c7a39ff6dfa890589bfae96465b13ecf3cb89"
+      "blob": "d23e65a19dbc818900c0e864d937c2d712148afc"
     },
     {
       "path": "gameplay/ui_intents.gd",
@@ -2046,7 +2046,7 @@
     },
     {
       "path": "persistence/actor_generation.gd",
-      "blob": "8358a0f4f26093cdeb5c1ffe549fa59705c9505e"
+      "blob": "57125117e89503ff67c75d95b45991182cbe93a9"
     },
     {
       "path": "persistence/equipment_store.gd",
@@ -2082,7 +2082,7 @@
     },
     {
       "path": "persistence/noncombat_store.gd",
-      "blob": "a379f89eea106d185251e9566d6d1855d5a74874"
+      "blob": "3025a11681dd72d91491c74dc85c385dd1e6cb88"
     },
     {
       "path": "persistence/story_store.gd",
@@ -2126,7 +2126,7 @@
     },
     {
       "path": "project.godot",
-      "blob": "88b4b08e449ecb2806fbefd0ce3334822f2df448"
+      "blob": "67b557a65862b9cb44727c98bdd07432e459fc67"
     },
     {
       "path": "rules/MASTER_REFERENCE.md",
@@ -2158,7 +2158,7 @@
     },
     {
       "path": "rules/character_rules.gd",
-      "blob": "4c6540d5a3a9e6d545f8332714034dee4e07a8e9"
+      "blob": "7b8085f370a5f6a32f9aecf1a8688f856885be39"
     },
     {
       "path": "rules/library.gd",
@@ -2402,7 +2402,7 @@
     },
     {
       "path": "version.txt",
-      "blob": "b4ae2bd060be37cf759434403e6282eed656d842"
+      "blob": "72189defeca2034dabcfb8ba148b8834c0e470cc"
     },
     {
       "path": "world/geography_reconciler.gd",
