@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M04 Step 5 parity evidence
+
+The independent `m04_parity` Godot 4.7.2 Linux fixture passed all 13 armour/shield formulas at both negative and positive Dexterity, feature AC prerequisites, bounded proficiency, DC comparisons and representative weapon projections through the disposable SQLite bridge. The [record parity matrix](docs/mechanical-restructure/m04-parity.csv) names evidence and remaining parity limitations by revision. The compiler and all eleven authoring checks passed. Full parity across all families remains open.
+
 ## M04 Step 4 feature batch
 
 Godot 4.7.2 Linux imported and passed noncombat and world with the disposable SQLite bridge. The eleven authoring checks and deterministic catalogue comparison passed. The feature inventory records partial components and unmigrated mechanics. The focused feature and armour arithmetic matrix is in Step 5.

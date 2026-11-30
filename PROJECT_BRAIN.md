@@ -12,6 +12,8 @@ Step 3 core-rules batch. Rations use the shared owned-item debit and existing co
 
 Step 4 feature batch. The gear projection binds pinned AC components for Barbarian and Monk Unarmored Defense, Draconic Resilience and the fighter Defense style. Trained checks bind the ordinary and expertise proficiency multipliers after verifying the saved character and skill. The feature ledger records supported components, references and unmigrated records. Durable effects and condition/trigger ordering remain with M05. Wider traits, feats and feature effects are still open.
 
+Step 5 parity evidence maps every authored mechanical record and revision to its route, fixtures and known limit. The independent M04 fixture checks all 13 armour/shield calculations, attack and DC projections, proficiency, class AC prerequisites and representative weapon profiles. A compiler-level pinned-data match does not establish full combat or equipment parity. Open families and their missing facts remain explicit in both ledgers.
+
 Fire Bolt still requires verified spatial and target/object eligibility. Mage Hand needs verified targeting and a durable effect lifecycle. Live remains v0.0.61.
 
 ## Mechanical SQL and Godot restructure — development objective

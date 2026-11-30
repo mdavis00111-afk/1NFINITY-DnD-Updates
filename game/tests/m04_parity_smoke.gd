@@ -1,0 +1,35 @@
+extends "res://tests/noncombat_smoke.gd"
+
+# Independent M04 arithmetic cases use the production catalogue and executor.
+func run() -> void:
+	var armors = {
+		"padded-armor":[9,15],"leather-armor":[9,15],"studded-leather-armor":[10,16],
+		"hide-armor":[10,14],"chain-shirt":[11,15],"scale-mail":[12,16],
+		"breastplate":[12,16],"half-plate-armor":[13,17],"ring-mail":[14,14],
+		"chain-mail":[16,16],"splint-armor":[17,17],"plate-armor":[18,18],"shield":[2,2],
+	}
+	for canonical_id in armors:
+		var record=PROFILE_CATALOGUE.lookup("equipment",canonical_id).get("profile",{})
+		var low=EXECUTOR.armor_class(record,-2)
+		var high=EXECUTOR.armor_class(record,4)
+		expect(low.get("armor_class")==armors[canonical_id][0] and high.get("armor_class")==armors[canonical_id][1],"M04-AC-"+canonical_id)
+	var attack=PROFILE_CATALOGUE.lookup("rule-sections","making-an-attack").get("profile",{})
+	expect(EXECUTOR.attack_modifier(attack,-2,3).get("modifier")==1,"M04-attack-modifier")
+	expect(not EXECUTOR.attack_modifier(attack,-2,10).get("ok",false),"M04-attack-unbounded-proficiency")
+	var check=PROFILE_CATALOGUE.lookup("rule-sections","ability-checks").get("profile",{})
+	expect(EXECUTOR.check_outcome(check,15,15).get("success")==true,"M04-check-equal-DC")
+	expect(EXECUTOR.check_outcome(check,14,15).get("success")==false,"M04-check-below-DC")
+	var proficiency=PROFILE_CATALOGUE.lookup("rule-sections","proficiency-bonus").get("profile",{})
+	expect(EXECUTOR.proficiency_modifier(proficiency,3,2)==6,"M04-skill-expertise")
+	expect(EXECUTOR.proficiency_modifier(proficiency,3,3)==null,"M04-skill-unbounded-multiplier")
+	var monk=PROFILE_CATALOGUE.lookup("features","monk-unarmored-defense").get("profile",{})
+	var mods={"dex":3,"con":2,"wis":4}
+	expect(EXECUTOR.feature_ac(monk,mods,false,false).get("armor_class")==17,"M04-monk-unarmored-AC")
+	expect(EXECUTOR.feature_ac(monk,mods,false,true).get("applies")==false,"M04-monk-shield-exclusion")
+	var barbarian=PROFILE_CATALOGUE.lookup("features","barbarian-unarmored-defense").get("profile",{})
+	expect(EXECUTOR.feature_ac(barbarian,mods,false,true).get("armor_class")==15,"M04-barbarian-allows-shield")
+	var defense=PROFILE_CATALOGUE.lookup("features","fighter-fighting-style-defense").get("profile",{})
+	expect(EXECUTOR.feature_ac(defense,mods,true,true).get("armor_class")==1,"M04-defense-armored-bonus")
+	expect(EXECUTOR.feature_ac(defense,mods,false,true).get("applies")==false,"M04-defense-requires-armor")
+	weapon_projection_fixture()
+	finish()
