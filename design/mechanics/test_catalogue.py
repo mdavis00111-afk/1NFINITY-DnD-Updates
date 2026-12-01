@@ -45,6 +45,12 @@ class AuthoringTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Spell damage tiers differ from pinned source"):
             self.compile()
 
+    def test_m05_rejects_altered_save_cantrip_cost(self):
+        plan = next(row for row in self.fixture["records"] if row["id"] == "sacred-flame")
+        plan["operations"][0]["params"]["slot_cost"] = 1
+        with self.assertRaisesRegex(ValueError, "Save cantrip requires reviewed range, costs and save"):
+            self.compile()
+
     def test_m05_healing_keeps_cost_roll_and_recovery_order(self):
         with sqlite3.connect(self.compile()) as db:
             for spell, sides, bonus_action in (("cure-wounds", 8, False), ("healing-word", 4, True)):

@@ -12,7 +12,9 @@ The M05 Step 3 foundation persists effect identities, target memberships, condit
 
 M05 Step 3 now also retains repeat-save triggers per exact effect and target, supports a verified initiative phase lookup and preserves existing effect instances during schema upgrade. The clock and stacking contract in the M05 map supplies the scheduler and record authoring boundaries. Production turn integration depends on the later map stages.
 
-M05 Step 4 supplies durable decision windows for verified checks, saving throws, reactions and required choices. The staged store retains the actors, exact trigger window, effect IDs, remaining operations and action budget. A fresh Godot process recovered the pending window and replayed the settled result. Settlement rolls back together with a failed effect write. Step 5 reviewed spell and condition records are next. M07 owns live scheduling.
+M05 Step 4 supplies durable decision windows for verified checks, saving throws, reactions and required choices. The staged store retains the actors, exact trigger window, effect IDs, remaining operations and action budget. A fresh Godot process recovered the pending window and replayed the settled result. Settlement rolls back together with a failed effect write. M07 owns live scheduling.
+
+The first M05 Step 5 reviewed family compiles Sacred Flame and Poison Spray as one-action saving-throw cantrips with zero slot debit. The shared executor resolves verified range, visibility, casting components, saves, dice and target HP projections. The cantrip fixture uses supplied spatial facts. Production scheduling and broader spell and condition authoring remain open.
 
 ## M04 — staged development and open gate
 

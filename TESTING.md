@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M05 Step 5 visible-creature cantrip batch
+
+The deterministic catalogue, SQLite integrity and foreign-key checks, and all 21 authoring checks passed. Godot 4.7.2 Linux import and `m05_spell_math`, `m05_decision`, `m05_effect_storage`, `noncombat`, `m04_parity` and `complete_gameplay` passed. The reviewed fixtures verified Sacred Flame's cover rule, no damage roll on a successful save, Poison Spray's range and immunity, and rejection of a blocked path, unavailable components or spent action. They use verified fixture context. The production scheduler and live provider remain outside this test.
+
 ## M05 Step 4 durable decision windows
 
 Godot 4.7.2 Linux import and six isolated suites passed, including `m05_decision`, `m05_effect_storage`, `m05_spell_math`, `noncombat`, `m04_parity` and `complete_gameplay`. A separate Godot process reopened the fixture both before and after settlement. The fixture checked wrong actor, wrong trigger, unavailable reaction, stale revision, rollback after a failed effect write, unchanged replay result, conflicting replay rejection, and SQLite integrity and foreign keys. All 20 authoring checks and the deterministic catalogue comparison passed. Live scheduling and provider calls were outside this fixture.

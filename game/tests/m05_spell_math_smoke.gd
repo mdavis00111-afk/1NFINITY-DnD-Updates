@@ -44,4 +44,39 @@ func run() -> void:
 	expect(projected.get(third,{}).get("damage")==0,"M05-immunity-before-vulnerability")
 	var negated = EXECUTOR.spell_damage_by_target(damage,11,outcomes,snapshots,"none").get("targets",{})
 	expect(negated.get(first,{}).get("temporary_hp_after")==2,"M05-successful-save-negates")
+	check_save_cantrips(rules,save,cover,damage)
 	finish()
+
+func check_save_cantrips(rules: Dictionary, saves: Dictionary, cover: Dictionary, damage: Dictionary) -> void:
+	var sacred = PROFILE_CATALOGUE.lookup("spells","sacred-flame").get("profile",{})
+	var poison = PROFILE_CATALOGUE.lookup("spells","poison-spray").get("profile",{})
+	var context = {"target_id":"a".repeat(32),"target_kind":"creature","distance_feet":60,"visible":true,
+		"clear_path":true,"cover":"three_quarters","cantrip_available":true,"verbal_available":true,
+		"somatic_available":true,"action_available":true,"character_level":5,"casting_modifier":3,"proficiency":2}
+	var cast = EXECUTOR.prepare_save_cantrip(sacred,rules,context)
+	expect(cast.get("ok",false) and cast.get("action_cost")==1 and cast.get("slot_cost")==0,"M05-Sacred-Flame-cost")
+	if not cast.get("ok",false):
+		return
+	var facts = {"values":[11],"mode":"normal","modifier":1,"automatic_failure":false}
+	var target = {"hp":20,"hp_max":20,"temporary_hp":0,"resistant":false,"vulnerable":false,"immune":false}
+	var result = EXECUTOR.resolve_save_cantrip(cast,saves,cover,damage,facts,target,func(_sides: int) -> int: return 4)
+	expect(result.get("damage_roll",{}).get("damage_type")=="radiant" and result.get("target",{}).get("hp_after")==12,"M05-Sacred-Flame-failed-save-radiant-damage")
+	facts["values"]=[12]
+	result=EXECUTOR.resolve_save_cantrip(cast,saves,cover,damage,facts,target,func(_sides: int) -> int: return -1)
+	expect(result.get("save",{}).get("success")==true and result.get("damage_roll",{}).is_empty() and result.get("target",{}).get("hp_after")==20,"M05-Sacred-Flame-success-no-damage-roll")
+	context["clear_path"]=false
+	expect(not EXECUTOR.prepare_save_cantrip(sacred,rules,context).get("ok",false),"M05-cast-rejects-blocked-path")
+	context["clear_path"]=true
+	context["somatic_available"]=false
+	expect(not EXECUTOR.prepare_save_cantrip(sacred,rules,context).get("ok",false),"M05-cast-rejects-unavailable-component")
+	context["somatic_available"]=true
+	context["action_available"]=false
+	expect(not EXECUTOR.prepare_save_cantrip(sacred,rules,context).get("ok",false),"M05-cast-rejects-spent-action")
+	context["action_available"]=true
+	expect(not EXECUTOR.prepare_save_cantrip(poison,rules,context).get("ok",false),"M05-Poison-Spray-range")
+	context["distance_feet"]=10
+	cast=EXECUTOR.prepare_save_cantrip(poison,rules,context)
+	facts["values"]=[11]
+	target["immune"]=true
+	result=EXECUTOR.resolve_save_cantrip(cast,saves,cover,damage,facts,target,func(_sides: int) -> int: return 4)
+	expect(result.get("damage_roll",{}).get("damage_type")=="poison" and result.get("target",{}).get("damage")==0 and result.get("save",{}).get("ability")=="con","M05-Poison-Spray-respects-immunity")

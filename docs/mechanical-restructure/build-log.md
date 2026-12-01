@@ -114,3 +114,9 @@ The coordination handoff records the exact GitHub ref after each checkpoint. For
 - Based on `cf62c069eb997fbd40fcdae9f93a07a633735354`. Added the versioned campaign SQLite decision store and guarded settlement statements. The persisted rows bind stable requests, command ordinals, trigger windows, actors, remaining work and action budgets.
 - Verified Godot 4.7.2 Linux import and six suites. The decision fixture reopened in separate processes before and after resolution. It verified eligibility, rollback, one settlement, replay and SQLite integrity. The mechanical bundle rebuilt byte for byte and all 20 authoring checks passed.
 - M05 Step 5 is the reviewed spell and condition family authoring gate. Live scheduling uses this contract in M07. The live updater remains v0.0.61.
+
+## 2026-12-01 M05 Step 5 visible-creature cantrip batch
+
+- Based on `203f95cf05a0161fba852d7d60851a49965a3c3b`. Compiled the reviewed Sacred Flame and Poison Spray family and added the shared cost, target, save and damage projection. The compiler checks range, components, action timing, zero-slot cost, save, cover exception and scaling against the pinned sources.
+- Passed deterministic compilation, SQLite integrity and foreign keys, all 21 authoring checks and six isolated Godot 4.7.2 Linux suites after import.
+- Continue the reviewed spell and condition families. Four spell records now have scoped executable plans. Fire Bolt and Mage Hand remain blocked. M05 completion and M06–M08 remain ahead. Live updater v0.0.61.

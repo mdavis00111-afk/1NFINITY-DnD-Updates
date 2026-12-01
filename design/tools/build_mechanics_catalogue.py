@@ -125,6 +125,7 @@ TRAIT_DEFENSES = {'brave': {'fear_save_advantage': True,
                         'poison_save_advantage': False}}
 HEALING_SPELLS = {"cure-wounds": (8, False, True), "healing-word": (4, True, False)}
 SPELL_DAMAGE_SOURCES = ("fire-bolt", "burning-hands", "sacred-flame")
+SAVE_CANTRIPS = {"sacred-flame": (60, "dex", True), "poison-spray": (10, "con", False)}
 SPELL_RULE_PLANS = {
     "spell-numbers": ("casting-a-spell", "spell_numbers", {"casting_modifier": "integer", "proficiency": "integer"}),
     "spell-cover": ("cover", "spell_cover", {}),
@@ -132,6 +133,9 @@ SPELL_RULE_PLANS = {
     "spell-damage": ("damage-and-healing", "spell_damage", {}),
 }
 OPCODES = {
+    "reserve_cantrip": (dict.fromkeys(("range_feet", "seconds", "action_cost", "slot_cost"), "integer"), "cast-cost"),
+    "force_spell_save": ({"ability": "save-ability", "ignores_cover": "boolean"}, "save"),
+    "roll_cantrip_damage": ({"damage": "spell-damage-scales"}, "damage"),
     "spell_numbers": ({"base_dc": "integer", "casting_modifier": "integer", "proficiency": "integer",
                        "damage_dice": "spell-damage-table"}, "spell-stats"),
     "spell_cover": ({"half": "integer", "three_quarters": "integer"}, "integer"),
@@ -249,17 +253,23 @@ def operand(value, expected, inputs, outputs):
         require(type(value) is list and 1 <= len(value) <= 8, "Invalid proficiency grant list")
         require(len({identifier(item) for item in value}) == len(value), "Duplicate proficiency grant")
         return
+    if expected == "save-ability":
+        require(value in ("str", "dex", "con", "int", "wis", "cha"), "Invalid saving throw ability")
+        return
     if expected == "spell-damage-table":
         fields(value, " ".join(SPELL_DAMAGE_SOURCES))
         for entry in value.values():
-            fields(entry, "level type dice")
-            require(type(entry["level"]) is int and 0 <= entry["level"] <= 9, "Invalid spell level")
-            identifier(entry["type"])
-            require(type(entry["dice"]) is dict and len(entry["dice"]) <= 9, "Invalid spell damage tiers")
-            for tier, dice in entry["dice"].items():
-                require(re.fullmatch(r"(?:[1-9]|1[0-9]|20)", tier), "Invalid spell damage tier")
-                require(type(dice) is str and re.fullmatch(r"(?:[1-9]|[1-9][0-9]|100)d(?:4|6|8|10|12|20)", dice),
-                        "Invalid spell damage dice")
+            operand(entry, "spell-damage-scales", inputs, outputs)
+        return
+    if expected == "spell-damage-scales":
+        fields(value, "level type dice")
+        require(type(value["level"]) is int and 0 <= value["level"] <= 9, "Invalid spell level")
+        identifier(value["type"])
+        require(type(value["dice"]) is dict and len(value["dice"]) <= 9, "Invalid spell damage tiers")
+        for tier, dice in value["dice"].items():
+            require(re.fullmatch(r"(?:[1-9]|1[0-9]|20)", tier), "Invalid spell damage tier")
+            require(type(dice) is str and re.fullmatch(r"(?:[1-9]|[1-9][0-9]|100)d(?:4|6|8|10|12|20)", dice),
+                    "Invalid spell damage dice")
         return
     if expected == "weapon-rules":
         keys = "category attack_kind range throw_range properties damage two_handed_damage"
@@ -303,7 +313,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"], ["daily-supplies"], ["object-use-cost"], ["weapon-style"], ["trait-defense"], ["first-level-healing-spell"], *([key] for key in (*FEATURE_CAPABILITIES, *SPELL_RULE_PLANS))), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"], ["daily-supplies"], ["object-use-cost"], ["weapon-style"], ["trait-defense"], ["first-level-healing-spell"], ["visible-creature-save-cantrip"], *([key] for key in (*FEATURE_CAPABILITIES, *SPELL_RULE_PLANS))), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -362,6 +372,15 @@ def add_record(db, row, sources):
         if capability == "spell-numbers":
             require(revision in {1, 2} and set(row["rules"]) == {"proficiency-bonus", *SPELL_DAMAGE_SOURCES},
                     "Invalid spell numbers revision or missing scaling sources")
+    elif row["capabilities"] == ["visible-creature-save-cantrip"]:
+        require(category == "spells" and identifier_value in SAVE_CANTRIPS and not inputs
+                and set(row["rules"]) == {"casting-a-spell", "cover", "saving-throws", "damage-and-healing"}
+                and opcodes == ["reserve_cantrip", "force_spell_save", "roll_cantrip_damage"]
+                and all(op["when"] is True for op in operations), "Invalid save cantrip plan")
+        distance, ability, ignores_cover = SAVE_CANTRIPS[identifier_value]
+        require(operations[0]["params"] == {"range_feet": distance, "seconds": 6, "action_cost": 1, "slot_cost": 0}
+                and operations[1]["params"] == {"ability": ability, "ignores_cover": ignores_cover},
+                "Save cantrip requires reviewed range, costs and save")
     elif row["capabilities"] == ["first-level-healing-spell"]:
         require(category == "spells" and identifier_value in HEALING_SPELLS
                 and inputs == {"casting_modifier": "integer"}
@@ -603,6 +622,24 @@ def compile_catalogue(source, target):
                             and spell["heal_at_slot_level"].get("1") == f"1d{sides} + MOD"
                             and spell["casting_time"] == ("1 bonus action" if bonus_action else "1 action"),
                             "Healing spell differs from pinned RAW")
+                if row["capabilities"] == ["visible-creature-save-cantrip"]:
+                    require(row["id"] in SAVE_CANTRIPS, "Unreviewed save cantrip")
+                    payload = raw.execute("SELECT payload FROM catalog WHERE category='spells' AND id=?",
+                                          (row["id"],)).fetchone()
+                    require(payload is not None, "Unknown pinned save cantrip")
+                    spell = json.loads(payload[0])
+                    distance, ability, ignores_cover = SAVE_CANTRIPS[row["id"]]
+                    damage, = spell["damage"]
+                    expected_damage = {"level": 0, "type": damage["damage_type"]["index"],
+                                       "dice": damage["damage_at_character_level"]}
+                    require(spell["level"] == 0 and spell["range"] == f"{distance} feet"
+                            and spell["casting_time"] == "1 action" and spell["duration"] == "Instantaneous"
+                            and set(spell["components"]) == {"V", "S"}
+                            and spell["dc"]["dc_type"]["index"] == ability and spell["dc"]["dc_success"] == "none"
+                            and "creature" in spell["desc"][0] and "you can see" in spell["desc"][0]
+                            and ("no benefit from cover" in spell["desc"][0]) == ignores_cover
+                            and encoded(row["operations"][2]["params"]["damage"]) == encoded(expected_damage),
+                            "Save cantrip differs from pinned RAW")
                 if row["capabilities"] == ["spell-numbers"]:
                     expected = {}
                     for spell_id in SPELL_DAMAGE_SOURCES:

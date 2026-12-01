@@ -635,6 +635,9 @@ static func spell_numbers(profile: Dictionary, casting_modifier: int, proficienc
 static func spell_damage_dice(profile: Dictionary, spell_id: String, character_level: int, slot_level: int) -> Dictionary:
 	var params = single_parameters(profile,"spell-numbers","spell_numbers")
 	var spell: Dictionary = params.get("damage_dice",{}).get(spell_id,{})
+	return scaled_spell_dice(spell,character_level,slot_level)
+
+static func scaled_spell_dice(spell: Dictionary, character_level: int, slot_level: int) -> Dictionary:
 	if spell.is_empty() or character_level<1 or character_level>20 or slot_level<int(spell["level"]) or slot_level>9:
 		return {"ok":false,"error":"Missing or invalid spell damage scaling context."}
 	var tiers: Dictionary = spell["dice"]
@@ -747,3 +750,55 @@ static func concentration_save_dc(profile: Dictionary, damage_taken: int) -> Dic
 		return {"ok":true,"requires_save":false}
 	var dc = maxi(int(params["concentration_dc_floor"]),floori(float(damage_taken)/int(params["concentration_dc_divisor"])))
 	return {"ok":true,"requires_save":true,"ability":"con","dc":dc}
+
+# The caller supplies verified caster access, components and spatial state.
+# This reserves a cost in the projection, for the guarded cast settlement.
+static func prepare_save_cantrip(profile: Dictionary, stats_rule: Dictionary, context: Dictionary) -> Dictionary:
+	var dto = preload("res://world/world_dto.gd")
+	var operations: Array = profile.get("operations",[])
+	if profile.get("coverage")!="executable" or profile.get("capabilities")!=["visible-creature-save-cantrip"] or operations.map(func(op): return op.get("opcode"))!=["reserve_cantrip","force_spell_save","roll_cantrip_damage"] or not operations.all(func(op): return op.get("version")==1 and op.get("when")==true):
+		return {"ok":false,"error":"Invalid save cantrip plan."}
+	var cost: Dictionary = operations[0]["params"]
+	var save: Dictionary = operations[1]["params"]
+	if not dto.exact_keys(context,["target_id","target_kind","distance_feet","visible","clear_path","cover","cantrip_available","verbal_available","somatic_available","action_available","character_level","casting_modifier","proficiency"]):
+		return {"ok":false,"error":"Missing verified casting or targeting context."}
+	if context["target_kind"]!="creature" or context["visible"]!=true or context["clear_path"]!=true or not context["cover"] in ["none","half","three_quarters"] or not dto.number(context["distance_feet"],0,float(cost["range_feet"])):
+		return {"ok":false,"error":"The cast requires a visible creature in range with a clear path."}
+	if context["cantrip_available"]!=true or context["verbal_available"]!=true or context["somatic_available"]!=true or context["action_available"]!=true:
+		return {"ok":false,"error":"Cantrip access, components or available action could not be verified."}
+	if not dto.whole(context["character_level"],1,20) or not dto.whole(context["casting_modifier"],-5,10) or not dto.whole(context["proficiency"],0,9):
+		return {"ok":false,"error":"Invalid casting statistics."}
+	var target_id = context["target_id"]
+	var selection = spell_target_selection([target_id],{target_id:true},1,1)
+	if not selection.get("ok",false):
+		return selection
+	var stats = spell_numbers(stats_rule,int(context["casting_modifier"]),int(context["proficiency"]))
+	var dice = scaled_spell_dice(operations[2]["params"]["damage"],int(context["character_level"]),0)
+	if not stats.get("ok",false) or not dice.get("ok",false):
+		return {"ok":false,"error":"Missing reviewed spell statistics or damage."}
+	return {"ok":true,"record_key":profile["record_key"],"target_id":target_id,"cover":context["cover"],
+		"ability":save["ability"],"ignores_cover":save["ignores_cover"],"dc":stats["save_dc"],"dice":dice,
+		"action_cost":int(cost["action_cost"]),"slot_cost":int(cost["slot_cost"]),"seconds":int(cost["seconds"])}
+
+# The save dice are resolved by Godot or recovered from a settled decision.
+# Damage dice are generated only when the target fails the save.
+static func resolve_save_cantrip(prepared: Dictionary, save_rule: Dictionary, cover_rule: Dictionary, damage_rule: Dictionary, save_facts: Dictionary, target_hp: Dictionary, roll_die: Callable = Callable()) -> Dictionary:
+	var dto = preload("res://world/world_dto.gd")
+	if not prepared.get("ok",false) or not dto.exact_keys(save_facts,["values","mode","modifier","automatic_failure"]) or not save_facts["values"] is Array or not save_facts["mode"] is String or not save_facts["automatic_failure"] is bool or not dto.whole(save_facts["modifier"],-30,100):
+		return {"ok":false,"error":"Verified saving throw context is required."}
+	var save = spell_save_outcome(save_rule,cover_rule,save_facts["values"],save_facts["mode"],int(save_facts["modifier"]),prepared["dc"],prepared["ability"],prepared["cover"],prepared["ignores_cover"],save_facts["automatic_failure"])
+	if not save.get("ok",false):
+		return save
+	var damage: Dictionary = {}
+	if not save["success"]:
+		damage=roll_spell_damage(prepared["dice"],false,roll_die)
+		if not damage.get("ok",false):
+			return damage
+	var target_id = prepared["target_id"]
+	var projection = spell_damage_by_target(damage_rule,int(damage.get("total",0)),{target_id:save["success"]},{target_id:target_hp},"none")
+	if not projection.get("ok",false):
+		return projection
+	var save_receipt: Dictionary = save.duplicate(true)
+	save_receipt.merge({"ability":prepared["ability"],"dc":prepared["dc"],"values":save_facts["values"].duplicate(),"mode":save_facts["mode"]})
+	return {"ok":true,"record_key":prepared["record_key"],"target_id":target_id,"save":save_receipt,
+		"damage_roll":damage,"target":projection["targets"][target_id],"action_cost":prepared["action_cost"],"slot_cost":prepared["slot_cost"],"seconds":prepared["seconds"]}

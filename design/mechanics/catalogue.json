@@ -651,6 +651,11 @@
       "key": "saving-throws",
       "category": "rule-sections",
       "id": "saving-throws"
+    },
+    {
+      "key": "poison-spray",
+      "category": "spells",
+      "id": "poison-spray"
     }
   ],
   "records": [
@@ -6127,6 +6132,152 @@
       ],
       "receipt": {
         "rule_refs": "table"
+      }
+    },
+    {
+      "category": "spells",
+      "id": "sacred-flame",
+      "revision": 1,
+      "name": "Sacred Flame",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "sacred-flame",
+      "rules": [
+        "casting-a-spell",
+        "cover",
+        "saving-throws",
+        "damage-and-healing"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "visible-creature-save-cantrip"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "reserve_cantrip",
+          "version": 1,
+          "params": {
+            "range_feet": 60,
+            "seconds": 6,
+            "action_cost": 1,
+            "slot_cost": 0
+          },
+          "when": true,
+          "output": "cost"
+        },
+        {
+          "ordinal": 20,
+          "opcode": "force_spell_save",
+          "version": 1,
+          "params": {
+            "ability": "dex",
+            "ignores_cover": true
+          },
+          "when": true,
+          "output": "save"
+        },
+        {
+          "ordinal": 30,
+          "opcode": "roll_cantrip_damage",
+          "version": 1,
+          "params": {
+            "damage": {
+              "level": 0,
+              "type": "radiant",
+              "dice": {
+                "1": "1d8",
+                "5": "2d8",
+                "11": "3d8",
+                "17": "4d8"
+              }
+            }
+          },
+          "when": true,
+          "output": "damage"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table",
+        "rolls": "table",
+        "outcomes": "table",
+        "changes": "table",
+        "resources": "table"
+      }
+    },
+    {
+      "category": "spells",
+      "id": "poison-spray",
+      "revision": 1,
+      "name": "Poison Spray",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "poison-spray",
+      "rules": [
+        "casting-a-spell",
+        "cover",
+        "saving-throws",
+        "damage-and-healing"
+      ],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "visible-creature-save-cantrip"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "reserve_cantrip",
+          "version": 1,
+          "params": {
+            "range_feet": 10,
+            "seconds": 6,
+            "action_cost": 1,
+            "slot_cost": 0
+          },
+          "when": true,
+          "output": "cost"
+        },
+        {
+          "ordinal": 20,
+          "opcode": "force_spell_save",
+          "version": 1,
+          "params": {
+            "ability": "con",
+            "ignores_cover": false
+          },
+          "when": true,
+          "output": "save"
+        },
+        {
+          "ordinal": 30,
+          "opcode": "roll_cantrip_damage",
+          "version": 1,
+          "params": {
+            "damage": {
+              "level": 0,
+              "type": "poison",
+              "dice": {
+                "1": "1d12",
+                "5": "2d12",
+                "11": "3d12",
+                "17": "4d12"
+              }
+            }
+          },
+          "when": true,
+          "output": "damage"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table",
+        "rolls": "table",
+        "outcomes": "table",
+        "changes": "table",
+        "resources": "table"
       }
     }
   ],
