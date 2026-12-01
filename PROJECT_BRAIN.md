@@ -16,6 +16,8 @@ M05 Step 4 supplies durable decision windows for verified checks, saving throws,
 
 The first M05 Step 5 reviewed family compiles Sacred Flame and Poison Spray as one-action saving-throw cantrips with zero slot debit. The shared executor resolves verified range, visibility, casting components, saves, dice and target HP projections. The cantrip fixture uses supplied spatial facts. Production scheduling and broader spell and condition authoring remain open.
 
+The latest M05 Step 5 batch compiles nine scoped condition projections, covering eight conditions and cumulative 2014 exhaustion. They bind active condition IDs and verified sense, ability or distance facts. The condition records do not change production read or write paths. The owner authorized progressing through update of the live channel after the prescribed gates. Live Gemini stays on hold.
+
 ## M04 — staged development and open gate
 
 The [build log](docs/mechanical-restructure/build-log.md) records active checkpoints, verification and the recovery point after interruption.

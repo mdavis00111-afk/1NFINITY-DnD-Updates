@@ -802,3 +802,71 @@ static func resolve_save_cantrip(prepared: Dictionary, save_rule: Dictionary, co
 	save_receipt.merge({"ability":prepared["ability"],"dc":prepared["dc"],"values":save_facts["values"].duplicate(),"mode":save_facts["mode"]})
 	return {"ok":true,"record_key":prepared["record_key"],"target_id":target_id,"save":save_receipt,
 		"damage_roll":damage,"target":projection["targets"][target_id],"action_cost":prepared["action_cost"],"slot_cost":prepared["slot_cost"],"seconds":prepared["seconds"]}
+
+# An actor's active condition IDs come from the committed effect projection.
+# This operation returns restrictions and roll facts without changing state.
+static func condition_projection(active_ids: Array, context: Dictionary) -> Dictionary:
+	var dto = preload("res://world/world_dto.gd")
+	var catalogue = preload("res://rules/mechanics_catalogue.gd")
+	var keys = ["kind","ability","requires_sight","requires_hearing","distance_feet"]
+	if not dto.exact_keys(context,keys) or active_ids.size()>15 or not context["kind"] in ["ability_check","saving_throw","attack","defend","movement","action"]:
+		return {"ok":false,"error":"Invalid condition projection context."}
+	var kind: String = context["kind"]
+	var ability = context["ability"]
+	var distance = context["distance_feet"]
+	if not context["requires_sight"] is bool or not context["requires_hearing"] is bool or (distance!=null and not dto.number(distance,0,1000000)):
+		return {"ok":false,"error":"Invalid sense or distance context."}
+	if kind in ["ability_check","saving_throw"] and not ability in preload("res://turns/raw_mechanics.gd").ABILITIES:
+		return {"ok":false,"error":"A check or save needs a verified ability."}
+	var flags = {}
+	var refs = []
+	var seen = {}
+	for id in active_ids:
+		if not id is String or id.is_empty() or seen.has(id):
+			return {"ok":false,"error":"Invalid or duplicate active condition identity."}
+		seen[id]=true
+		var record = catalogue.lookup("conditions",id)
+		var params = single_parameters(record.get("profile",{}),"condition-flags","condition_flags")
+		if not params.get("flags") is Array:
+			return {"ok":false,"error":"Condition requires a reviewed operation: "+id}
+		for flag in params["flags"]:
+			flags[flag]=true
+		refs.append(record["profile"]["record_key"])
+	var advantage = false
+	var disadvantage = false
+	var automatic_failure = false
+	var critical_on_hit = false
+	match kind:
+		"ability_check":
+			disadvantage=flags.has("ability_check_disadvantage")
+			automatic_failure=(context["requires_sight"] and flags.has("cannot_see")) or (context["requires_hearing"] and flags.has("cannot_hear"))
+		"saving_throw":
+			disadvantage=ability=="dex" and flags.has("dexterity_save_disadvantage")
+			automatic_failure=ability in ["str","dex"] and flags.has("fail_strength_dexterity_saves")
+		"attack":
+			disadvantage=flags.has("outgoing_attack_disadvantage")
+		"defend":
+			var prone_rule = flags.has("incoming_attack_depends_on_distance")
+			var critical_rule = flags.has("critical_hit_within_five_feet")
+			if (prone_rule or critical_rule) and distance==null:
+				return {"ok":false,"error":"Defending against this attack requires verified distance."}
+			var within_five = distance!=null and float(distance)<=5.0
+			advantage=flags.has("incoming_attack_advantage") or (prone_rule and within_five)
+			disadvantage=prone_rule and not within_five
+			critical_on_hit=critical_rule and within_five
+	return {"ok":true,"flags":flags,"advantage":advantage,"disadvantage":disadvantage,
+		"automatic_failure":automatic_failure,"critical_on_hit":critical_on_hit,"record_keys":refs}
+
+static func exhaustion_projection(level: int) -> Dictionary:
+	var catalogue = preload("res://rules/mechanics_catalogue.gd")
+	var record = catalogue.lookup("conditions","exhaustion")
+	var params = single_parameters(record.get("profile",{}),"exhaustion-thresholds","exhaustion_thresholds")
+	if params.is_empty() or level<0 or level>int(params["death_at"]):
+		return {"ok":false,"error":"Invalid 2014 exhaustion level or profile."}
+	var attack_and_save = level>=int(params["attack_and_save_disadvantage_at"])
+	return {"ok":true,"level":level,"record_key":record["profile"]["record_key"],
+		"check_disadvantage":level>=int(params["check_disadvantage_at"]),
+		"attack_disadvantage":attack_and_save,"save_disadvantage":attack_and_save,
+		"speed_halved":level>=int(params["speed_halved_at"]),
+		"hp_max_halved":level>=int(params["hp_max_halved_at"]),
+		"speed_zero":level>=int(params["speed_zero_at"]),"dead":level>=int(params["death_at"])}

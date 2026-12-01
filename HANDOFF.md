@@ -26,6 +26,10 @@ The first M05 Step 5 reviewed family compiles Sacred Flame and Poison Spray as o
 
 Based on `203f95cf05a0161fba852d7d60851a49965a3c3b`. Changed the catalogue, compiler, database and digest, shared executor, authoring and spell math fixtures, coverage ledger, M05 map and active handoff docs. Deterministic compilation, SQLite integrity, 21 authoring checks and six Godot Linux suites passed. Four active spell records are scoped executable and two are blocked. Continue reviewed spell and condition families before the M05 gate.
 
+The latest M05 Step 5 batch compiles nine scoped condition projections, covering eight conditions and cumulative 2014 exhaustion. They bind active condition IDs and verified sense, ability or distance facts. The condition records do not change production read or write paths. The owner authorized progressing through update of the live channel after the prescribed gates. Live Gemini stays on hold.
+
+Based on `acd26246dad7da534596d53b29f80a14c969f001`. Changed the catalogue and compiler, generated database and digest, shared executor, authoring and spell-math fixtures, condition coverage, map, roadmap and handoff notes. Godot Linux import and six focused suites passed. SQL integrity, foreign keys, deterministic build and 22 authoring checks passed.
+
 ## M04 — staged development and open gate
 
 The [build log](docs/mechanical-restructure/build-log.md) records active checkpoints, verification and the recovery point after interruption.

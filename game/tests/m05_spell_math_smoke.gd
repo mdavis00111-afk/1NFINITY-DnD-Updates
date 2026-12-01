@@ -45,6 +45,7 @@ func run() -> void:
 	var negated = EXECUTOR.spell_damage_by_target(damage,11,outcomes,snapshots,"none").get("targets",{})
 	expect(negated.get(first,{}).get("temporary_hp_after")==2,"M05-successful-save-negates")
 	check_save_cantrips(rules,save,cover,damage)
+	check_conditions()
 	finish()
 
 func check_save_cantrips(rules: Dictionary, saves: Dictionary, cover: Dictionary, damage: Dictionary) -> void:
@@ -80,3 +81,30 @@ func check_save_cantrips(rules: Dictionary, saves: Dictionary, cover: Dictionary
 	target["immune"]=true
 	result=EXECUTOR.resolve_save_cantrip(cast,saves,cover,damage,facts,target,func(_sides: int) -> int: return 4)
 	expect(result.get("damage_roll",{}).get("damage_type")=="poison" and result.get("target",{}).get("damage")==0 and result.get("save",{}).get("ability")=="con","M05-Poison-Spray-respects-immunity")
+
+func check_conditions() -> void:
+	var context = {"kind":"ability_check","ability":"wis","requires_sight":true,"requires_hearing":false,"distance_feet":null}
+	var result = EXECUTOR.condition_projection(["blinded","poisoned"],context)
+	expect(result.get("automatic_failure")==true and result.get("disadvantage")==true,"M05-condition-sight-and-poison")
+	context["requires_sight"]=false
+	context["requires_hearing"]=true
+	result=EXECUTOR.condition_projection(["deafened"],context)
+	expect(result.get("automatic_failure")==true,"M05-condition-hearing")
+	context.merge({"kind":"saving_throw","ability":"dex","requires_hearing":false},true)
+	result=EXECUTOR.condition_projection(["paralyzed","restrained"],context)
+	expect(result.get("automatic_failure")==true and result.get("disadvantage")==true and result.get("flags",{}).get("incapacitated")==true,"M05-condition-stacks-save-and-restrictions")
+	context["ability"]="wis"
+	result=EXECUTOR.condition_projection(["stunned"],context)
+	expect(result.get("automatic_failure")==false and result.get("flags",{}).get("speech_faltering")==true,"M05-stunned-does-not-auto-fail-wisdom")
+	context["kind"]="defend"
+	expect(not EXECUTOR.condition_projection(["prone"],context).get("ok",false),"M05-prone-needs-distance")
+	context["distance_feet"]=5
+	result=EXECUTOR.condition_projection(["prone","paralyzed"],context)
+	expect(result.get("advantage")==true and result.get("critical_on_hit")==true,"M05-close-prone-and-paralyzed")
+	context["distance_feet"]=10
+	result=EXECUTOR.condition_projection(["prone","restrained"],context)
+	expect(result.get("advantage")==true and result.get("disadvantage")==true and result.get("critical_on_hit")==false,"M05-condition-conflicting-attack-modes-projected")
+	expect(not EXECUTOR.condition_projection(["frightened"],context).get("ok",false),"M05-unreviewed-condition-fails-openly")
+	var exhausted = EXECUTOR.exhaustion_projection(4)
+	expect(exhausted.get("check_disadvantage")==true and exhausted.get("save_disadvantage")==true and exhausted.get("speed_halved")==true and exhausted.get("hp_max_halved")==true and exhausted.get("speed_zero")==false,"M05-exhaustion-2014-cumulative")
+	expect(EXECUTOR.exhaustion_projection(6).get("dead")==true and not EXECUTOR.exhaustion_projection(7).get("ok",false),"M05-exhaustion-death-boundary")

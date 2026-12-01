@@ -45,6 +45,12 @@ class AuthoringTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Spell damage tiers differ from pinned source"):
             self.compile()
 
+    def test_m05_rejects_non_2014_exhaustion_threshold(self):
+        plan = next(row for row in self.fixture["records"] if row["id"] == "exhaustion")
+        plan["operations"][0]["params"]["speed_zero_at"] = 4
+        with self.assertRaisesRegex(ValueError, "Invalid 2014 exhaustion threshold"):
+            self.compile()
+
     def test_m05_rejects_altered_save_cantrip_cost(self):
         plan = next(row for row in self.fixture["records"] if row["id"] == "sacred-flame")
         plan["operations"][0]["params"]["slot_cost"] = 1

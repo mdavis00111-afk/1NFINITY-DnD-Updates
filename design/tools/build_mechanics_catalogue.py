@@ -132,7 +132,27 @@ SPELL_RULE_PLANS = {
     "saving-throw-outcome": ("saving-throws", "at_least", {"total": "integer", "dc": "integer"}),
     "spell-damage": ("damage-and-healing", "spell_damage", {}),
 }
+CONDITION_FLAGS = {
+    "blinded": ["cannot_see", "outgoing_attack_disadvantage", "incoming_attack_advantage"],
+    "deafened": ["cannot_hear"],
+    "incapacitated": ["incapacitated"],
+    "paralyzed": ["incapacitated", "cannot_move", "cannot_speak", "fail_strength_dexterity_saves",
+                  "incoming_attack_advantage", "critical_hit_within_five_feet"],
+    "poisoned": ["outgoing_attack_disadvantage", "ability_check_disadvantage"],
+    "prone": ["crawl_only", "outgoing_attack_disadvantage", "incoming_attack_depends_on_distance"],
+    "restrained": ["speed_zero", "outgoing_attack_disadvantage", "incoming_attack_advantage",
+                   "dexterity_save_disadvantage"],
+    "stunned": ["incapacitated", "cannot_move", "speech_faltering", "fail_strength_dexterity_saves",
+                "incoming_attack_advantage"],
+}
+CONDITION_FLAG_NAMES = frozenset(flag for flags in CONDITION_FLAGS.values() for flag in flags)
+EXHAUSTION_THRESHOLDS = {
+    "check_disadvantage_at": 1, "speed_halved_at": 2, "attack_and_save_disadvantage_at": 3,
+    "hp_max_halved_at": 4, "speed_zero_at": 5, "death_at": 6,
+}
 OPCODES = {
+    "exhaustion_thresholds": (dict.fromkeys(EXHAUSTION_THRESHOLDS, "integer"), "condition-projection"),
+    "condition_flags": ({"flags": "condition-flags"}, "condition-projection"),
     "reserve_cantrip": (dict.fromkeys(("range_feet", "seconds", "action_cost", "slot_cost"), "integer"), "cast-cost"),
     "force_spell_save": ({"ability": "save-ability", "ignores_cover": "boolean"}, "save"),
     "roll_cantrip_damage": ({"damage": "spell-damage-scales"}, "damage"),
@@ -253,6 +273,11 @@ def operand(value, expected, inputs, outputs):
         require(type(value) is list and 1 <= len(value) <= 8, "Invalid proficiency grant list")
         require(len({identifier(item) for item in value}) == len(value), "Duplicate proficiency grant")
         return
+    if expected == "condition-flags":
+        require(type(value) is list and all(type(item) is str and item in CONDITION_FLAG_NAMES for item in value),
+                "Unknown condition flag")
+        require(len(value) == len(set(value)), "Duplicate condition flag")
+        return
     if expected == "save-ability":
         require(value in ("str", "dex", "con", "int", "wis", "cha"), "Invalid saving throw ability")
         return
@@ -313,7 +338,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"], ["daily-supplies"], ["object-use-cost"], ["weapon-style"], ["trait-defense"], ["first-level-healing-spell"], ["visible-creature-save-cantrip"], *([key] for key in (*FEATURE_CAPABILITIES, *SPELL_RULE_PLANS))), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"], ["daily-supplies"], ["object-use-cost"], ["weapon-style"], ["trait-defense"], ["first-level-healing-spell"], ["visible-creature-save-cantrip"], ["condition-flags"], ["exhaustion-thresholds"], *([key] for key in (*FEATURE_CAPABILITIES, *SPELL_RULE_PLANS))), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -372,6 +397,16 @@ def add_record(db, row, sources):
         if capability == "spell-numbers":
             require(revision in {1, 2} and set(row["rules"]) == {"proficiency-bonus", *SPELL_DAMAGE_SOURCES},
                     "Invalid spell numbers revision or missing scaling sources")
+    elif row["capabilities"] == ["exhaustion-thresholds"]:
+        require(category == "conditions" and identifier_value == "exhaustion" and not inputs
+                and opcodes == ["exhaustion_thresholds"] and operations[0]["when"] is True
+                and operations[0]["params"] == EXHAUSTION_THRESHOLDS,
+                "Invalid 2014 exhaustion threshold projection")
+    elif row["capabilities"] == ["condition-flags"]:
+        require(category == "conditions" and identifier_value in CONDITION_FLAGS and not inputs
+                and opcodes == ["condition_flags"] and operations[0]["when"] is True
+                and operations[0]["params"] == {"flags": CONDITION_FLAGS[identifier_value]},
+                "Invalid reviewed condition projection")
     elif row["capabilities"] == ["visible-creature-save-cantrip"]:
         require(category == "spells" and identifier_value in SAVE_CANTRIPS and not inputs
                 and set(row["rules"]) == {"casting-a-spell", "cover", "saving-throws", "damage-and-healing"}

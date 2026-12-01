@@ -120,3 +120,9 @@ The coordination handoff records the exact GitHub ref after each checkpoint. For
 - Based on `203f95cf05a0161fba852d7d60851a49965a3c3b`. Compiled the reviewed Sacred Flame and Poison Spray family and added the shared cost, target, save and damage projection. The compiler checks range, components, action timing, zero-slot cost, save, cover exception and scaling against the pinned sources.
 - Passed deterministic compilation, SQLite integrity and foreign keys, all 21 authoring checks and six isolated Godot 4.7.2 Linux suites after import.
 - Continue the reviewed spell and condition families. Four spell records now have scoped executable plans. Fire Bolt and Mage Hand remain blocked. M05 completion and M06–M08 remain ahead. Live updater v0.0.61.
+
+## 2026-12-01 M05 Step 5 active condition consequences
+
+- Based on `acd26246dad7da534596d53b29f80a14c969f001`. Added nine pinned condition projections and fixture coverage for sensory failures, stacking, attack distance and cumulative exhaustion. Application, expiry and command settlement remain separate contracts.
+- The catalogue rebuilt byte for byte. SQL integrity and foreign keys, 22 authoring checks and six Godot 4.7.2 Linux suites passed.
+- The owner authorized completing the remaining build and publishing after the documented gates. Continue M05 Step 5 before M06–M08. Live updater v0.0.61 and the live Gemini hold remain in effect.

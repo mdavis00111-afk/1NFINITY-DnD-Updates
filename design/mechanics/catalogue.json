@@ -656,6 +656,51 @@
       "key": "poison-spray",
       "category": "spells",
       "id": "poison-spray"
+    },
+    {
+      "key": "blinded",
+      "id": "blinded",
+      "category": "conditions"
+    },
+    {
+      "key": "deafened",
+      "id": "deafened",
+      "category": "conditions"
+    },
+    {
+      "key": "incapacitated",
+      "id": "incapacitated",
+      "category": "conditions"
+    },
+    {
+      "key": "paralyzed",
+      "id": "paralyzed",
+      "category": "conditions"
+    },
+    {
+      "key": "poisoned",
+      "id": "poisoned",
+      "category": "conditions"
+    },
+    {
+      "key": "prone",
+      "id": "prone",
+      "category": "conditions"
+    },
+    {
+      "key": "restrained",
+      "id": "restrained",
+      "category": "conditions"
+    },
+    {
+      "key": "stunned",
+      "id": "stunned",
+      "category": "conditions"
+    },
+    {
+      "key": "exhaustion",
+      "id": "exhaustion",
+      "category": "conditions"
     }
   ],
   "records": [
@@ -6278,6 +6323,323 @@
         "outcomes": "table",
         "changes": "table",
         "resources": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "blinded",
+      "revision": 1,
+      "name": "Blinded",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "blinded",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "condition-flags"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "condition_flags",
+          "version": 1,
+          "params": {
+            "flags": [
+              "cannot_see",
+              "outgoing_attack_disadvantage",
+              "incoming_attack_advantage"
+            ]
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "deafened",
+      "revision": 1,
+      "name": "Deafened",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "deafened",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "condition-flags"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "condition_flags",
+          "version": 1,
+          "params": {
+            "flags": [
+              "cannot_hear"
+            ]
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "incapacitated",
+      "revision": 1,
+      "name": "Incapacitated",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "incapacitated",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "condition-flags"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "condition_flags",
+          "version": 1,
+          "params": {
+            "flags": [
+              "incapacitated"
+            ]
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "paralyzed",
+      "revision": 1,
+      "name": "Paralyzed",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "paralyzed",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "condition-flags"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "condition_flags",
+          "version": 1,
+          "params": {
+            "flags": [
+              "incapacitated",
+              "cannot_move",
+              "cannot_speak",
+              "fail_strength_dexterity_saves",
+              "incoming_attack_advantage",
+              "critical_hit_within_five_feet"
+            ]
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "poisoned",
+      "revision": 1,
+      "name": "Poisoned",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "poisoned",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "condition-flags"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "condition_flags",
+          "version": 1,
+          "params": {
+            "flags": [
+              "outgoing_attack_disadvantage",
+              "ability_check_disadvantage"
+            ]
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "prone",
+      "revision": 1,
+      "name": "Prone",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "prone",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "condition-flags"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "condition_flags",
+          "version": 1,
+          "params": {
+            "flags": [
+              "crawl_only",
+              "outgoing_attack_disadvantage",
+              "incoming_attack_depends_on_distance"
+            ]
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "restrained",
+      "revision": 1,
+      "name": "Restrained",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "restrained",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "condition-flags"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "condition_flags",
+          "version": 1,
+          "params": {
+            "flags": [
+              "speed_zero",
+              "outgoing_attack_disadvantage",
+              "incoming_attack_advantage",
+              "dexterity_save_disadvantage"
+            ]
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "stunned",
+      "revision": 1,
+      "name": "Stunned",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "stunned",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "condition-flags"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "condition_flags",
+          "version": 1,
+          "params": {
+            "flags": [
+              "incapacitated",
+              "cannot_move",
+              "speech_faltering",
+              "fail_strength_dexterity_saves",
+              "incoming_attack_advantage"
+            ]
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "exhaustion",
+      "revision": 1,
+      "name": "Exhaustion",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "exhaustion",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "exhaustion-thresholds"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "exhaustion_thresholds",
+          "version": 1,
+          "params": {
+            "check_disadvantage_at": 1,
+            "speed_halved_at": 2,
+            "attack_and_save_disadvantage_at": 3,
+            "hp_max_halved_at": 4,
+            "speed_zero_at": 5,
+            "death_at": 6
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
       }
     }
   ],
