@@ -8,6 +8,8 @@ The first-level self-target healing batch from `0ac155a6da61360319237ccccc9d00c5
 
 The M05 Step 2 shared executor adds verified target selection, caster attack modifier and save DC, cover, attack and saving throw outcomes, approved damage expressions, and per-target damage projection. The four shared rule records reference the pinned source. Godot verified Fire Bolt's character-level dice and Burning Hands' slot-level dice independently. The existing Fire Bolt and Mage Hand cast route dependencies remain open. Next is M05 Step 3 durable effects, concentration and clocks.
 
+The M05 Step 3 foundation persists effect identities, target memberships, condition projections, concentration replacement and explicit expiry boundaries in campaign SQLite. The shared spell rule projects a Constitution save DC per verified damage source. Godot Linux verified isolated storage, concentration replacement, save-target removal, duplicate expiry, and unrelated condition preservation. Next bind reviewed repeat-save triggers, condition limitations and authoritative scheduler, rest and exit transitions.
+
 ## M04 — staged development and open gate
 
 The [build log](../mechanical-restructure/build-log.md) records active checkpoints, verification and the recovery point after interruption.

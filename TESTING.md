@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M05 Step 3 effect storage foundation
+
+The catalogue rebuilt deterministically, SQLite integrity was `ok`, the foreign-key check returned no rows, and all 20 authoring checks passed. The first isolated effect storage attempt showed that the SQLite bridge stringifies boolean parameters. The corrected store binds concentration as an integer and all five suites passed on Godot 4.7.2 Linux after project import. The run covered `m05_effect_storage`, `m05_spell_math`, `noncombat`, `m04_parity` and `complete_gameplay`. The effect fixture checked additive migration on an idle database, reopening, concentration replacement, condition deduplication, per-target save settlement, two clock boundary types, duplicate expiry and SQLite integrity. Production scheduler and live provider verification remain pending.
+
 ## M05 Step 2 shared spell calculations
 
 The mechanical catalogue rebuilt byte for byte. SQLite reported integrity `ok` and no foreign-key violations. All 20 authoring checks passed. Godot 4.7.2 Linux imported the isolated test copy and passed `m05_spell_math`, `noncombat`, `m04_parity` and `complete_gameplay`. The initial M05 run exposed a numeric type mismatch when comparing JSON parameter dictionaries. The corrected run passed. The new cases independently check character-level cantrip tiers, spell-slot damage scaling, doubled critical dice, attack versus save natural rolls, cover, distinct target IDs, successful save reductions and immunity, resistance, vulnerability and temporary HP ordering. These are shared projections. Windows, live provider and full casting integration were outside this run.

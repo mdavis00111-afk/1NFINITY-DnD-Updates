@@ -737,3 +737,13 @@ static func spell_damage_by_target(profile: Dictionary, amount: int, save_outcom
 			return projected
 		targets[id]=projected
 	return {"ok":true,"targets":targets}
+
+# Evaluate once per verified damage source after the damage is applied.
+static func concentration_save_dc(profile: Dictionary, damage_taken: int) -> Dictionary:
+	var params = single_parameters(profile,"spell-numbers","spell_numbers")
+	if params.get("concentration_dc_floor")!=10 or params.get("concentration_dc_divisor")!=2 or damage_taken<0 or damage_taken>200000:
+		return {"ok":false,"error":"Invalid concentration damage context."}
+	if damage_taken==0:
+		return {"ok":true,"requires_save":false}
+	var dc = maxi(int(params["concentration_dc_floor"]),floori(float(damage_taken)/int(params["concentration_dc_divisor"])))
+	return {"ok":true,"requires_save":true,"ability":"con","dc":dc}

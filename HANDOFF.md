@@ -10,6 +10,10 @@ The M05 Step 2 shared executor adds verified target selection, caster attack mod
 
 This batch is based on GitHub `3be38e06f6d6e69a4dd4ff32ae0a6b9a249581a2`. It updates `design/mechanics/catalogue.json`, `design/mechanics/test_catalogue.py`, `design/tools/build_mechanics_catalogue.py`, `design/tools/run_linux_smoke.py`, the catalogue database and checksum in `game/data/`, `game/rules/mechanical_executor.gd`, `game/tests/m05_spell_math_smoke.gd`, the M05 map and spell math ledger, the build log, and the active handoff and testing notes. All 20 authoring checks, deterministic compilation, SQLite checks, Godot import and four Linux suites passed.
 
+The M05 Step 3 foundation persists effect identities, target memberships, condition projections, concentration replacement and explicit expiry boundaries in campaign SQLite. The shared spell rule projects a Constitution save DC per verified damage source. Godot Linux verified isolated storage, concentration replacement, save-target removal, duplicate expiry, and unrelated condition preservation. Next bind reviewed repeat-save triggers, condition limitations and authoritative scheduler, rest and exit transitions.
+
+Based on Step 2 GitHub checkpoint `313eac2b62cf1f5f41f5645cb3d1c673c6f972eb`. Files include `game/persistence/mechanical_effect_schema.sql`, `game/persistence/mechanical_effect_store.gd`, `game/tests/m05_effect_storage_smoke.gd`, the shared executor, catalogue/compiler and generated database/digest, smoke runner, coverage ledger and handoff documentation. Verified additive installation and reopening in the isolated fixture. The staged store requires a guarded settlement caller. Adventure and Combat production routing, reviewed spell families and decision continuations remain open.
+
 ## M04 — staged development and open gate
 
 The [build log](docs/mechanical-restructure/build-log.md) records active checkpoints, verification and the recovery point after interruption.

@@ -5876,7 +5876,7 @@
       "capabilities": [
         "spell-numbers"
       ],
-      "active": true,
+      "active": false,
       "operations": [
         {
           "ordinal": 10,
@@ -6042,6 +6042,90 @@
         "rolls": "table",
         "outcomes": "table",
         "changes": "table",
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "rule-sections",
+      "id": "casting-a-spell",
+      "revision": 2,
+      "name": "Casting a Spell",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "casting-a-spell",
+      "rules": [
+        "proficiency-bonus",
+        "fire-bolt",
+        "burning-hands",
+        "sacred-flame"
+      ],
+      "inputs": {
+        "casting_modifier": "integer",
+        "proficiency": "integer"
+      },
+      "requires": [],
+      "capabilities": [
+        "spell-numbers"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "spell_numbers",
+          "version": 1,
+          "params": {
+            "base_dc": 8,
+            "casting_modifier": {
+              "input": "casting_modifier"
+            },
+            "proficiency": {
+              "input": "proficiency"
+            },
+            "damage_dice": {
+              "fire-bolt": {
+                "level": 0,
+                "type": "fire",
+                "dice": {
+                  "1": "1d10",
+                  "5": "2d10",
+                  "11": "3d10",
+                  "17": "4d10"
+                }
+              },
+              "burning-hands": {
+                "level": 1,
+                "type": "fire",
+                "dice": {
+                  "1": "3d6",
+                  "2": "4d6",
+                  "3": "5d6",
+                  "4": "6d6",
+                  "5": "7d6",
+                  "6": "8d6",
+                  "7": "9d6",
+                  "8": "10d6",
+                  "9": "11d6"
+                }
+              },
+              "sacred-flame": {
+                "level": 0,
+                "type": "radiant",
+                "dice": {
+                  "1": "1d8",
+                  "5": "2d8",
+                  "11": "3d8",
+                  "17": "4d8"
+                }
+              }
+            },
+            "concentration_dc_floor": 10,
+            "concentration_dc_divisor": 2
+          },
+          "when": true,
+          "output": "spell_stats"
+        }
+      ],
+      "receipt": {
         "rule_refs": "table"
       }
     }

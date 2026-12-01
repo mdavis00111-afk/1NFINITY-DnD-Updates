@@ -96,3 +96,9 @@ The coordination handoff records the exact GitHub ref after each checkpoint. For
 - Based on GitHub checkpoint `3be38e06f6d6e69a4dd4ff32ae0a6b9a249581a2`. Compiled four reviewed rule records and added shared selection, dice, attack, save and damage projections. Fire Bolt, Burning Hands and Sacred Flame supply pinned damage expressions. This batch adds zero executable spell casts.
 - All 20 authoring checks passed, including rejection of altered scaling. The catalogue builds deterministically. SQLite integrity is `ok` with no foreign-key violations. Godot 4.7.2 Linux passed import, spell math, noncombat, M04 parity and complete-gameplay using the disposable SQLite harness.
 - Continue M05 Step 3 with durable conditions, concentration and effect clocks. Fire Bolt and Mage Hand retain their existing dependencies. Live updater v0.0.61 and the provider hold remain in effect.
+
+## 2026-12-01 M05 Step 3 effect storage foundation
+
+- Based on verified GitHub checkpoint `313eac2b62cf1f5f41f5645cb3d1c673c6f972eb`. Added a staged additive SQLite schema for instance identity, target membership, conditions, concentration and world/initiative expiry. Bumped the shared spell numbers record to revision 2 for the damage-triggered Constitution save threshold.
+- Rebuilt the catalogue deterministically and passed all 20 authoring checks plus SQL integrity and foreign-key checks. Godot 4.7.2 Linux disposable import and all five suites passed, including persisted isolation and duplicate-expiry checks. The staged storage fixture uses its own database.
+- Continue Step 3 with authoritative boundary integration, condition limitations, reviewed repeat-save triggers, rest, skipped-actor and encounter exit cleanup. Step 4 binds shared decision continuations. Fire Bolt and Mage Hand retain their context dependencies. Live updater v0.0.61.

@@ -324,6 +324,8 @@ def add_record(db, row, sources):
         require(type(ordinal) is int and last < ordinal <= 10000, "Operations must be in increasing order")
         last = ordinal
         schema, result = OPCODES[opcode]
+        if opcode == "spell_numbers" and revision == 2:
+            schema = {**schema, "concentration_dc_floor": "integer", "concentration_dc_divisor": "integer"}
         if opcode == "rest_clock" and row["capabilities"] == ["rest-clock"] and revision == 2:
             schema = dict.fromkeys(REST_RECOVERY, "integer")
         if opcode == "class_healing" and identifier_value == "lay-on-hands" and revision == 2:
@@ -354,9 +356,12 @@ def add_record(db, row, sources):
             "saving-throw-outcome": {"value": {"input": "total"}, "threshold": {"input": "dc"}},
             "spell-damage": {"half_divisor": 2},
         }
+        if capability == "spell-numbers" and revision == 2:
+            expected[capability].update(concentration_dc_floor=10, concentration_dc_divisor=2)
         require(params == expected[capability], "Invalid spell rule parameters")
         if capability == "spell-numbers":
-            require(set(row["rules"]) == {"proficiency-bonus", *SPELL_DAMAGE_SOURCES}, "Missing spell scaling sources")
+            require(revision in {1, 2} and set(row["rules"]) == {"proficiency-bonus", *SPELL_DAMAGE_SOURCES},
+                    "Invalid spell numbers revision or missing scaling sources")
     elif row["capabilities"] == ["first-level-healing-spell"]:
         require(category == "spells" and identifier_value in HEALING_SPELLS
                 and inputs == {"casting_modifier": "integer"}
