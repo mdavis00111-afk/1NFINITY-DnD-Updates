@@ -620,3 +620,120 @@ static func healing_spell(profile: Dictionary, slots_available: int, hp: int, hp
 
 static func capped_healing(hp: int, hp_max: int, total: int) -> int:
 	return mini(hp_max-hp,maxi(0,total))
+
+# M05 projections bind actor facts supplied by the authoritative store.
+# Spell-specific eligibility, dice generation and settlement belong to the cast route.
+static func spell_numbers(profile: Dictionary, casting_modifier: int, proficiency: int) -> Dictionary:
+	var params = single_parameters(profile,"spell-numbers","spell_numbers")
+	if params.get("casting_modifier")!={"input":"casting_modifier"} or params.get("proficiency")!={"input":"proficiency"} or params.get("base_dc")!=8:
+		return {"ok":false,"error":"Invalid spell statistics plan."}
+	if casting_modifier < -5 or casting_modifier > 10 or proficiency < 0 or proficiency > 9:
+		return {"ok":false,"error":"Invalid caster statistics."}
+	var modifier = casting_modifier+proficiency
+	return {"ok":true,"attack_modifier":modifier,"save_dc":int(params["base_dc"])+modifier}
+
+static func spell_damage_dice(profile: Dictionary, spell_id: String, character_level: int, slot_level: int) -> Dictionary:
+	var params = single_parameters(profile,"spell-numbers","spell_numbers")
+	var spell: Dictionary = params.get("damage_dice",{}).get(spell_id,{})
+	if spell.is_empty() or character_level<1 or character_level>20 or slot_level<int(spell["level"]) or slot_level>9:
+		return {"ok":false,"error":"Missing or invalid spell damage scaling context."}
+	var tiers: Dictionary = spell["dice"]
+	var expression = ""
+	if spell["level"]==0:
+		if slot_level!=0:
+			return {"ok":false,"error":"A cantrip does not use a spell slot."}
+		for level in range(character_level,0,-1):
+			if tiers.has(str(level)):
+				expression=tiers[str(level)]
+				break
+	else:
+		expression=tiers.get(str(slot_level),"")
+	var parts = expression.split("d")
+	if parts.size()!=2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
+		return {"ok":false,"error":"Missing pinned dice expression for this level."}
+	return {"ok":true,"count":int(parts[0]),"sides":int(parts[1]),"damage_type":spell["type"]}
+
+static func roll_spell_damage(dice: Dictionary, critical: bool, roll_die: Callable = Callable()) -> Dictionary:
+	var dto = preload("res://world/world_dto.gd")
+	if dice.get("ok")!=true or not dto.whole(dice.get("count"),1,100) or not dice.get("sides") in [4,6,8,10,12,20] or not dice.get("damage_type") is String:
+		return {"ok":false,"error":"Invalid spell damage dice."}
+	var sides = int(dice["sides"])
+	var values: Array[int] = []
+	var total = 0
+	for _index in range(int(dice["count"])*(2 if critical else 1)):
+		var face = roll_die.call(sides) if roll_die.is_valid() else randi_range(1,sides)
+		if not dto.whole(face,1,sides):
+			return {"ok":false,"error":"Invalid spell damage roll."}
+		values.append(int(face))
+		total+=int(face)
+	return {"ok":true,"values":values,"total":total,"damage_type":dice["damage_type"],"sides":sides}
+
+static func spell_cover_bonus(profile: Dictionary, cover: String, ignores_cover: bool, applies: bool) -> Variant:
+	var params = single_parameters(profile,"spell-cover","spell_cover")
+	if (params.get("half")!=2 or params.get("three_quarters")!=5) or not cover in ["none","half","three_quarters","total"]:
+		return null
+	# Total cover blocks direct targeting unless the reviewed rule grants an exception.
+	if cover=="total":
+		return null
+	return int(params.get(cover,0)) if applies and not ignores_cover else 0
+
+static func spell_attack_outcome(cover_profile: Dictionary, values: Array, mode: String, modifier: int, ac: int, cover: String) -> Dictionary:
+	var bonus = spell_cover_bonus(cover_profile,cover,false,true)
+	if bonus==null or ac<0 or ac>100:
+		return {"ok":false,"error":"Invalid attack target or cover."}
+	return preload("res://turns/combat_attack.gd").attack_outcome(values,mode,modifier,ac+int(bonus))
+
+static func spell_save_outcome(save_profile: Dictionary, cover_profile: Dictionary, values: Array, mode: String, modifier: int, dc: int, ability: String, cover: String, ignores_cover: bool, automatic_failure: bool) -> Dictionary:
+	var raw = preload("res://turns/raw_mechanics.gd")
+	var params = single_parameters(save_profile,"saving-throw-outcome","at_least")
+	var cover_bonus = spell_cover_bonus(cover_profile,cover,ignores_cover,ability=="dex")
+	if params!={"value":{"input":"total"},"threshold":{"input":"dc"}} or cover_bonus==null or not ability in raw.ABILITIES or modifier < -30 or modifier > 100 or dc<0 or dc>100:
+		return {"ok":false,"error":"Invalid saving throw context."}
+	if automatic_failure:
+		return {"ok":true,"success":false,"automatic_failure":true} if values.is_empty() else {"ok":false,"error":"An automatic failure has no dice."}
+	var face = raw.selected_die(values,mode)
+	if face==null:
+		return {"ok":false,"error":"Invalid saving throw dice."}
+	var total = int(face)+modifier+int(cover_bonus)
+	return {"ok":true,"selected":face,"total":total,"success":total>=dc,"automatic_failure":false}
+
+static func spell_target_selection(ids: Array, eligible: Dictionary, minimum: int, maximum: int) -> Dictionary:
+	var dto = preload("res://world/world_dto.gd")
+	if minimum<0 or maximum<minimum or maximum>128 or ids.size()<minimum or ids.size()>maximum:
+		return {"ok":false,"error":"Invalid target count."}
+	var chosen = {}
+	for id in ids:
+		if not dto.id_valid(id) or chosen.has(id) or eligible.get(id)!=true:
+			return {"ok":false,"error":"Target selection contains an unverified or duplicate identity."}
+		chosen[id]=true
+	return {"ok":true,"targets":ids.duplicate()}
+
+static func spell_damage_by_target(profile: Dictionary, amount: int, save_outcomes: Dictionary, snapshots: Dictionary, on_success: String) -> Dictionary:
+	var dto = preload("res://world/world_dto.gd")
+	var attack = preload("res://turns/combat_attack.gd")
+	var params = single_parameters(profile,"spell-damage","spell_damage")
+	if params.get("half_divisor")!=2 or amount<0 or amount>100000 or not on_success in ["none","half"]:
+		return {"ok":false,"error":"Invalid spell damage plan or roll."}
+	# Eligibility has already produced the exact set of bound snapshots.
+	var eligible = {}
+	for id in snapshots:
+		eligible[id]=true
+	var selection = spell_target_selection(save_outcomes.keys(),eligible,1,128)
+	if not selection.get("ok",false) or snapshots.size()!=save_outcomes.size():
+		return {"ok":false,"error":"Missing or invalid target snapshots."}
+	var targets = {}
+	for id in selection["targets"]:
+		var succeeded = save_outcomes[id]
+		var snap = snapshots[id]
+		if not succeeded is bool or not dto.exact_keys(snap,["hp","hp_max","temporary_hp","resistant","vulnerable","immune"]):
+			return {"ok":false,"error":"Invalid saving throw outcome or target snapshot."}
+		if not dto.whole(snap["hp_max"],1) or not dto.whole(snap["hp"],0,int(snap["hp_max"])) or not dto.whole(snap["temporary_hp"]) or not snap["resistant"] is bool or not snap["vulnerable"] is bool or not snap["immune"] is bool:
+			return {"ok":false,"error":"Invalid damage target statistics."}
+		var adjusted = amount
+		if succeeded:
+			adjusted=floori(float(amount)/int(params["half_divisor"])) if on_success=="half" else 0
+		var projected = attack.damage_projection(adjusted,int(snap["hp"]),int(snap["hp_max"]),int(snap["temporary_hp"]),snap["resistant"],snap["vulnerable"],snap["immune"])
+		if not projected.get("ok",false):
+			return projected
+		targets[id]=projected
+	return {"ok":true,"targets":targets}

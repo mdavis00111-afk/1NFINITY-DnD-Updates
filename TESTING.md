@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M05 Step 2 shared spell calculations
+
+The mechanical catalogue rebuilt byte for byte. SQLite reported integrity `ok` and no foreign-key violations. All 20 authoring checks passed. Godot 4.7.2 Linux imported the isolated test copy and passed `m05_spell_math`, `noncombat`, `m04_parity` and `complete_gameplay`. The initial M05 run exposed a numeric type mismatch when comparing JSON parameter dictionaries. The corrected run passed. The new cases independently check character-level cantrip tiers, spell-slot damage scaling, doubled critical dice, attack versus save natural rolls, cover, distinct target IDs, successful save reductions and immunity, resistance, vulnerability and temporary HP ordering. These are shared projections. Windows, live provider and full casting integration were outside this run.
+
 ## M05 Step 1 first-level healing checkpoint
 
 Godot 4.7.2 Linux imported and passed the noncombat, M04 parity and complete-gameplay suites using disposable SQLite. The noncombat fixture verified SQL-backed Cure Wounds in Adventure and Healing Word in Combat. Healing Word used one slot and the bonus action, preserved the action, and replay returned the same roll, result and revision. The shipped catalogue and digest rebuilt byte for byte. SQLite returned integrity `ok` and no foreign-key violations. All 19 authoring checks passed. Native Windows and live provider validation remain outside this checkpoint.

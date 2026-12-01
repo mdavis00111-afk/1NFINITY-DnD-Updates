@@ -39,6 +39,12 @@ class AuthoringTests(unittest.TestCase):
         COMPILE(source, target)
         return target
 
+    def test_m05_rejects_unreviewed_damage_scaling(self):
+        plan = next(row for row in self.fixture["records"] if row["capabilities"] == ["spell-numbers"])
+        plan["operations"][0]["params"]["damage_dice"]["fire-bolt"]["dice"]["5"] = "3d10"
+        with self.assertRaisesRegex(ValueError, "Spell damage tiers differ from pinned source"):
+            self.compile()
+
     def test_m05_healing_keeps_cost_roll_and_recovery_order(self):
         with sqlite3.connect(self.compile()) as db:
             for spell, sides, bonus_action in (("cure-wounds", 8, False), ("healing-word", 4, True)):
@@ -93,7 +99,7 @@ class AuthoringTests(unittest.TestCase):
                 )
             }
         rows = []
-        for name in ("m04-parity.csv", "m05-healing-coverage.csv"):
+        for name in ("m04-parity.csv", "m05-healing-coverage.csv", "m05-spell-math-coverage.csv"):
             with (BUILDER["ROOT"] / "docs/mechanical-restructure" / name).open() as ledger:
                 rows.extend(csv.DictReader(ledger))
         indexed = {(r["category"], r["canonical_id"], int(r["mechanical_revision"])): r["coverage"] for r in rows}

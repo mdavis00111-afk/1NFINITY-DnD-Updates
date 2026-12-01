@@ -1,0 +1,5 @@
+canonical_id,category,mechanical_revision,coverage,capability,runtime_route,fixture_or_evidence,limitation
+casting-a-spell,rule-sections,1,executable,spell-numbers,mechanical_executor.spell_numbers and spell_damage_dice,M05-verified-caster-statistics and M05-upcast-uses-slot-tier,Attack modifier and save DC plus three pinned damage tables. Casting state is separate.
+cover,rule-sections,1,executable,spell-cover,mechanical_executor.spell_cover_bonus,M05-attack-half-cover and M05-sacred-flame-ignores-cover-bonus,Uses independently verified cover. Total cover requires a reviewed spell-specific exception.
+saving-throws,rule-sections,1,executable,saving-throw-outcome,mechanical_executor.spell_save_outcome,M05-saving-throw-no-natural-one-failure,Uses independently verified modifiers and automatic-failure facts.
+damage-and-healing,rule-sections,1,executable,spell-damage,mechanical_executor.spell_damage_by_target,M05-half-then-resist-vulnerability-temp-hp,Projects damage without settling persistent HP or effects.

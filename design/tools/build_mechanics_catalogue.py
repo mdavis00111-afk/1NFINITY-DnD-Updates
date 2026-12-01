@@ -124,7 +124,18 @@ TRAIT_DEFENSES = {'brave': {'fear_save_advantage': True,
                         'poison_resistance': False,
                         'poison_save_advantage': False}}
 HEALING_SPELLS = {"cure-wounds": (8, False, True), "healing-word": (4, True, False)}
+SPELL_DAMAGE_SOURCES = ("fire-bolt", "burning-hands", "sacred-flame")
+SPELL_RULE_PLANS = {
+    "spell-numbers": ("casting-a-spell", "spell_numbers", {"casting_modifier": "integer", "proficiency": "integer"}),
+    "spell-cover": ("cover", "spell_cover", {}),
+    "saving-throw-outcome": ("saving-throws", "at_least", {"total": "integer", "dc": "integer"}),
+    "spell-damage": ("damage-and-healing", "spell_damage", {}),
+}
 OPCODES = {
+    "spell_numbers": ({"base_dc": "integer", "casting_modifier": "integer", "proficiency": "integer",
+                       "damage_dice": "spell-damage-table"}, "spell-stats"),
+    "spell_cover": ({"half": "integer", "three_quarters": "integer"}, "integer"),
+    "spell_damage": ({"half_divisor": "integer"}, "damage"),
     "reserve_spell_cast": ({"slot_level": "integer", "seconds": "seconds", "bonus_action": "boolean",
                             "life_always_prepared": "boolean"}, "integer"),
     "roll_spell_healing": ({"sides": "sides", "modifier": "integer", "life_bonus": "integer"}, "integer"),
@@ -238,6 +249,18 @@ def operand(value, expected, inputs, outputs):
         require(type(value) is list and 1 <= len(value) <= 8, "Invalid proficiency grant list")
         require(len({identifier(item) for item in value}) == len(value), "Duplicate proficiency grant")
         return
+    if expected == "spell-damage-table":
+        fields(value, " ".join(SPELL_DAMAGE_SOURCES))
+        for entry in value.values():
+            fields(entry, "level type dice")
+            require(type(entry["level"]) is int and 0 <= entry["level"] <= 9, "Invalid spell level")
+            identifier(entry["type"])
+            require(type(entry["dice"]) is dict and len(entry["dice"]) <= 9, "Invalid spell damage tiers")
+            for tier, dice in entry["dice"].items():
+                require(re.fullmatch(r"(?:[1-9]|1[0-9]|20)", tier), "Invalid spell damage tier")
+                require(type(dice) is str and re.fullmatch(r"(?:[1-9]|[1-9][0-9]|100)d(?:4|6|8|10|12|20)", dice),
+                        "Invalid spell damage dice")
+        return
     if expected == "weapon-rules":
         keys = "category attack_kind range throw_range properties damage two_handed_damage"
         fields(value, keys + " net" if type(value) is dict and "net" in value else keys)
@@ -280,7 +303,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"], ["daily-supplies"], ["object-use-cost"], ["weapon-style"], ["trait-defense"], ["first-level-healing-spell"], *([key] for key in FEATURE_CAPABILITIES)), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"], ["daily-supplies"], ["object-use-cost"], ["weapon-style"], ["trait-defense"], ["first-level-healing-spell"], *([key] for key in (*FEATURE_CAPABILITIES, *SPELL_RULE_PLANS))), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -318,7 +341,23 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["first-level-healing-spell"]:
+    if len(row["capabilities"]) == 1 and row["capabilities"][0] in SPELL_RULE_PLANS:
+        capability = row["capabilities"][0]
+        rule, opcode, bindings = SPELL_RULE_PLANS[capability]
+        require(category == "rule-sections" and identifier_value == rule and inputs == bindings
+                and opcodes == [opcode] and operations[0]["when"] is True, "Invalid spell rule plan")
+        params = operations[0]["params"]
+        expected = {
+            "spell-numbers": {"base_dc": 8, "casting_modifier": {"input": "casting_modifier"},
+                              "proficiency": {"input": "proficiency"}, "damage_dice": params.get("damage_dice")},
+            "spell-cover": {"half": 2, "three_quarters": 5},
+            "saving-throw-outcome": {"value": {"input": "total"}, "threshold": {"input": "dc"}},
+            "spell-damage": {"half_divisor": 2},
+        }
+        require(params == expected[capability], "Invalid spell rule parameters")
+        if capability == "spell-numbers":
+            require(set(row["rules"]) == {"proficiency-bonus", *SPELL_DAMAGE_SOURCES}, "Missing spell scaling sources")
+    elif row["capabilities"] == ["first-level-healing-spell"]:
         require(category == "spells" and identifier_value in HEALING_SPELLS
                 and inputs == {"casting_modifier": "integer"}
                 and set(row["rules"]) == {"casting-a-spell", "damage-and-healing", "disciple-of-life"}
@@ -559,6 +598,19 @@ def compile_catalogue(source, target):
                             and spell["heal_at_slot_level"].get("1") == f"1d{sides} + MOD"
                             and spell["casting_time"] == ("1 bonus action" if bonus_action else "1 action"),
                             "Healing spell differs from pinned RAW")
+                if row["capabilities"] == ["spell-numbers"]:
+                    expected = {}
+                    for spell_id in SPELL_DAMAGE_SOURCES:
+                        payload = raw.execute("SELECT payload FROM catalog WHERE category='spells' AND id=?",
+                                              (spell_id,)).fetchone()
+                        require(payload is not None, "Missing pinned spell scaling data")
+                        spell = json.loads(payload[0])
+                        damage, = spell["damage"]
+                        tiers = "damage_at_character_level" if spell["level"] == 0 else "damage_at_slot_level"
+                        expected[spell_id] = {"level": spell["level"], "type": damage["damage_type"]["index"],
+                                              "dice": damage[tiers]}
+                    params = row["operations"][0]["params"]
+                    require(encoded(params["damage_dice"]) == encoded(expected), "Spell damage tiers differ from pinned source")
                 add_record(db, row, sources)
             except (ValueError, TypeError, sqlite3.IntegrityError) as exc:
                 raise ValueError(f"{row['category']}/{row['id']}: {exc}") from exc

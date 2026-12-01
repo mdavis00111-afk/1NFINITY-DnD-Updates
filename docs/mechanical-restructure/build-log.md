@@ -90,3 +90,9 @@ The coordination handoff records the exact GitHub ref after each checkpoint. For
 - Bound both established casting routes to the shared executor and retained the store's action, ownership, revision and replay authority. The record audit keeps M04 and M05 rows distinct.
 - The deterministic catalogue comparison, SQLite integrity and foreign keys, 19 authoring checks and Godot 4.7.2 Linux import, noncombat, M04 parity and complete-gameplay suites passed. The isolated fixture verified Adventure Cure Wounds and Combat Healing Word with exact replay.
 - Resume M05 Step 2 with the mapped shared attack and saving-throw primitives. Fire Bolt and Mage Hand remain gated by their verified context and lifecycle prerequisites. The live updater remains v0.0.61.
+
+## 2026-12-01 M05 Step 2 shared spell calculations
+
+- Based on GitHub checkpoint `3be38e06f6d6e69a4dd4ff32ae0a6b9a249581a2`. Compiled four reviewed rule records and added shared selection, dice, attack, save and damage projections. Fire Bolt, Burning Hands and Sacred Flame supply pinned damage expressions. This batch adds zero executable spell casts.
+- All 20 authoring checks passed, including rejection of altered scaling. The catalogue builds deterministically. SQLite integrity is `ok` with no foreign-key violations. Godot 4.7.2 Linux passed import, spell math, noncombat, M04 parity and complete-gameplay using the disposable SQLite harness.
+- Continue M05 Step 3 with durable conditions, concentration and effect clocks. Fire Bolt and Mage Hand retain their existing dependencies. Live updater v0.0.61 and the provider hold remain in effect.
