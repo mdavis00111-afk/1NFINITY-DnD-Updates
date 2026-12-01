@@ -28,3 +28,10 @@ Regenerate the inventory from the repository root.
 ```sh
 python -B design/tools/report_m05_spell_inventory.py > docs/mechanical-restructure/m05-spell-condition-inventory.csv
 ```
+
+
+## Step 1 first-level healing checkpoint
+
+Cure Wounds and Healing Word now run through ordered SQL records in the shared mechanical executor. The [coverage ledger](m05-healing-coverage.csv) records the verified self-target and first-level scope. The existing store verifies casting access, components, action eligibility and the owned slot. The executor projects the slot debit, verified roll and capped healing. The store settles the outcome once under its existing revision and replay guards. Cure Wounds consumes an action when cast in Combat. Healing Word consumes a bonus action. The Life domain's verified first-level bonus and existing spell grant behavior carry forward.
+
+The catalogue rebuild, 19 authoring checks and isolated Godot Linux import, noncombat, M04 parity and complete-gameplay suites passed. The focused fixture exercised Adventure Cure Wounds, Combat Healing Word, action and slot settlement, and replay preserving the original roll and revision. Fire Bolt and Mage Hand retain their existing blocked statuses. The next map work is the reviewed Step 2 shared attack and saving-throw family.

@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M05 Step 1 first-level healing checkpoint
+
+Godot 4.7.2 Linux imported and passed the noncombat, M04 parity and complete-gameplay suites using disposable SQLite. The noncombat fixture verified SQL-backed Cure Wounds in Adventure and Healing Word in Combat. Healing Word used one slot and the bonus action, preserved the action, and replay returned the same roll, result and revision. The shipped catalogue and digest rebuilt byte for byte. SQLite returned integrity `ok` and no foreign-key violations. All 19 authoring checks passed. Native Windows and live provider validation remain outside this checkpoint.
+
 ## M04 Steps 4–6 reviewed checkpoints
 
 The reproducible catalogue comparison, SQLite integrity and foreign-key checks, deterministic icon report comparison and all 16 authoring checks passed. Godot 4.7.2 Linux imported the disposable test copy and passed M04 parity, noncombat, world, gameplay, character and layout. M04 parity loaded the textures for all 64 reviewed source identities. A duplicate local fixture variable caused the first Step 4 parity attempt to fail; the corrected rerun passed. The current ledgers identify the remaining feature mechanics and artwork gaps.

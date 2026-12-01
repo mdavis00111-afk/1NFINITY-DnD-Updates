@@ -4,6 +4,8 @@
 
 Codex Cloud Linux owns the M05 inventory on `feature/mechanical-m05-spells-effects` from `fdc70368d296664a876239f1734ad013cca07e07`. The generator, inventory, authoring fixture, M05 map notes and active handoff documents enumerate 319 spells and 15 conditions against pinned source. The report is deterministic and all 18 authoring checks passed. Next is the shared-executor transfer of the existing first-level healing slice. Fire Bolt and Mage Hand keep their M03 dependencies. The live updater remains v0.0.61.
 
+The first-level self-target healing batch from `0ac155a6da61360319237ccccc9d00c5efc2577c` now uses ordered SQL plans and the shared executor. Changes cover catalogue, compiler, bundle/digest, executor, noncombat casting store, authoring and noncombat fixtures, healing coverage and active documentation. Verified Adventure Cure Wounds, Combat Healing Word, slot and bonus-action settlement, replay, and regression fixtures. Resume the mapped M05 Step 2 attack/save primitives. Full casting and effects remain staged.
+
 ## M04 — staged development and open gate
 
 The [build log](../mechanical-restructure/build-log.md) records active checkpoints, verification and the recovery point after interruption.

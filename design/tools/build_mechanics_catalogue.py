@@ -123,7 +123,11 @@ TRAIT_DEFENSES = {'brave': {'fear_save_advantage': True,
                         'fire_resistance': True,
                         'poison_resistance': False,
                         'poison_save_advantage': False}}
+HEALING_SPELLS = {"cure-wounds": (8, False, True), "healing-word": (4, True, False)}
 OPCODES = {
+    "reserve_spell_cast": ({"slot_level": "integer", "seconds": "seconds", "bonus_action": "boolean",
+                            "life_always_prepared": "boolean"}, "integer"),
+    "roll_spell_healing": ({"sides": "sides", "modifier": "integer", "life_bonus": "integer"}, "integer"),
     "weapon_style": ({"attack_bonus": "integer", "damage_bonus": "integer"}, "modifier"),
     "trait_defense": (dict.fromkeys(next(iter(TRAIT_DEFENSES.values())), "boolean"), "modifier"),
     "feature_check": ({"minimum_level": "integer", "round_up": "boolean", "physical_only": "boolean",
@@ -276,7 +280,7 @@ def add_record(db, row, sources):
     require(type(row["requires"]) is list and len(row["requires"]) <= 16, "Invalid prerequisites")
     for prerequisite in row["requires"]:
         identifier(prerequisite)
-    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"], ["daily-supplies"], ["object-use-cost"], ["weapon-style"], ["trait-defense"], *([key] for key in FEATURE_CAPABILITIES)), "Unknown capability")
+    require(row["capabilities"] in ([], ["owned-consumable"], ["attack-modifier"], ["armor-class"], ["check-outcome"], ["equipment-assignment"], ["weapon-profile"], ["owned-ration"], ["class-healing"], ["rest-clock"], ["coin-exchange"], ["travel-pace"], ["feature-ac"], ["scaled-proficiency"], ["ability-modifier"], ["equipment-interaction-cost"], ["armor-change-cost"], ["carrying-limits"], ["worn-protection"], ["additional-action"], ["attunement-transition"], ["wand-charges"], ["combat-movement"], ["consumable-effect"], ["daily-supplies"], ["object-use-cost"], ["weapon-style"], ["trait-defense"], ["first-level-healing-spell"], *([key] for key in FEATURE_CAPABILITIES)), "Unknown capability")
     require(row["coverage"] == "blocked" or not row["requires"], "Runnable records need implemented prerequisites")
     require(type(operations) is list and len(operations) <= 32, "Invalid operation count")
     require(type(receipt) is dict and set(receipt) <= RECEIPT_FIELDS, "Unapproved receipt field")
@@ -314,7 +318,19 @@ def add_record(db, row, sources):
         if condition is True:
             unconditional[output] = result
     opcodes = [operation["opcode"] for operation in operations]
-    if row["capabilities"] == ["weapon-style"]:
+    if row["capabilities"] == ["first-level-healing-spell"]:
+        require(category == "spells" and identifier_value in HEALING_SPELLS
+                and inputs == {"casting_modifier": "integer"}
+                and set(row["rules"]) == {"casting-a-spell", "damage-and-healing", "disciple-of-life"}
+                and opcodes == ["reserve_spell_cast", "roll_spell_healing", "heal_hp"]
+                and all(op["when"] is True for op in operations), "Invalid healing spell plan")
+        sides, bonus_action, always_prepared = HEALING_SPELLS[identifier_value]
+        require(operations[0]["params"] == dict(slot_level=1, seconds=6, bonus_action=bonus_action,
+                                                life_always_prepared=always_prepared)
+                and operations[1]["params"] == dict(sides=sides, modifier={"input": "casting_modifier"}, life_bonus=3)
+                and operations[2]["params"] == {"amount": {"output": operations[1]["output"]}},
+                "Invalid healing spell order, timing or dice")
+    elif row["capabilities"] == ["weapon-style"]:
         require(category == "features" and identifier_value in WEAPON_STYLES and not inputs
                 and opcodes == ["weapon_style"] and operations[0]["when"] is True
                 and operations[0]["params"] == WEAPON_STYLES[identifier_value], "Invalid weapon style plan")
@@ -533,6 +549,16 @@ def compile_catalogue(source, target):
                     count, sides, modifier = map(int, healing.groups())
                     require(row["operations"][1]["params"] == {"count": count, "sides": sides, "modifier": modifier},
                             "Healing potion differs from pinned source")
+                if row["capabilities"] == ["first-level-healing-spell"]:
+                    payload = raw.execute("SELECT payload FROM catalog WHERE category='spells' AND id=?",
+                                          (row["id"],)).fetchone()
+                    require(payload is not None, "Unknown pinned healing spell")
+                    spell = json.loads(payload[0])
+                    sides, bonus_action, _ = HEALING_SPELLS[row["id"]]
+                    require(spell["level"] == 1 and "M" not in spell["components"]
+                            and spell["heal_at_slot_level"].get("1") == f"1d{sides} + MOD"
+                            and spell["casting_time"] == ("1 bonus action" if bonus_action else "1 action"),
+                            "Healing spell differs from pinned RAW")
                 add_record(db, row, sources)
             except (ValueError, TypeError, sqlite3.IntegrityError) as exc:
                 raise ValueError(f"{row['category']}/{row['id']}: {exc}") from exc

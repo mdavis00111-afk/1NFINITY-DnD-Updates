@@ -39,6 +39,17 @@ class AuthoringTests(unittest.TestCase):
         COMPILE(source, target)
         return target
 
+    def test_m05_healing_keeps_cost_roll_and_recovery_order(self):
+        with sqlite3.connect(self.compile()) as db:
+            for spell, sides, bonus_action in (("cure-wounds", 8, False), ("healing-word", 4, True)):
+                operations = db.execute(
+                    "SELECT opcode, params_json FROM operation WHERE record_key=? ORDER BY ordinal",
+                    (f"spells/{spell}/1",)
+                ).fetchall()
+                self.assertEqual([op for op, _ in operations], ["reserve_spell_cast", "roll_spell_healing", "heal_hp"])
+                self.assertEqual(json.loads(operations[0][1])["bonus_action"], bonus_action)
+                self.assertEqual(json.loads(operations[1][1])["sides"], sides)
+
     def test_m05_inventory_matches_pinned_spells_and_conditions(self):
         root = BUILDER["ROOT"]
         report = runpy.run_path(str(root / "design/tools/report_m05_spell_inventory.py"))
@@ -73,7 +84,7 @@ class AuthoringTests(unittest.TestCase):
         self.assertEqual(keys, expected)
         self.assertEqual(recorded, [tuple(str(value) for value in row) for row in report["rows"]()])
 
-    def test_m04_parity_ledger_covers_compiled_revisions(self):
+    def test_stage_coverage_ledgers_cover_compiled_revisions(self):
         with sqlite3.connect(BUILDER["BUNDLE"].resolve().as_uri() + "?mode=ro", uri=True) as db:
             compiled = {
                 (category, item, revision): coverage
@@ -81,8 +92,10 @@ class AuthoringTests(unittest.TestCase):
                     "SELECT category, canonical_id, revision, coverage FROM record"
                 )
             }
-        with (BUILDER["ROOT"] / "docs/mechanical-restructure/m04-parity.csv").open() as ledger:
-            rows = list(csv.DictReader(ledger))
+        rows = []
+        for name in ("m04-parity.csv", "m05-healing-coverage.csv"):
+            with (BUILDER["ROOT"] / "docs/mechanical-restructure" / name).open() as ledger:
+                rows.extend(csv.DictReader(ledger))
         indexed = {(r["category"], r["canonical_id"], int(r["mechanical_revision"])): r["coverage"] for r in rows}
         self.assertEqual(len(indexed), len(rows), "Duplicate revision in the parity ledger")
         self.assertEqual(indexed, compiled)

@@ -611,6 +611,26 @@
       "key": "brave",
       "id": "brave",
       "category": "traits"
+    },
+    {
+      "key": "casting-a-spell",
+      "id": "casting-a-spell",
+      "category": "rule-sections"
+    },
+    {
+      "key": "disciple-of-life",
+      "id": "disciple-of-life",
+      "category": "features"
+    },
+    {
+      "key": "cure-wounds",
+      "id": "cure-wounds",
+      "category": "spells"
+    },
+    {
+      "key": "healing-word",
+      "id": "healing-word",
+      "category": "spells"
     }
   ],
   "records": [
@@ -5674,6 +5694,144 @@
       ],
       "receipt": {
         "rule_refs": "table"
+      }
+    },
+    {
+      "category": "spells",
+      "id": "cure-wounds",
+      "revision": 1,
+      "name": "Cure Wounds",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "cure-wounds",
+      "rules": [
+        "casting-a-spell",
+        "damage-and-healing",
+        "disciple-of-life"
+      ],
+      "inputs": {
+        "casting_modifier": "integer"
+      },
+      "requires": [],
+      "capabilities": [
+        "first-level-healing-spell"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "reserve_spell_cast",
+          "version": 1,
+          "params": {
+            "slot_level": 1,
+            "seconds": 6,
+            "bonus_action": false,
+            "life_always_prepared": true
+          },
+          "when": true,
+          "output": "slot"
+        },
+        {
+          "ordinal": 20,
+          "opcode": "roll_spell_healing",
+          "version": 1,
+          "params": {
+            "sides": 8,
+            "modifier": {
+              "input": "casting_modifier"
+            },
+            "life_bonus": 3
+          },
+          "when": true,
+          "output": "healing"
+        },
+        {
+          "ordinal": 30,
+          "opcode": "heal_hp",
+          "version": 1,
+          "params": {
+            "amount": {
+              "output": "healing"
+            }
+          },
+          "when": true,
+          "output": "restored"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table",
+        "rolls": "table",
+        "changes": "table",
+        "resources": "table"
+      }
+    },
+    {
+      "category": "spells",
+      "id": "healing-word",
+      "revision": 1,
+      "name": "Healing Word",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "healing-word",
+      "rules": [
+        "casting-a-spell",
+        "damage-and-healing",
+        "disciple-of-life"
+      ],
+      "inputs": {
+        "casting_modifier": "integer"
+      },
+      "requires": [],
+      "capabilities": [
+        "first-level-healing-spell"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "reserve_spell_cast",
+          "version": 1,
+          "params": {
+            "slot_level": 1,
+            "seconds": 6,
+            "bonus_action": true,
+            "life_always_prepared": false
+          },
+          "when": true,
+          "output": "slot"
+        },
+        {
+          "ordinal": 20,
+          "opcode": "roll_spell_healing",
+          "version": 1,
+          "params": {
+            "sides": 4,
+            "modifier": {
+              "input": "casting_modifier"
+            },
+            "life_bonus": 3
+          },
+          "when": true,
+          "output": "healing"
+        },
+        {
+          "ordinal": 30,
+          "opcode": "heal_hp",
+          "version": 1,
+          "params": {
+            "amount": {
+              "output": "healing"
+            }
+          },
+          "when": true,
+          "output": "restored"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table",
+        "rolls": "table",
+        "changes": "table",
+        "resources": "table"
       }
     }
   ],

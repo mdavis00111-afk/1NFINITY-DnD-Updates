@@ -23,7 +23,7 @@ static func owned_consumable(profile: Dictionary,hp: int,hp_max: int,quantity: i
 			"heal_hp":
 				var binding: String=params["amount"]["output"]
 				var rolled: int=int(outputs[binding])
-				var restored=mini(hp_max-int(result["hp_current"]),maxi(0,rolled))
+				var restored=capped_healing(int(result["hp_current"]),hp_max,rolled)
 				result["hp_current"]+=restored
 				result["hp_restored"]+=restored
 				outputs[operation["output"]]=restored
@@ -591,3 +591,32 @@ static func trait_defense(profile: Dictionary, effect: String) -> Dictionary:
 	return {"ok":true,
 		"save_advantage":(effect=="poison" and p["poison_save_advantage"]) or (effect=="frightened" and p["fear_save_advantage"]),
 		"damage_resistance":(effect=="poison" and p["poison_resistance"]) or (effect=="fire" and p["fire_resistance"])}
+
+static func healing_spell_cost(profile: Dictionary) -> Dictionary:
+	var operations: Array = profile.get("operations",[])
+	if profile.get("coverage")!="executable" or profile.get("capabilities")!=["first-level-healing-spell"] or operations.size()!=3:
+		return {}
+	if operations.map(func(op): return op.get("opcode"))!=["reserve_spell_cast","roll_spell_healing","heal_hp"]:
+		return {}
+	if not operations.all(func(op): return op.get("version")==1 and op.get("when")==true):
+		return {}
+	return operations[0]["params"]
+
+# Caller proves casting access, components, self-target and available action.
+# The executor stages the slot before rolling. The caller settles once.
+static func healing_spell(profile: Dictionary, slots_available: int, hp: int, hp_max: int, casting_modifier: int, life_healing: bool, roll_healing: Callable) -> Dictionary:
+	var cost=healing_spell_cost(profile)
+	if cost.is_empty() or slots_available<1 or hp<0 or hp>hp_max or hp_max<1 or casting_modifier < -5 or casting_modifier > 10:
+		return {"ok":false,"error":"Healing spell slot or verified context unavailable."}
+	var operations: Array=profile["operations"]
+	var params: Dictionary=operations[1]["params"]
+	if params["modifier"]!={"input":"casting_modifier"} or operations[2]["params"]!={"amount":{"output":operations[1]["output"]}}:
+		return {"ok":false,"error":"Invalid healing spell bindings."}
+	var modifier=casting_modifier+(int(params["life_bonus"]) if life_healing else 0)
+	var roll: Dictionary=roll_healing.call(1,int(params["sides"]),modifier)
+	var restored=capped_healing(hp,hp_max,int(roll["total"]))
+	return {"ok":true,"slot_debit":1,"slot_level":int(cost["slot_level"]),"seconds":int(cost["seconds"]),
+		"rolls":[roll],"hp_restored":restored,"hp_current":hp+restored}
+
+static func capped_healing(hp: int, hp_max: int, total: int) -> int:
+	return mini(hp_max-hp,maxi(0,total))

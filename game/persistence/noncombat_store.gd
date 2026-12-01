@@ -38,7 +38,11 @@ func shared_combat_budget(ctx: Dictionary) -> Dictionary:
 	var budget="action"
 	match req["kind"]:
 		"spell_cast":
-			budget=str(COMMAND_SHEET.mechanical_profile("spells",args["spell_id"]).get("action_cost","action"))
+			var profile=PROFILES.lookup("spells",args["spell_id"]).get("profile",{})
+			var cost=EXECUTOR.healing_spell_cost(profile)
+			if cost.is_empty():
+				return {}
+			budget="bonus_action" if cost["bonus_action"] else "action"
 		"resource_use":
 			var params=class_healing_parameters(str(args["resource_id"]))
 			if params.is_empty():
@@ -681,18 +685,19 @@ func spell_cast(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	var ctx=begin(id,req,"spell_cast",["spell_id","source","slot_level","target_id"])
 	if not ctx.get("ok",false) or ctx.get("replayed",false):
 		return ctx
-	if not allowed(ctx,clearance,"spell_cast"):
-		return fail("Verified quiet casting context, components and target required.")
 	var state=ctx["state"]
 	var args: Dictionary=req["args"].duplicate()
-	var effect=COMMAND_SHEET.mechanical_profile("spells",args["spell_id"])
-	if not valid_healing_profile(effect) or not DTO.whole(effect.get("slot_level"),1,1):
-		var pending=PROFILES.lookup("spells",args["spell_id"],0,path(id))
-		if pending.get("profile",{}).get("coverage")=="blocked":
-			return {"ok":false,"code":"unsupported","error":"Verified casting context unavailable: "+", ".join(pending["profile"]["requires"])}
+	var loaded=PROFILES.lookup("spells",args["spell_id"],0,path(id))
+	var profile: Dictionary=loaded.get("profile",{})
+	var cost=EXECUTOR.healing_spell_cost(profile)
+	if cost.is_empty():
+		if profile.get("coverage")=="blocked":
+			return {"ok":false,"code":"unsupported","error":"Verified casting context unavailable: "+", ".join(profile["requires"])}
 		return fail("This spell does not have a supported mechanical record.")
+	if not allowed(ctx,clearance,"spell_cast"):
+		return fail("Verified casting context, components, target and action budget required.")
 	if args["slot_level"]==null:
-		args["slot_level"]=int(effect["slot_level"])
+		args["slot_level"]=int(cost["slot_level"])
 	if args["target_id"]!=state["actor_id"] or not DTO.whole(args["slot_level"],1,1):
 		return fail("Supported casting slice: explicit self-target Cure Wounds or Healing Word using a first-level slot.")
 	var pack=read_owned(state,state["actor_id"])
@@ -718,7 +723,7 @@ func spell_cast(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 		return fail("A spellbook or class list entry is not a prepared spell.")
 	if not role in ["bard","cleric","druid","sorcerer","warlock","wizard"] or (not role in catalogue.cat.references(spell.get("classes",[])) and not args["source"]=="always_prepared"):
 		return fail("Class/subclass spell access not verified.")
-	if args["source"]=="always_prepared" and not actor.get("subclass_id") in effect["always_prepared_subclasses"]:
+	if args["source"]=="always_prepared" and (actor.get("subclass_id")!="life" or not cost["life_always_prepared"]):
 		return fail("Always-prepared source requires verified subclass rule.")
 	if "S" in spell.get("components",[]) and not casting_hand_free(pack):
 		return fail("Somatic component needs an explicitly free hand.")
@@ -732,14 +737,21 @@ func spell_cast(id: String,req: Dictionary,clearance: Dictionary) -> Dictionary:
 	var slot=sp["slots"].get("1",{})
 	if slot.get("maximum")!=(1 if role=="warlock" else 2) or not DTO.whole(slot.get("spent"),0,int(slot["maximum"])-1):
 		return fail("No eligible spell slot remaining.")
-	var bonus=int(modifier)+int(effect["modifier"])+int(effect["healing_bonus_by_subclass"].get(actor.get("subclass_id",""),0))
-	var dice=healing_dice(int(effect["dice_count"]),int(effect["dice_sides"]),bonus)
-	var restored=heal(actor,dice)
-	slot["spent"]=int(slot["spent"])+1
+	var combat: Dictionary=actor["combat"]
+	var life_healing=actor.get("subclass_id")=="life"
+	var projected=EXECUTOR.healing_spell(profile,int(slot["maximum"])-int(slot["spent"]),int(combat["hp_current"]),int(combat["hp_max"]),int(modifier),life_healing,healing_dice)
+	if not projected["ok"]:
+		return projected
+	var restored: int=projected["hp_restored"]
+	combat["hp_current"]=projected["hp_current"]
+	slot["spent"]=int(slot["spent"])+int(projected["slot_debit"])
 	var commands=owned_guards(pack)
 	commands.append(SQL.stmt("UPDATE actors SET payload=? WHERE id=?",[JSON.stringify(actor),state["actor_id"]]))
-	action_seconds=int(effect["seconds"])
-	return _commit(ctx,commands,{"kind":"spell_cast","spell_id":args["spell_id"],"source":args["source"],"attacker_id":state["actor_id"],"target_id":args["target_id"],"slot_level":1,"slot_spent":slot["spent"],"slots_remaining":int(slot["maximum"])-int(slot["spent"]),"rolls":[dice],"hp_restored":restored,"hp_current":actor["combat"]["hp_current"],"rule_refs":[RAW.rule_ref("casting-a-spell"),RAW.rule_ref("damage-and-healing"),{"category":"spells","id":args["spell_id"],"ruleset":CAT.RULESET,"revision":CAT.REVISION}]},"Spell cast; restored "+str(restored)+" HP.")
+	action_seconds=int(projected["seconds"])
+	var refs=[RAW.rule_ref("casting-a-spell"),RAW.rule_ref("damage-and-healing"),RAW.rule_ref(args["spell_id"],"spells")]
+	if life_healing:
+		refs.append(RAW.rule_ref("disciple-of-life","features"))
+	return _commit(ctx,commands,{"kind":"spell_cast","spell_id":args["spell_id"],"source":args["source"],"attacker_id":state["actor_id"],"target_id":args["target_id"],"slot_level":1,"slot_spent":slot["spent"],"slots_remaining":int(slot["maximum"])-int(slot["spent"]),"profile":profile["record_key"],"rolls":projected["rolls"],"hp_restored":restored,"hp_current":actor["combat"]["hp_current"],"rule_refs":refs},"Spell cast; restored "+str(restored)+" HP.")
 
 func class_healing_parameters(resource_id: String) -> Dictionary:
 	var loaded=PROFILES.lookup("features",resource_id.replace("_","-"))

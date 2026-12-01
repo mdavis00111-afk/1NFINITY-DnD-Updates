@@ -1,0 +1,3 @@
+canonical_id,category,mechanical_revision,coverage,capability,runtime_route,fixture_or_evidence,limitation
+cure-wounds,spells,1,executable,first-level-healing-spell,noncombat_store.spell_cast,M05-Cure-Wounds,Explicit self target and first-level slot.
+healing-word,spells,1,executable,first-level-healing-spell,noncombat_store.spell_cast,M05-Healing-Word-Combat,Explicit self target and first-level slot.

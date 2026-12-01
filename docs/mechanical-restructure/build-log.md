@@ -82,3 +82,11 @@ The coordination handoff records the exact GitHub ref after each checkpoint. For
 - The owner authorized M05 inventory on `feature/mechanical-m05-spells-effects` from verified M04 checkpoint `fdc70368d296664a876239f1734ad013cca07e07`. M04 backfill stays on its own branch.
 - The pinned inventory accounts for 319 spells and 15 conditions. Source metadata identifies casting, materials, rituals, scaling and outcome requirements without assigning executable coverage.
 - Deterministic report comparison, exact source identity check and all 18 authoring checks passed. Next is the common-executor migration of the verified first-level healing slice. Fire Bolt and Mage Hand remain explicitly gated.
+
+
+## 2026-12-01 M05 Step 1 first-level healing
+
+- On `feature/mechanical-m05-spells-effects`, based on `0ac155a6da61360319237ccccc9d00c5efc2577c`, authored `spells/cure-wounds/1` and `spells/healing-word/1`. Each plan stages its slot cost, evaluates verified dice including the existing Life domain bonus, and caps recovery at maximum HP.
+- Bound both established casting routes to the shared executor and retained the store's action, ownership, revision and replay authority. The record audit keeps M04 and M05 rows distinct.
+- The deterministic catalogue comparison, SQLite integrity and foreign keys, 19 authoring checks and Godot 4.7.2 Linux import, noncombat, M04 parity and complete-gameplay suites passed. The isolated fixture verified Adventure Cure Wounds and Combat Healing Word with exact replay.
+- Resume M05 Step 2 with the mapped shared attack and saving-throw primitives. Fire Bolt and Mage Hand remain gated by their verified context and lifecycle prerequisites. The live updater remains v0.0.61.

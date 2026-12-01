@@ -270,7 +270,10 @@ func run() -> void:
 		var cast=request(cid,"spell_cast",{"spell_id":"cure-wounds","source":"prepared","slot_level":1,"target_id":session.token(cid)["actor_id"]})
 		var spell=registry.execute(cid,cast,review)
 		expect(spell.get("ok",false) and base.actor_record(cid)["spellcasting"]["slots"]["1"]["spent"]==1,"Spell slot or healing failed")
+		var healing_result: Dictionary=spell.get("result",{})
+		expect(healing_result.get("profile")=="spells/cure-wounds/1" and healing_result.get("rolls",[{}])[0].get("sides")==8,"M05-Cure-Wounds")
 		expect(registry.execute(cid,cast,review).get("replayed",false) and base.actor_record(cid)["spellcasting"]["slots"]["1"]["spent"]==1,"Spell slot spent twice")
+		combat_healing_spell_fixture(cid)
 		expect(not action(cid,"spell_cast",{"spell_id":"fireball","source":"prepared","slot_level":3,"target_id":session.token(cid)["actor_id"]}).get("ok",false),"Unsupported spell accepted")
 	else:
 		expect(false,"Caster campaign migration failed")
@@ -351,3 +354,33 @@ func combat_potion_fixture(master: String) -> void:
 	var attack=session.encounter_attack(id,attack_request)
 	expect(attack.get("ok",false),"M04 equipped dagger attack failed: "+str(attack.get("error","")))
 	expect(session.encounter_attack(id,attack_request).get("replayed",false),"M04 weapon action did not replay")
+
+func combat_healing_spell_fixture(id: String) -> void:
+	var state=session.token(id)
+	var actor_id: String=state["actor_id"]
+	var opponent=session.make_id()
+	var opponent_sheet=base.actor_record(id).duplicate(true)
+	opponent_sheet["id"]=opponent
+	var seed=SQL.run(base.path_for(id),[SQL.stmt("INSERT INTO actors(id,kind,location_id,payload) VALUES(?,'enemy',?,?)",[opponent,state["location_id"],JSON.stringify(opponent_sheet)])])
+	if not seed.get("ok",false):
+		expect(false,"M05 Combat healing opponent unavailable")
+		return
+	var encounter=session.encounter_start(id,request(id,"encounter_start",{"participant_ids":[actor_id,opponent]}),true)
+	if not encounter.get("ok",false):
+		expect(false,"M05 Combat healing initiative failed")
+		return
+	var active: Dictionary=encounter["result"]["encounter"]
+	if active["active_actor_id"]!=actor_id:
+		var advance=session.encounter_advance(id,request(id,"encounter_advance",{"encounter_id":active["id"],"active_actor_id":opponent}))
+		if not advance.get("ok",false):
+			expect(false,"M05 Combat healing could not reach player turn")
+			return
+	var cast=request(id,"spell_cast",{"spell_id":"healing-word","source":"prepared","slot_level":1,"target_id":actor_id})
+	var outcome=registry.execute(id,cast,review)
+	var actual: Dictionary=outcome.get("result",{})
+	var budget: Dictionary=session.encounter_read(id).get("encounter",{}).get("resources",{}).get(actor_id,{})
+	expect(outcome.get("ok",false) and actual.get("profile")=="spells/healing-word/1" and actual.get("rolls",[{}])[0].get("sides")==4,"M05-Healing-Word-Combat")
+	expect(actual.get("slot_spent")==2 and actual.get("combat_budget")=="bonus_action" and budget.get("action")==true and budget.get("bonus_action")==false,"M05 Healing Word did not settle its bonus action and slot")
+	var revision=session.token(id)["revision"]
+	var replay=registry.execute(id,cast,review)
+	expect(replay.get("replayed",false) and session.typed_equal(replay.get("result"),actual) and session.token(id)["revision"]==revision,"M05 Healing Word replay changed the roll or revision")
