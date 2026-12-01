@@ -20,6 +20,8 @@ The latest M05 Step 5 batch compiles nine scoped condition projections, covering
 
 M05 Step 5 now has scoped consequences for all 15 pinned conditions. Source-relative projection verifies the applicable charmer, fear visibility and voluntary approach. The effect store can recover each active condition's exact source. Unconscious and Petrified flag authoritative entry operations for the later settlement caller.
 
+The shared spell save context now derives advantage, disadvantage, automatic failure and the combined modifier from verified actor stats, scoped condition IDs and the 2014 exhaustion profile. This supplies the planned scheduler with the checks needed before it rolls or opens a decision.
+
 ## M04 — staged development and open gate
 
 The [build log](docs/mechanical-restructure/build-log.md) records active checkpoints, verification and the recovery point after interruption.

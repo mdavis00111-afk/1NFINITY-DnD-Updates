@@ -46,6 +46,7 @@ func run() -> void:
 	expect(negated.get(first,{}).get("temporary_hp_after")==2,"M05-successful-save-negates")
 	check_save_cantrips(rules,save,cover,damage)
 	check_conditions()
+	check_save_condition_context()
 	finish()
 
 func check_save_cantrips(rules: Dictionary, saves: Dictionary, cover: Dictionary, damage: Dictionary) -> void:
@@ -125,3 +126,13 @@ func check_conditions() -> void:
 	var exhausted = EXECUTOR.exhaustion_projection(4)
 	expect(exhausted.get("check_disadvantage")==true and exhausted.get("save_disadvantage")==true and exhausted.get("speed_halved")==true and exhausted.get("hp_max_halved")==true and exhausted.get("speed_zero")==false,"M05-exhaustion-2014-cumulative")
 	expect(EXECUTOR.exhaustion_projection(6).get("dead")==true and not EXECUTOR.exhaustion_projection(7).get("ok",false),"M05-exhaustion-death-boundary")
+
+func check_save_condition_context() -> void:
+	var stats = {"ability_modifier":2,"proficiency_modifier":3,"effect_modifier":1,"advantage":true,"disadvantage":false}
+	var context = EXECUTOR.spell_save_context("dex",["restrained"],0,stats)
+	expect(context.get("mode")=="normal" and context.get("modifier")==6 and context.get("record_keys")==["conditions/restrained/1"],"M05-condition-save-cancels-advantage")
+	context=EXECUTOR.spell_save_context("con",["poisoned"],3,stats)
+	expect(context.get("mode")=="normal" and "conditions/exhaustion/1" in context.get("record_keys",[]),"M05-exhaustion-cancels-save-advantage")
+	context=EXECUTOR.spell_save_context("str",["paralyzed"],0,stats)
+	expect(context.get("automatic_failure")==true,"M05-shared-spell-save-auto-fails")
+	expect(not EXECUTOR.spell_save_context("str",[],6,stats).get("ok",false),"M05-no-save-context-for-dead-target")

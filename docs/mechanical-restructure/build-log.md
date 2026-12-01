@@ -132,3 +132,8 @@ The coordination handoff records the exact GitHub ref after each checkpoint. For
 - Based on `b91232b09fb5758db8fcee503c38658f5191ffe2`. Added six scoped profiles and the effect-source lookup. All 15 pinned condition identities now have scoped projections. The ledger identifies entry, cleanup and verified-context requirements.
 - Deterministic compilation, SQL integrity and foreign keys, 22 authoring checks and six Godot Linux suites passed. An additional focused run verified surviving effect source identity after expiry.
 - M05 still needs broader reviewed spell batches and production bindings. Fire Bolt requires verified range and creature or object eligibility. Mage Hand requires durable placement and the object lifecycle. M06–M08 and publication remain open. Live updater v0.0.61.
+
+## 2026-12-01 M05 Step 5 condition-aware spell saves
+
+- Based on `eb80aec519f89e3550e8c88b68da9952fb277164`. The shared executor now binds verified actor modifiers and active condition and exhaustion projections before the save decision or roll. Six Godot 4.7.2 Linux suites and 22 authoring tests passed. The catalogue remains deterministic.
+- This is staged executor evidence. The remaining reviewed spell batches and authoritative caller bindings are open. M06–M08 and the live publication gate are pending.

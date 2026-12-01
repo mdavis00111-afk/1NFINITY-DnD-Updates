@@ -897,3 +897,26 @@ static func exhaustion_projection(level: int) -> Dictionary:
 		"speed_halved":level>=int(params["speed_halved_at"]),
 		"hp_max_halved":level>=int(params["hp_max_halved_at"]),
 		"speed_zero":level>=int(params["speed_zero_at"]),"dead":level>=int(params["death_at"])}
+
+# Bind save modifiers from a verified actor snapshot and active condition IDs.
+# The scheduler may use the result to open a decision before generating dice.
+static func spell_save_context(ability: String, active_conditions: Array, exhaustion: int, stats: Dictionary) -> Dictionary:
+	var dto = preload("res://world/world_dto.gd")
+	var keys = ["ability_modifier","proficiency_modifier","effect_modifier","advantage","disadvantage"]
+	if not dto.exact_keys(stats,keys) or not dto.whole(stats["ability_modifier"],-5,10) or not dto.whole(stats["proficiency_modifier"],0,9) or not dto.whole(stats["effect_modifier"],-25,75) or not stats["advantage"] is bool or not stats["disadvantage"] is bool:
+		return {"ok":false,"error":"Invalid verified saving throw statistics."}
+	var conditions = condition_projection(active_conditions,{"kind":"saving_throw","ability":ability,
+		"requires_sight":false,"requires_hearing":false,"distance_feet":null})
+	if not conditions.get("ok",false):
+		return conditions
+	var fatigue = exhaustion_projection(exhaustion)
+	if not fatigue.get("ok",false) or fatigue.get("dead",false):
+		return {"ok":false,"error":"Invalid or dead saving throw target."}
+	var advantage = stats["advantage"] or conditions["advantage"]
+	var disadvantage = stats["disadvantage"] or conditions["disadvantage"] or fatigue["save_disadvantage"]
+	var mode = "normal" if advantage==disadvantage else ("advantage" if advantage else "disadvantage")
+	var modifier = int(stats["ability_modifier"])+int(stats["proficiency_modifier"])+int(stats["effect_modifier"])
+	var records: Array = conditions["record_keys"].duplicate()
+	if exhaustion>0:
+		records.append(fatigue["record_key"])
+	return {"ok":true,"mode":mode,"modifier":modifier,"automatic_failure":conditions["automatic_failure"],"record_keys":records}

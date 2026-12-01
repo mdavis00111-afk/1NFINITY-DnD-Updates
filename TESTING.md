@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M05 Step 5 save context
+
+Godot 4.7.2 Linux import and six isolated suites passed. Spell math verified cancellation between opposing save modes, cumulative exhaustion, saved condition provenance, automatic failure and rejection of a dead target. Deterministic catalogue and all 22 authoring tests passed.
+
 ## M05 Step 5 condition source and entry rules
 
 The deterministic SQL bundle passed integrity and foreign-key checks and all 22 authoring checks. Godot 4.7.2 Linux import and all six focused suites passed. The new cases verify source-relative charm and fear restrictions, independent attack modes, the grapple cleanup flag and active entry-condition requirements. A separate effect-store run confirmed that the exact surviving source and effect remain visible after another instance expires. The fixtures exercise projections and isolated campaign storage.

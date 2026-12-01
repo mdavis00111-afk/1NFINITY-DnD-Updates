@@ -34,6 +34,8 @@ M05 Step 5 now has scoped consequences for all 15 pinned conditions. Source-rela
 
 Based on `b91232b09fb5758db8fcee503c38658f5191ffe2`. Changed catalogue/compiler, generated DB/digest, active effect store, shared executor, spell-math and effect-storage fixtures, condition coverage and handoff. Broader spell execution and routing remain open.
 
+The shared spell save context now derives advantage, disadvantage, automatic failure and the combined modifier from verified actor stats, scoped condition IDs and the 2014 exhaustion profile. This supplies the planned scheduler with the checks needed before it rolls or opens a decision. Based on `eb80aec519f89e3550e8c88b68da9952fb277164`. Changed the shared executor, spell-math fixture and handoff documentation.
+
 ## M04 — staged development and open gate
 
 The [build log](docs/mechanical-restructure/build-log.md) records active checkpoints, verification and the recovery point after interruption.
