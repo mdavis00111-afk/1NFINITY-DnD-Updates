@@ -14,9 +14,13 @@ The M05 Step 3 foundation persists effect identities, target memberships, condit
 
 Based on Step 2 GitHub checkpoint `313eac2b62cf1f5f41f5645cb3d1c673c6f972eb`. Files include `game/persistence/mechanical_effect_schema.sql`, `game/persistence/mechanical_effect_store.gd`, `game/tests/m05_effect_storage_smoke.gd`, the shared executor, catalogue/compiler and generated database/digest, smoke runner, coverage ledger and handoff documentation. Verified additive installation and reopening in the isolated fixture. The staged store requires a guarded settlement caller. Adventure and Combat production routing, reviewed spell families and decision continuations remain open.
 
-M05 Step 3 now also retains repeat-save triggers per exact effect and target, supports a verified initiative phase lookup and preserves existing effect instances during schema upgrade. The clock and stacking contract in the M05 map supplies the scheduler and record authoring boundaries. Begin Step 4 shared decision continuations against those contracts. Production turn integration depends on the later map stages.
+M05 Step 3 now also retains repeat-save triggers per exact effect and target, supports a verified initiative phase lookup and preserves existing effect instances during schema upgrade. The clock and stacking contract in the M05 map supplies the scheduler and record authoring boundaries. Production turn integration depends on the later map stages.
 
 Based on `70cec9ff89e2dfa5f7a0a7b0fca25c67c9421edb`. Changed repeat-save SQL, effect store, executor save bound, effect fixture, M05 map, build log and handoff documentation. Verified upgrade from schema 1, exact actor and phase lookup, and settled membership removal. The catalogue and all 20 authoring checks and five targeted Godot suites pass.
+
+M05 Step 4 supplies durable decision windows for verified checks, saving throws, reactions and required choices. The staged store retains the actors, exact trigger window, effect IDs, remaining operations and action budget. A fresh Godot process recovered the pending window and replayed the settled result. Settlement rolls back together with a failed effect write. Step 5 reviewed spell and condition records are next. M07 owns live scheduling.
+
+Based on `cf62c069eb997fbd40fcdae9f93a07a633735354`. Changed `game/persistence/mechanical_decision_schema.sql`, `game/persistence/mechanical_decision_store.gd`, `game/tests/m05_decision_smoke.gd`, the Linux smoke runner, M05 map and active docs. Godot Linux import and six suites passed. Catalogue deterministic check and all 20 authoring checks passed. The staged window API needs the M07 guarded scheduler. Fire Bolt and Mage Hand retain verified-context dependencies.
 
 ## M04 — staged development and open gate
 

@@ -86,7 +86,7 @@ def patch_copy(adapter):
     adapter.write_text(source[:start] + command + source[end:], encoding="utf-8")
 
 
-SUITES = ("sqlite", "character", "layout", "campaign", "ai_profile", "gameplay", "world", "coordinator", "cartography_assets", "cartography_renderer", "persistence", "noncombat", "m04_parity", "m05_spell_math", "m05_effect_storage", "complete_gameplay", "semantic_integration")
+SUITES = ("sqlite", "character", "layout", "campaign", "ai_profile", "gameplay", "world", "coordinator", "cartography_assets", "cartography_renderer", "persistence", "noncombat", "m04_parity", "m05_spell_math", "m05_effect_storage", "m05_decision", "complete_gameplay", "semantic_integration")
 
 
 def run(suites, semantic_mode=None):

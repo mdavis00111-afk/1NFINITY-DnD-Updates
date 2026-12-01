@@ -108,3 +108,9 @@ The coordination handoff records the exact GitHub ref after each checkpoint. For
 - Based on `70cec9ff89e2dfa5f7a0a7b0fca25c67c9421edb`. Persisted exact repeat-save source, target, phase, ability and DC. The M05 map records the authoritative clock, stacking and cleanup boundaries. Step 4 consumes the resulting decision candidates, and the later scheduler binds live turn boundaries.
 - The additive schema upgrade preserves an existing effect. Five isolated Godot Linux suites and import passed. All 20 authoring checks passed and the catalogue is deterministic.
 - Continue the M05 decision contract. Reviewed spells and condition families must bind their exact rules. Fire Bolt and Mage Hand retain their incomplete casting records. The live updater remains v0.0.61.
+
+## 2026-12-01 M05 Step 4 durable decision windows
+
+- Based on `cf62c069eb997fbd40fcdae9f93a07a633735354`. Added the versioned campaign SQLite decision store and guarded settlement statements. The persisted rows bind stable requests, command ordinals, trigger windows, actors, remaining work and action budgets.
+- Verified Godot 4.7.2 Linux import and six suites. The decision fixture reopened in separate processes before and after resolution. It verified eligibility, rollback, one settlement, replay and SQLite integrity. The mechanical bundle rebuilt byte for byte and all 20 authoring checks passed.
+- M05 Step 5 is the reviewed spell and condition family authoring gate. Live scheduling uses this contract in M07. The live updater remains v0.0.61.

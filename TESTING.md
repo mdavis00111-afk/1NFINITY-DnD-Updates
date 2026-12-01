@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M05 Step 4 durable decision windows
+
+Godot 4.7.2 Linux import and six isolated suites passed, including `m05_decision`, `m05_effect_storage`, `m05_spell_math`, `noncombat`, `m04_parity` and `complete_gameplay`. A separate Godot process reopened the fixture both before and after settlement. The fixture checked wrong actor, wrong trigger, unavailable reaction, stale revision, rollback after a failed effect write, unchanged replay result, conflicting replay rejection, and SQLite integrity and foreign keys. All 20 authoring checks and the deterministic catalogue comparison passed. Live scheduling and provider calls were outside this fixture.
+
 ## M05 Step 3 repeat saves and boundaries
 
 The isolated Godot 4.7.2 Linux fixture verified a version 1 campaign-effect schema upgrade that preserves a stored active condition. It confirmed that a repeat save appears at the bound target's exact phase and is removed from the projection after that target succeeds. Project import and `m05_effect_storage`, `m05_spell_math`, `noncombat`, `m04_parity` and `complete_gameplay` passed. Deterministic catalogue and all 20 authoring checks passed.

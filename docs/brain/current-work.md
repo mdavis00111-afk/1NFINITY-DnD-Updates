@@ -10,7 +10,9 @@ The M05 Step 2 shared executor adds verified target selection, caster attack mod
 
 The M05 Step 3 foundation persists effect identities, target memberships, condition projections, concentration replacement and explicit expiry boundaries in campaign SQLite. The shared spell rule projects a Constitution save DC per verified damage source. Godot Linux verified isolated storage, concentration replacement, save-target removal, duplicate expiry, and unrelated condition preservation.
 
-M05 Step 3 now also retains repeat-save triggers per exact effect and target, supports a verified initiative phase lookup and preserves existing effect instances during schema upgrade. The clock and stacking contract in the M05 map supplies the scheduler and record authoring boundaries. Begin Step 4 shared decision continuations against those contracts. Production turn integration depends on the later map stages.
+M05 Step 3 now also retains repeat-save triggers per exact effect and target, supports a verified initiative phase lookup and preserves existing effect instances during schema upgrade. The clock and stacking contract in the M05 map supplies the scheduler and record authoring boundaries. Production turn integration depends on the later map stages.
+
+M05 Step 4 supplies durable decision windows for verified checks, saving throws, reactions and required choices. The staged store retains the actors, exact trigger window, effect IDs, remaining operations and action budget. A fresh Godot process recovered the pending window and replayed the settled result. Settlement rolls back together with a failed effect write. Step 5 reviewed spell and condition records are next. M07 owns live scheduling.
 
 ## M04 — staged development and open gate
 
