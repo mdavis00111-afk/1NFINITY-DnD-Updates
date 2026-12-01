@@ -30,6 +30,10 @@ The latest M05 Step 5 batch compiles nine scoped condition projections, covering
 
 Based on `acd26246dad7da534596d53b29f80a14c969f001`. Changed the catalogue and compiler, generated database and digest, shared executor, authoring and spell-math fixtures, condition coverage, map, roadmap and handoff notes. Godot Linux import and six focused suites passed. SQL integrity, foreign keys, deterministic build and 22 authoring checks passed.
 
+M05 Step 5 now has scoped consequences for all 15 pinned conditions. Source-relative projection verifies the applicable charmer, fear visibility and voluntary approach. The effect store can recover each active condition's exact source. Unconscious and Petrified flag authoritative entry operations for the later settlement caller.
+
+Based on `b91232b09fb5758db8fcee503c38658f5191ffe2`. Changed catalogue/compiler, generated DB/digest, active effect store, shared executor, spell-math and effect-storage fixtures, condition coverage and handoff. Broader spell execution and routing remain open.
+
 ## M04 — staged development and open gate
 
 The [build log](docs/mechanical-restructure/build-log.md) records active checkpoints, verification and the recovery point after interruption.

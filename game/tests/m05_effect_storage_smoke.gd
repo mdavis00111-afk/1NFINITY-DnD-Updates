@@ -83,6 +83,8 @@ func run() -> void:
 	expect(SQL.run(db,[before["statement"]]).get("ok",false) and count_conditions(db)==2,"M05-clock-before-deadline")
 	var expiry = EFFECTS.expire_at_world_time(120,6)
 	expect(SQL.run(db,[expiry["statement"]]).get("ok",false) and count_conditions(db)==1,"M05-expired-condition-keeps-other-instance")
+	var sources = SQL.run(db,[EFFECTS.active_condition_sources(TARGET)["statement"]],true)
+	expect(sources.get("ok",false) and sources["results"][0].size()==1 and sources["results"][0][0]["effect_id"]==unrelated["id"] and sources["results"][0][0]["source_actor_id"]==CASTER,"M05-active-condition-exact-source-after-expiry")
 	var repeated = EFFECTS.expire_at_world_time(120,7)
 	expect(SQL.run(db,[repeated["statement"]]).get("ok",false),"M05-duplicate-tick-safe")
 	var initiative = effect("d",8)

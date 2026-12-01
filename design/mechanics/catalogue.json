@@ -701,6 +701,36 @@
       "key": "exhaustion",
       "id": "exhaustion",
       "category": "conditions"
+    },
+    {
+      "key": "charmed",
+      "id": "charmed",
+      "category": "conditions"
+    },
+    {
+      "key": "frightened",
+      "id": "frightened",
+      "category": "conditions"
+    },
+    {
+      "key": "grappled",
+      "id": "grappled",
+      "category": "conditions"
+    },
+    {
+      "key": "invisible",
+      "id": "invisible",
+      "category": "conditions"
+    },
+    {
+      "key": "petrified",
+      "id": "petrified",
+      "category": "conditions"
+    },
+    {
+      "key": "unconscious",
+      "id": "unconscious",
+      "category": "conditions"
     }
   ],
   "records": [
@@ -6633,6 +6663,226 @@
             "hp_max_halved_at": 4,
             "speed_zero_at": 5,
             "death_at": 6
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "charmed",
+      "revision": 1,
+      "name": "Charmed",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "charmed",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "condition-flags"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "condition_flags",
+          "version": 1,
+          "params": {
+            "flags": [
+              "cannot_harm_charmer",
+              "charmer_social_advantage"
+            ]
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "frightened",
+      "revision": 1,
+      "name": "Frightened",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "frightened",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "condition-flags"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "condition_flags",
+          "version": 1,
+          "params": {
+            "flags": [
+              "fear_source_roll_disadvantage",
+              "cannot_approach_fear_source"
+            ]
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "grappled",
+      "revision": 1,
+      "name": "Grappled",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "grappled",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "condition-flags"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "condition_flags",
+          "version": 1,
+          "params": {
+            "flags": [
+              "speed_zero",
+              "ends_outside_source_reach",
+              "ends_when_grappler_incapacitated"
+            ]
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "invisible",
+      "revision": 1,
+      "name": "Invisible",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "invisible",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "condition-flags"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "condition_flags",
+          "version": 1,
+          "params": {
+            "flags": [
+              "needs_special_sense_for_sight",
+              "heavily_obscured_for_hiding",
+              "outgoing_attack_advantage",
+              "incoming_attack_disadvantage"
+            ]
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "petrified",
+      "revision": 1,
+      "name": "Petrified",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "petrified",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "condition-flags"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "condition_flags",
+          "version": 1,
+          "params": {
+            "flags": [
+              "incapacitated",
+              "cannot_move",
+              "cannot_speak",
+              "unaware",
+              "fail_strength_dexterity_saves",
+              "incoming_attack_advantage",
+              "all_damage_resistance",
+              "poison_disease_immune_and_suspended",
+              "petrified_transformation"
+            ]
+          },
+          "when": true,
+          "output": "condition"
+        }
+      ],
+      "receipt": {
+        "rule_refs": "table"
+      }
+    },
+    {
+      "category": "conditions",
+      "id": "unconscious",
+      "revision": 1,
+      "name": "Unconscious",
+      "kind": "action",
+      "coverage": "executable",
+      "raw": "unconscious",
+      "rules": [],
+      "inputs": {},
+      "requires": [],
+      "capabilities": [
+        "condition-flags"
+      ],
+      "active": true,
+      "operations": [
+        {
+          "ordinal": 10,
+          "opcode": "condition_flags",
+          "version": 1,
+          "params": {
+            "flags": [
+              "incapacitated",
+              "cannot_move",
+              "cannot_speak",
+              "unaware",
+              "fail_strength_dexterity_saves",
+              "incoming_attack_advantage",
+              "critical_hit_within_five_feet",
+              "drops_held_items_and_falls_prone"
+            ]
           },
           "when": true,
           "output": "condition"

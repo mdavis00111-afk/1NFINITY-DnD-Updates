@@ -104,7 +104,24 @@ func check_conditions() -> void:
 	context["distance_feet"]=10
 	result=EXECUTOR.condition_projection(["prone","restrained"],context)
 	expect(result.get("advantage")==true and result.get("disadvantage")==true and result.get("critical_on_hit")==false,"M05-condition-conflicting-attack-modes-projected")
-	expect(not EXECUTOR.condition_projection(["frightened"],context).get("ok",false),"M05-unreviewed-condition-fails-openly")
+	context["kind"]="attack"
+	expect(not EXECUTOR.condition_projection(["frightened"],context).get("ok",false),"M05-fear-missing-source-facts-rejected")
+	context["relations"]={"fear_visible":true}
+	result=EXECUTOR.condition_projection(["frightened","invisible"],context)
+	expect(result.get("advantage")==true and result.get("disadvantage")==true,"M05-fear-and-invisibility-attack-modes")
+	context["relations"]={"charmer_counterparty":true}
+	expect(EXECUTOR.condition_projection(["charmed"],context).get("blocked")==true,"M05-charm-blocks-attack-on-charmer")
+	context["kind"]="social_defend"
+	expect(EXECUTOR.condition_projection(["charmed"],context).get("advantage")==true,"M05-charmer-social-advantage")
+	context["kind"]="movement"
+	context["relations"]={"voluntary_approach":true}
+	expect(EXECUTOR.condition_projection(["frightened"],context).get("blocked")==true,"M05-fear-blocks-approach")
+	result=EXECUTOR.condition_projection(["grappled"],context)
+	expect(result.get("blocked")==true and result.get("flags",{}).get("ends_outside_source_reach")==true,"M05-grapple-reach-cleanup-fact")
+	context["kind"]="defend"
+	context["distance_feet"]=4
+	result=EXECUTOR.condition_projection(["unconscious","petrified"],context)
+	expect(result.get("critical_on_hit")==true and result.get("flags",{}).get("drops_held_items_and_falls_prone")==true and result.get("flags",{}).get("all_damage_resistance")==true,"M05-source-relative-and-entry-condition-projection")
 	var exhausted = EXECUTOR.exhaustion_projection(4)
 	expect(exhausted.get("check_disadvantage")==true and exhausted.get("save_disadvantage")==true and exhausted.get("speed_halved")==true and exhausted.get("hp_max_halved")==true and exhausted.get("speed_zero")==false,"M05-exhaustion-2014-cumulative")
 	expect(EXECUTOR.exhaustion_projection(6).get("dead")==true and not EXECUTOR.exhaustion_projection(7).get("ok",false),"M05-exhaustion-death-boundary")

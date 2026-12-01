@@ -128,3 +128,10 @@ static func due_repeat_saves(actor_id: String, phase: String) -> Dictionary:
 	if not DTO.id_valid(actor_id) or not phase in ["turn_start","turn_end"]:
 		return {"ok":false,"error":"Invalid repeat save boundary."}
 	return {"ok":true,"statement":SQL.stmt("SELECT s.effect_id,s.target_actor_id,s.ability,s.dc,e.source_actor_id,e.record_key FROM mechanical_effect_repeat_saves s JOIN mechanical_effect_targets t ON t.effect_id=s.effect_id AND t.target_actor_id=s.target_actor_id JOIN mechanical_effects e ON e.id=s.effect_id WHERE s.target_actor_id=? AND s.phase=? AND t.ended_revision IS NULL AND e.ended_revision IS NULL ORDER BY e.started_revision,e.id",[actor_id,phase])}
+
+# The effect membership retains the actor that imposed each active condition.
+# Read here before binding a source-relative rule to an attack or movement.
+static func active_condition_sources(actor_id: String) -> Dictionary:
+	if not DTO.id_valid(actor_id):
+		return {"ok":false,"error":"Invalid effect target identity."}
+	return {"ok":true,"statement":SQL.stmt("SELECT c.condition_id,e.id AS effect_id,e.source_actor_id,e.record_key FROM mechanical_effect_conditions c JOIN mechanical_effect_targets t ON t.effect_id=c.effect_id AND t.target_actor_id=c.target_actor_id JOIN mechanical_effects e ON e.id=t.effect_id WHERE c.target_actor_id=? AND t.ended_revision IS NULL AND e.ended_revision IS NULL ORDER BY c.condition_id,e.id",[actor_id])}

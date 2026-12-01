@@ -126,3 +126,9 @@ The coordination handoff records the exact GitHub ref after each checkpoint. For
 - Based on `acd26246dad7da534596d53b29f80a14c969f001`. Added nine pinned condition projections and fixture coverage for sensory failures, stacking, attack distance and cumulative exhaustion. Application, expiry and command settlement remain separate contracts.
 - The catalogue rebuilt byte for byte. SQL integrity and foreign keys, 22 authoring checks and six Godot 4.7.2 Linux suites passed.
 - The owner authorized completing the remaining build and publishing after the documented gates. Continue M05 Step 5 before M06–M08. Live updater v0.0.61 and the live Gemini hold remain in effect.
+
+## 2026-12-01 M05 Step 5 condition sources and entry consequences
+
+- Based on `b91232b09fb5758db8fcee503c38658f5191ffe2`. Added six scoped profiles and the effect-source lookup. All 15 pinned condition identities now have scoped projections. The ledger identifies entry, cleanup and verified-context requirements.
+- Deterministic compilation, SQL integrity and foreign keys, 22 authoring checks and six Godot Linux suites passed. An additional focused run verified surviving effect source identity after expiry.
+- M05 still needs broader reviewed spell batches and production bindings. Fire Bolt requires verified range and creature or object eligibility. Mage Hand requires durable placement and the object lifecycle. M06–M08 and publication remain open. Live updater v0.0.61.

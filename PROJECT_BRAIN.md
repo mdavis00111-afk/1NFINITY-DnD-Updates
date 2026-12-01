@@ -18,6 +18,8 @@ The first M05 Step 5 reviewed family compiles Sacred Flame and Poison Spray as o
 
 The latest M05 Step 5 batch compiles nine scoped condition projections, covering eight conditions and cumulative 2014 exhaustion. They bind active condition IDs and verified sense, ability or distance facts. The condition records do not change production read or write paths. The owner authorized progressing through update of the live channel after the prescribed gates. Live Gemini stays on hold.
 
+M05 Step 5 now has scoped consequences for all 15 pinned conditions. Source-relative projection verifies the applicable charmer, fear visibility and voluntary approach. The effect store can recover each active condition's exact source. Unconscious and Petrified flag authoritative entry operations for the later settlement caller.
+
 ## M04 — staged development and open gate
 
 The [build log](docs/mechanical-restructure/build-log.md) records active checkpoints, verification and the recovery point after interruption.

@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M05 Step 5 condition source and entry rules
+
+The deterministic SQL bundle passed integrity and foreign-key checks and all 22 authoring checks. Godot 4.7.2 Linux import and all six focused suites passed. The new cases verify source-relative charm and fear restrictions, independent attack modes, the grapple cleanup flag and active entry-condition requirements. A separate effect-store run confirmed that the exact surviving source and effect remain visible after another instance expires. The fixtures exercise projections and isolated campaign storage.
+
 ## M05 Step 5 condition projections
 
 Godot 4.7.2 Linux import and six isolated suites passed, including `m05_spell_math`, `m05_decision`, `m05_effect_storage`, `noncombat`, `m04_parity` and `complete_gameplay`. Focused cases checked sensory failures, overlapping save rules, attack distance requirements and cumulative 2014 exhaustion. The SQL bundle rebuilt byte for byte and passed SQLite integrity and foreign-key checks. All 22 authoring checks passed. Results are staged executor evidence.

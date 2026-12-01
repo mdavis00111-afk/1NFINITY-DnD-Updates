@@ -809,9 +809,17 @@ static func condition_projection(active_ids: Array, context: Dictionary) -> Dict
 	var dto = preload("res://world/world_dto.gd")
 	var catalogue = preload("res://rules/mechanics_catalogue.gd")
 	var keys = ["kind","ability","requires_sight","requires_hearing","distance_feet"]
-	if not dto.exact_keys(context,keys) or active_ids.size()>15 or not context["kind"] in ["ability_check","saving_throw","attack","defend","movement","action"]:
+	if context.has("relations"):
+		keys.append("relations")
+	if not dto.exact_keys(context,keys) or active_ids.size()>15 or not context["kind"] in ["ability_check","saving_throw","attack","defend","social_defend","movement","action"]:
 		return {"ok":false,"error":"Invalid condition projection context."}
 	var kind: String = context["kind"]
+	var relations = context.get("relations",{})
+	if not relations is Dictionary:
+		return {"ok":false,"error":"Invalid condition source facts."}
+	for key in relations:
+		if not key in ["fear_visible","voluntary_approach","charmer_counterparty","harmful_action"] or not relations[key] is bool:
+			return {"ok":false,"error":"Invalid condition source fact."}
 	var ability = context["ability"]
 	var distance = context["distance_feet"]
 	if not context["requires_sight"] is bool or not context["requires_hearing"] is bool or (distance!=null and not dto.number(distance,0,1000000)):
@@ -836,15 +844,34 @@ static func condition_projection(active_ids: Array, context: Dictionary) -> Dict
 	var disadvantage = false
 	var automatic_failure = false
 	var critical_on_hit = false
+	var blocked = false
+	if kind in ["attack","ability_check"] and flags.has("fear_source_roll_disadvantage") and not relations.has("fear_visible"):
+		return {"ok":false,"error":"A fear source requires verified line of sight."}
 	match kind:
 		"ability_check":
-			disadvantage=flags.has("ability_check_disadvantage")
+			disadvantage=flags.has("ability_check_disadvantage") or (flags.has("fear_source_roll_disadvantage") and relations["fear_visible"])
 			automatic_failure=(context["requires_sight"] and flags.has("cannot_see")) or (context["requires_hearing"] and flags.has("cannot_hear"))
 		"saving_throw":
 			disadvantage=ability=="dex" and flags.has("dexterity_save_disadvantage")
 			automatic_failure=ability in ["str","dex"] and flags.has("fail_strength_dexterity_saves")
 		"attack":
-			disadvantage=flags.has("outgoing_attack_disadvantage")
+			advantage=flags.has("outgoing_attack_advantage")
+			disadvantage=flags.has("outgoing_attack_disadvantage") or (flags.has("fear_source_roll_disadvantage") and relations["fear_visible"])
+			if flags.has("cannot_harm_charmer") and not relations.has("charmer_counterparty"):
+				return {"ok":false,"error":"An attack by a charmed actor requires verified target identity."}
+			blocked=flags.has("incapacitated") or (flags.has("cannot_harm_charmer") and relations["charmer_counterparty"])
+		"social_defend":
+			if flags.has("charmer_social_advantage") and not relations.has("charmer_counterparty"):
+				return {"ok":false,"error":"This social check requires verified charmer identity."}
+			advantage=flags.has("charmer_social_advantage") and relations["charmer_counterparty"]
+		"action":
+			if flags.has("cannot_harm_charmer") and (not relations.has("harmful_action") or (relations["harmful_action"] and not relations.has("charmer_counterparty"))):
+				return {"ok":false,"error":"Verify whether the action harms the charmer."}
+			blocked=flags.has("incapacitated") or (flags.has("cannot_harm_charmer") and relations["harmful_action"] and relations["charmer_counterparty"])
+		"movement":
+			if flags.has("cannot_approach_fear_source") and not relations.has("voluntary_approach"):
+				return {"ok":false,"error":"The movement needs verified direction relative to the fear source."}
+			blocked=flags.has("cannot_move") or flags.has("speed_zero") or (flags.has("cannot_approach_fear_source") and relations["voluntary_approach"])
 		"defend":
 			var prone_rule = flags.has("incoming_attack_depends_on_distance")
 			var critical_rule = flags.has("critical_hit_within_five_feet")
@@ -852,10 +879,10 @@ static func condition_projection(active_ids: Array, context: Dictionary) -> Dict
 				return {"ok":false,"error":"Defending against this attack requires verified distance."}
 			var within_five = distance!=null and float(distance)<=5.0
 			advantage=flags.has("incoming_attack_advantage") or (prone_rule and within_five)
-			disadvantage=prone_rule and not within_five
+			disadvantage=flags.has("incoming_attack_disadvantage") or (prone_rule and not within_five)
 			critical_on_hit=critical_rule and within_five
 	return {"ok":true,"flags":flags,"advantage":advantage,"disadvantage":disadvantage,
-		"automatic_failure":automatic_failure,"critical_on_hit":critical_on_hit,"record_keys":refs}
+		"automatic_failure":automatic_failure,"critical_on_hit":critical_on_hit,"blocked":blocked,"record_keys":refs}
 
 static func exhaustion_projection(level: int) -> Dictionary:
 	var catalogue = preload("res://rules/mechanics_catalogue.gd")

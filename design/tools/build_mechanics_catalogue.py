@@ -144,6 +144,17 @@ CONDITION_FLAGS = {
                    "dexterity_save_disadvantage"],
     "stunned": ["incapacitated", "cannot_move", "speech_faltering", "fail_strength_dexterity_saves",
                 "incoming_attack_advantage"],
+    "charmed": ["cannot_harm_charmer", "charmer_social_advantage"],
+    "frightened": ["fear_source_roll_disadvantage", "cannot_approach_fear_source"],
+    "grappled": ["speed_zero", "ends_outside_source_reach", "ends_when_grappler_incapacitated"],
+    "invisible": ["needs_special_sense_for_sight", "heavily_obscured_for_hiding",
+                  "outgoing_attack_advantage", "incoming_attack_disadvantage"],
+    "petrified": ["incapacitated", "cannot_move", "cannot_speak", "unaware",
+                  "fail_strength_dexterity_saves", "incoming_attack_advantage", "all_damage_resistance",
+                  "poison_disease_immune_and_suspended", "petrified_transformation"],
+    "unconscious": ["incapacitated", "cannot_move", "cannot_speak", "unaware",
+                    "fail_strength_dexterity_saves", "incoming_attack_advantage",
+                    "critical_hit_within_five_feet", "drops_held_items_and_falls_prone"],
 }
 CONDITION_FLAG_NAMES = frozenset(flag for flags in CONDITION_FLAGS.values() for flag in flags)
 EXHAUSTION_THRESHOLDS = {
