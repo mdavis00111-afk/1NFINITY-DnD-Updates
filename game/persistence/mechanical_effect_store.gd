@@ -5,11 +5,12 @@ extends RefCounted
 const SQL = preload("res://systems/sqlite.gd")
 const DTO = preload("res://world/world_dto.gd")
 const SCHEMA = "res://persistence/mechanical_effect_schema.sql"
-const SCHEMA_VERSION = "1"
+const REPEAT_SCHEMA = "res://persistence/mechanical_effect_repeat_schema.sql"
+const SCHEMA_VERSION = "2"
 
-static func schema_statements() -> Array:
+static func schema_statements(resource: String) -> Array:
 	var commands = []
-	for line in FileAccess.get_file_as_string(SCHEMA).split(";"):
+	for line in FileAccess.get_file_as_string(resource).split(";"):
 		if not line.strip_edges().is_empty():
 			commands.append(SQL.stmt(line.strip_edges()))
 	return commands
@@ -18,14 +19,18 @@ static func schema_state(path: String) -> Dictionary:
 	var result = SQL.run(path,[
 		SQL.stmt("SELECT value FROM meta WHERE key='mechanical_effect_schema'"),
 		SQL.stmt("SELECT count(*) AS n FROM sqlite_master WHERE (type='table' AND name IN ('mechanical_effects','mechanical_effect_targets','mechanical_effect_conditions')) OR (type='view' AND name='mechanical_active_conditions') OR (type='index' AND name IN ('mechanical_active_concentration','mechanical_effect_deadline','mechanical_active_effect_targets'))"),
+		SQL.stmt("SELECT count(*) AS n FROM sqlite_master WHERE (type='table' AND name='mechanical_effect_repeat_saves') OR (type='index' AND name='mechanical_repeat_save_actor')"),
 	],true)
 	if not result.get("ok",false):
 		return {"ok":false,"error":"Cannot verify effect schema."}
 	var rows: Array = result["results"][0]
 	var objects = DTO.sql_int(result["results"][1][0]["n"])
-	if rows.is_empty() and objects==0:
+	var repeat_objects = DTO.sql_int(result["results"][2][0]["n"])
+	if rows.is_empty() and objects==0 and repeat_objects==0:
 		return {"ok":true,"installed":false}
-	if rows.size()==1 and rows[0]["value"]==SCHEMA_VERSION and objects==7:
+	if rows.size()==1 and rows[0]["value"]=="1" and objects==7 and repeat_objects==0:
+		return {"ok":true,"installed":false,"upgrade":true}
+	if rows.size()==1 and rows[0]["value"]==SCHEMA_VERSION and objects==7 and repeat_objects==2:
 		return {"ok":true,"installed":true}
 	return {"ok":false,"error":"Effect schema is incomplete or unsupported."}
 
@@ -33,12 +38,17 @@ static func ensure(path: String, campaign_id: String) -> Dictionary:
 	var current = schema_state(path)
 	if not current.get("ok",false) or current["installed"]:
 		return current
-	var schema = schema_statements()
-	if schema.is_empty():
+	var upgrade: bool = current.get("upgrade",false)
+	var base_schema = schema_statements(SCHEMA)
+	var repeat_schema = schema_statements(REPEAT_SCHEMA)
+	if base_schema.is_empty() or repeat_schema.is_empty():
 		return {"ok":false,"error":"Effect schema resource unavailable."}
-	var all: Array = [SQL.stmt("INSERT INTO meta(key,value) VALUES('effect_schema_guard',(SELECT 'ok' FROM world_state WHERE campaign_id=? AND pending_turn_id IS NULL AND NOT EXISTS(SELECT 1 FROM meta WHERE key='mechanical_effect_schema')))",[campaign_id])]
-	all.append_array(schema)
-	all.append(SQL.stmt("INSERT INTO meta(key,value) VALUES('mechanical_effect_schema',?)",[SCHEMA_VERSION]))
+	var prior = "1" if upgrade else null
+	var all: Array = [SQL.stmt("INSERT INTO meta(key,value) VALUES('effect_schema_guard',(SELECT 'ok' FROM world_state WHERE campaign_id=? AND pending_turn_id IS NULL AND (SELECT value FROM meta WHERE key='mechanical_effect_schema') IS ?))",[campaign_id,prior])]
+	if not upgrade:
+		all.append_array(base_schema)
+	all.append_array(repeat_schema)
+	all.append(SQL.stmt("INSERT OR REPLACE INTO meta(key,value) VALUES('mechanical_effect_schema',?)",[SCHEMA_VERSION]))
 	all.append(SQL.stmt("DELETE FROM meta WHERE key='effect_schema_guard'"))
 	var result = SQL.run(path,all)
 	var verified = schema_state(path)
@@ -103,3 +113,18 @@ static func end_target(effect_id: String, target_actor_id: String, reason: Strin
 	if not DTO.id_valid(effect_id) or not DTO.id_valid(target_actor_id) or not reason in ["successful_save","target_lost","dispelled","cured","encounter_exit","rest"] or not DTO.whole(revision):
 		return {"ok":false,"error":"Invalid effect target transition."}
 	return {"ok":true,"statement":SQL.stmt("UPDATE mechanical_effect_targets SET ended_revision=?,end_reason=? WHERE effect_id=? AND target_actor_id=? AND ended_revision IS NULL AND EXISTS(SELECT 1 FROM mechanical_effects WHERE id=? AND ended_revision IS NULL AND started_revision<=?)",[revision,reason,effect_id,target_actor_id,effect_id,revision])}
+
+# The reviewed cast binds one stable DC from the caster and the exact save
+# phase. Inserting the trigger and membership uses the same transaction.
+static func repeat_save(effect_id: String, target_actor_id: String, phase: String, ability: String, dc: int) -> Dictionary:
+	var abilities = preload("res://turns/raw_mechanics.gd").ABILITIES
+	if not DTO.id_valid(effect_id) or not DTO.id_valid(target_actor_id) or not phase in ["turn_start","turn_end"] or not ability in abilities or not DTO.whole(dc):
+		return {"ok":false,"error":"Invalid repeat save trigger."}
+	return {"ok":true,"statement":SQL.stmt("INSERT INTO mechanical_effect_repeat_saves(effect_id,target_actor_id,phase,ability,dc) VALUES(?,?,?,?,?)",[effect_id,target_actor_id,phase,ability,dc])}
+
+# Run against the authoritative snapshot after expiring effects at the
+# boundary. Step 4 binds the returned exact identity to the decision window.
+static func due_repeat_saves(actor_id: String, phase: String) -> Dictionary:
+	if not DTO.id_valid(actor_id) or not phase in ["turn_start","turn_end"]:
+		return {"ok":false,"error":"Invalid repeat save boundary."}
+	return {"ok":true,"statement":SQL.stmt("SELECT s.effect_id,s.target_actor_id,s.ability,s.dc,e.source_actor_id,e.record_key FROM mechanical_effect_repeat_saves s JOIN mechanical_effect_targets t ON t.effect_id=s.effect_id AND t.target_actor_id=s.target_actor_id JOIN mechanical_effects e ON e.id=s.effect_id WHERE s.target_actor_id=? AND s.phase=? AND t.ended_revision IS NULL AND e.ended_revision IS NULL ORDER BY e.started_revision,e.id",[actor_id,phase])}

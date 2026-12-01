@@ -1,5 +1,9 @@
 # Validation and release evidence
 
+## M05 Step 3 repeat saves and boundaries
+
+The isolated Godot 4.7.2 Linux fixture verified a version 1 campaign-effect schema upgrade that preserves a stored active condition. It confirmed that a repeat save appears at the bound target's exact phase and is removed from the projection after that target succeeds. Project import and `m05_effect_storage`, `m05_spell_math`, `noncombat`, `m04_parity` and `complete_gameplay` passed. Deterministic catalogue and all 20 authoring checks passed.
+
 ## M05 Step 3 effect storage foundation
 
 The catalogue rebuilt deterministically, SQLite integrity was `ok`, the foreign-key check returned no rows, and all 20 authoring checks passed. The first isolated effect storage attempt showed that the SQLite bridge stringifies boolean parameters. The corrected store binds concentration as an integer and all five suites passed on Godot 4.7.2 Linux after project import. The run covered `m05_effect_storage`, `m05_spell_math`, `noncombat`, `m04_parity` and `complete_gameplay`. The effect fixture checked additive migration on an idle database, reopening, concentration replacement, condition deduplication, per-target save settlement, two clock boundary types, duplicate expiry and SQLite integrity. Production scheduler and live provider verification remain pending.

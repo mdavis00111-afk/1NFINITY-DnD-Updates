@@ -40,6 +40,23 @@ func run() -> void:
 		finish()
 		return
 	expect(EFFECTS.ensure(db,"fixture").get("installed",false),"M05-effect-schema-reopen")
+	var prior_db = "user://effect-storage-v1-"+Crypto.new().generate_random_bytes(8).hex_encode()+".db"
+	var prior_steps = [
+		SQL.stmt("CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)"),
+		SQL.stmt("CREATE TABLE world_state(campaign_id TEXT PRIMARY KEY,pending_turn_id TEXT)"),
+		SQL.stmt("CREATE TABLE actors(id TEXT PRIMARY KEY)"),
+		SQL.stmt("CREATE TABLE encounters(id TEXT PRIMARY KEY)"),
+		SQL.stmt("CREATE TABLE gameplay_requests(request_id TEXT PRIMARY KEY)"),
+		SQL.stmt("INSERT INTO world_state VALUES('fixture',NULL)"),
+		SQL.stmt("INSERT INTO actors VALUES(?),(?)",[CASTER,TARGET]),
+		SQL.stmt("INSERT INTO gameplay_requests VALUES(?)",[REQUEST]),
+		SQL.stmt("INSERT INTO meta VALUES('mechanical_effect_schema','1')"),
+	]
+	prior_steps.append_array(EFFECTS.schema_statements(EFFECTS.SCHEMA))
+	var prior_effect = EFFECTS.apply(effect("e",1),{TARGET:["poisoned"]})
+	prior_steps.append_array(prior_effect["statements"])
+	expect(SQL.run(prior_db,prior_steps).get("ok",false),"M05-version-one-fixture")
+	expect(EFFECTS.ensure(prior_db,"fixture").get("installed",false) and count_conditions(prior_db)==1,"M05-repeat-save-migration-preserves-existing-effect")
 	var original = effect("a",1)
 	var first = EFFECTS.apply(original,{TARGET:["restrained"]})
 	expect(first.get("ok",false) and SQL.run(db,first["statements"]).get("ok",false),"M05-first-concentration-installed")
@@ -50,10 +67,18 @@ func run() -> void:
 	expect(SQL.run(db,second.get("statements",[])).get("ok",false) and count_conditions(db)==1,"M05-repeated-condition-projects-once")
 	var replacement = effect("c",3)
 	var third = EFFECTS.apply(replacement,{TARGET:["blinded"],CASTER:["prone"]})
+	var repeat = EFFECTS.repeat_save(replacement["id"],CASTER,"turn_end","wis",13)
+	third["statements"].append(repeat["statement"])
 	expect(SQL.run(db,third.get("statements",[])).get("ok",false) and count_conditions(db)==2,"M05-concentration-replacement-preserves-unrelated-effect")
+	var due = EFFECTS.due_repeat_saves(CASTER,"turn_end")
+	var other_phase = EFFECTS.due_repeat_saves(CASTER,"turn_start")
+	var triggers = SQL.run(db,[due["statement"],other_phase["statement"]],true)
+	expect(triggers.get("ok",false) and triggers["results"][0].size()==1 and triggers["results"][0][0]["effect_id"]==replacement["id"] and triggers["results"][0][0]["dc"]=="13" and triggers["results"][1].is_empty(),"M05-repeat-save-exact-target-phase-dc")
 	expect(not SQL.run(db,third.get("statements",[])).get("ok",false) and count_conditions(db)==2,"M05-retried-apply-rolls-back")
 	var saved = EFFECTS.end_target(replacement["id"],CASTER,"successful_save",4)
 	expect(SQL.run(db,[saved["statement"]]).get("ok",false) and count_conditions(db)==2,"M05-save-settles-only-selected-target")
+	var after_save = SQL.run(db,[due["statement"]],true)
+	expect(after_save.get("ok",false) and after_save["results"][0].is_empty(),"M05-settled-target-stops-repeat-save")
 	var before = EFFECTS.expire_at_world_time(119,5)
 	expect(SQL.run(db,[before["statement"]]).get("ok",false) and count_conditions(db)==2,"M05-clock-before-deadline")
 	var expiry = EFFECTS.expire_at_world_time(120,6)

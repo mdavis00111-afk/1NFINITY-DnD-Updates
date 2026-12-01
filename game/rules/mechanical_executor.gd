@@ -687,7 +687,7 @@ static func spell_save_outcome(save_profile: Dictionary, cover_profile: Dictiona
 	var raw = preload("res://turns/raw_mechanics.gd")
 	var params = single_parameters(save_profile,"saving-throw-outcome","at_least")
 	var cover_bonus = spell_cover_bonus(cover_profile,cover,ignores_cover,ability=="dex")
-	if params!={"value":{"input":"total"},"threshold":{"input":"dc"}} or cover_bonus==null or not ability in raw.ABILITIES or modifier < -30 or modifier > 100 or dc<0 or dc>100:
+	if params!={"value":{"input":"total"},"threshold":{"input":"dc"}} or cover_bonus==null or not ability in raw.ABILITIES or modifier < -30 or modifier > 100 or dc<0 or dc>100000:
 		return {"ok":false,"error":"Invalid saving throw context."}
 	if automatic_failure:
 		return {"ok":true,"success":false,"automatic_failure":true} if values.is_empty() else {"ok":false,"error":"An automatic failure has no dice."}
